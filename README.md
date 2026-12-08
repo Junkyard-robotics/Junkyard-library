@@ -1,30 +1,37 @@
-# 🤖 Junkyard
+# Junkyard
 
-**The open-source parts bin for robots. Built for humans and AI agents.**
+A free, open-source library of parametric mechanical parts for robots
+(**bricks**: joints, motor mounts, grippers, gears, linear stages, linkages,
+locks, pulleys, structure, wheels). Each brick is a small, readable
+[build123d](https://github.com/gumyr/build123d) generator plus the metadata an
+AI coding agent needs to choose, size, combine and explain it.
 
-Junkyard is an open library of parametric, 3D-printable mechanical components that help AI agents, makers, and robotics developers build robots without designing every part from scratch.
+> **Status: early development (milestone M1 of 7).** This repo currently holds
+> the schemas, vocabularies and loaders. There are no bricks yet. See
+> `docs/03_JUNKYARD_PRD.md` for the plan.
 
-### What's inside?
+Generated geometry is not verified for printability, fit or strength. Check
+before printing.
 
-- 🧱 **Parametric bricks** — Customizable joints, grippers, gears, linkages, motor mounts, and more.
-- 🔧 **Ready-to-generate geometry** — Adjustable parts designed for STL and STEP export.
-- 🧠 **Mechanical intelligence** — Find mechanisms by function, constraints, and compatibility.
-- 🤖 **Agent-native** — Designed for integration with AI coding agents through an MCP server and Python API.
+## What is here
 
-### Vision
+| Path | Contents |
+|---|---|
+| `src/junkyard/models/` | Pydantic models for bricks, parts, Atlas mechanisms, vocabularies, `assembly.json` |
+| `schemas/` | JSON Schemas generated from the models |
+| `vocab/` | Functions (with the phrases agents use), port types, actuator classes, categories, materials |
+| `src/junkyard/registry.py` | Loads every record, validates it and resolves references |
+| `docs/` | PRD and companion specs, decisions, human tasks |
 
-Make mechanical design knowledge accessible, reusable, and machine-readable — so building a robot becomes more about choosing the right mechanisms than reinventing them.
+## Development
 
-### Project status
+```sh
+uv sync
+uv run pytest
+```
 
-🚧 **Work in progress.** Junkyard is currently in its early development stage.
+Python ≥ 3.11. Package name on PyPI: `junkyard-robotics`; import name `junkyard`.
 
-### Documentation
+## License
 
-- [Project specification](docs/01_PROJECT_SPECIFICATION.md)
-- [Product requirements](docs/03_JUNKYARD_PRD.md)
-- [Research and development plan](docs/02_RESEARCH_AND_BUILD_PLAN.md)
-
----
-
-**Open source. Agent-ready. Built for the robots to come.**
+Code: Apache-2.0 (`LICENSE`). Data, docs and renders: CC BY 4.0 (`LICENSE-DATA`).
