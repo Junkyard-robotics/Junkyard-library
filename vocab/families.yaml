@@ -1,0 +1,137 @@
+# Families: how a mechanism is built. The first part of every mechanism id
+# (`linkage.four_bar_crank_rocker`). Functions (functions.yaml) are the other
+# axis: what a mechanism does. `target_count` is the planned size of the family.
+schema_version: 1.0.0
+updated_at: 2026-12-08
+families:
+  - id: linkage
+    label: Linkages
+    description: Rigid bars joined by pins and slides that convert or shape motion.
+    target_count: 200
+    subfamilies:
+      - {id: basic_joint, label: Basic joints}
+      - {id: four_bar, label: Four-bar linkages}
+      - {id: slider_crank, label: Slider-crank and its inversions}
+      - {id: double_slider, label: Double-slider chains}
+      - {id: six_bar, label: Six-bar linkages}
+      - {id: straight_line, label: Straight-line linkages}
+      - {id: quick_return, label: Quick-return linkages}
+      - {id: dwell, label: Dwell linkages}
+      - {id: pantograph, label: Pantographs and copying linkages}
+      - {id: walking, label: Walking linkages}
+      - {id: toggle, label: Toggle linkages}
+      - {id: multi_dof, label: Linkages with several inputs}
+      - {id: spatial, label: Spatial linkages}
+      - {id: deployable, label: Deployable linkages}
+  - id: gear
+    label: Gears and reducers
+    description: Toothed wheels that change speed, torque and direction of rotation.
+    target_count: 90
+    subfamilies:
+      - {id: gear_pair, label: Gear pairs}
+      - {id: gear_train, label: Gear trains}
+      - {id: planetary, label: Planetary gear sets}
+      - {id: rack, label: Rack and pinion}
+      - {id: worm, label: Worm drives}
+      - {id: reducer, label: High-ratio reducers}
+      - {id: differential, label: Differentials}
+  - id: flexible_drive
+    label: Belts, chains, cables and screws
+    description: Flexible loops, cables and threads that carry motion between shafts or turn it into travel.
+    target_count: 60
+    subfamilies:
+      - {id: belt, label: Belt drives}
+      - {id: chain, label: Chain drives}
+      - {id: cable, label: Cable and tendon drives}
+      - {id: screw, label: Screw drives}
+  - id: cam_intermittent
+    label: Cams and intermittent motion
+    description: Shaped profiles and stepping devices that give a chosen motion law or a stop-and-go motion.
+    target_count: 90
+    subfamilies:
+      - {id: disc_cam, label: Disc cams}
+      - {id: geneva, label: Geneva drives}
+      - {id: ratchet, label: Ratchets}
+      - {id: escapement, label: Escapements}
+      - {id: indexing, label: Indexing drives}
+  - id: coupling_guide
+    label: Couplings, clutches, brakes, bearings and guides
+    description: Parts that connect shafts, engage or stop motion, and support turning or sliding.
+    target_count: 80
+    subfamilies:
+      - {id: coupling, label: Shaft couplings}
+      - {id: clutch, label: Clutches}
+      - {id: brake, label: Brakes}
+      - {id: bearing, label: Bearings}
+      - {id: guide, label: Linear guides}
+  - id: lock
+    label: Locks, latches, detents and over-centre devices
+    description: Devices that hold a position or a state until released.
+    target_count: 50
+    subfamilies:
+      - {id: latch, label: Latches}
+      - {id: detent, label: Detents}
+      - {id: over_centre, label: Over-centre devices}
+  - id: compliant_joint
+    label: Compliant joints
+    description: Flexure hinges and guides that allow motion by bending instead of sliding.
+    target_count: 60
+    subfamilies:
+      - {id: flexure_hinge, label: Flexure hinges}
+      - {id: flexure_pivot, label: Flexure pivots}
+      - {id: flexure_guide, label: Flexure linear guides}
+  - id: compliant
+    label: Compliant mechanisms
+    description: Mechanisms that get their motion from the bending of their own members.
+    target_count: 190
+    subfamilies:
+      - {id: amplifier, label: Displacement amplifiers}
+      - {id: direction_changer, label: Direction changers}
+      - {id: compliant_gripper, label: Compliant grippers}
+      - {id: clamp, label: Clamps}
+      - {id: bistable, label: Bistable mechanisms}
+      - {id: constant_force, label: Constant-force mechanisms}
+      - {id: parallel_guiding, label: Parallel-guiding mechanisms}
+      - {id: path_generator, label: Path generators}
+      - {id: shape_changer, label: Shape changers}
+      - {id: contact_aided, label: Contact-aided mechanisms}
+      - {id: origami, label: Origami-based mechanisms}
+  - id: gripper
+    label: Grippers and end effectors
+    description: Jaws, fingers and other devices that hold an object.
+    target_count: 80
+    subfamilies:
+      - {id: parallel_jaw, label: Parallel-jaw grippers}
+      - {id: angular_jaw, label: Angular-jaw grippers}
+      - {id: underactuated, label: Underactuated fingers and hands}
+      - {id: special, label: Special-principle grippers}
+  - id: actuation
+    label: Actuation principles and drivetrains
+    description: Ways of producing motion and of matching an actuator to its load.
+    target_count: 50
+    subfamilies:
+      - {id: electric, label: Electric actuators}
+      - {id: fluid, label: Fluid actuators}
+      - {id: smart_material, label: Smart-material actuators}
+      - {id: drivetrain, label: Actuator drivetrains}
+  - id: mobility
+    label: Legs, wheels and suspensions
+    description: Mechanisms that carry a machine over the ground.
+    target_count: 60
+    subfamilies:
+      - {id: leg, label: Legs}
+      - {id: wheeled_base, label: Wheeled bases}
+      - {id: suspension, label: Suspensions}
+  - id: arm
+    label: Arms, wrists, parallel and continuum architectures
+    description: Kinematic layouts that place a tool in a plane or in space.
+    target_count: 70
+    subfamilies:
+      - {id: serial, label: Serial arms}
+      - {id: parallel, label: Parallel arms}
+      - {id: wrist, label: Wrists}
+      - {id: continuum, label: Snake and continuum arms}
+  - id: concept
+    label: Concept plates
+    description: Animated explanations of ideas such as backlash, dead points, singularities and workspace.
+    target_count: 30

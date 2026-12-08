@@ -1,0 +1,99 @@
+{
+  "$defs": {
+    "Family": {
+      "additionalProperties": false,
+      "description": "How a mechanism is built. The first part of every mechanism id.",
+      "properties": {
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "subfamilies": {
+          "items": {
+            "$ref": "#/$defs/Subfamily"
+          },
+          "title": "Subfamilies",
+          "type": "array"
+        },
+        "target_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Planned number of mechanisms.",
+          "title": "Target Count"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "description"
+      ],
+      "title": "Family",
+      "type": "object"
+    },
+    "Subfamily": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ],
+      "title": "Subfamily",
+      "type": "object"
+    }
+  },
+  "$id": "https://github.com/suchipizza/Junkyard/blob/main/schemas/vocab.families.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "families": {
+      "items": {
+        "$ref": "#/$defs/Family"
+      },
+      "title": "Families",
+      "type": "array"
+    },
+    "schema_version": {
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "updated_at": {
+      "format": "date",
+      "title": "Updated At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "updated_at",
+    "families"
+  ],
+  "title": "Junkyard family vocabulary",
+  "type": "object",
+  "version": "1.0.0"
+}

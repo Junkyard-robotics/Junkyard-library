@@ -1,0 +1,312 @@
+"""The Python interface to the library, shared by the CLI and (later) the MCP server.
+
+Every answer is a plain dictionary carrying ``library_version``, ``catalog_hash``
+and the disclaimer. Answers are deterministic: the same call on the same
+catalog gives the same bytes (invariant J5).
+"""
+
+from __future__ import annotations
+
+import functools
+import operator
+import re
+from pathlib import Path
+
+from junkyard import DISCLAIMER, SCHEMA_VERSION, __version__
+from junkyard.build import emit as emitter
+from junkyard.build.mechanism import MechanismBuild, build_variant
+from junkyard.build.pipeline import build
+from junkyard.issues import RegistryError
+from junkyard.kin.system import CompileError
+from junkyard.project import REPO_ROOT
+from junkyard.vocab import normalize_phrase
+
+_WORD = re.compile(r"[a-z0-9]+")
+#: Words that carry no meaning in a need written in plain language.
+_STOP = frozenset(
+    [
+        "a",
+        "an",
+        "and",
+        "the",
+        "to",
+        "of",
+        "into",
+        "in",
+        "on",
+        "for",
+        "with",
+        "that",
+        "which",
+        "is",
+        "it",
+        "its",
+        "from",
+        "by",
+        "or",
+        "as",
+        "be",
+        "can",
+        "i",
+        "my",
+        "me",
+        "need",
+        "want",
+    ]
+)
+
+COMPARE_ROWS = (
+    "canonical_name", "family", "solver", "input_motion", "output_motion", "dof", "compliant", "summary",
+)  # fmt: skip
+
+
+def _stem(word: str) -> str:
+    """Crude stem so that 'pushes', 'pushing' and 'push' meet. Deterministic, no dictionary."""
+    for suffix in ("ing", "es", "ed", "s"):
+        if word.endswith(suffix) and len(word) - len(suffix) >= (3 if suffix == "s" else 4):
+            return word[: -len(suffix)]
+    return word
+
+
+def _words(text: str) -> list[str]:
+    return [_stem(w) for w in _WORD.findall(text.lower()) if w not in _STOP]
+
+
+class Library:
+    """A loaded and built catalog. Building uses the cache, so opening is fast after the first time."""
+
+    def __init__(self, root: Path | str = REPO_ROOT) -> None:
+        self.root = Path(root)
+        catalog = None
+        try:
+            from junkyard.catalog import load_catalog
+
+            catalog = load_catalog(self.root)
+        except RegistryError:
+            raise
+        ids = sorted(catalog.entries)
+        builds: list[MechanismBuild] = build(self.root, only=ids)[1] if ids else []
+        self.catalog = catalog
+        self.builds = {b.id: b for b in builds if b.ready}
+        self.documents = {
+            mid: emitter.record_document(b, catalog) for mid, b in sorted(self.builds.items())
+        }
+        self.envelope = {
+            "library_version": __version__,
+            "schema_version": SCHEMA_VERSION,
+            "catalog_hash": emitter.catalog_hash(list(self.documents.values())),
+            "disclaimer": DISCLAIMER,
+        }
+
+    # -- helpers ------------------------------------------------------------
+    def _error(self, code: str, message: str) -> dict:
+        return self.envelope | {"error": {"code": code, "message": message}}
+
+    def _resolve(self, mechanism_id: str) -> str | None:
+        mid = self.catalog.resolve_id(mechanism_id)
+        return mid if mid in self.documents else None
+
+    # -- tools --------------------------------------------------------------
+    def get_mechanism(self, mechanism_id: str) -> dict:
+        mid = self._resolve(mechanism_id)
+        if mid is None:
+            return self._error("unknown_mechanism", f"no mechanism with id {mechanism_id!r}")
+        return self.envelope | self.documents[mid]
+
+    def get_kinematics(self, mechanism_id: str) -> dict:
+        mid = self._resolve(mechanism_id)
+        if mid is None:
+            return self._error("unknown_mechanism", f"no mechanism with id {mechanism_id!r}")
+        doc = self.documents[mid]
+        entry = self.catalog[mid]
+        return self.envelope | {
+            "id": mid,
+            "params": doc["params"],
+            "description": entry.description.model_dump(mode="json", exclude_none=True),
+            "computed": doc["computed"],
+            "motion_signature": doc["motion_signature"],
+        }
+
+    def markdown(self, mechanism_id: str) -> str | None:
+        mid = self._resolve(mechanism_id)
+        return None if mid is None else emitter.markdown_twin(self.documents[mid], self.envelope)
+
+    def simulate_mechanism(
+        self, mechanism_id: str, params: dict[str, float] | None = None, trajectory: bool = False
+    ) -> dict:
+        mid = self._resolve(mechanism_id)
+        if mid is None:
+            return self._error("unknown_mechanism", f"no mechanism with id {mechanism_id!r}")
+        entry = self.catalog[mid]
+        params = dict(params or {})
+        known = {p.name: p for p in entry.record.params}
+        for name, value in params.items():
+            if name not in known:
+                return self._error(
+                    "unknown_param", f"{mid} has no parameter {name!r}; it has {', '.join(known)}"
+                )
+            lo, hi = known[name].range
+            if not lo <= value <= hi:
+                return self._error(
+                    "param_out_of_range",
+                    f"{name} = {value:g} is outside its range {lo:g} to {hi:g}",
+                )
+        try:
+            variant = build_variant(entry, "custom", params, True)
+        except CompileError as exc:  # pragma: no cover - build_variant reports these as gates
+            return self._error("cannot_assemble", str(exc))
+        out = self.envelope | {
+            "id": mid,
+            "params": variant.params,
+            "gates": [g.to_dict() for g in variant.gates],
+            "passed": variant.passed,
+        }
+        if variant.result is None:
+            return out | {"error": {"code": "not_solved", "message": variant.gates[0].detail}}
+        out |= {"computed": variant.result.computed, "motion_signature": variant.result.signature}
+        if trajectory:
+            out["trajectory"] = {
+                "inputs": [round(float(v), 6) for v in variant.result.solution.inputs[:, 0]],
+                "outputs": {
+                    k: [round(float(x), 6) for x in v]
+                    for k, v in sorted(variant.result.series.items())
+                },
+                "traces": {
+                    k: [[round(float(x), 4), round(float(y), 4)] for x, y in v]
+                    for k, v in sorted(variant.result.traces.items())
+                },
+            }
+        return out
+
+    def search_mechanisms(
+        self,
+        query: str = "",
+        family: str | None = None,
+        function: str | None = None,
+        input_motion: str | None = None,
+        output_motion: str | None = None,
+        compliant: bool | None = None,
+        limit: int = 10,
+    ) -> dict:
+        """Find mechanisms for a need. The answer says how the query was understood."""
+        vocab = self.catalog.vocab
+        text = normalize_phrase(query)
+        # Functions named in the query: an id, a label or an alias appearing as a phrase.
+        wanted: list[str] = []
+        for phrase, fid in sorted(vocab.phrases.items(), key=lambda kv: (-len(kv[0]), kv[0])):
+            if phrase and re.search(rf"(^| ){re.escape(phrase)}( |$)", text) and fid not in wanted:
+                wanted.append(fid)
+        for fid in vocab.functions:
+            if normalize_phrase(fid) in text and fid not in wanted:
+                wanted.append(fid)
+        filters = {
+            k: v
+            for k, v in (
+                ("family", family),
+                ("function", function),
+                ("input_motion", input_motion),
+                ("output_motion", output_motion),
+                ("compliant", compliant),
+            )
+            if v is not None
+        }
+        words = _words(query)
+        results = []
+        for mid, doc in self.documents.items():
+            if family and doc["family"] != family:
+                continue
+            own = {a for f in doc["functions"] for a in vocab.function_ancestors(f)}
+            if function and function not in own:
+                continue
+            if input_motion and doc["input_motion"] != input_motion:
+                continue
+            if output_motion and doc["output_motion"] != output_motion:
+                continue
+            if compliant is not None and (doc["compliant"] != "none") != compliant:
+                continue
+            score = 0.0
+            matched: list[str] = []
+            for fid in wanted:
+                if fid in doc["functions"]:
+                    score += 10
+                    matched.append(f"function {fid}")
+                elif fid in own:
+                    score += 2
+                    matched.append(f"function {fid} (parent)")
+            names = " ".join(
+                [
+                    doc["canonical_name"],
+                    *functools.reduce(operator.iadd, doc["aliases"].values(), []),
+                ]
+            ).lower()
+            if text and text in normalize_phrase(names):
+                score += 20
+                matched.append("name")
+            name_words = set(_words(names) + _words(mid.replace(".", " ").replace("_", " ")))
+            body_words = set(_words(doc["summary"] + " " + " ".join(doc["readme"].values())))
+            function_words = set()
+            for fid in doc["functions"]:
+                term = vocab.functions[fid]
+                function_words |= set(
+                    _words(" ".join([fid.replace("_", " "), term.label, *term.aliases]))
+                )
+            for w in dict.fromkeys(words):
+                if w in name_words:
+                    score += 3
+                elif w in function_words:
+                    score += 2
+                elif w in body_words:
+                    score += 1
+            if query.strip() and score == 0:
+                continue
+            results.append((score, mid, matched))
+        results.sort(key=lambda r: (-r[0], r[1]))
+        return self.envelope | {
+            "query": query,
+            "resolution": {"functions": wanted, "filters": filters, "words": words},
+            "total": len(results),
+            "results": [
+                {
+                    "id": mid,
+                    "score": round(score, 2),
+                    "matched": matched,
+                    "canonical_name": self.documents[mid]["canonical_name"],
+                    "summary": self.documents[mid]["summary"],
+                    "family": self.documents[mid]["family"],
+                    "input_motion": self.documents[mid]["input_motion"],
+                    "output_motion": self.documents[mid]["output_motion"],
+                }
+                for score, mid, matched in results[: max(limit, 0)]
+            ],
+        }
+
+    def compare_mechanisms(self, ids: list[str]) -> dict:
+        if not 2 <= len(ids) <= 3:
+            return self._error("bad_request", "compare takes two or three mechanism ids")
+        resolved = [self._resolve(i) for i in ids]
+        missing = [i for i, r in zip(ids, resolved, strict=True) if r is None]
+        if missing:
+            return self._error("unknown_mechanism", f"no mechanism with id {', '.join(missing)}")
+        docs = [self.documents[r] for r in resolved]
+        rows = [{"property": key, "values": [d[key] for d in docs]} for key in COMPARE_ROWS]
+        rows.append({"property": "functions", "values": [", ".join(d["functions"]) for d in docs]})
+        for trait in ("backlash", "backdrivable", "self_locking", "part_count"):
+            rows.append({"property": trait, "values": [d["traits"][trait] for d in docs]})
+        headline = []
+        for d in docs:
+            primary = d["computed"].get("primary_output")
+            out = d["computed"]["outputs"][primary] if primary else None
+            headline.append(
+                f"{primary}: {out['min']:g} to {out['max']:g} {out['unit']}" if out else None
+            )
+        rows.append({"property": "primary_output", "values": headline})
+        return self.envelope | {"ids": resolved, "rows": rows}
+
+    def list_vocabulary(self, kind: str = "families") -> dict:
+        vocabulary = emitter.vocabulary_document(self.catalog)
+        if kind not in vocabulary:
+            return self._error(
+                "bad_request",
+                f"unknown vocabulary {kind!r}; choose one of {', '.join(sorted(vocabulary))}",
+            )
+        return self.envelope | {"kind": kind, "items": vocabulary[kind]}

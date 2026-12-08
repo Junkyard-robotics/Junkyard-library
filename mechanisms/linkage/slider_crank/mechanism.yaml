@@ -1,0 +1,41 @@
+id: linkage.slider_crank
+schema_version: 1.0.0
+canonical_name: Slider-crank
+aliases:
+  en: [crank and slider, crank-slider mechanism, in-line slider-crank, piston and crank]
+  fr: [système bielle-manivelle]
+  de: [Schubkurbelgetriebe, Schubkurbel]
+family: linkage
+subfamily: slider_crank
+functions: [rotary_to_reciprocating, rotary_to_linear]
+input_motion: rotary_continuous
+output_motion: linear_reciprocating
+dof: 1
+compliant: none
+solver: planar
+summary: A turning crank pushes and pulls a slider along a straight line through a connecting rod.
+params:
+  - {name: crank_mm, unit: mm, default: 30, range: [10, 40], description: Length of the crank; the stroke is twice this.}
+  - {name: rod_mm, unit: mm, default: 100, range: [70, 140], description: Length of the connecting rod.}
+hero_params: [crank_mm, rod_mm]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: linkage.four_bar_crank_rocker
+    prefer_when: The output should swing about a pivot instead of sliding.
+    trade_off: No straight travel, but no sliding guide to make or to wear.
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.slider_travel_mm.stroke
+    formula: 2 * crank_mm
+    note: An in-line slider-crank has a stroke of twice the crank length.
+  - quantity: outputs.slider_travel_mm.max
+    formula: crank_mm + rod_mm - (crank_mm * cosd(60) + sqrt(rod_mm**2 - (crank_mm * sind(60))**2))
+    note: Slider position at outer dead centre, measured from the reference pose (crank at 60 degrees).
+review_status: unreviewed
+updated_at: 2026-12-08

@@ -1,0 +1,689 @@
+"""Turn a description and a set of parameter values into equations.
+
+``compile_system`` evaluates the points, lays out the coordinates and writes
+one or more constraint equations per joint. The result is everything the
+solver needs and everything the renderer needs to know about the geometry.
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Callable
+from dataclasses import dataclass, field
+
+import numpy as np
+
+from junkyard import expr
+from junkyard.kin import cam as camlib
+from junkyard.kin import event as eventlib
+from junkyard.kin import flexure as flexlib
+from junkyard.kin.constraints import (
+    GROUND_INDEX,
+    Coincide,
+    Constraint,
+    Layout,
+    Measure,
+    Proj,
+    Rot,
+    Scalar,
+    SpinTurn,
+)
+from junkyard.models.description import GROUND, Description, Driver, Output
+from junkyard.models.mechanism import MechanismRecord
+
+FRAMES = 120
+
+
+class CompileError(ValueError):
+    """The description cannot be turned into a mechanism (bad geometry or references)."""
+
+
+@dataclass
+class DriverProgram:
+    """How one input moves over the cycle. Values are in the user's unit (deg or mm)."""
+
+    name: str
+    unit: str
+    lo: float
+    hi: float
+    rotate: bool  # True: round and round; False: there and back
+    wave: str = "linear"
+    phase_deg: float = 0.0
+    cycles: int = 1
+    auto: bool = False
+
+    def values(self, frames: int = FRAMES) -> np.ndarray:
+        """``frames + 1`` input values; the last closes the cycle."""
+        k = np.arange(frames + 1) / frames
+        if self.rotate:
+            return self.lo + (self.hi - self.lo) * k
+        if self.wave == "sine":
+            mid, amp = (self.lo + self.hi) / 2, (self.hi - self.lo) / 2
+            return mid + amp * np.sin(2 * np.pi * self.cycles * k + math.radians(self.phase_deg))
+        tri = 1 - np.abs(1 - 2 * ((k * self.cycles) % 1.0))
+        tri[-1] = 0.0
+        return self.lo + (self.hi - self.lo) * tri
+
+    def to_internal(self, value):
+        return np.radians(value) if self.unit == "deg" else value
+
+
+@dataclass
+class SpinInfo:
+    body: int
+    carrier: int
+    start: np.ndarray
+    end: np.ndarray
+    index: int
+
+
+@dataclass
+class FlexureInfo:
+    joint: int
+    label: str
+    a: int
+    b: int
+    at: np.ndarray
+    props: flexlib.FlexureProps
+    strips: list[tuple[np.ndarray, np.ndarray]]
+    measure: Measure
+
+
+@dataclass
+class CamInfo:
+    joint_id: str
+    cam: int
+    follower: int
+    carrier: int
+    centre: np.ndarray
+    tip: np.ndarray
+    axis: np.ndarray
+    kind: str
+    roller_radius: float
+    base_radius: float
+    law: camlib.MotionLaw
+    profile: np.ndarray  # cam frame, relative to the centre
+
+
+@dataclass
+class GenevaInfo:
+    joint_id: str
+    driver: int
+    wheel: int
+    driver_centre: np.ndarray
+    wheel_centre: np.ndarray
+    pin: np.ndarray
+    geneva: eventlib.Geneva
+    alpha0: float
+
+
+@dataclass
+class MeshInfo:
+    """A pair of toothed shapes that must be drawn in phase."""
+
+    kind: str  # gear | rack
+    a: int
+    b: int
+    centre_a: np.ndarray
+    centre_b: np.ndarray | None
+    teeth_a: int
+    teeth_b: int | None
+    internal: bool = False
+    line: tuple[np.ndarray, np.ndarray] | None = None
+
+
+@dataclass
+class BeltInfo:
+    a: int
+    b: int
+    centre_a: np.ndarray
+    centre_b: np.ndarray
+    radius_a: float
+    radius_b: float
+    crossed: bool
+    style: str
+    carrier: int
+
+
+@dataclass
+class System:
+    record: MechanismRecord
+    description: Description
+    params: dict[str, float]
+    names: dict[str, object]
+    points: dict[str, np.ndarray]
+    body_ids: list[str]
+    layout: Layout
+    scale: float
+    constraints: list[Constraint] = field(default_factory=list)
+    drivers: list[Scalar] = field(default_factory=list)
+    programs: list[DriverProgram] = field(default_factory=list)
+    spins: list[SpinInfo] = field(default_factory=list)
+    flexures: list[FlexureInfo] = field(default_factory=list)
+    cams: list[CamInfo] = field(default_factory=list)
+    genevas: list[GenevaInfo] = field(default_factory=list)
+    meshes: list[MeshInfo] = field(default_factory=list)
+    belts: list[BeltInfo] = field(default_factory=list)
+    stateful: list[tuple[object, Measure]] = field(default_factory=list)
+    joint_constraint_count: list[int] = field(default_factory=list)
+    outputs: list[tuple[Output, Callable[[np.ndarray], float]]] = field(default_factory=list)
+    traces: list[tuple[str, int, np.ndarray]] = field(default_factory=list)
+
+    def index(self, body: str) -> int:
+        return self.body_ids.index(body)
+
+    def point(self, name: str) -> np.ndarray:
+        try:
+            return self.points[name]
+        except KeyError:
+            raise CompileError(f"unknown point {name!r}") from None
+
+    def num(self, expression) -> float:
+        try:
+            return expr.number(expression, self.names)
+        except expr.ExprError as exc:
+            raise CompileError(str(exc)) from exc
+
+    def whole(self, expression, what: str) -> int:
+        value = self.num(expression)
+        if abs(value - round(value)) > 1e-9 or value < 1:
+            raise CompileError(f"{what} must be a positive whole number, got {value:g}")
+        return round(value)
+
+    @property
+    def grubler(self) -> int:
+        """Mobility counted from the joints alone (Grübler-Kutzbach)."""
+        return self.layout.size - sum(c.rows for c in self.constraints)
+
+
+def _unit(v: np.ndarray, what: str) -> np.ndarray:
+    n = float(np.linalg.norm(v))
+    if n < 1e-12:
+        raise CompileError(f"{what}: the two points coincide")
+    return v / n
+
+
+def resolve_params(
+    record: MechanismRecord, overrides: dict[str, float] | None = None
+) -> dict[str, float]:
+    """Defaults with overrides applied, checked against each parameter's range."""
+    values = record.defaults()
+    for name, value in (overrides or {}).items():
+        if name not in values:
+            raise CompileError(f"unknown parameter {name!r}; known: {', '.join(values) or 'none'}")
+        values[name] = float(value)
+    for p in record.params:
+        v = values[p.name]
+        lo, hi = p.range
+        if not lo - 1e-9 <= v <= hi + 1e-9:
+            raise CompileError(f"parameter {p.name} = {v:g} is outside its range [{lo:g}, {hi:g}]")
+        if p.unit == "count" and abs(v - round(v)) > 1e-9:
+            raise CompileError(f"parameter {p.name} must be a whole number, got {v:g}")
+    return values
+
+
+def compile_system(
+    record: MechanismRecord, description: Description, overrides: dict[str, float] | None = None
+) -> System:
+    params = resolve_params(record, overrides)
+    names: dict[str, object] = dict(params)
+    try:
+        for name, formula in description.derived.items():
+            if name in names:
+                raise CompileError(f"derived value {name!r} has the same name as a parameter")
+            names[name] = expr.number(formula, names)
+        points: dict[str, np.ndarray] = {}
+        for name, formula in description.points.items():
+            if name in names:
+                raise CompileError(
+                    f"point {name!r} has the same name as a parameter or derived value"
+                )
+            p = expr.point(list(formula) if isinstance(formula, tuple) else formula, names)
+            names[name] = p
+            points[name] = np.array(p)
+    except expr.ExprError as exc:
+        raise CompileError(str(exc)) from exc
+
+    body_ids = [GROUND] + [b.id for b in description.bodies if b.id != GROUND]
+    index = {b: i for i, b in enumerate(body_ids)}
+
+    def pt(name: str) -> np.ndarray:
+        if name not in points:
+            raise CompileError(f"unknown point {name!r}")
+        return points[name]
+
+    # Reference origin of each body: the mean of the points it carries.
+    carried: dict[int, list[np.ndarray]] = {i: [] for i in range(len(body_ids))}
+    for body in description.bodies:
+        for shape in body.all_shapes():
+            for name in _shape_points(shape):
+                carried[index[body.id]].append(pt(name))
+    for joint in description.joints:
+        at = getattr(joint, "at", None)
+        if isinstance(at, str):
+            for b in joint.between:
+                carried[index[b]].append(pt(at))
+        elif isinstance(at, tuple):
+            for b, name in zip(joint.between, at, strict=True):
+                carried[index[b]].append(pt(name))
+    origins = np.zeros((len(body_ids), 2))
+    for i, pts in carried.items():
+        if i != GROUND_INDEX and pts:
+            origins[i] = np.mean(pts, axis=0)
+
+    all_pts = np.array(list(points.values())) if points else np.zeros((1, 2))
+    scale = max(float(np.linalg.norm(all_pts.max(axis=0) - all_pts.min(axis=0))), 1.0)
+
+    n_spins = sum(1 for j in description.joints if j.type == "spin")
+    layout = Layout(len(body_ids), origins, n_spins)
+    sys_ = System(record, description, params, names, points, body_ids, layout, scale)
+
+    spin_of: dict[int, SpinInfo] = {}
+    for joint in description.joints:
+        if joint.type == "spin":
+            carrier, body = (index[b] for b in joint.between)
+            info = SpinInfo(body, carrier, pt(joint.axis[0]), pt(joint.axis[1]), len(sys_.spins))
+            _unit(info.end - info.start, "spin axis")
+            sys_.spins.append(info)
+            spin_of[body] = info
+
+    for n, joint in enumerate(description.joints):
+        before = len(sys_.constraints)
+        label = joint.id or f"joint {n} ({joint.type})"
+        _compile_joint(sys_, n, joint, label, index, spin_of)
+        sys_.joint_constraint_count.append(sum(c.rows for c in sys_.constraints[before:]))
+
+    for d, driver in enumerate(description.drivers):
+        _compile_driver(sys_, d, driver, index, spin_of)
+
+    for trace in description.trace:
+        sys_.traces.append(
+            (trace.name or f"{trace.body}_{trace.point}", index[trace.body], pt(trace.point))
+        )
+    for output in description.outputs:
+        sys_.outputs.append((output, _output_fn(sys_, output, index, spin_of)))
+    return sys_
+
+
+def _shape_points(shape) -> list[str]:
+    kind = shape.kind
+    value = getattr(shape, kind)
+    if kind in ("bar", "block"):
+        return list(value)
+    if kind == "plate":
+        return list(value)
+    if kind in ("disc", "pulley", "gear", "ratchet"):
+        return [value.center]
+    if kind in ("rack", "slot", "screw"):
+        return list(value.line)
+    return []
+
+
+def _joint_index(description: Description, ref) -> int:
+    if isinstance(ref, int):
+        return ref
+    for n, joint in enumerate(description.joints):
+        if joint.id == ref:
+            return n
+    raise CompileError(f"unknown joint {ref!r}")
+
+
+def _compile_joint(sys_: System, n: int, joint, label: str, index: dict[str, int], spin_of) -> None:
+    lay, L = sys_.layout, sys_.scale
+    a, b = (index[x] for x in joint.between)
+    add = sys_.constraints.append
+    kind = joint.type
+
+    def lock_rotation(body: int, base: int) -> None:
+        add(Scalar([(1.0, Rot(body, base))], scale=L, label=f"{label}: no relative rotation"))
+
+    if kind in ("revolute", "flexure"):
+        add(Coincide(a, b, sys_.point(joint.at), label=label))
+        if kind == "flexure":
+            props = flexlib.properties(
+                joint.model,
+                thickness=sys_.num(joint.thickness_mm),
+                width=sys_.num(joint.width_mm),
+                modulus=sys_.num(joint.modulus_mpa),
+                max_strain=sys_.num(joint.max_strain_percent) / 100,
+                length=None if joint.length_mm is None else sys_.num(joint.length_mm),
+                radius=None if joint.radius_mm is None else sys_.num(joint.radius_mm),
+            )
+            strips = [(sys_.point(p), sys_.point(q)) for p, q in joint.strips]
+            sys_.flexures.append(
+                FlexureInfo(n, label, a, b, sys_.point(joint.at), props, strips, Rot(b, a))
+            )
+    elif kind in ("prismatic", "pin_in_slot"):
+        p = sys_.point(joint.at)
+        u = _unit(sys_.point(joint.axis[1]) - sys_.point(joint.axis[0]), f"{label} axis")
+        normal = np.array([-u[1], u[0]])
+        p0 = sys_.point(joint.axis[0])
+        off = float(normal @ (p - p0))
+        add(
+            Scalar(
+                [(1.0, Proj(a, b, p0, p, normal, off))], label=f"{label}: stays on the slide line"
+            )
+        )
+        if kind == "prismatic":
+            lock_rotation(b, a)
+    elif kind == "fixed":
+        add(Coincide(a, b, lay.origins[b] if b != GROUND_INDEX else lay.origins[a], label=label))
+        lock_rotation(b, a)
+    elif kind == "spin":
+        add(Coincide(a, b, sys_.point(joint.axis[0]), label=label))
+        lock_rotation(b, a)
+    elif kind == "gear_mesh":
+        c = index[joint.carrier]
+        na = sys_.whole(joint.teeth[0], f"{label} teeth")
+        nb = sys_.whole(joint.teeth[1], f"{label} teeth")
+        ca, cb = sys_.point(joint.at[0]), sys_.point(joint.at[1])
+        if joint.internal and nb <= na:
+            raise CompileError(
+                f"{label}: the internal gear needs more teeth than the gear inside it"
+            )
+        sign = -1.0 if joint.internal else 1.0
+        add(Scalar([(na, Rot(a, c)), (sign * nb, Rot(b, c))], scale=L / max(na, nb), label=label))
+        sys_.meshes.append(MeshInfo("gear", a, b, ca, cb, na, nb, joint.internal))
+    elif kind == "rack_mesh":
+        c = index[joint.carrier]
+        teeth = sys_.whole(joint.teeth, f"{label} teeth")
+        radius = sys_.num(joint.module_mm) * teeth / 2
+        centre = sys_.point(joint.at)
+        p0, p1 = sys_.point(joint.axis[0]), sys_.point(joint.axis[1])
+        u = _unit(p1 - p0, f"{label} axis")
+        foot = p0 + u * float(u @ (centre - p0))
+        arm = foot - centre
+        gap = float(np.linalg.norm(arm))
+        if abs(gap - radius) > 0.005 * radius:
+            raise CompileError(
+                f"{label}: the rack pitch line is {gap:.3f} mm from the pinion centre, "
+                f"but the pitch radius (module x teeth / 2) is {radius:.3f} mm"
+            )
+        k = float(np.array([-arm[1], arm[0]]) @ u)  # rack travel per radian of pinion turn
+        add(Scalar([(1.0, Proj(c, b, p0, p0, u)), (-k, Rot(a, c))], label=label))
+        sys_.meshes.append(MeshInfo("rack", a, b, centre, None, teeth, None, line=(p0, p1)))
+    elif kind == "belt":
+        c = index[joint.carrier]
+        ra, rb = sys_.num(joint.radii_mm[0]), sys_.num(joint.radii_mm[1])
+        if min(ra, rb) <= 0:
+            raise CompileError(f"{label}: pulley radii must be positive")
+        sign = 1.0 if joint.crossed else -1.0
+        add(Scalar([(ra, Rot(a, c)), (sign * rb, Rot(b, c))], scale=L / max(ra, rb), label=label))
+        sys_.belts.append(
+            BeltInfo(
+                a,
+                b,
+                sys_.point(joint.at[0]),
+                sys_.point(joint.at[1]),
+                ra,
+                rb,
+                joint.crossed,
+                joint.style,
+                c,
+            )
+        )
+    elif kind == "screw":
+        spin = spin_of.get(a)
+        if spin is None:
+            raise CompileError(
+                f"{label}: the first body must be a spin body (add a 'spin' joint for it)"
+            )
+        u = _unit(spin.end - spin.start, f"{label} axis")
+        hand = 1.0 if joint.hand == "right" else -1.0
+        lead = sys_.num(joint.lead_mm)
+        add(
+            Scalar(
+                [
+                    (1.0, Proj(spin.carrier, b, spin.start, spin.start, u)),
+                    (-hand * lead / (2 * math.pi), SpinTurn(spin.index)),
+                ],
+                label=label,
+            )
+        )
+    elif kind == "worm_mesh":
+        spin = spin_of.get(a)
+        if spin is None:
+            raise CompileError(
+                f"{label}: the first body must be a spin body (add a 'spin' joint for it)"
+            )
+        c = index[joint.carrier]
+        starts = sys_.whole(joint.starts, f"{label} starts")
+        teeth = sys_.whole(joint.teeth, f"{label} teeth")
+        u = _unit(spin.end - spin.start, f"{label} axis")
+        to_wheel = sys_.point(joint.at) - spin.start
+        side = 1.0 if (u[0] * to_wheel[1] - u[1] * to_wheel[0]) >= 0 else -1.0
+        hand = 1.0 if joint.hand == "right" else -1.0
+        add(
+            Scalar(
+                [(teeth, Rot(b, c)), (-hand * side * starts, SpinTurn(spin.index))],
+                scale=L / teeth,
+                label=label,
+            )
+        )
+    elif kind == "cam_contact":
+        _compile_cam(sys_, joint, label, a, b, index)
+    elif kind == "geneva_slot":
+        c = index[joint.carrier]
+        cd, cw, pin = sys_.point(joint.at[0]), sys_.point(joint.at[1]), sys_.point(joint.pin)
+        try:
+            geneva = eventlib.Geneva(
+                sys_.whole(joint.slots, f"{label} slots"),
+                float(np.linalg.norm(pin - cd)),
+                float(np.linalg.norm(cw - cd)),
+            )
+        except eventlib.EventError as exc:
+            raise CompileError(f"{label}: {exc}") from exc
+        line = cw - cd
+        arm = pin - cd
+        alpha0 = math.atan2(arm[1], arm[0]) - math.atan2(line[1], line[0])
+        alpha0 = (alpha0 + math.pi) % (2 * math.pi) - math.pi
+        add(
+            Scalar(
+                [(1.0, Rot(b, c))],
+                scale=L,
+                function=geneva.coupling(alpha0),
+                source=Rot(a, c),
+                label=label,
+            )
+        )
+        sys_.genevas.append(GenevaInfo(joint.id or f"joint_{n}", a, b, cd, cw, pin, geneva, alpha0))
+    elif kind == "ratchet":
+        c = index[joint.carrier]
+        coupling = eventlib.RatchetCoupling(
+            sys_.whole(joint.teeth, f"{label} teeth"), joint.direction
+        )
+        source = Rot(a, c)
+        add(Scalar([(1.0, Rot(b, c))], scale=L, function=coupling, source=source, label=label))
+        sys_.stateful.append((coupling, source))
+    elif kind == "pawl":
+        wheel = index[joint.wheel]
+        fn = eventlib.pawl_lift(
+            sys_.whole(joint.teeth, f"{label} teeth"),
+            math.radians(sys_.num(joint.lift_deg)),
+            joint.direction,
+        )
+        add(Scalar([(1.0, Rot(b, a))], scale=L, function=fn, source=Rot(wheel, a), label=label))
+    else:  # pragma: no cover - the model's discriminator rules this out
+        raise CompileError(f"{label}: joint type {kind!r} is not supported yet")
+
+
+def _compile_cam(
+    sys_: System, joint, label: str, cam: int, follower: int, index: dict[str, int]
+) -> None:
+    carrier = index[joint.carrier]
+    centre, tip = sys_.point(joint.at), sys_.point(joint.tip)
+    guide = None
+    for other in sys_.description.joints:
+        if other.type == "prismatic" and {index[x] for x in other.between} == {carrier, follower}:
+            guide = other
+    if guide is None:
+        raise CompileError(
+            f"{label}: the follower needs a prismatic joint to {joint.carrier!r} "
+            "(oscillating followers are not supported yet)"
+        )
+    u = _unit(sys_.point(guide.axis[1]) - sys_.point(guide.axis[0]), f"{label} guide axis")
+    tip0 = tip - centre
+    if float(u @ tip0) < 0:
+        u = -u
+    try:
+        law = camlib.MotionLaw.build(
+            [
+                (sys_.num(s.until_deg), s.law, None if s.lift_mm is None else sys_.num(s.lift_mm))
+                for s in joint.segments
+            ]
+        )
+    except camlib.CamError as exc:
+        raise CompileError(f"{label}: {exc}") from exc
+    base = sys_.num(joint.base_radius_mm)
+    roller = sys_.num(joint.roller_radius_mm) if joint.roller_radius_mm is not None else 0.0
+    if joint.follower == "roller" and roller <= 0:
+        raise CompileError(f"{label}: a roller follower needs roller_radius_mm")
+    if joint.follower != "roller":
+        roller = 0.0
+    perp = np.array([-u[1], u[0]])
+    e = float(tip0 @ perp)
+    if joint.follower == "flat":
+        wanted = base
+    else:
+        prime = base + roller
+        if abs(e) >= prime:
+            raise CompileError(
+                f"{label}: the follower offset ({abs(e):.3f} mm) must be smaller than the prime circle"
+            )
+        wanted = math.sqrt(prime * prime - e * e)
+    got = float(tip0 @ u)
+    if abs(got - wanted) > 1e-6 * max(wanted, 1.0):
+        raise CompileError(
+            f"{label}: in the reference pose the follower tip must sit {wanted:.4f} mm from the cam centre "
+            f"along the guide (lift 0), but it is at {got:.4f} mm"
+        )
+    outline = camlib.profile(law, joint.follower, tip0, u, roller)
+    if joint.follower == "roller":
+        pitch = camlib.profile(law, "knife", tip0, u)
+        if camlib.min_curvature_radius(pitch) <= roller:
+            raise CompileError(
+                f"{label}: the roller is larger than the tightest curve of the pitch curve (undercut)"
+            )
+    if joint.follower == "flat":
+        turn = np.cross(
+            np.roll(outline, -1, axis=0) - outline,
+            np.roll(outline, -2, axis=0) - np.roll(outline, -1, axis=0),
+        )
+        if (turn < -1e-9).any() and (turn > 1e-9).any():
+            raise CompileError(
+                f"{label}: a flat follower needs a convex cam; increase base_radius_mm"
+            )
+    sys_.constraints.append(
+        Scalar(
+            [(1.0, Proj(carrier, follower, tip, tip, u))],
+            function=law,
+            source=Rot(cam, carrier),
+            label=label,
+        )
+    )
+    sys_.cams.append(
+        CamInfo(
+            joint.id or label,
+            cam,
+            follower,
+            carrier,
+            centre,
+            tip,
+            u,
+            joint.follower,
+            roller,
+            base,
+            law,
+            outline,
+        )
+    )
+
+
+def _compile_driver(sys_: System, d: int, driver: Driver, index: dict[str, int], spin_of) -> None:
+    n = _joint_index(sys_.description, driver.joint)
+    joint = sys_.description.joints[n]
+    a, b = (index[x] for x in joint.between)
+    L = sys_.scale
+    auto = driver.range_deg == "auto"
+    if driver.range_deg is not None:
+        unit = "deg"
+        lo, hi = (
+            (-1.0, 1.0) if auto else (sys_.num(driver.range_deg[0]), sys_.num(driver.range_deg[1]))
+        )
+    else:
+        unit = "mm"
+        lo, hi = sys_.num(driver.range_mm[0]), sys_.num(driver.range_mm[1])
+    if not lo < hi:
+        raise CompileError(f"driver {d}: range must be [low, high] with low < high")
+    if joint.type in ("revolute", "flexure"):
+        if unit != "deg":
+            raise CompileError(f"driver {d}: a {joint.type} joint is driven with range_deg")
+        con = Scalar([(1.0, Rot(b, a))], scale=L, driver=d, label=f"driver {d}", is_driver=True)
+    elif joint.type == "prismatic":
+        if unit != "mm":
+            raise CompileError(f"driver {d}: a prismatic joint is driven with range_mm")
+        p = sys_.point(joint.at)
+        u = _unit(sys_.point(joint.axis[1]) - sys_.point(joint.axis[0]), "driver axis")
+        con = Scalar([(1.0, Proj(a, b, p, p, u))], driver=d, label=f"driver {d}", is_driver=True)
+    elif joint.type == "spin":
+        if unit != "deg":
+            raise CompileError(f"driver {d}: a spin joint is driven with range_deg")
+        con = Scalar(
+            [(1.0, SpinTurn(spin_of[b].index))],
+            scale=L,
+            driver=d,
+            label=f"driver {d}",
+            is_driver=True,
+        )
+    else:
+        raise CompileError(
+            f"driver {d}: a {joint.type} joint cannot be driven; drive a revolute, prismatic or spin joint"
+        )
+    if auto and not sys_.flexures:
+        raise CompileError(
+            f"driver {d}: range 'auto' needs at least one flexure joint to set the limit"
+        )
+    span = hi - lo
+    whole_turns = unit == "deg" and not auto and abs(span / 360 - round(span / 360)) < 1e-9
+    rotate = whole_turns and driver.wave == "linear"
+    name = driver.name or f"{joint.between[1]}_{'angle_deg' if unit == 'deg' else 'travel_mm'}"
+    sys_.drivers.append(con)
+    sys_.programs.append(
+        DriverProgram(
+            name, unit, lo, hi, rotate, driver.wave, driver.phase_deg, driver.cycles, auto
+        )
+    )
+
+
+def _output_fn(
+    sys_: System, out: Output, index: dict[str, int], spin_of
+) -> Callable[[np.ndarray], float]:
+    lay = sys_.layout
+    body = index[out.body]
+    kind = out.kind
+    if kind == "rotation":
+        base = index[out.relative_to] if out.relative_to else GROUND_INDEX
+        return lambda q: math.degrees(lay.theta(q, body) - lay.theta(q, base))
+    if kind == "spin":
+        if body not in spin_of:
+            raise CompileError(f"output {out.name}: {out.body!r} is not a spin body")
+        k = lay.spin_index(spin_of[body].index)
+        return lambda q: math.degrees(q[k])
+    if kind == "direction":
+        p0, p1 = sys_.point(out.points[0]), sys_.point(out.points[1])
+
+        def direction(q: np.ndarray) -> float:
+            v = lay.world(q, body, p1) - lay.world(q, body, p0)
+            return math.degrees(math.atan2(v[1], v[0]))
+
+        return direction
+    if kind == "distance":
+        other = index[out.other] if out.other else GROUND_INDEX
+        p0, p1 = sys_.point(out.points[0]), sys_.point(out.points[1])
+        return lambda q: float(np.linalg.norm(lay.world(q, other, p1) - lay.world(q, body, p0)))
+    p = sys_.point(out.point)
+    if kind == "travel":
+        u = _unit(sys_.point(out.axis[1]) - sys_.point(out.axis[0]), f"output {out.name} axis")
+        return lambda q: float(u @ (lay.world(q, body, p) - p))
+    axis = 0 if kind == "x" else 1
+    return lambda q: float(lay.world(q, body, p)[axis])

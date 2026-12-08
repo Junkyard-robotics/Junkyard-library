@@ -1,0 +1,462 @@
+{
+  "$defs": {
+    "Aliases": {
+      "additionalProperties": false,
+      "description": "Other names for the same mechanism, per language.",
+      "properties": {
+        "de": {
+          "items": {
+            "type": "string"
+          },
+          "title": "De",
+          "type": "array"
+        },
+        "en": {
+          "items": {
+            "type": "string"
+          },
+          "title": "En",
+          "type": "array"
+        },
+        "fr": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Fr",
+          "type": "array"
+        }
+      },
+      "title": "Aliases",
+      "type": "object"
+    },
+    "Alternative": {
+      "additionalProperties": false,
+      "description": "Another mechanism for the same job. Never a drop-in equivalent.",
+      "properties": {
+        "prefer_when": {
+          "title": "Prefer When",
+          "type": "string"
+        },
+        "target": {
+          "pattern": "^[a-z][a-z0-9_]*\\.[a-z0-9][a-z0-9_]*$",
+          "title": "Target",
+          "type": "string"
+        },
+        "trade_off": {
+          "title": "Trade Off",
+          "type": "string"
+        }
+      },
+      "required": [
+        "target",
+        "prefer_when",
+        "trade_off"
+      ],
+      "title": "Alternative",
+      "type": "object"
+    },
+    "Check": {
+      "additionalProperties": false,
+      "description": "A textbook formula the computed motion must reproduce (gate ``closed_form``).",
+      "properties": {
+        "formula": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "Closed-form value as a formula of the parameters.",
+          "title": "Formula"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "quantity": {
+          "description": "Dotted path into the computed block, e.g. 'outputs.slider_mm.stroke'.",
+          "title": "Quantity",
+          "type": "string"
+        },
+        "tolerance_percent": {
+          "default": 0.5,
+          "exclusiveMinimum": 0,
+          "maximum": 0.5,
+          "title": "Tolerance Percent",
+          "type": "number"
+        }
+      },
+      "required": [
+        "quantity",
+        "formula"
+      ],
+      "title": "Check",
+      "type": "object"
+    },
+    "Compliance": {
+      "enum": [
+        "none",
+        "lumped",
+        "distributed"
+      ],
+      "title": "Compliance",
+      "type": "string"
+    },
+    "Param": {
+      "additionalProperties": false,
+      "description": "A dimension or count the user can change, with the range the solver accepts.",
+      "properties": {
+        "default": {
+          "title": "Default",
+          "type": "number"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "name": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "range": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Range",
+          "type": "array"
+        },
+        "unit": {
+          "$ref": "#/$defs/Unit"
+        }
+      },
+      "required": [
+        "name",
+        "unit",
+        "default",
+        "range",
+        "description"
+      ],
+      "title": "Param",
+      "type": "object"
+    },
+    "ReviewStatus": {
+      "enum": [
+        "unreviewed",
+        "reviewed"
+      ],
+      "title": "ReviewStatus",
+      "type": "string"
+    },
+    "Solver": {
+      "enum": [
+        "planar",
+        "ratio",
+        "cam",
+        "event",
+        "flexure",
+        "beam",
+        "spatial"
+      ],
+      "title": "Solver",
+      "type": "string"
+    },
+    "Traits": {
+      "additionalProperties": false,
+      "description": "Qualitative properties for choosing. ``null`` means unknown, never \"no\".",
+      "properties": {
+        "actuator_count": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Actuator Count"
+        },
+        "backdrivable": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Backdrivable"
+        },
+        "backlash": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Backlash"
+        },
+        "monolithic": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Monolithic"
+        },
+        "part_count": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Part Count"
+        },
+        "self_locking": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Self Locking"
+        }
+      },
+      "title": "Traits",
+      "type": "object"
+    },
+    "Unit": {
+      "description": "Units a parameter or an output can carry.",
+      "enum": [
+        "mm",
+        "deg",
+        "count",
+        "ratio",
+        "percent",
+        "mpa"
+      ],
+      "title": "Unit",
+      "type": "string"
+    }
+  },
+  "$id": "https://github.com/suchipizza/Junkyard/blob/main/schemas/mechanism.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "aliases": {
+      "$ref": "#/$defs/Aliases"
+    },
+    "alternatives": {
+      "items": {
+        "$ref": "#/$defs/Alternative"
+      },
+      "title": "Alternatives",
+      "type": "array"
+    },
+    "bio_analogues": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Bio Analogues",
+      "type": "array"
+    },
+    "canonical_name": {
+      "title": "Canonical Name",
+      "type": "string"
+    },
+    "checks": {
+      "items": {
+        "$ref": "#/$defs/Check"
+      },
+      "title": "Checks",
+      "type": "array"
+    },
+    "compliant": {
+      "$ref": "#/$defs/Compliance",
+      "default": "none"
+    },
+    "composed_of": {
+      "items": {
+        "pattern": "^[a-z][a-z0-9_]*\\.[a-z0-9][a-z0-9_]*$",
+        "type": "string"
+      },
+      "title": "Composed Of",
+      "type": "array"
+    },
+    "dof": {
+      "maximum": 6,
+      "minimum": 0,
+      "title": "Dof",
+      "type": "integer"
+    },
+    "family": {
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "title": "Family",
+      "type": "string"
+    },
+    "former_ids": {
+      "description": "Earlier ids of this record. Ids never change; renames add an entry here.",
+      "items": {
+        "pattern": "^[a-z][a-z0-9_]*\\.[a-z0-9][a-z0-9_]*$",
+        "type": "string"
+      },
+      "title": "Former Ids",
+      "type": "array"
+    },
+    "functions": {
+      "items": {
+        "pattern": "^[a-z][a-z0-9_]*$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Functions",
+      "type": "array"
+    },
+    "hero_params": {
+      "items": {
+        "pattern": "^[a-z][a-z0-9_]*$",
+        "type": "string"
+      },
+      "maxItems": 2,
+      "title": "Hero Params",
+      "type": "array"
+    },
+    "id": {
+      "pattern": "^[a-z][a-z0-9_]*\\.[a-z0-9][a-z0-9_]*$",
+      "title": "Id",
+      "type": "string"
+    },
+    "input_motion": {
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "title": "Input Motion",
+      "type": "string"
+    },
+    "output_motion": {
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "title": "Output Motion",
+      "type": "string"
+    },
+    "params": {
+      "items": {
+        "$ref": "#/$defs/Param"
+      },
+      "title": "Params",
+      "type": "array"
+    },
+    "review_status": {
+      "$ref": "#/$defs/ReviewStatus",
+      "default": "unreviewed"
+    },
+    "scale_classes": {
+      "items": {
+        "pattern": "^[a-z][a-z0-9_]*$",
+        "type": "string"
+      },
+      "title": "Scale Classes",
+      "type": "array"
+    },
+    "schema_version": {
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "solver": {
+      "$ref": "#/$defs/Solver"
+    },
+    "subfamily": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Subfamily"
+    },
+    "summary": {
+      "maxLength": 240,
+      "title": "Summary",
+      "type": "string"
+    },
+    "traits": {
+      "$ref": "#/$defs/Traits"
+    },
+    "updated_at": {
+      "format": "date",
+      "title": "Updated At",
+      "type": "string"
+    },
+    "variant_of": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9_]*\\.[a-z0-9][a-z0-9_]*$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Variant Of"
+    }
+  },
+  "required": [
+    "id",
+    "schema_version",
+    "canonical_name",
+    "family",
+    "functions",
+    "input_motion",
+    "output_motion",
+    "dof",
+    "solver",
+    "summary",
+    "updated_at"
+  ],
+  "title": "Junkyard mechanism record (mechanism.yaml)",
+  "type": "object",
+  "version": "1.0.0"
+}

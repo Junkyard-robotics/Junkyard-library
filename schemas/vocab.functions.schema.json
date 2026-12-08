@@ -1,0 +1,81 @@
+{
+  "$defs": {
+    "FunctionTerm": {
+      "additionalProperties": false,
+      "description": "A physical job a mechanism does, with the phrases people and agents use for it.",
+      "properties": {
+        "aliases": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Aliases",
+          "type": "array"
+        },
+        "definition": {
+          "title": "Definition",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "parent": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parent"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "definition",
+        "aliases"
+      ],
+      "title": "FunctionTerm",
+      "type": "object"
+    }
+  },
+  "$id": "https://github.com/suchipizza/Junkyard/blob/main/schemas/vocab.functions.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "functions": {
+      "items": {
+        "$ref": "#/$defs/FunctionTerm"
+      },
+      "title": "Functions",
+      "type": "array"
+    },
+    "schema_version": {
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "updated_at": {
+      "format": "date",
+      "title": "Updated At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "updated_at",
+    "functions"
+  ],
+  "title": "Junkyard function vocabulary",
+  "type": "object",
+  "version": "1.0.0"
+}

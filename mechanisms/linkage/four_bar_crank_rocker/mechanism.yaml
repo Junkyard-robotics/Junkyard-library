@@ -1,0 +1,39 @@
+id: linkage.four_bar_crank_rocker
+schema_version: 1.0.0
+canonical_name: Crank-rocker four-bar linkage
+aliases:
+  en: [crank-rocker, crank and rocker mechanism, four-bar crank-rocker]
+  fr: [mécanisme manivelle-balancier]
+  de: [Kurbelschwinge]
+family: linkage
+subfamily: four_bar
+functions: [rotary_to_oscillating, path_generation]
+input_motion: rotary_continuous
+output_motion: rotary_oscillating
+dof: 1
+compliant: none
+solver: planar
+summary: A crank that turns fully makes a rocker swing back and forth through a fixed angle.
+params:
+  - {name: ground_mm, unit: mm, default: 100, range: [85, 115], description: Distance between the two fixed pivots.}
+  - {name: crank_mm, unit: mm, default: 30, range: [15, 40], description: Length of the crank (the input bar).}
+  - {name: coupler_mm, unit: mm, default: 90, range: [80, 110], description: Length of the coupler joining crank and rocker.}
+  - {name: rocker_mm, unit: mm, default: 70, range: [60, 90], description: Length of the rocker (the output bar).}
+hero_params: [crank_mm, rocker_mm]
+traits:
+  backlash: false
+  backdrivable: false
+  self_locking: false
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.rocker_angle_deg.max
+    formula: 180 - acosd((ground_mm**2 + rocker_mm**2 - (coupler_mm - crank_mm)**2) / (2 * ground_mm * rocker_mm))
+    note: Rocker limit when crank and coupler are folded in line (law of cosines).
+  - quantity: outputs.rocker_angle_deg.min
+    formula: 180 - acosd((ground_mm**2 + rocker_mm**2 - (coupler_mm + crank_mm)**2) / (2 * ground_mm * rocker_mm))
+    note: Rocker limit when crank and coupler are stretched in line (law of cosines).
+review_status: unreviewed
+updated_at: 2026-12-08

@@ -1,0 +1,39 @@
+id: gear.planetary_set
+schema_version: 1.0.0
+canonical_name: Planetary gear set
+aliases:
+  en: [epicyclic gear train, planetary gearbox, sun and planet gears, planetary reducer]
+  fr: [train épicycloïdal, réducteur planétaire]
+  de: [Planetengetriebe, Umlaufrädergetriebe]
+family: gear
+subfamily: planetary
+functions: [reduce_speed_increase_torque, high_ratio_reduction]
+input_motion: rotary_continuous
+output_motion: rotary_continuous
+dof: 1
+compliant: none
+solver: ratio
+summary: A central sun gear drives planets that roll inside a fixed ring, turning their carrier slowly on the same axis.
+params:
+  - {name: sun_teeth, unit: count, default: 18, range: [12, 24], description: Number of teeth on the sun gear (the input).}
+  - {name: planet_teeth, unit: count, default: 18, range: [12, 24], description: Number of teeth on each planet; the ring has sun plus twice this.}
+  - {name: module_mm, unit: mm, default: 2, range: [1.5, 3], description: Tooth size; pitch diameter is module times tooth count.}
+hero_params: [sun_teeth, planet_teeth]
+traits:
+  backlash: true
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 6
+  monolithic: false
+alternatives:
+  - target: gear.spur_pair
+    prefer_when: A low ratio is enough and the shafts may be offset.
+    trade_off: Fewer parts and easier to make, but larger for the same torque and not coaxial.
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: ratios.carrier.value
+    formula: sun_teeth / (2 * sun_teeth + 2 * planet_teeth)
+    note: Willis equation with the ring fixed. Carrier speed over sun speed is sun teeth over sun plus ring teeth.
+review_status: unreviewed
+updated_at: 2026-12-08

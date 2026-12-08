@@ -1,0 +1,66 @@
+{
+  "$defs": {
+    "Motion": {
+      "additionalProperties": false,
+      "description": "A kind of input or output motion.",
+      "properties": {
+        "aliases": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Aliases",
+          "type": "array"
+        },
+        "definition": {
+          "title": "Definition",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "definition"
+      ],
+      "title": "Motion",
+      "type": "object"
+    }
+  },
+  "$id": "https://github.com/suchipizza/Junkyard/blob/main/schemas/vocab.motions.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "motions": {
+      "items": {
+        "$ref": "#/$defs/Motion"
+      },
+      "title": "Motions",
+      "type": "array"
+    },
+    "schema_version": {
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "updated_at": {
+      "format": "date",
+      "title": "Updated At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "updated_at",
+    "motions"
+  ],
+  "title": "Junkyard motion vocabulary",
+  "type": "object",
+  "version": "1.0.0"
+}
