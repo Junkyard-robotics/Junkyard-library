@@ -1,0 +1,74 @@
+# Motion vocabulary: the kinds of input and output motion a mechanism can have.
+# Used by `input_motion` and `output_motion` in mechanism.yaml, by the filters
+# of the website and by search.
+schema_version: 1.0.0
+updated_at: 2026-12-08
+motions:
+  - id: rotary_continuous
+    label: Continuous rotation
+    definition: Turning round and round in one direction, like a motor shaft.
+    aliases: [rotation, spinning, full rotation, motor shaft, continuous turning]
+  - id: rotary_oscillating
+    label: Oscillating rotation
+    definition: Swinging back and forth through a limited angle.
+    aliases: [swing, rocking, back and forth rotation, servo sweep, limited angle]
+  - id: rotary_intermittent
+    label: Intermittent rotation
+    definition: Turning in steps, with a rest between steps.
+    aliases: [indexing, stepping rotation, stop and go rotation, step by step]
+  - id: linear_reciprocating
+    label: Reciprocating straight motion
+    definition: Moving back and forth along a straight line.
+    aliases: [back and forth, piston motion, reciprocation, up and down]
+  - id: linear_stroke
+    label: Straight travel
+    definition: Moving along a straight line to a chosen position, in either direction.
+    aliases: [linear travel, straight line travel, positioning along an axis, slide]
+  - id: linear_intermittent
+    label: Intermittent straight motion
+    definition: Moving along a straight line in steps, with a rest between steps.
+    aliases: [stepping feed, indexing feed]
+  - id: path_closed
+    label: Closed path
+    definition: A point travels round a closed curve once per cycle.
+    aliases: [coupler curve, foot path, stepping loop, closed curve, orbit]
+  - id: path_straight
+    label: Straight-line path
+    definition: A point travels along a straight segment, exactly or nearly, without a sliding guide.
+    aliases: [straight line motion, straight path, approximate straight line]
+  - id: path_open
+    label: Open path
+    definition: A point travels along a curve and comes back the same way.
+    aliases: [arc, curved path]
+  - id: planar_general
+    label: Free placement in a plane
+    definition: A point or body is placed anywhere in a plane region using two or more independent inputs.
+    aliases: [two axis positioning, xy positioning, planar positioning]
+  - id: spatial_general
+    label: Free placement in space
+    definition: A point or body is placed in space using several independent inputs.
+    aliases: [multi axis positioning, 3d positioning]
+  - id: deformation
+    label: Deformation
+    definition: A flexible part changes shape instead of parts sliding or turning on each other.
+    aliases: [bending, flexing, shape change]
+  - id: force
+    label: Force without net motion
+    definition: The mechanism clamps, holds or presses; what matters is the force, not the travel.
+    aliases: [clamping, holding, pressing, locking]
+  - id: fluid_pressure
+    label: Fluid pressure
+    definition: Driven by, or producing, pressure in air or liquid.
+    aliases: [pneumatic, hydraulic, air pressure]
+  - id: electrical
+    label: Electrical
+    definition: Driven by, or producing, an electrical signal or current.
+    aliases: [electric, current, voltage]
+  - id: thermal
+    label: Thermal
+    definition: Driven by heating or cooling.
+    aliases: [heat, temperature change]
+  - id: none
+    label: None
+    definition: No motion of this kind; used for static concepts.
+    aliases: [static, no motion]

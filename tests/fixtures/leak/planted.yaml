@@ -1,0 +1,5 @@
+# Planted on purpose: the leak check must fail on this file (see tests/test_leakcheck.py).
+id: linkage.planted
+source_ref: "some book, p. 12"
+seen_in: [somewhere]
+link: https://not-on-the-allow-list.example.net/page

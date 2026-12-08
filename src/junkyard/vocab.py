@@ -1,35 +1,32 @@
-"""Load and check the controlled vocabularies in ``vocab/``."""
+"""Load the controlled vocabularies in ``vocab/``."""
 
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
-import yaml
-from pydantic import BaseModel, ValidationError
+from pydantic import ValidationError
 
 from junkyard.issues import Issues, RegistryError
 from junkyard.models.vocab import (
-    ActuatorClass,
-    ActuatorClassesFile,
-    CategoriesFile,
-    Category,
+    FamiliesFile,
+    Family,
     FunctionsFile,
     FunctionTerm,
-    Material,
-    MaterialsFile,
-    PortsFile,
-    PortTypeDef,
+    Motion,
+    MotionsFile,
+    ScaleClass,
+    Trait,
+    TraitsFile,
 )
 from junkyard.yamlio import load_yaml
 
-VOCAB_FILES: dict[str, type[BaseModel]] = {
+FILES = {
     "functions.yaml": FunctionsFile,
-    "ports.yaml": PortsFile,
-    "actuator_classes.yaml": ActuatorClassesFile,
-    "categories.yaml": CategoriesFile,
-    "materials.yaml": MaterialsFile,
+    "families.yaml": FamiliesFile,
+    "motions.yaml": MotionsFile,
+    "traits.yaml": TraitsFile,
 }
 
 
@@ -41,105 +38,69 @@ def normalize_phrase(text: str) -> str:
 @dataclass
 class Vocab:
     functions: dict[str, FunctionTerm]
-    ports: dict[str, PortTypeDef]
-    actuator_classes: dict[str, ActuatorClass]
-    categories: dict[str, Category]
-    materials: dict[str, Material]
-    _phrases: dict[str, str]
+    families: dict[str, Family]
+    motions: dict[str, Motion]
+    traits: dict[str, Trait]
+    scale_classes: dict[str, ScaleClass]
+    phrases: dict[str, str] = field(default_factory=dict)  # normalised alias -> function id
 
     def function_for(self, text: str) -> str | None:
-        """Resolve an exact function id or alias phrase to a function id."""
         if text in self.functions:
             return text
-        return self._phrases.get(normalize_phrase(text))
+        return self.phrases.get(normalize_phrase(text))
 
-    @classmethod
-    def load(cls, directory: Path, issues: Issues | None = None, display_root: Path | None = None):
-        """Load all vocab files. Raises RegistryError unless ``issues`` is given."""
-        own = issues is None
-        issues = Issues() if own else issues
-        parsed: dict[str, BaseModel | None] = {}
-        for name, model in VOCAB_FILES.items():
-            path = directory / name
-            shown = _display(path, display_root)
-            if not path.exists():
-                issues.add(shown, "", "vocabulary file is missing")
-                parsed[name] = None
-                continue
-            try:
-                parsed[name] = model.model_validate(load_yaml(path))
-            except yaml.YAMLError as exc:
-                issues.add(shown, "", f"invalid YAML: {exc}")
-                parsed[name] = None
-            except ValidationError as exc:
-                issues.add_validation_error(shown, exc)
-                parsed[name] = None
-
-        def index(name: str, attr: str, key: str) -> dict:
-            data = parsed[name]
-            if data is None:
-                return {}
-            out: dict = {}
-            for n, item in enumerate(getattr(data, attr)):
-                k = getattr(item, key)
-                if k in out:
-                    issues.add(
-                        _display(directory / name, display_root),
-                        f"{attr}[{n}]",
-                        f"duplicate {key} {k!r}",
-                    )
-                out[k] = item
-            return out
-
-        vocab = cls(
-            functions=index("functions.yaml", "functions", "id"),
-            ports=index("ports.yaml", "ports", "type"),
-            actuator_classes=index("actuator_classes.yaml", "actuator_classes", "id"),
-            categories=index("categories.yaml", "categories", "id"),
-            materials=index("materials.yaml", "materials", "id"),
-            _phrases={},
-        )
-        vocab._check(directory, issues, display_root)
-        if own and issues:
-            raise RegistryError(issues.items)
-        return vocab
-
-    def _check(self, directory: Path, issues: Issues, display_root: Path | None) -> None:
-        fpath = _display(directory / "functions.yaml", display_root)
-        for fid, term in self.functions.items():
-            if term.parent is not None and term.parent not in self.functions:
-                issues.add(fpath, fid, f"parent {term.parent!r} is not a known function")
-        for fid in self.functions:  # cycle check
-            seen, cur = set(), fid
-            while cur is not None and cur in self.functions:
-                if cur in seen:
-                    issues.add(fpath, fid, "parent chain forms a cycle")
-                    break
-                seen.add(cur)
-                cur = self.functions[cur].parent
-
-        owner: dict[str, str] = {normalize_phrase(fid): fid for fid in self.functions}
-        for fid, term in self.functions.items():
-            for alias in term.aliases:
-                phrase = normalize_phrase(alias)
-                other = owner.get(phrase)
-                if other is not None and other != fid:
-                    issues.add(fpath, fid, f"alias {alias!r} already resolves to {other!r}")
-                    continue
-                owner[phrase] = fid
-        self._phrases = owner
-
-        ppath = _display(directory / "ports.yaml", display_root)
-        for ptype, port in self.ports.items():
-            for target in port.mates_with:
-                if target not in self.ports:
-                    issues.add(ppath, ptype, f"mates_with {target!r} is not a known port type")
+    def function_ancestors(self, function_id: str) -> list[str]:
+        """The function and its parents, nearest first."""
+        out, seen = [], set()
+        current: str | None = function_id
+        while current and current in self.functions and current not in seen:
+            out.append(current)
+            seen.add(current)
+            current = self.functions[current].parent
+        return out
 
 
-def _display(path: Path, root: Path | None) -> str:
-    if root is not None:
+def load_vocab(directory: Path, issues: Issues | None = None) -> Vocab:
+    own = issues is None
+    issues = issues if issues is not None else Issues()
+    loaded = {}
+    for name, model in FILES.items():
+        path = directory / name
         try:
-            return path.resolve().relative_to(root.resolve()).as_posix()
-        except ValueError:
-            pass
-    return path.as_posix()
+            loaded[name] = model.model_validate(load_yaml(path))
+        except FileNotFoundError:
+            issues.add(f"vocab/{name}", "", "file is missing")
+        except ValidationError as exc:
+            issues.add_validation_error(f"vocab/{name}", exc)
+        except Exception as exc:
+            issues.add(f"vocab/{name}", "", str(exc))
+    if issues and own:
+        raise RegistryError(issues.items)
+    if len(loaded) != len(FILES):
+        return Vocab({}, {}, {}, {}, {})
+    functions = {f.id: f for f in loaded["functions.yaml"].functions}
+    phrases: dict[str, str] = {}
+    for f in functions.values():
+        for phrase in (f.label, *f.aliases):
+            key = normalize_phrase(phrase)
+            if key in phrases and phrases[key] != f.id:
+                issues.add(
+                    "vocab/functions.yaml",
+                    f.id,
+                    f"alias {phrase!r} already belongs to {phrases[key]!r}",
+                )
+            phrases[key] = f.id
+        if f.parent and f.parent not in functions:
+            issues.add("vocab/functions.yaml", f.id, f"parent {f.parent!r} is not a known function")
+    traits_file = loaded["traits.yaml"]
+    vocab = Vocab(
+        functions,
+        {f.id: f for f in loaded["families.yaml"].families},
+        {m.id: m for m in loaded["motions.yaml"].motions},
+        {t.id: t for t in traits_file.traits},
+        {s.id: s for s in traits_file.scale_classes},
+        phrases,
+    )
+    if issues and own:
+        raise RegistryError(issues.items)
+    return vocab

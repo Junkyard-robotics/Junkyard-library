@@ -1,0 +1,15 @@
+points:
+  A: [0, 0]
+  B: polar(A, arm_mm, 90 - swing_deg / 2)
+  G: [-0.4 * arm_mm, 0]
+bodies:
+  - {id: ground, fixed: true, shape: {bar: [G, A]}}
+  - {id: arm, role: input, shape: {bar: [A, B]}}
+joints:
+  - {type: revolute, between: [ground, arm], at: A}
+drivers:
+  - {joint: 0, range_deg: [0, swing_deg], name: arm_turn_deg}
+trace:
+  - {point: B, body: arm, name: tip}
+outputs:
+  - {name: arm_angle_deg, kind: rotation, body: arm, primary: true}

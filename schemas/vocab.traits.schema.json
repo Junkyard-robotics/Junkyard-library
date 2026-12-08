@@ -1,0 +1,98 @@
+{
+  "$defs": {
+    "ScaleClass": {
+      "additionalProperties": false,
+      "properties": {
+        "definition": {
+          "title": "Definition",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "definition"
+      ],
+      "title": "ScaleClass",
+      "type": "object"
+    },
+    "Trait": {
+      "additionalProperties": false,
+      "description": "A qualitative property that helps choose between mechanisms.",
+      "properties": {
+        "definition": {
+          "title": "Definition",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "pattern": "^(flag|count)$",
+          "title": "Kind",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "kind",
+        "definition"
+      ],
+      "title": "Trait",
+      "type": "object"
+    }
+  },
+  "$id": "https://github.com/suchipizza/Junkyard/blob/main/schemas/vocab.traits.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "scale_classes": {
+      "items": {
+        "$ref": "#/$defs/ScaleClass"
+      },
+      "title": "Scale Classes",
+      "type": "array"
+    },
+    "schema_version": {
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "traits": {
+      "items": {
+        "$ref": "#/$defs/Trait"
+      },
+      "title": "Traits",
+      "type": "array"
+    },
+    "updated_at": {
+      "format": "date",
+      "title": "Updated At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "updated_at",
+    "traits",
+    "scale_classes"
+  ],
+  "title": "Junkyard trait vocabulary",
+  "type": "object",
+  "version": "1.0.0"
+}

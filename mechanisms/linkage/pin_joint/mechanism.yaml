@@ -1,0 +1,37 @@
+id: linkage.pin_joint
+schema_version: 1.0.0
+canonical_name: Pin joint
+aliases:
+  en: [revolute joint, hinge, pivot, turning pair]
+  fr: [articulation pivot, liaison pivot]
+  de: [Drehgelenk]
+family: linkage
+subfamily: basic_joint
+functions: [rotary_joint_limited]
+input_motion: rotary_oscillating
+output_motion: rotary_oscillating
+dof: 1
+compliant: none
+solver: planar
+summary: Two parts share one pin and can only turn about it, so every point of the arm moves on a circle.
+params:
+  - {name: arm_mm, unit: mm, default: 80, range: [40, 120], description: Distance from the pin to the tip of the arm.}
+  - {name: swing_deg, unit: deg, default: 90, range: [20, 170], description: Angle the arm swings through.}
+hero_params: [arm_mm, swing_deg]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 3
+  monolithic: false
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.arm_angle_deg.stroke
+    formula: swing_deg
+    note: The arm turns exactly as far as the input.
+  - quantity: traces.tip.length_mm
+    formula: 2 * arm_mm * swing_deg * pi / 180
+    note: Arc length is radius times angle; the tip runs the arc out and back in one cycle.
+review_status: unreviewed
+updated_at: 2026-12-08

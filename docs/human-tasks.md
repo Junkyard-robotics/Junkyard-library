@@ -4,7 +4,20 @@ Things only a person can do: confirm decisions, check datasheets, review
 content. Agents add a line here whenever they leave a value `null` or need a
 decision (PRD §0 rule 3, §16).
 
-## Decisions
+## Phase 1
+
+- [ ] PRD 12.1: create the organisation and transfer this repository; create the
+      private `research` repository (it exists only as a local checkout, with no
+      remote) and the `biomimicry` and `.github` repositories; enable the preview
+      deployment. Until then nothing is deployed and `research` is not backed up.
+- [ ] Review `docs/decisions/auto.md` (defaults taken without asking).
+- [ ] Decide whether the Phase 1 PRD is published in this repository (A10).
+- [ ] The inventory holds 1,139 unique mechanisms against a target of 1,200
+      (268 compliant against 250). The private report explains why.
+- [ ] `vocab/functions.yaml` was written for bricks; many inventory rows fall
+      back on a parent function. It needs a pass before the first 200.
+
+## Decisions (M1, dormant)
 
 - [ ] Confirm O1 domain, O2 waitlist endpoint, O3 analytics (`docs/decisions/open.md`).
 - [ ] Write the `/next` page copy (placeholder `TODO(owner)` until then; M5).

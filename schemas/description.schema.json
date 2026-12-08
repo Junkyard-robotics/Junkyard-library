@@ -1,0 +1,2786 @@
+{
+  "$defs": {
+    "Analysis": {
+      "additionalProperties": false,
+      "properties": {
+        "four_bar": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FourBarAnalysis"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "Analysis",
+      "type": "object"
+    },
+    "Belt": {
+      "additionalProperties": false,
+      "description": "Two pulleys or sprockets joined by a belt, chain or cable loop.",
+      "properties": {
+        "at": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "At",
+          "type": "array"
+        },
+        "between": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "Between",
+          "type": "array"
+        },
+        "carrier": {
+          "default": "ground",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Carrier",
+          "type": "string"
+        },
+        "crossed": {
+          "default": false,
+          "title": "Crossed",
+          "type": "boolean"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "radii_mm": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            }
+          ],
+          "title": "Radii Mm",
+          "type": "array"
+        },
+        "style": {
+          "default": "belt",
+          "enum": [
+            "belt",
+            "chain",
+            "cable"
+          ],
+          "title": "Style",
+          "type": "string"
+        },
+        "type": {
+          "const": "belt",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "between",
+        "type",
+        "at",
+        "radii_mm"
+      ],
+      "title": "Belt",
+      "type": "object"
+    },
+    "Body": {
+      "additionalProperties": false,
+      "properties": {
+        "fixed": {
+          "default": false,
+          "title": "Fixed",
+          "type": "boolean"
+        },
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "layer": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Drawing order; higher is nearer the viewer.",
+          "title": "Layer"
+        },
+        "role": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Role"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "shape": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Shape"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "shapes": {
+          "items": {
+            "$ref": "#/$defs/Shape"
+          },
+          "title": "Shapes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "Body",
+      "type": "object"
+    },
+    "CamContact": {
+      "additionalProperties": false,
+      "description": "A disc cam (first body, centre ``at``) moves a follower (second body) by a motion law.",
+      "properties": {
+        "at": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "At",
+          "type": "string"
+        },
+        "base_radius_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Base Radius Mm"
+        },
+        "between": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "Between",
+          "type": "array"
+        },
+        "carrier": {
+          "default": "ground",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Carrier",
+          "type": "string"
+        },
+        "follower": {
+          "default": "roller",
+          "enum": [
+            "knife",
+            "roller",
+            "flat"
+          ],
+          "title": "Follower",
+          "type": "string"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "roller_radius_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Roller Radius Mm"
+        },
+        "segments": {
+          "items": {
+            "$ref": "#/$defs/CamSegment"
+          },
+          "minItems": 1,
+          "title": "Segments",
+          "type": "array"
+        },
+        "tip": {
+          "description": "Knife tip, roller centre, or centre of the flat face, on the follower.",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "Tip",
+          "type": "string"
+        },
+        "type": {
+          "const": "cam_contact",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "between",
+        "type",
+        "at",
+        "tip",
+        "base_radius_mm",
+        "segments"
+      ],
+      "title": "CamContact",
+      "type": "object"
+    },
+    "CamLawName": {
+      "enum": [
+        "dwell",
+        "harmonic",
+        "cycloidal",
+        "poly345",
+        "uniform"
+      ],
+      "title": "CamLawName",
+      "type": "string"
+    },
+    "CamSegment": {
+      "additionalProperties": false,
+      "description": "One stretch of the cam turn: move the follower to ``lift`` by ``until_deg``.",
+      "properties": {
+        "law": {
+          "$ref": "#/$defs/CamLawName"
+        },
+        "lift_deg": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Follower angle at the end of the segment (oscillating follower).",
+          "title": "Lift Deg"
+        },
+        "lift_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Follower position at the end of the segment (translating follower).",
+          "title": "Lift Mm"
+        },
+        "until_deg": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Until Deg"
+        }
+      },
+      "required": [
+        "until_deg",
+        "law"
+      ],
+      "title": "CamSegment",
+      "type": "object"
+    },
+    "CamShape": {
+      "additionalProperties": false,
+      "properties": {
+        "joint": {
+          "description": "Id of the cam_contact joint whose profile is drawn.",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Joint",
+          "type": "string"
+        }
+      },
+      "required": [
+        "joint"
+      ],
+      "title": "CamShape",
+      "type": "object"
+    },
+    "DiscShape": {
+      "additionalProperties": false,
+      "properties": {
+        "center": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "Center",
+          "type": "string"
+        },
+        "radius_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Radius Mm"
+        }
+      },
+      "required": [
+        "center",
+        "radius_mm"
+      ],
+      "title": "DiscShape",
+      "type": "object"
+    },
+    "Driver": {
+      "additionalProperties": false,
+      "description": "The input: which joint is moved, and over what range.\n\nA range of a whole number of turns is driven round and round; any other\nrange is driven there and back, so the animation always loops.",
+      "properties": {
+        "cycles": {
+          "default": 1,
+          "maximum": 8,
+          "minimum": 1,
+          "title": "Cycles",
+          "type": "integer"
+        },
+        "joint": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Joint"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "phase_deg": {
+          "default": 0.0,
+          "title": "Phase Deg",
+          "type": "number"
+        },
+        "range_deg": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "const": "auto",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Range Deg"
+        },
+        "range_mm": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Range Mm"
+        },
+        "wave": {
+          "default": "linear",
+          "enum": [
+            "linear",
+            "sine"
+          ],
+          "title": "Wave",
+          "type": "string"
+        }
+      },
+      "required": [
+        "joint"
+      ],
+      "title": "Driver",
+      "type": "object"
+    },
+    "Fixed": {
+      "additionalProperties": false,
+      "description": "A weld: the two bodies move as one.",
+      "properties": {
+        "between": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "Between",
+          "type": "array"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "type": {
+          "const": "fixed",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "between",
+        "type"
+      ],
+      "title": "Fixed",
+      "type": "object"
+    },
+    "Flexure": {
+      "additionalProperties": false,
+      "description": "A flexure hinge: a pivot at ``at`` with a spring, limited by the strain it can take.",
+      "properties": {
+        "at": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "At",
+          "type": "string"
+        },
+        "between": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "Between",
+          "type": "array"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "length_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Length Mm"
+        },
+        "max_strain_percent": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Max Strain Percent"
+        },
+        "model": {
+          "$ref": "#/$defs/FlexureModel"
+        },
+        "modulus_mpa": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Modulus Mpa"
+        },
+        "radius_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Radius Mm"
+        },
+        "strips": {
+          "description": "Flexible strips to draw, each from a point of the first body to a point of the second.",
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                "type": "string"
+              },
+              {
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                "type": "string"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Strips",
+          "type": "array"
+        },
+        "thickness_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Thickness Mm"
+        },
+        "type": {
+          "const": "flexure",
+          "title": "Type",
+          "type": "string"
+        },
+        "width_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Width Mm"
+        }
+      },
+      "required": [
+        "between",
+        "type",
+        "at",
+        "model",
+        "thickness_mm",
+        "width_mm",
+        "modulus_mpa",
+        "max_strain_percent"
+      ],
+      "title": "Flexure",
+      "type": "object"
+    },
+    "FlexureModel": {
+      "enum": [
+        "leaf",
+        "notch_circular",
+        "cross_strip",
+        "cartwheel",
+        "fixed_guided"
+      ],
+      "title": "FlexureModel",
+      "type": "string"
+    },
+    "FourBarAnalysis": {
+      "additionalProperties": false,
+      "description": "Names the four pins of a four-bar loop so its classic properties can be computed.",
+      "properties": {
+        "input_pin": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "Input Pin",
+          "type": "string"
+        },
+        "input_pivot": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "Input Pivot",
+          "type": "string"
+        },
+        "output_pin": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "Output Pin",
+          "type": "string"
+        },
+        "output_pivot": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "Output Pivot",
+          "type": "string"
+        }
+      },
+      "required": [
+        "input_pivot",
+        "input_pin",
+        "output_pin",
+        "output_pivot"
+      ],
+      "title": "FourBarAnalysis",
+      "type": "object"
+    },
+    "GearMesh": {
+      "additionalProperties": false,
+      "description": "Two gears in mesh. Their centres ``at`` are held by ``carrier``.",
+      "properties": {
+        "at": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "At",
+          "type": "array"
+        },
+        "between": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "Between",
+          "type": "array"
+        },
+        "carrier": {
+          "default": "ground",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Carrier",
+          "type": "string"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "internal": {
+          "default": false,
+          "description": "The second gear is an internal (ring) gear.",
+          "title": "Internal",
+          "type": "boolean"
+        },
+        "teeth": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            }
+          ],
+          "title": "Teeth",
+          "type": "array"
+        },
+        "type": {
+          "const": "gear_mesh",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "between",
+        "type",
+        "at",
+        "teeth"
+      ],
+      "title": "GearMesh",
+      "type": "object"
+    },
+    "GearShape": {
+      "additionalProperties": false,
+      "properties": {
+        "center": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "Center",
+          "type": "string"
+        },
+        "internal": {
+          "default": false,
+          "title": "Internal",
+          "type": "boolean"
+        },
+        "module_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Module Mm"
+        },
+        "rim_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Radial thickness of an internal gear's rim.",
+          "title": "Rim Mm"
+        },
+        "teeth": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Teeth"
+        }
+      },
+      "required": [
+        "center",
+        "teeth",
+        "module_mm"
+      ],
+      "title": "GearShape",
+      "type": "object"
+    },
+    "GenevaShape": {
+      "additionalProperties": false,
+      "properties": {
+        "joint": {
+          "description": "Id of the geneva_slot joint this wheel or driver belongs to.",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Joint",
+          "type": "string"
+        },
+        "part": {
+          "enum": [
+            "wheel",
+            "driver"
+          ],
+          "title": "Part",
+          "type": "string"
+        }
+      },
+      "required": [
+        "joint",
+        "part"
+      ],
+      "title": "GenevaShape",
+      "type": "object"
+    },
+    "GenevaSlot": {
+      "additionalProperties": false,
+      "description": "A crank pin (first body) steps a slotted wheel (second body) and locks it in between.",
+      "properties": {
+        "at": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "At",
+          "type": "array"
+        },
+        "between": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "Between",
+          "type": "array"
+        },
+        "carrier": {
+          "default": "ground",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Carrier",
+          "type": "string"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "pin": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "Pin",
+          "type": "string"
+        },
+        "slots": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Slots"
+        },
+        "type": {
+          "const": "geneva_slot",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "between",
+        "type",
+        "at",
+        "slots",
+        "pin"
+      ],
+      "title": "GenevaSlot",
+      "type": "object"
+    },
+    "Output": {
+      "additionalProperties": false,
+      "description": "A named quantity measured on every frame. The name ends in its unit.",
+      "properties": {
+        "axis": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                  "type": "string"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Axis"
+        },
+        "body": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Body"
+        },
+        "kind": {
+          "$ref": "#/$defs/OutputKind"
+        },
+        "name": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "other": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Body carrying the second point of a distance.",
+          "title": "Other"
+        },
+        "point": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Point"
+        },
+        "points": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                  "type": "string"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Points"
+        },
+        "primary": {
+          "default": false,
+          "description": "The output the summary numbers and the motion graph show first.",
+          "title": "Primary",
+          "type": "boolean"
+        },
+        "relative_to": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Measure a rotation relative to this body.",
+          "title": "Relative To"
+        }
+      },
+      "required": [
+        "name",
+        "kind"
+      ],
+      "title": "Output",
+      "type": "object"
+    },
+    "OutputKind": {
+      "enum": [
+        "rotation",
+        "direction",
+        "travel",
+        "x",
+        "y",
+        "distance",
+        "spin"
+      ],
+      "title": "OutputKind",
+      "type": "string"
+    },
+    "Pawl": {
+      "additionalProperties": false,
+      "description": "A pawl (second body, pinned to the first) rides over the teeth of ``wheel``.",
+      "properties": {
+        "between": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "Between",
+          "type": "array"
+        },
+        "direction": {
+          "default": 1,
+          "enum": [
+            1,
+            -1
+          ],
+          "title": "Direction",
+          "type": "integer"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "lift_deg": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Lift Deg"
+        },
+        "teeth": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Teeth"
+        },
+        "type": {
+          "const": "pawl",
+          "title": "Type",
+          "type": "string"
+        },
+        "wheel": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Wheel",
+          "type": "string"
+        }
+      },
+      "required": [
+        "between",
+        "type",
+        "wheel",
+        "teeth",
+        "lift_deg"
+      ],
+      "title": "Pawl",
+      "type": "object"
+    },
+    "PinInSlot": {
+      "additionalProperties": false,
+      "description": "A pin of the second body (``at``) rides in a straight slot (``axis``) of the first.",
+      "properties": {
+        "at": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "At",
+          "type": "string"
+        },
+        "axis": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "Axis",
+          "type": "array"
+        },
+        "between": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "Between",
+          "type": "array"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "type": {
+          "const": "pin_in_slot",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "between",
+        "type",
+        "at",
+        "axis"
+      ],
+      "title": "PinInSlot",
+      "type": "object"
+    },
+    "Plate": {
+      "additionalProperties": false,
+      "description": "Optional fixed drawing frame. By default the frame fits the swept motion.",
+      "properties": {
+        "center": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              ],
+              "type": "array"
+            }
+          ],
+          "title": "Center"
+        },
+        "size_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Size Mm"
+        }
+      },
+      "required": [
+        "center",
+        "size_mm"
+      ],
+      "title": "Plate",
+      "type": "object"
+    },
+    "Prismatic": {
+      "additionalProperties": false,
+      "description": "A slide: the second body moves along ``axis`` of the first, without turning.",
+      "properties": {
+        "at": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "At",
+          "type": "string"
+        },
+        "axis": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "Axis",
+          "type": "array"
+        },
+        "between": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "Between",
+          "type": "array"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "type": {
+          "const": "prismatic",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "between",
+        "type",
+        "at",
+        "axis"
+      ],
+      "title": "Prismatic",
+      "type": "object"
+    },
+    "RackMesh": {
+      "additionalProperties": false,
+      "description": "A pinion (first body, centre ``at``) in mesh with a rack (second body).",
+      "properties": {
+        "at": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "At",
+          "type": "string"
+        },
+        "axis": {
+          "description": "Pitch line of the rack.",
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "Axis",
+          "type": "array"
+        },
+        "between": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "Between",
+          "type": "array"
+        },
+        "carrier": {
+          "default": "ground",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Carrier",
+          "type": "string"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "module_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Module Mm"
+        },
+        "teeth": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Teeth"
+        },
+        "type": {
+          "const": "rack_mesh",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "between",
+        "type",
+        "at",
+        "teeth",
+        "module_mm",
+        "axis"
+      ],
+      "title": "RackMesh",
+      "type": "object"
+    },
+    "RackShape": {
+      "additionalProperties": false,
+      "properties": {
+        "line": {
+          "description": "Pitch line, from start to end.",
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "Line",
+          "type": "array"
+        },
+        "module_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Module Mm"
+        },
+        "side": {
+          "default": 1,
+          "description": "1: teeth on the left of the line direction.",
+          "enum": [
+            1,
+            -1
+          ],
+          "title": "Side",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "line",
+        "module_mm"
+      ],
+      "title": "RackShape",
+      "type": "object"
+    },
+    "Ratchet": {
+      "additionalProperties": false,
+      "description": "A rocking arm (first body) turns the toothed wheel (second body) one way only.",
+      "properties": {
+        "between": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "Between",
+          "type": "array"
+        },
+        "carrier": {
+          "default": "ground",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Carrier",
+          "type": "string"
+        },
+        "direction": {
+          "default": 1,
+          "description": "1: the wheel advances counter-clockwise.",
+          "enum": [
+            1,
+            -1
+          ],
+          "title": "Direction",
+          "type": "integer"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "teeth": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Teeth"
+        },
+        "type": {
+          "const": "ratchet",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "between",
+        "type",
+        "teeth"
+      ],
+      "title": "Ratchet",
+      "type": "object"
+    },
+    "RatchetShape": {
+      "additionalProperties": false,
+      "properties": {
+        "center": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "Center",
+          "type": "string"
+        },
+        "depth_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Depth Mm"
+        },
+        "direction": {
+          "default": 1,
+          "description": "1: the wheel is free to turn counter-clockwise.",
+          "enum": [
+            1,
+            -1
+          ],
+          "title": "Direction",
+          "type": "integer"
+        },
+        "radius_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Radius Mm"
+        },
+        "teeth": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Teeth"
+        }
+      },
+      "required": [
+        "center",
+        "teeth",
+        "radius_mm",
+        "depth_mm"
+      ],
+      "title": "RatchetShape",
+      "type": "object"
+    },
+    "Revolute": {
+      "additionalProperties": false,
+      "description": "A pin: the two bodies share the point ``at`` and turn freely about it.",
+      "properties": {
+        "at": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "At",
+          "type": "string"
+        },
+        "between": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "Between",
+          "type": "array"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "type": {
+          "const": "revolute",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "between",
+        "type",
+        "at"
+      ],
+      "title": "Revolute",
+      "type": "object"
+    },
+    "Role": {
+      "description": "Colour role of a body on the plate. One visual language for every mechanism.",
+      "enum": [
+        "input",
+        "output",
+        "moving",
+        "fixed",
+        "flexible"
+      ],
+      "title": "Role",
+      "type": "string"
+    },
+    "Screw": {
+      "additionalProperties": false,
+      "description": "A screw (first body, a ``spin`` body) drives a nut (second body) along its axis.",
+      "properties": {
+        "between": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "Between",
+          "type": "array"
+        },
+        "hand": {
+          "default": "right",
+          "enum": [
+            "right",
+            "left"
+          ],
+          "title": "Hand",
+          "type": "string"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "lead_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Lead Mm"
+        },
+        "type": {
+          "const": "screw",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "between",
+        "type",
+        "lead_mm"
+      ],
+      "title": "Screw",
+      "type": "object"
+    },
+    "ScrewShape": {
+      "additionalProperties": false,
+      "properties": {
+        "diameter_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Diameter Mm"
+        },
+        "lead_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Lead Mm"
+        },
+        "line": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "Line",
+          "type": "array"
+        }
+      },
+      "required": [
+        "line",
+        "diameter_mm",
+        "lead_mm"
+      ],
+      "title": "ScrewShape",
+      "type": "object"
+    },
+    "Shape": {
+      "additionalProperties": false,
+      "description": "One shape, written as ``{kind: arguments}``; exactly one kind per entry.",
+      "properties": {
+        "bar": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                  "type": "string"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bar"
+        },
+        "block": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                  "type": "string"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "A slider block centred on the first point, aligned towards the second.",
+          "title": "Block"
+        },
+        "cam": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CamShape"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "disc": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DiscShape"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "gear": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GearShape"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "geneva": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GenevaShape"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "length_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Length of a block.",
+          "title": "Length Mm"
+        },
+        "plate": {
+          "anyOf": [
+            {
+              "items": {
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                "type": "string"
+              },
+              "minItems": 3,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Plate"
+        },
+        "polygon": {
+          "anyOf": [
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "maxItems": 2,
+                    "minItems": 2,
+                    "prefixItems": [
+                      {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "integer"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      },
+                      {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "integer"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      }
+                    ],
+                    "type": "array"
+                  }
+                ]
+              },
+              "minItems": 3,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Polygon"
+        },
+        "pulley": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DiscShape"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "rack": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RackShape"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "ratchet": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RatchetShape"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "screw": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ScrewShape"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "slot": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SlotShape"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "width_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Width of a bar or block.",
+          "title": "Width Mm"
+        }
+      },
+      "title": "Shape",
+      "type": "object"
+    },
+    "SlotShape": {
+      "additionalProperties": false,
+      "properties": {
+        "line": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "Line",
+          "type": "array"
+        },
+        "width_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Width Mm"
+        }
+      },
+      "required": [
+        "line",
+        "width_mm"
+      ],
+      "title": "SlotShape",
+      "type": "object"
+    },
+    "Spin": {
+      "additionalProperties": false,
+      "description": "The second body is carried by the first and spins about an in-plane ``axis``.\n\nUsed for screws and worms, whose rotation is not a rotation of the plate.",
+      "properties": {
+        "axis": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "Axis",
+          "type": "array"
+        },
+        "between": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "Between",
+          "type": "array"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "type": {
+          "const": "spin",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "between",
+        "type",
+        "axis"
+      ],
+      "title": "Spin",
+      "type": "object"
+    },
+    "Trace": {
+      "additionalProperties": false,
+      "description": "Record the path of a point carried by a body.",
+      "properties": {
+        "body": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Body",
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "point": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "Point",
+          "type": "string"
+        }
+      },
+      "required": [
+        "point",
+        "body"
+      ],
+      "title": "Trace",
+      "type": "object"
+    },
+    "WormMesh": {
+      "additionalProperties": false,
+      "description": "A worm (first body, a ``spin`` body) in mesh with a worm wheel (second body, centre ``at``).",
+      "properties": {
+        "at": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "At",
+          "type": "string"
+        },
+        "between": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "Between",
+          "type": "array"
+        },
+        "carrier": {
+          "default": "ground",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Carrier",
+          "type": "string"
+        },
+        "hand": {
+          "default": "right",
+          "enum": [
+            "right",
+            "left"
+          ],
+          "title": "Hand",
+          "type": "string"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "starts": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Starts"
+        },
+        "teeth": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Teeth"
+        },
+        "type": {
+          "const": "worm_mesh",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "between",
+        "type",
+        "at",
+        "starts",
+        "teeth"
+      ],
+      "title": "WormMesh",
+      "type": "object"
+    }
+  },
+  "$id": "https://github.com/suchipizza/Junkyard/blob/main/schemas/description.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "analysis": {
+      "$ref": "#/$defs/Analysis"
+    },
+    "bodies": {
+      "items": {
+        "$ref": "#/$defs/Body"
+      },
+      "minItems": 1,
+      "title": "Bodies",
+      "type": "array"
+    },
+    "derived": {
+      "description": "Named formulas of the parameters, usable in points and shapes.",
+      "patternProperties": {
+        "^[a-z][a-z0-9_]*$": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "title": "Derived",
+      "type": "object"
+    },
+    "drivers": {
+      "items": {
+        "$ref": "#/$defs/Driver"
+      },
+      "minItems": 1,
+      "title": "Drivers",
+      "type": "array"
+    },
+    "joints": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "belt": "#/$defs/Belt",
+            "cam_contact": "#/$defs/CamContact",
+            "fixed": "#/$defs/Fixed",
+            "flexure": "#/$defs/Flexure",
+            "gear_mesh": "#/$defs/GearMesh",
+            "geneva_slot": "#/$defs/GenevaSlot",
+            "pawl": "#/$defs/Pawl",
+            "pin_in_slot": "#/$defs/PinInSlot",
+            "prismatic": "#/$defs/Prismatic",
+            "rack_mesh": "#/$defs/RackMesh",
+            "ratchet": "#/$defs/Ratchet",
+            "revolute": "#/$defs/Revolute",
+            "screw": "#/$defs/Screw",
+            "spin": "#/$defs/Spin",
+            "worm_mesh": "#/$defs/WormMesh"
+          },
+          "propertyName": "type"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Revolute"
+          },
+          {
+            "$ref": "#/$defs/Prismatic"
+          },
+          {
+            "$ref": "#/$defs/PinInSlot"
+          },
+          {
+            "$ref": "#/$defs/Fixed"
+          },
+          {
+            "$ref": "#/$defs/Spin"
+          },
+          {
+            "$ref": "#/$defs/GearMesh"
+          },
+          {
+            "$ref": "#/$defs/RackMesh"
+          },
+          {
+            "$ref": "#/$defs/Belt"
+          },
+          {
+            "$ref": "#/$defs/Screw"
+          },
+          {
+            "$ref": "#/$defs/WormMesh"
+          },
+          {
+            "$ref": "#/$defs/CamContact"
+          },
+          {
+            "$ref": "#/$defs/GenevaSlot"
+          },
+          {
+            "$ref": "#/$defs/Ratchet"
+          },
+          {
+            "$ref": "#/$defs/Pawl"
+          },
+          {
+            "$ref": "#/$defs/Flexure"
+          }
+        ]
+      },
+      "title": "Joints",
+      "type": "array"
+    },
+    "outputs": {
+      "items": {
+        "$ref": "#/$defs/Output"
+      },
+      "title": "Outputs",
+      "type": "array"
+    },
+    "plate": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Plate"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "points": {
+      "patternProperties": {
+        "^[A-Za-z][A-Za-z0-9_]*$": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              ],
+              "type": "array"
+            }
+          ]
+        }
+      },
+      "title": "Points",
+      "type": "object"
+    },
+    "trace": {
+      "items": {
+        "$ref": "#/$defs/Trace"
+      },
+      "title": "Trace",
+      "type": "array"
+    }
+  },
+  "required": [
+    "points",
+    "bodies",
+    "drivers"
+  ],
+  "title": "Junkyard kinematic description (description.yaml)",
+  "type": "object",
+  "version": "1.0.0"
+}

@@ -1,71 +1,77 @@
 # CLAUDE.md
 
-Guidance for coding agents working in this repo. The spec is
-`docs/03_JUNKYARD_PRD.md`; where companion docs disagree, the PRD wins.
+Guidance for coding agents working in this repo. The spec is the Phase 1 PRD
+("the mechanism library", v1.0, 8 Dec 2026). It is kept in the owner's
+workspace, not in this repository; `docs/decisions/phase1.md` carries its
+decisions and invariants. `docs/archive/` holds the superseded M1 documents.
 
 ## Hard rules
 
-1. **Never invent component dimensions.** Part specs (servo body size, hole
-   pitch, bearing bore…) come from a datasheet or cited reference drawing. If
-   you cannot open the source: `value: null`, `verification: unverified`, add a
-   line to `docs/human-tasks.md`, and let generators raise `MissingSpec`.
-2. **Do not build verification.** No printability, interference, strength or
-   torque checks, no test records, no benchmarks.
-3. **Invariants (below) are hard rules**, each backed by a test. If a feature
-   conflicts with one, stop and add a `DECISION NEEDED:` entry to
-   `docs/decisions/open.md`.
-4. One branch and PR per milestone, small commits, a `CHANGELOG.md` entry, green CI.
+1. **Copy nothing from any source.** No text, image, animation, code or CAD
+   file. Write every description fresh; every animation comes from the engine.
+2. **No source information in this repository** (invariant J3). Where a
+   mechanism was found lives only in the private `research` checkout next to
+   this one. `junkyard leak-check` enforces it; never add a key named `source`,
+   `source_ref`, `seen_in`, `best_source_refs` or `credit`, nor a web address
+   outside the allow-list in `src/junkyard/leakcheck.py`.
+3. **Never publish a mechanism with a failed or disabled gate** (J1). After
+   three failed attempts, move it to `deferred.md` in `research/inventory/`.
+4. **No physical claims.** Say "computed motion". The words "tested", "proven",
+   "validated", "verified" never appear in generated output (J6).
+5. When a choice is open, take the simplest option that keeps the invariants
+   and record it in `docs/decisions/auto.md` (what, why, how to undo).
 
-## Invariants (PRD §13, tests in `tests/invariants/`)
+## Invariants (tests in `tests/invariants/`)
 
-| ID | Rule | Status |
-|---|---|---|
-| I1 | Every non-null part spec value has a `source`. | Tested (M1) |
-| I2 | A generator never reads a null spec silently; it raises `MissingSpec`, surfaced as `missing_spec`. | Tested (M1) |
-| I3 | Every MCP response and JSON record includes `library_version` and `catalog_hash`; every brick response includes the disclaimer. | M4 |
-| I4 | MCP `get_brick` equals `/api/v1/bricks/{id}.json` for shared fields. | M4 |
-| I5 | Same query + same catalog → byte-identical output. | M2 |
-| I6 | No rendered visual without a caption stating brick ID, version and params. | M2 |
-| I7 | No `motion.json` for bricks without `kinematics.py`. | M2 |
-| I8 | No text, image or CAD file copied from a source without an allow-listed license. | Enforced by the model (M1); gate test M2 |
-| I9 | "tested", "proven", "validated", "verified" never describe bricks in generated pages or tool output. | M5 (see open.md M1-17) |
+| ID | Rule |
+|---|---|
+| J1 | No mechanism in `dist/` with a failed or skipped gate. |
+| J2 | No animation that is not generated from the `motion.json` of the same build. |
+| J3 | No source information in this repository (keys, columns, external addresses). |
+| J4 | No copied text (similarity check runs in `research`, which sees both). |
+| J5 | Same query and catalog give byte-identical output. |
+| J6 | Banned words absent from `dist/`; disclaimer on every page and tool response. |
+| J7 | Every numeric field has a unit suffix; unknown is `null`, never 0. |
+| J8 | Ids never change; renames add `former_ids`. |
 
 ## Conventions
 
-- **Units** explicit and in field names: `_mm _deg _nm _n _g _v _s _rpm _percent` (D9).
-- **Unknown is `null`**, never `0`, `false` or `""`. The models reject the latter.
-- **IDs** are stable forever: bricks `<category>.<slug>`, parts `part.<kind>.<slug>`,
-  mechanisms `mech.<slug>`. Files live at `bricks/<category>/<slug>/brick.yaml`,
-  `parts/<kind>/<slug>.yaml`, `atlas/mechanisms/<slug>.yaml`, and the loader
-  checks that path and id agree.
-- **Generators read specs only through `ctx.spec(part, field)`**, never `part.specs`
-  (a static check enforces this).
-- **Schemas** in `schemas/` are generated; never hand-edit. After changing a model:
-  `uv run python -m junkyard.models.export`.
-- Every constant in a generator gets a comment naming its origin (param, part
-  spec, standard such as ISO 4762, or "design choice").
-- Original text only in READMEs and Atlas records; link sources, never copy them.
-- Releases describe software maturity (`experimental`/`beta`/`stable`), never physical validation.
+- Ids are `<family>.<slug>`; files live in `mechanisms/<family>/<slug>/`.
+- Units in names: `_mm _deg _teeth _count _ratio _percent _mpa`.
+- `description.yaml` draws the mechanism in one reference pose; points are
+  formulas of the parameters (helpers in `src/junkyard/expr.py`).
+- Every record declares `checks`: closed-form formulas the computed motion
+  must reproduce within 0.5 %.
+- README sections, in order: What it does, How it works, Typical uses,
+  Choosing parameters, Strengths, Watch out for, Alternatives. 150 to 300
+  words in total, plain English, original.
+- `junkyard.kin` imports nothing from the rest of the package except the
+  models and `expr` (it will move to its own repository).
+- Schemas in `schemas/` are generated: `uv run junkyard schemas`.
+- `src/junkyard/legacy/` and `tests/legacy/` are the dormant M1 code. Keep
+  them green; do not build on them.
 
 ## Commands
 
 ```sh
-uv sync                                     # install
-uv run pytest                               # tests, including invariants
+uv sync
+uv run pytest
 uv run ruff check . && uv run ruff format --check .
-uv run python -m junkyard.models.export     # regenerate schemas/
-uv run python -m junkyard.models.export --check
-uv run python -c "from junkyard.registry import load_registry; load_registry()"
+uv run junkyard build [--only <id>] [--strict]
+uv run junkyard new-mechanism <family.slug> --template four_bar
+uv run junkyard schemas [--check]
+uv run junkyard leak-check
 ```
 
-## Layout
+## Authoring a mechanism
 
-`src/junkyard/models/` Pydantic schemas · `vocab.py` and `registry.py` loaders and
-reference resolution · `sdk/` generator context and `MissingSpec` · `vocab/`
-controlled vocabularies · `tests/fixtures/` fictional records for tests (never
-copy fixture values into `parts/`) · `docs/decisions/` accepted and open decisions.
+1. Take the next id from `build_order.md` in `research/inventory/`.
+2. `junkyard new-mechanism <id> --template <nearest>`; edit the three files.
+3. `junkyard build --only <id>` until every gate passes.
+4. Commit in batches; one pull request per batch, with the contact sheet.
 
-## Milestone status
+## Status
 
-M1 Foundations: done on branch `m1-foundations`. Next: M2 (`joint.pin_revolute`
-end to end).
+Step 0 (setup), step 1 (inventory, in `research`) and the Python part of step
+2A (core, five reference mechanisms) are done. Next: step 2B (website), then
+step 3A (first 50 of the build order).

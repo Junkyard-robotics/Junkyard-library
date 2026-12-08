@@ -5,6 +5,30 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (Phase 1: steps 0 and 2A)
+
+- Mechanism records (`mechanism.yaml`), kinematic descriptions (`description.yaml`)
+  and their models, with JSON Schemas in `schemas/`.
+- Vocabularies for families, motions and traits.
+- Kinematics core `junkyard.kin`: planar constraint solver with continuation,
+  exact train ratios, cam laws, Geneva and ratchet stepping, flexure hinges,
+  computed properties, motion signature and the publishing gates.
+- Display shapes (bars, plates, involute gears, racks, cams) and renderers
+  (SVG plate, animated SVG, PNG thumbnail, glTF).
+- Build pipeline `junkyard build`: `dist/` with `catalog.json`, per-mechanism
+  JSON and Markdown, motion files, `catalog.sqlite`, `llms.txt`, build report
+  and contact sheets. Cached by content hash.
+- Command line: `check`, `build`, `new-mechanism`, `simulate`, `search`, `get`,
+  `compare`, `vocab`, `schemas`, `leak-check`, `tokens`.
+- Five reference mechanisms: pin joint, crank-rocker, slider-crank, spur gear
+  pair, planetary gear set.
+- Source-leak check (invariant J3) in CI and in the build's text gate.
+
+### Changed
+
+- The M1 brick and part code moved to `junkyard.legacy`; build123d is an
+  optional extra.
+
 ### Added (M1 Foundations)
 
 - Repository scaffold per PRD §4, `pyproject.toml` (`junkyard-robotics`, Python ≥ 3.11),

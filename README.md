@@ -1,37 +1,59 @@
 # Junkyard
 
-A free, open-source library of parametric mechanical parts for robots
-(**bricks**: joints, motor mounts, grippers, gears, linear stages, linkages,
-locks, pulleys, structure, wheels). Each brick is a small, readable
-[build123d](https://github.com/gumyr/build123d) generator plus the metadata an
-AI coding agent needs to choose, size, combine and explain it.
+An open library of mechanisms and compliant mechanisms for robots. Each entry
+is three small text files: a record, a kinematic description and a short
+explanation. Junkyard's own kinematics core solves the description, and the
+build turns the result into motion data, an animation, and files that people
+and AI agents can query.
 
-> **Status: early development (milestone M1 of 7).** This repo currently holds
-> the schemas, vocabularies and loaders. There are no bricks yet. See
-> `docs/03_JUNKYARD_PRD.md` for the plan.
+> **Status: early development (Phase 1).** Five reference mechanisms build
+> today: pin joint, crank-rocker, slider-crank, spur gear pair and planetary
+> gear set. The website and the MCP server are not built yet.
 
-Generated geometry is not verified for printability, fit or strength. Check
-before printing.
+Computed kinematics. Not checked for strength, fit or manufacture.
+
+## Try it
+
+```sh
+uv sync
+uv run junkyard build                       # solve, gate, render, write dist/
+uv run junkyard search "turn rotation into a straight push"
+uv run junkyard get linkage.slider_crank
+uv run junkyard simulate linkage.slider_crank --set crank_mm=20 --json
+```
 
 ## What is here
 
 | Path | Contents |
 |---|---|
-| `src/junkyard/models/` | Pydantic models for bricks, parts, Atlas mechanisms, vocabularies, `assembly.json` |
+| `mechanisms/<family>/<slug>/` | `mechanism.yaml` (record), `description.yaml` (bodies, joints, drivers), `README.md` (text) |
+| `vocab/` | Families, functions, motions and traits |
+| `src/junkyard/kin/` | Kinematics core: planar constraint solver, exact train ratios, cams, stepping mechanisms, flexure hinges, gates |
+| `src/junkyard/shapes/`, `render/` | Display geometry from parameters; SVG, PNG and glTF output |
+| `src/junkyard/build/` | The pipeline from text files to `dist/` |
+| `src/junkyard/api.py`, `cli.py` | Search, get, compare and simulate, from Python or the command line |
 | `schemas/` | JSON Schemas generated from the models |
-| `vocab/` | Functions (with the phrases agents use), port types, actuator classes, categories, materials |
-| `src/junkyard/registry.py` | Loads every record, validates it and resolves references |
-| `docs/` | PRD and companion specs, decisions, human tasks |
+| `docs/decisions/` | Decisions and the defaults taken along the way |
+
+Every mechanism must pass a set of automatic gates before it is published:
+mobility, loop closure, continuity, full cycle, agreement with closed-form
+formulas, drawing frame, and text checks. A mechanism that fails a gate is left
+out of `dist/` and listed in `dist/build-report.json`.
+
+`src/junkyard/legacy/` holds the earlier brick and part models. They are kept,
+tested and unused in this phase.
 
 ## Development
 
 ```sh
-uv sync
 uv run pytest
+uv run ruff check . && uv run ruff format --check .
+uv run junkyard schemas --check
+uv run junkyard leak-check
 ```
 
-Python ≥ 3.11. Package name on PyPI: `junkyard-robotics`; import name `junkyard`.
+Python 3.11 or later. Package name `junkyard-robotics`; import name `junkyard`.
 
 ## License
 
-Code: Apache-2.0 (`LICENSE`). Data, docs and renders: CC BY 4.0 (`LICENSE-DATA`).
+Code: Apache-2.0 (`LICENSE`). Data, text and renders: CC BY 4.0 (`LICENSE-DATA`).

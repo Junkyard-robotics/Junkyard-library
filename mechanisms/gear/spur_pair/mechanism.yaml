@@ -1,0 +1,38 @@
+id: gear.spur_pair
+schema_version: 1.0.0
+canonical_name: Spur gear pair
+aliases:
+  en: [spur gears, external gear pair, pinion and gear]
+  fr: [engrenage droit, engrenage cylindrique à denture droite]
+  de: [Stirnradpaar, Stirnradgetriebe]
+family: gear
+subfamily: gear_pair
+functions: [reduce_speed_increase_torque, transmit_parallel_shafts]
+input_motion: rotary_continuous
+output_motion: rotary_continuous
+dof: 1
+compliant: none
+solver: ratio
+summary: Two toothed wheels on parallel shafts turn in opposite directions at speeds set by their tooth counts.
+params:
+  - {name: pinion_teeth, unit: count, default: 12, range: [10, 20], description: Number of teeth on the driving gear.}
+  - {name: gear_teeth, unit: count, default: 30, range: [20, 40], description: Number of teeth on the driven gear.}
+  - {name: module_mm, unit: mm, default: 3, range: [2, 4], description: Tooth size; pitch diameter is module times tooth count.}
+hero_params: [pinion_teeth, gear_teeth]
+traits:
+  backlash: true
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 3
+  monolithic: false
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: ratios.gear.value
+    formula: pinion_teeth / gear_teeth
+    note: Speed ratio of a gear pair is the inverse ratio of tooth counts.
+  - quantity: outputs.gear_turn_deg.stroke
+    formula: 360 * pinion_teeth
+    note: Over gear_teeth turns of the pinion the gear makes pinion_teeth turns.
+review_status: unreviewed
+updated_at: 2026-12-08

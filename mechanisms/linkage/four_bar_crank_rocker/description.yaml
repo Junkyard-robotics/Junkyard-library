@@ -1,0 +1,24 @@
+points:
+  A: [0, 0]
+  D: [ground_mm, 0]
+  B: polar(A, crank_mm, 60)
+  C: intersect(B, coupler_mm, D, rocker_mm, 1)
+  P: perp(B, C, 0.5, -25)
+bodies:
+  - {id: ground, fixed: true}
+  - {id: crank, role: input, shape: {bar: [A, B]}}
+  - {id: coupler, role: moving, shape: {plate: [B, C, P]}}
+  - {id: rocker, role: output, shape: {bar: [D, C]}}
+joints:
+  - {type: revolute, between: [ground, crank], at: A}
+  - {type: revolute, between: [crank, coupler], at: B}
+  - {type: revolute, between: [coupler, rocker], at: C}
+  - {type: revolute, between: [rocker, ground], at: D}
+drivers:
+  - {joint: 0, range_deg: [0, 360], name: crank_angle_deg}
+trace:
+  - {point: P, body: coupler, name: coupler_point}
+outputs:
+  - {name: rocker_angle_deg, kind: direction, body: rocker, points: [D, C], primary: true}
+analysis:
+  four_bar: {input_pivot: A, input_pin: B, output_pin: C, output_pivot: D}

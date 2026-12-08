@@ -1,25 +1,35 @@
 [project]
 name = "junkyard-robotics"
 version = "0.1.0.dev0"
-description = "Parametric, agent-ready mechanical parts for robots (bricks), with part specs and a mechanism atlas."
+description = "An open library of mechanisms with computed motion, for people and AI agents."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
 license-files = ["LICENSE", "LICENSE-DATA"]
 authors = [{ name = "Junkyard contributors" }]
-keywords = ["robotics", "cad", "build123d", "parametric", "mcp", "3d-printing"]
+keywords = ["robotics", "mechanisms", "kinematics", "linkages", "compliant-mechanisms", "mcp"]
 classifiers = [
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Topic :: Scientific/Engineering",
 ]
-# M1 needs only schemas and loaders. build123d (M2), typer and mcp (M4) are
-# added in the milestones that use them.
+# Core dependencies are fixed by decision P3 (docs/decisions/accepted.md).
 dependencies = [
+  "numpy>=1.26",
+  "scipy>=1.11",
   "pydantic>=2.7,<3",
   "pyyaml>=6.0",
+  "typer>=0.12",
+  "mcp>=1.2",
 ]
+
+[project.optional-dependencies]
+# Dormant until mechanisms become printable parts (decision P2).
+cad = ["build123d>=0.7"]
+
+[project.scripts]
+junkyard = "junkyard.cli:app"
 
 [project.urls]
 Homepage = "https://github.com/suchipizza/Junkyard"
@@ -45,8 +55,9 @@ addopts = "-ra"
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-extend-exclude = ["docs", "tests/fixtures/generators"]
+extend-exclude = ["docs", "tests/legacy/fixtures/generators", "web"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
-ignore = ["RUF001", "RUF002", "RUF003"]  # allow "·" and "—" in text
+# RUF001-3: allow "·" and "—" in text. E501: the formatter wraps code; long strings stay whole.
+ignore = ["RUF001", "RUF002", "RUF003", "E501"]

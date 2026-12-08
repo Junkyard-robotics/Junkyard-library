@@ -1,0 +1,43 @@
+# Qualitative traits and scale classes. They help choose between mechanisms
+# that produce the same motion. A trait left `null` on a record means
+# "unknown", never "no".
+schema_version: 1.0.0
+updated_at: 2026-12-08
+traits:
+  - id: backlash
+    label: Has backlash
+    kind: flag
+    definition: The output can move a little while the input is held, because of clearance between parts.
+  - id: backdrivable
+    label: Backdrivable
+    definition: Pushing on the output moves the input.
+    kind: flag
+  - id: self_locking
+    label: Self-locking
+    kind: flag
+    definition: The output holds its position against a load when the input is released.
+  - id: actuator_count
+    label: Actuators needed
+    kind: count
+    definition: Number of independent inputs that must be driven.
+  - id: part_count
+    label: Moving and fixed parts
+    kind: count
+    definition: Number of separate rigid parts in the simplest embodiment, including the frame.
+  - id: monolithic
+    label: Monolithic
+    kind: flag
+    definition: Can be made as a single piece, with no assembly.
+scale_classes:
+  - id: micro
+    label: Micro
+    definition: Millimetre size and below, such as watch parts and MEMS devices.
+  - id: desktop
+    label: Desktop
+    definition: Centimetres to a few tens of centimetres, such as hobby robots and 3D-printed parts.
+  - id: mid
+    label: Mid
+    definition: Tens of centimetres to about two metres, such as robot arms and bicycles.
+  - id: industrial
+    label: Industrial
+    definition: Machines larger than a person, such as presses, cranes and excavators.
