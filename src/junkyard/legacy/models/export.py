@@ -31,7 +31,7 @@ from junkyard.legacy.models import (
     Sidecar,
 )
 
-SCHEMA_BASE_URL = "https://github.com/suchipizza/Junkyard/blob/main/schemas/legacy/"
+SCHEMA_BASE_URL = "https://github.com/Junkyard-robotics/Junkyard-library/blob/main/schemas/legacy/"
 
 #: File name -> (model, title)
 SCHEMAS: dict[str, tuple[type[BaseModel], str]] = {
