@@ -1,0 +1,38 @@
+id: flexible_drive.lead_screw
+schema_version: 1.0.0
+canonical_name: "Lead screw"
+aliases:
+  en: ["leadscrew", "power screw", "screw and nut", "translation screw"]
+  fr: ["vis-écrou", "vis de transmission"]
+  de: ["Gewindespindel", "Gewindetrieb", "Spindeltrieb"]
+family: flexible_drive
+subfamily: screw
+functions: [rotary_to_linear, linear_actuation, self_locking_drive]
+input_motion: rotary_continuous
+output_motion: linear_stroke
+dof: 1
+compliant: none
+solver: ratio
+summary: "A turning threaded rod moves a nut along its length by one lead per turn."
+params:
+  - {name: lead_mm, unit: mm, default: 8, range: [2, 16], description: "Distance the nut moves per turn of the screw."}
+  - {name: travel_mm, unit: mm, default: 60, range: [30, 90], description: "Stroke of the nut."}
+  - {name: diameter_mm, unit: mm, default: 10, range: [6, 14], description: "Outside diameter of the screw."}
+hero_params: [lead_mm, travel_mm]
+traits:
+  backlash: true
+  backdrivable: null
+  self_locking: null
+  actuator_count: 1
+  part_count: 3
+  monolithic: false
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.nut_travel_mm.stroke
+    formula: "travel_mm"
+    note: "The nut moves one lead per turn over the declared travel."
+  - quantity: ratios.nut.slide.value
+    formula: "lead_mm / (2 * pi)"
+    note: "Travel per radian is the lead divided by two pi."
+review_status: unreviewed
+updated_at: 2026-12-09

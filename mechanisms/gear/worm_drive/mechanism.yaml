@@ -1,0 +1,38 @@
+id: gear.worm_drive
+schema_version: 1.0.0
+canonical_name: "Worm drive"
+aliases:
+  en: ["worm gear", "worm and wheel", "worm gear set"]
+  fr: ["roue et vis sans fin", "engrenage à vis sans fin"]
+  de: ["Schneckengetriebe"]
+family: gear
+subfamily: worm
+functions: [high_ratio_reduction, self_locking_drive, transmit_right_angle]
+input_motion: rotary_continuous
+output_motion: rotary_continuous
+dof: 1
+compliant: none
+solver: ratio
+summary: "A screw-like worm turns a toothed wheel on a crossing shaft, one tooth per turn for a single-start worm."
+params:
+  - {name: worm_starts, unit: count, default: 1, range: [1, 4], description: "Number of threads on the worm."}
+  - {name: wheel_teeth, unit: count, default: 30, range: [20, 40], description: "Number of teeth on the worm wheel."}
+  - {name: module_mm, unit: mm, default: 2, range: [1.5, 3], description: "Tooth size of the wheel."}
+hero_params: [worm_starts, wheel_teeth]
+traits:
+  backlash: true
+  backdrivable: false
+  self_locking: true
+  actuator_count: 1
+  part_count: 3
+  monolithic: false
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: ratios.wheel.value
+    formula: "worm_starts / wheel_teeth"
+    note: "Each turn of the worm advances the wheel by one tooth per thread start."
+  - quantity: outputs.wheel_turn_deg.stroke
+    formula: "360"
+    note: "The wheel makes one turn in wheel_teeth / worm_starts turns of the worm."
+review_status: unreviewed
+updated_at: 2026-12-09

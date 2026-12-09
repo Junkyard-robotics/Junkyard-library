@@ -1,0 +1,19 @@
+derived:
+  r_mm: module_mm * pinion_teeth / 2
+  travel_mm: r_mm * turn_deg * pi / 180
+points:
+  A: [0, 0]
+  R0: [-1.25 * travel_mm, -r_mm]
+  R1: [1.25 * travel_mm, -r_mm]
+bodies:
+  - {id: ground, fixed: true}
+  - {id: pinion, role: input, shape: {gear: {center: A, teeth: pinion_teeth, module_mm: module_mm}}}
+  - {id: rack, role: output, shape: {rack: {line: [R0, R1], module_mm: module_mm, side: 1}}}
+joints:
+  - {type: revolute, between: [ground, pinion], at: A}
+  - {type: prismatic, between: [ground, rack], at: R0, axis: [R0, R1]}
+  - {type: rack_mesh, between: [pinion, rack], at: A, teeth: pinion_teeth, module_mm: module_mm, axis: [R0, R1]}
+drivers:
+  - {joint: 0, range_deg: [0, turn_deg], name: pinion_turn_deg}
+outputs:
+  - {name: rack_travel_mm, kind: travel, body: rack, point: R0, axis: [R0, R1], primary: true}

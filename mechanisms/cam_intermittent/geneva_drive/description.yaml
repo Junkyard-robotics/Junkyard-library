@@ -1,0 +1,18 @@
+derived:
+  centre_mm: crank_mm / sind(180 / slots_count)
+points:
+  A: [0, 0]
+  B: [centre_mm, 0]
+  P: polar(A, crank_mm, 180)
+bodies:
+  - {id: ground, fixed: true}
+  - {id: crank, role: input, shape: {geneva: {joint: slot, part: driver}}}
+  - {id: wheel, role: output, shape: {geneva: {joint: slot, part: wheel}}}
+joints:
+  - {type: revolute, between: [ground, crank], at: A}
+  - {type: revolute, between: [ground, wheel], at: B}
+  - {id: slot, type: geneva_slot, between: [crank, wheel], at: [A, B], slots: slots_count, pin: P}
+drivers:
+  - {joint: 0, range_deg: [0, 360], name: crank_angle_deg}
+outputs:
+  - {name: wheel_angle_deg, kind: rotation, body: wheel, primary: true}

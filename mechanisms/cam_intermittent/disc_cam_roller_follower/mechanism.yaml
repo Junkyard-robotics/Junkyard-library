@@ -1,0 +1,38 @@
+id: cam_intermittent.disc_cam_roller_follower
+schema_version: 1.0.0
+canonical_name: "Disc cam with translating roller follower"
+aliases:
+  en: ["plate cam", "radial cam", "cam and follower", "cam and roller follower"]
+  fr: ["came disque à galet", "came à galet"]
+  de: ["Kurvenscheibe mit Rollenstößel", "Kurvengetriebe"]
+family: cam_intermittent
+subfamily: disc_cam
+functions: [cam_profile_motion, rotary_to_reciprocating]
+input_motion: rotary_continuous
+output_motion: linear_reciprocating
+dof: 1
+compliant: none
+solver: cam
+summary: "A shaped disc turns and pushes a roller-tipped rod up and down along a chosen rise, dwell and return."
+params:
+  - {name: lift_mm, unit: mm, default: 20, range: [8, 28], description: "Height the follower rises."}
+  - {name: base_radius_mm, unit: mm, default: 30, range: [26, 45], description: "Radius of the cam where the follower is at rest."}
+  - {name: roller_radius_mm, unit: mm, default: 6, range: [4, 9], description: "Radius of the follower roller."}
+hero_params: [lift_mm, base_radius_mm]
+traits:
+  backlash: false
+  backdrivable: false
+  self_locking: false
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.follower_lift_mm.stroke
+    formula: "lift_mm"
+    note: "The follower rises by the lift of the motion law."
+  - quantity: cams.0.max_lift_mm
+    formula: "lift_mm"
+    note: "The synthesised profile carries the full lift."
+review_status: unreviewed
+updated_at: 2026-12-09

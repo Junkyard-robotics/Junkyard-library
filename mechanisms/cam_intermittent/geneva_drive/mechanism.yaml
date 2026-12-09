@@ -1,0 +1,40 @@
+id: cam_intermittent.geneva_drive
+schema_version: 1.0.0
+canonical_name: "Geneva drive"
+aliases:
+  en: ["Geneva mechanism", "Geneva wheel", "Maltese cross mechanism", "external Geneva"]
+  fr: ["croix de Malte", "mécanisme à croix de Malte"]
+  de: ["Malteserkreuzgetriebe", "Malteserkreuz"]
+family: cam_intermittent
+subfamily: geneva
+functions: [index_intermittent_rotation]
+input_motion: rotary_continuous
+output_motion: rotary_intermittent
+dof: 1
+compliant: none
+solver: event
+summary: "A pin on a steadily turning crank enters a slotted wheel, turns it one step, and leaves it locked until the next turn."
+params:
+  - {name: slots_count, unit: count, default: 4, range: [3, 8], description: "Number of slots, which is the number of steps per turn of the wheel."}
+  - {name: crank_mm, unit: mm, default: 30, range: [20, 40], description: "Distance from the crank shaft to the driving pin."}
+hero_params: [slots_count, crank_mm]
+traits:
+  backlash: null
+  backdrivable: false
+  self_locking: null
+  actuator_count: 1
+  part_count: 3
+  monolithic: false
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: genevas.0.step_deg
+    formula: "360 / slots_count"
+    note: "The wheel advances one slot per turn of the crank."
+  - quantity: genevas.0.motion_fraction
+    formula: "0.5 - 1 / slots_count"
+    note: "Fraction of the crank turn during which the wheel moves."
+  - quantity: outputs.wheel_angle_deg.stroke
+    formula: "360 / slots_count"
+    note: "Net turn of the wheel in one crank turn."
+review_status: unreviewed
+updated_at: 2026-12-09

@@ -1,0 +1,16 @@
+points:
+  S0: [-0.5 * travel_mm - 25, 0]
+  S1: [0.5 * travel_mm + 25, 0]
+  N: [-0.5 * travel_mm, 0]
+bodies:
+  - {id: ground, fixed: true}
+  - {id: screw, role: input, shape: {screw: {line: [S0, S1], diameter_mm: diameter_mm, lead_mm: lead_mm}}}
+  - {id: nut, role: output, layer: 3, shape: {block: [N, S1], length_mm: 2 * diameter_mm, width_mm: 2.2 * diameter_mm}}
+joints:
+  - {id: bearing, type: spin, between: [ground, screw], axis: [S0, S1]}
+  - {type: prismatic, between: [ground, nut], at: N, axis: [S0, S1]}
+  - {type: screw, between: [screw, nut], lead_mm: lead_mm}
+drivers:
+  - {joint: bearing, range_deg: [0, 360 * travel_mm / lead_mm], wave: sine, phase_deg: -90, name: screw_turn_deg}
+outputs:
+  - {name: nut_travel_mm, kind: travel, body: nut, point: N, axis: [S0, S1], primary: true}

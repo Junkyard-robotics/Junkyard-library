@@ -33,12 +33,32 @@ class GateResult:
 
 
 def lookup(computed: dict, path: str):
-    """Follow a dotted path such as ``outputs.slider_mm.stroke`` into the computed block."""
+    """Follow a dotted path such as ``outputs.slider_mm.stroke`` into the computed block.
+
+    A number in the path indexes a list (``cams.0.max_lift_mm``). Keys that
+    themselves contain a dot (``ratios.rack.slide.value``) are found by trying
+    the longest key first.
+    """
+    parts = path.split(".")
     node = computed
-    for part in path.split("."):
-        if not isinstance(node, dict) or part not in node:
+    i = 0
+    while i < len(parts):
+        if isinstance(node, list):
+            if not parts[i].isdigit() or int(parts[i]) >= len(node):
+                raise KeyError(path)
+            node = node[int(parts[i])]
+            i += 1
+            continue
+        if not isinstance(node, dict):
             raise KeyError(path)
-        node = node[part]
+        for j in range(len(parts), i, -1):
+            key = ".".join(parts[i:j])
+            if key in node:
+                node = node[key]
+                i = j
+                break
+        else:
+            raise KeyError(path)
     return node
 
 

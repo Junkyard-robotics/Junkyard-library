@@ -1,0 +1,19 @@
+derived:
+  wheel_r_mm: module_mm * wheel_teeth / 2
+  worm_d_mm: 8 * module_mm
+points:
+  C: [0, 0]
+  W0: [-0.9 * wheel_r_mm, -(wheel_r_mm + worm_d_mm / 2)]
+  W1: [0.9 * wheel_r_mm, -(wheel_r_mm + worm_d_mm / 2)]
+bodies:
+  - {id: ground, fixed: true}
+  - {id: worm, role: input, shape: {screw: {line: [W0, W1], diameter_mm: worm_d_mm, lead_mm: pi * module_mm * worm_starts}}}
+  - {id: wheel, role: output, shape: {gear: {center: C, teeth: wheel_teeth, module_mm: module_mm}}}
+joints:
+  - {id: worm_bearing, type: spin, between: [ground, worm], axis: [W0, W1]}
+  - {type: revolute, between: [ground, wheel], at: C}
+  - {type: worm_mesh, between: [worm, wheel], at: C, starts: worm_starts, teeth: wheel_teeth}
+drivers:
+  - {joint: worm_bearing, range_deg: [0, 360 * wheel_teeth / worm_starts], name: worm_turn_deg}
+outputs:
+  - {name: wheel_turn_deg, kind: rotation, body: wheel, primary: true}

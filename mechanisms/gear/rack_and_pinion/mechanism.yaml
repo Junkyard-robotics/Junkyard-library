@@ -1,0 +1,38 @@
+id: gear.rack_and_pinion
+schema_version: 1.0.0
+canonical_name: "Rack and pinion"
+aliases:
+  en: ["rack and pinion drive", "pinion and rack"]
+  fr: ["pignon-crémaillère"]
+  de: ["Zahnstangengetriebe", "Zahnstangentrieb"]
+family: gear
+subfamily: rack
+functions: [rotary_to_linear, linear_actuation]
+input_motion: rotary_oscillating
+output_motion: linear_stroke
+dof: 1
+compliant: none
+solver: ratio
+summary: "A round gear rolls along a straight toothed bar, so turning the gear moves the bar in a straight line."
+params:
+  - {name: pinion_teeth, unit: count, default: 14, range: [10, 24], description: "Number of teeth on the pinion."}
+  - {name: module_mm, unit: mm, default: 2, range: [1.5, 3], description: "Tooth size; the pinion pitch diameter is module times tooth count."}
+  - {name: turn_deg, unit: deg, default: 270, range: [90, 330], description: "Angle the pinion turns through."}
+hero_params: [pinion_teeth, turn_deg]
+traits:
+  backlash: true
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 3
+  monolithic: false
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.rack_travel_mm.stroke
+    formula: "module_mm * pinion_teeth / 2 * turn_deg * pi / 180"
+    note: "Rack travel is the pinion pitch radius times the angle turned."
+  - quantity: ratios.rack.slide.value
+    formula: "module_mm * pinion_teeth / 2"
+    note: "Travel per radian equals the pitch radius."
+review_status: unreviewed
+updated_at: 2026-12-09

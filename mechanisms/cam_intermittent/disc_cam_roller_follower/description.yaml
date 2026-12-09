@@ -1,0 +1,29 @@
+points:
+  O: [0, 0]
+  T: [0, base_radius_mm + roller_radius_mm]
+  G0: [0, base_radius_mm + roller_radius_mm + 12]
+  G1: [0, base_radius_mm + roller_radius_mm + lift_mm + 45]
+bodies:
+  - {id: ground, fixed: true, shape: {slot: {line: [G0, G1], width_mm: 12}}}
+  - {id: cam, role: input, shape: {cam: {joint: contact}}}
+  - {id: follower, role: output, layer: 3, shapes: [{disc: {center: T, radius_mm: roller_radius_mm}}, {bar: [T, G0], width_mm: 7}]}
+joints:
+  - {type: revolute, between: [ground, cam], at: O}
+  - {type: prismatic, between: [ground, follower], at: T, axis: [O, G1]}
+  - id: contact
+    type: cam_contact
+    between: [cam, follower]
+    at: O
+    follower: roller
+    tip: T
+    base_radius_mm: base_radius_mm
+    roller_radius_mm: roller_radius_mm
+    segments:
+      - {until_deg: 120, law: cycloidal, lift_mm: lift_mm}
+      - {until_deg: 180, law: dwell}
+      - {until_deg: 300, law: cycloidal, lift_mm: 0}
+      - {until_deg: 360, law: dwell}
+drivers:
+  - {joint: 0, range_deg: [0, 360], name: cam_angle_deg}
+outputs:
+  - {name: follower_lift_mm, kind: travel, body: follower, point: T, axis: [O, G1], primary: true}
