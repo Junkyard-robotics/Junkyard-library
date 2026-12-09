@@ -58,7 +58,7 @@
       "type": "object"
     }
   },
-  "$id": "https://github.com/suchipizza/Junkyard/blob/main/schemas/vocab.traits.schema.json",
+  "$id": "https://github.com/Junkyard-robotics/Junkyard-library/blob/main/schemas/vocab.traits.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {

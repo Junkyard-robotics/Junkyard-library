@@ -32,8 +32,8 @@ cad = ["build123d>=0.7"]
 junkyard = "junkyard.cli:app"
 
 [project.urls]
-Homepage = "https://github.com/suchipizza/Junkyard"
-Repository = "https://github.com/suchipizza/Junkyard"
+Homepage = "https://github.com/Junkyard-robotics/Junkyard-library"
+Repository = "https://github.com/Junkyard-robotics/Junkyard-library"
 
 [dependency-groups]
 dev = [
