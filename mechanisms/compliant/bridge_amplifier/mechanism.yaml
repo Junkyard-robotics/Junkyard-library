@@ -1,0 +1,54 @@
+id: compliant.bridge_amplifier
+schema_version: 1.0.0
+canonical_name: "Bridge-type displacement amplifier"
+aliases:
+  en: ["bridge amplifier", "bridge-type flexure amplifier", "bridge-type compliant amplifier"]
+  fr: []
+  de: []
+family: compliant
+subfamily: amplifier
+functions: [motion_amplification, precision_positioning]
+input_motion: linear_stroke
+output_motion: linear_stroke
+dof: 1
+compliant: lumped
+solver: flexure
+summary: "A stack actuator pushes two side blocks apart; shallow slanted arms on notch hinges turn that into a larger movement of the top and bottom blocks towards each other."
+params:
+  - {name: arm_mm, unit: mm, default: 40, range: [35, 50], description: "Length of each slanted arm between its two hinge centres."}
+  - {name: angle_deg, unit: deg, default: 15, range: [12, 20], description: "Slope of the arms to the actuator axis at rest."}
+  - {name: stroke_mm, unit: mm, default: 0.8, range: [0.4, 0.8], description: "Extension of the actuator, enlarged here so the motion can be seen."}
+hero_params: [angle_deg, stroke_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 1
+  monolithic: true
+alternatives:
+  - target: linkage.bell_crank
+    prefer_when: "A single lever ratio is enough and the output may move on an arc."
+    trade_off: "One lever is simpler and stiffer, but it is not symmetric and loads the actuator sideways."
+  - target: linkage.toggle_linkage
+    prefer_when: "Force is to be multiplied near the straight position, with pin joints and larger motion."
+    trade_off: "The same geometry used the other way round: large force, small travel, and play in the pins."
+scale_classes: [micro, desktop]
+checks:
+  - quantity: outputs.top_travel_mm.stroke
+    formula: "arm_mm * (sind(angle_deg) - sqrt(1 - (cosd(angle_deg) + stroke_mm / (2 * arm_mm))**2))"
+    note: "Each arm keeps its length: its projection on the actuator axis grows by half the extension, and its height follows from Pythagoras."
+  - quantity: outputs.gap_mm.velocity_ratio.max
+    formula: "-1 / tand(angle_deg)"
+    note: "At rest the gap between the output blocks closes by the cotangent of the arm slope for each unit of extension; the ratio grows from there as the arms flatten."
+  - quantity: outputs.gap_mm.stroke
+    formula: "2 * arm_mm * (sind(angle_deg) - sqrt(1 - (cosd(angle_deg) + stroke_mm / (2 * arm_mm))**2))"
+    note: "Top and bottom blocks move equally and oppositely."
+  - quantity: flexures.hinges.0.peak_angle_deg
+    formula: "angle_deg - acosd(cosd(angle_deg) + stroke_mm / (2 * arm_mm))"
+    note: "Every hinge turns by the change of the arm slope."
+  - quantity: flexures.hinges.0.stiffness_nmm_per_rad
+    formula: "2 * 2000 * 10 * 0.8**2.5 / (9 * pi * sqrt(4))"
+    note: "Rotational stiffness of one circular notch hinge (neck 0.8 mm, radius 4 mm, modulus 2000 MPa, width 10 mm)."
+review_status: unreviewed
+updated_at: 2026-12-09

@@ -1,0 +1,108 @@
+derived:
+  r1: base_radius_mm
+  r2: tip_radius_mm
+  # Idler pulley at the base joint that carries the tendons of the tip joint past it.
+  idler_mm: 0.55 * base_radius_mm
+  # Each tendon bar runs on under a pulley flange by the length that is wrapped there.
+  flange1_mm: sqrt(base_radius_mm**2 + (pull_mm + 2)**2) + 1.5
+  flange2_mm: sqrt((0.55 * base_radius_mm)**2 + (pull_mm + 2)**2) + 1.5
+points:
+  J1: [0, 0]
+  J2: [link_mm, 0]
+  TIP: [1.8 * link_mm, 0]
+  # Tendon lines: the base pair at +/- r1, the tip pair at +/- the idler radius.
+  A0: [-105, r1]
+  A1: [0, r1]
+  B0: [-105, -r1]
+  B1: [0, -r1]
+  C0: [-105, idler_mm]
+  C1: [0, idler_mm]
+  D0: [-105, -idler_mm]
+  D1: [0, -idler_mm]
+  # Actuator blocks and tendon ends.
+  SA: [-85, r1]
+  SB: [-85, -r1]
+  SC: [-50, idler_mm]
+  SD: [-50, -idler_mm]
+  AE: [pull_mm + 2, r1]
+  BE: [pull_mm + 2, -r1]
+  CE: [pull_mm + 2, idler_mm]
+  DE: [pull_mm + 2, -idler_mm]
+  GA: [-65, r1]
+  GB: [-65, -r1]
+  GC: [-30, idler_mm]
+  GD: [-30, -idler_mm]
+  G1: [-12, -r1 - 40]
+  G2: [12, -r1 - 40]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {plate: [J1, G1, G2]}
+      - {slot: {line: [A0, GA], width_mm: 9}}
+      - {slot: {line: [B0, GB], width_mm: 9}}
+      - {slot: {line: [C0, GC], width_mm: 9}}
+      - {slot: {line: [D0, GD], width_mm: 9}}
+  - id: base_link
+    role: output
+    layer: 3
+    shapes:
+      - {disc: {center: J1, radius_mm: flange1_mm}}
+      - {bar: [J1, J2]}
+  - {id: idler, role: moving, layer: 5, shape: {pulley: {center: J1, radius_mm: flange2_mm}}}
+  - id: tip_link
+    role: output
+    layer: 6
+    shapes:
+      - {pulley: {center: J2, radius_mm: r2}}
+      - {bar: [J2, TIP]}
+  - id: base_upper
+    role: input
+    layer: 2
+    shapes:
+      - {bar: [SA, AE], width_mm: 2.5}
+      - {block: [SA, A1], length_mm: 16, width_mm: 9}
+  - id: base_lower
+    role: input
+    layer: 2
+    shapes:
+      - {bar: [SB, BE], width_mm: 2.5}
+      - {block: [SB, B1], length_mm: 16, width_mm: 9}
+  - id: tip_upper
+    role: input
+    layer: 4
+    shapes:
+      - {bar: [SC, CE], width_mm: 2.5}
+      - {block: [SC, C1], length_mm: 16, width_mm: 9}
+  - id: tip_lower
+    role: input
+    layer: 4
+    shapes:
+      - {bar: [SD, DE], width_mm: 2.5}
+      - {block: [SD, D1], length_mm: 16, width_mm: 9}
+joints:
+  - {type: revolute, between: [ground, base_link], at: J1}
+  - {type: revolute, between: [base_link, tip_link], at: J2}
+  - {type: revolute, between: [ground, idler], at: J1}
+  - {id: base_pull, type: prismatic, between: [ground, base_upper], at: SA, axis: [A1, A0]}
+  - {type: prismatic, between: [ground, base_lower], at: SB, axis: [B1, B0]}
+  - {id: tip_pull, type: prismatic, between: [ground, tip_upper], at: SC, axis: [C1, C0]}
+  - {type: prismatic, between: [ground, tip_lower], at: SD, axis: [D1, D0]}
+  # A taut tendon wrapped on a round pulley obeys the law of a rack on a pinion:
+  # travel = radius x angle. The tooth count only sets the radius (module x teeth / 2).
+  - {type: rack_mesh, between: [base_link, base_upper], at: J1, teeth: 20, module_mm: r1 / 10, axis: [A0, A1]}
+  - {type: rack_mesh, between: [base_link, base_lower], at: J1, teeth: 20, module_mm: r1 / 10, axis: [B0, B1]}
+  - {type: rack_mesh, between: [idler, tip_upper], at: J1, teeth: 20, module_mm: idler_mm / 10, axis: [C0, C1]}
+  - {type: rack_mesh, between: [idler, tip_lower], at: J1, teeth: 20, module_mm: idler_mm / 10, axis: [D0, D1]}
+  # The tip tendons run on along the base link from the idler to the pulley of the tip joint.
+  - {type: belt, between: [idler, tip_link], at: [J1, J2], radii_mm: [idler_mm, r2], style: cable, carrier: base_link}
+drivers:
+  - {joint: base_pull, range_mm: [-pull_mm, pull_mm], wave: sine, name: base_tendon_pull_mm}
+  - {joint: tip_pull, range_mm: [-pull_mm, pull_mm], wave: sine, phase_deg: 90, name: tip_tendon_pull_mm}
+trace:
+  - {point: TIP, body: tip_link, name: tip}
+outputs:
+  - {name: tip_joint_deg, kind: rotation, body: tip_link, relative_to: base_link, primary: true}
+  - {name: base_joint_deg, kind: rotation, body: base_link}
+  - {name: base_lower_mm, kind: travel, body: base_lower, point: SB, axis: [B1, B0]}
+  - {name: tip_lower_mm, kind: travel, body: tip_lower, point: SD, axis: [D1, D0]}

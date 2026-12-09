@@ -1,0 +1,27 @@
+{
+  "id": "mobility.omni_wheel_drive",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Top view of a base carried round a circle without turning; each of three wheels at 120 deg turns by the travel component along its rolling direction over its radius, giving three equal sinusoids a third of a cycle apart that sum to zero. That is the kinematic essence of a three-wheel omni (kiwi) base in translation. Mobility 2 for the model, with rotation left out as stated."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous in (wheel motors) and planar_general out (base motion in the plane) describe the named drive correctly. The computed cycle runs the other way round (base x, y in mm as inputs, wheel angles as outputs, swinging +/-57.3 deg with no net turn), and the README says so plainly ('computes the angle each wheel must turn'); accepted on that basis."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values: wheel angle amplitude = circle radius / wheel radius = 25/25 = 1 rad, stroke 114.592 deg against computed 114.592 for all three wheels. Wheel a peaks at base x = +/-25 (rolling direction along x, wheel at 90 deg), wheels at 210 and 330 deg have rolling directions (0.5, -0.866) and (0.5, 0.866), so peak at x = -/+12.5: record gives 25, -12.5, -12.5, consistent. Projections on three directions 120 deg apart sum to zero, matching 'the three wheel angles add up to zero'. Base trace: circle 50 x 50 mm, 120-gon length 157.06 against 2*pi*25 = 157.08. Declared formulas are the right ones."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements checked and correct: roller axes square to the axle; each wheel turns by the travel along its rolling direction over its radius; equal turning of all three spins the base; three contacts need no suspension; wider wheel spacing slows the turn on the spot; pushing force is below that of plain wheels (2F or 1.73F against 3F by my estimate). The README says plainly that a real base has three motors and three freedoms, that turning of the base and wheel slip are left out, and that each floor contact is written as a screw relation along the rolling direction. dof 2 (model) and actuator_count 3 (real base) agree with that text. Alias 'kiwi drive' is right for the three-wheel layout. Wording reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "Summary says the wheels 'slide sideways on small rollers'; they roll sideways on the rollers, as the README body says.",
+    "Declared io types describe the real drive while the computed cycle is the inverse (base position in, wheel angles out, oscillating); stated in the README, but a reader of motion_signature alone could be misled.",
+    "base_radius_mm has no effect on any computed output in pure translation; the README only links it to turning on the spot, which the model leaves out."
+  ]
+}

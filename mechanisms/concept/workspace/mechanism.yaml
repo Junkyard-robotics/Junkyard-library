@@ -1,0 +1,48 @@
+id: concept.workspace
+schema_version: 1.0.0
+canonical_name: Reachable workspace
+aliases:
+  en: [workspace, working envelope, work envelope, reachable area, working area of an arm]
+  fr: [espace de travail, volume de travail]
+  de: [Arbeitsraum]
+family: concept
+functions: [position]
+input_motion: rotary_oscillating
+output_motion: planar_general
+dof: 2
+compliant: none
+solver: planar
+summary: "A two-joint arm sweeps both joints through their full ranges and its tip trace samples the region it can reach: a curved band between an outer and an inner arc."
+params:
+  - {name: upper_mm, unit: mm, default: 90, range: [70, 110], description: "Length of the upper arm from shoulder to elbow."}
+  - {name: forearm_mm, unit: mm, default: 70, range: [50, 90], description: "Length of the forearm from elbow to tip."}
+  - {name: fold_deg, unit: deg, default: 135, range: [90, 150], description: "Largest elbow bend, measured from the straight arm; the elbow bends one way only."}
+  - {name: sweep_deg, unit: deg, default: 60, range: [30, 80], description: "Shoulder travel to either side of its middle position."}
+hero_params: [fold_deg, forearm_mm]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 2
+  part_count: 3
+  monolithic: false
+alternatives:
+  - target: concept.singularity_serial_arm
+    prefer_when: "The question is what goes wrong at the edge of the area, not how large the area is."
+    trade_off: "It shows one path to the boundary instead of the whole area."
+  - target: linkage.five_bar
+    prefer_when: "Both motors should stay on the frame."
+    trade_off: "The area it reaches is smaller and has an awkward shape."
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.reach_mm.max
+    formula: upper_mm + forearm_mm
+    note: "The outer edge of the area is the circle the tip draws with the elbow straight: radius equal to the sum of the two lengths."
+  - quantity: outputs.reach_mm.min
+    formula: sqrt(upper_mm**2 + forearm_mm**2 + 2 * upper_mm * forearm_mm * cosd(fold_deg))
+    note: "The inner edge is the circle drawn with the elbow fully folded; law of cosines in the triangle shoulder, elbow, tip."
+  - quantity: outputs.reach_mm.stroke
+    formula: upper_mm + forearm_mm - sqrt(upper_mm**2 + forearm_mm**2 + 2 * upper_mm * forearm_mm * cosd(fold_deg))
+    note: "Radial depth of the band between the two arcs."
+review_status: unreviewed
+updated_at: 2026-12-09

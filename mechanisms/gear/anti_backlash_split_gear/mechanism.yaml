@@ -1,0 +1,48 @@
+id: gear.anti_backlash_split_gear
+schema_version: 1.0.0
+canonical_name: "Anti-backlash (split, spring-loaded) gear"
+aliases:
+  en: ["anti-backlash gear", "split gear", "scissor gear", "spring-loaded split gear"]
+  fr: ["engrenage à rattrapage de jeu"]
+  de: ["verspanntes Zahnrad", "Zahnrad mit Spielausgleich"]
+family: gear
+subfamily: gear_pair
+functions: [reduce_joint_backlash, transmit_backlash_free, reduce_speed_increase_torque]
+input_motion: rotary_continuous
+output_motion: rotary_continuous
+dof: 1
+compliant: none
+solver: ratio
+summary: "A gear cut into two thin halves that a spring twists against each other, so their teeth grip both sides of each pinion tooth and leave no play."
+params:
+  - {name: pinion_teeth, unit: count, default: 18, range: [17, 25], description: "Number of teeth on the pinion that meshes with both halves."}
+  - {name: gear_teeth, unit: count, default: 48, range: [36, 60], description: "Number of teeth on each half of the split gear."}
+  - {name: module_mm, unit: mm, default: 1.5, range: [1, 2], description: "Tooth size; pitch diameter is module times tooth count."}
+hero_params: [pinion_teeth, gear_teeth]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 5
+  monolithic: false
+alternatives:
+  - target: gear.spur_pair
+    prefer_when: "The load always pushes one way, or some lost motion on reversal is acceptable."
+    trade_off: "One gear instead of two halves and a spring, and less tooth friction, but the play stays."
+  - target: flexible_drive.capstan_drive
+    prefer_when: "The joint turns through a limited angle and must be smooth as well as free of play."
+    trade_off: "A preloaded cable has no teeth to mesh, but it cannot turn without limit and the cable stretches and fatigues."
+scale_classes: [micro, desktop, mid]
+checks:
+  - quantity: ratios.fixed_half.value
+    formula: "pinion_teeth / gear_teeth"
+    note: "The half fixed to the shaft is an ordinary gear: its speed ratio is the inverse ratio of the tooth counts."
+  - quantity: ratios.loaded_half.value
+    formula: "pinion_teeth / gear_teeth"
+    note: "The loose half has the same tooth count and meshes with the same pinion, so it turns at the same speed and the spring length stays constant."
+  - quantity: outputs.gear_turn_deg.stroke
+    formula: "360 * pinion_teeth"
+    note: "Over gear_teeth turns of the pinion the split gear makes pinion_teeth turns."
+review_status: unreviewed
+updated_at: 2026-12-09

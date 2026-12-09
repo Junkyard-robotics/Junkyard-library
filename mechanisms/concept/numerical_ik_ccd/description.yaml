@@ -1,0 +1,118 @@
+derived:
+  tx: target_mm * cosd(target_deg)
+  ty: target_mm * sind(target_deg)
+  # One sweep of cyclic coordinate descent from the straight arm, last joint first.
+  # Each joint turns by the angle between "joint to tip" and "joint to target".
+  # Wrist: the tip starts straight ahead of it.
+  wrist_deg: atan2d(ty, tx - 2 * link_mm)
+  # Elbow: after the wrist step the tip lies at half the wrist angle, 2 L cos(half) away.
+  span_mm: 2 * link_mm * cosd(wrist_deg / 2)
+  elbow_aim_deg: atan2d(ty, tx - link_mm)
+  elbow_deg: elbow_aim_deg - wrist_deg / 2
+  # Shoulder: after the elbow step the tip lies on the line from elbow to target.
+  reach_mm: hypot(link_mm + span_mm * cosd(elbow_aim_deg), span_mm * sind(elbow_aim_deg))
+  shoulder_deg: target_deg - atan2d(span_mm * sind(elbow_aim_deg), link_mm + span_mm * cosd(elbow_aim_deg))
+  # Hidden timers: one cam per joint lifts a rack that turns the joint in its own time slot.
+  rack_mm: 10
+  base_mm: 60
+points:
+  O: [0, 0]
+  P1: [link_mm, 0]
+  P2: [2 * link_mm, 0]
+  E: [3 * link_mm, 0]
+  T: [tx, ty]
+  # Timer geometry (not drawn): follower tips and rack pitch lines.
+  K1: [base_mm, 0]
+  K2: [link_mm + base_mm, 0]
+  K3: [2 * link_mm + base_mm, 0]
+  R1A: [0, -rack_mm]
+  R1B: [10, -rack_mm]
+  R2A: [link_mm, -rack_mm]
+  R2B: [link_mm + 10, -rack_mm]
+  R3A: [2 * link_mm, -rack_mm]
+  R3B: [2 * link_mm + 10, -rack_mm]
+  G1: [-16, -16]
+  G2: [16, -16]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {plate: [O, G1, G2]}
+      - {disc: {center: T, radius_mm: 5}}
+  - {id: upper_arm, role: input, layer: 1, shape: {bar: [O, P1]}}
+  - {id: forearm, role: input, layer: 2, shape: {bar: [P1, P2]}}
+  - {id: hand, role: output, layer: 3, shape: {bar: [P2, E]}}
+  - {id: shoulder_timer, role: moving}
+  - {id: shoulder_rack, role: moving}
+  - {id: elbow_timer, role: moving}
+  - {id: elbow_rack, role: moving}
+  - {id: wrist_timer, role: moving}
+  - {id: wrist_rack, role: moving}
+joints:
+  - {id: shoulder, type: revolute, between: [ground, upper_arm], at: O}
+  - {id: elbow, type: revolute, between: [upper_arm, forearm], at: P1}
+  - {id: wrist, type: revolute, between: [forearm, hand], at: P2}
+  # Wrist timer, carried by the forearm: turns the wrist first and returns it last.
+  - {id: wrist_clock, type: revolute, between: [forearm, wrist_timer], at: P2}
+  - {type: prismatic, between: [forearm, wrist_rack], at: K3, axis: [P2, K3]}
+  - id: wrist_program
+    type: cam_contact
+    between: [wrist_timer, wrist_rack]
+    carrier: forearm
+    at: P2
+    follower: knife
+    tip: K3
+    base_radius_mm: base_mm
+    segments:
+      - {until_deg: 15, law: dwell}
+      - {until_deg: 75, law: cycloidal, lift_mm: rack_mm * wrist_deg * pi / 180}
+      - {until_deg: 305, law: dwell}
+      - {until_deg: 345, law: cycloidal, lift_mm: 0}
+      - {until_deg: 360, law: dwell}
+  - {type: rack_mesh, between: [hand, wrist_rack], at: P2, teeth: 20, module_mm: rack_mm / 10, axis: [R3A, R3B], carrier: forearm}
+  # Elbow timer, carried by the upper arm: second out, second back.
+  - {id: elbow_clock, type: revolute, between: [upper_arm, elbow_timer], at: P1}
+  - {type: prismatic, between: [upper_arm, elbow_rack], at: K2, axis: [P1, K2]}
+  - id: elbow_program
+    type: cam_contact
+    between: [elbow_timer, elbow_rack]
+    carrier: upper_arm
+    at: P1
+    follower: knife
+    tip: K2
+    base_radius_mm: base_mm
+    segments:
+      - {until_deg: 75, law: dwell}
+      - {until_deg: 135, law: cycloidal, lift_mm: rack_mm * elbow_deg * pi / 180}
+      - {until_deg: 265, law: dwell}
+      - {until_deg: 305, law: cycloidal, lift_mm: 0}
+      - {until_deg: 360, law: dwell}
+  - {type: rack_mesh, between: [forearm, elbow_rack], at: P1, teeth: 20, module_mm: rack_mm / 10, axis: [R2A, R2B], carrier: upper_arm}
+  # Shoulder timer, on the frame: last out, first back.
+  - {id: shoulder_clock, type: revolute, between: [ground, shoulder_timer], at: O}
+  - {type: prismatic, between: [ground, shoulder_rack], at: K1, axis: [O, K1]}
+  - id: shoulder_program
+    type: cam_contact
+    between: [shoulder_timer, shoulder_rack]
+    at: O
+    follower: knife
+    tip: K1
+    base_radius_mm: base_mm
+    segments:
+      - {until_deg: 135, law: dwell}
+      - {until_deg: 195, law: cycloidal, lift_mm: rack_mm * shoulder_deg * pi / 180}
+      - {until_deg: 225, law: dwell}
+      - {until_deg: 265, law: cycloidal, lift_mm: 0}
+      - {until_deg: 360, law: dwell}
+  - {type: rack_mesh, between: [upper_arm, shoulder_rack], at: O, teeth: 20, module_mm: rack_mm / 10, axis: [R1A, R1B]}
+drivers:
+  - {joint: wrist_clock, range_deg: [0, 360], name: sweep_clock_deg}
+  - {joint: elbow_clock, range_deg: [0, 360], name: elbow_clock_deg}
+  - {joint: shoulder_clock, range_deg: [0, 360], name: shoulder_clock_deg}
+trace:
+  - {point: E, body: hand, name: tip}
+outputs:
+  - {name: tip_to_target_mm, kind: distance, body: ground, points: [T, E], other: hand, primary: true}
+  - {name: wrist_turn_deg, kind: rotation, body: hand, relative_to: forearm}
+  - {name: elbow_turn_deg, kind: rotation, body: forearm, relative_to: upper_arm}
+  - {name: shoulder_turn_deg, kind: rotation, body: upper_arm}

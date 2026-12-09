@@ -1,0 +1,27 @@
+{
+  "id": "arm.differential_wrist",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Two side bevel gears and a carried output bevel: pitch = mean of side angles, roll = half difference x tooth ratio; mobility 2, two outputs. This is the bevel differential pitch-roll wrist."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Two oscillating rotary inputs; output is a two-axis orientation, for which spatial_general is acceptable."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values with a = 40 sin(t), b = 40 cos(t): pitch amplitude 40/sqrt2 = 28.284 deg, stroke 56.569; roll amplitude 28.284 x 30/24 = 35.355 deg, stroke 70.711; pitch peaks when a = 28.284, roll peaks when a = +28.284 and b = -28.284. Tool centre: arc length 106.627 / (2 x 0.98731 rad) gives radius 54.0 mm, sagitta/chord = 0.126 as reported. Computed 28.2843, 56.5685, 35.3553, 70.7107. I derived roll from the relative rotation of a side gear to the yoke, (a - b)/2, times side/output teeth: the declared formulas are right."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Same-way gives pitch, opposite gives roll; torque of both motors adds for a pure motion; both meshes' backlash reaches the output; neither motor rides on the moving part: all correct. The text says the plate looks along the pitch axis, that roll shows only as moving marks, and that meshes are tooth-count relations without tooth contact. dof 2 and two actuators agree. backdrivable true is right for bevel gears. Freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The trace bounding box (48.089 x 18.066 mm) is that of a tilted arc; aspect_ratio 0.126 is evidently taken in the arc's own frame. Not an error.",
+    "computed.ratios lists 'gear_a' and 'reverse' at 1 with no direction; these say little to a reader.",
+    "No German alias (e.g. 'Differentialhandgelenk') is given."
+  ]
+}

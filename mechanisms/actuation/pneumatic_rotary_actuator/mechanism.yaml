@@ -1,0 +1,48 @@
+id: actuation.pneumatic_rotary_actuator
+schema_version: 1.0.0
+canonical_name: Pneumatic rotary actuator
+aliases:
+  en: [rack-and-pinion rotary actuator, pneumatic rack-and-pinion actuator, rack-and-pinion rotary cylinder]
+  fr: [vérin rotatif à pignon-crémaillère]
+  de: [Schwenkantrieb mit Zahnstange und Ritzel, Zahnstangen-Schwenkantrieb]
+family: actuation
+subfamily: fluid
+functions: [rotary_joint_limited, rotate]
+input_motion: fluid_pressure
+output_motion: rotary_oscillating
+dof: 1
+compliant: none
+solver: planar
+summary: "Air pressure pushes a piston that carries a rack; the rack turns a pinion on the output shaft through an angle set by the piston stroke."
+params:
+  - {name: stroke_mm, unit: mm, default: 40, range: [20, 55], description: "Travel of the pistons and rack between the end stops."}
+  - {name: pinion_teeth, unit: count, default: 19, range: [17, 25], description: "Number of teeth on the output pinion."}
+  - {name: module_mm, unit: mm, default: 2, range: [1.5, 3], description: "Tooth module of rack and pinion; pitch diameter is module times teeth."}
+hero_params: [stroke_mm, pinion_teeth]
+traits:
+  backlash: true
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 3
+  monolithic: false
+alternatives:
+  - target: actuation.rotary_vane_actuator
+    prefer_when: "The unit must be as short and light as possible and some leakage is acceptable."
+    trade_off: "One moving part and no tooth play, but the vane is harder to seal and the swing stays below one turn."
+  - target: actuation.pneumatic_cylinder
+    prefer_when: "A cylinder on a lever can do the job and the torque may vary along the swing."
+    trade_off: "Cheaper, but the swing is limited to well under half a turn."
+  - target: gear.double_rack_opposed
+    prefer_when: "The side load on the pinion shaft should cancel."
+    trade_off: "Two racks and two pairs of pistons, so a larger body."
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.shaft_angle_deg.stroke
+    formula: stroke_mm / (module_mm * pinion_teeth / 2) * 180 / pi
+    note: "The rack rolls on the pitch circle of the pinion without slipping, so the angle in radians is the stroke divided by the pitch radius."
+  - quantity: outputs.shaft_angle_deg.velocity_ratio.max
+    formula: 2 / (module_mm * pinion_teeth) * 180 / pi
+    note: "The ratio of angle to travel is the same at every position: one radian per pitch radius."
+review_status: unreviewed
+updated_at: 2026-12-09

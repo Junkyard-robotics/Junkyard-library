@@ -1,0 +1,27 @@
+{
+  "id": "compliant_joint.compound_parallelogram_guide",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Two leaf parallelograms in series folded back: output stage travels +/-12.0 mm with drop and tilt at numerical zero, intermediate stage makes half the travel and takes the 0.714 mm arc dip. Mobility 2 for the rigid model. Matches the compound (double) parallelogram guide."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Linear reciprocating in and out fits a stage pushed along its travel; the cycle is driven by the two leaf angles, as the text explains."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values: EI = 2000 x 10 x 0.5^3/12 = 208.33 N.mm2; pseudo-rigid pivot K = 2 x 0.8517 x 2.65 x EI / 30 = 31.347 N.mm/rad; from small-deflection fixed-guided beam theory (end moment 6EI.d/L^2, so strain = 3.t.d/L^2, with d = 0.8517 L sin(angle)) the limit is asin(0.01 x 30 / (3 x 0.5 x 0.8517)) = 13.581 deg; one pair travels 0.8517 x 30 x sin(13.58) = 5.9994 mm, so the output makes 11.999 mm each way, stroke 23.998; intermediate body drop 25.551 x (1 - cos 13.58) = 0.7143 mm; energy 8 x 0.5 x 31.347 x 0.23702^2 = 7.044 N.mm; effort 8 x K x angle = 59.44 N.mm. Computed 31.3473, 13.5813, 23.9978, 0.714329, 7.04392, 59.4384. Declared formulas are the standard fixed-guided pseudo-rigid-body ones and are right."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Twice the travel and half the stiffness of a single pair, travel proportional to L^2/t, loss of stiffness along the leaves away from centre, extra resonance of the intermediate stage: all correct. The text states that the rigid model has two freedoms, that both pairs are driven equally, and that a real guide has one actuator; dof 2 and actuator_count 1 agree. Freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "Alias 'compound rectilinear spring' is an established term for this layout; fine.",
+    "Modulus 2000 MPa and width 10 mm are fixed in the check formulas and not exposed as params (the folded-beam record exposes the modulus).",
+    "Kinematic model and numbers are identical to compliant_joint.folded_beam_suspension at defaults; the two differ only in layout and use."
+  ]
+}

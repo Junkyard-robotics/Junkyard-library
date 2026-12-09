@@ -1,0 +1,59 @@
+derived:
+  module_mm: 2
+  rs_mm: module_mm * side_teeth / 2
+  ro_mm: module_mm * output_teeth / 2
+  # Direction of the output shaft in the reference pose, chosen so that the
+  # pitch swing is centred on straight up.
+  start_deg: 90 + swing_deg / 2
+points:
+  # The marks on the output gear move the way its near side moves, which is the
+  # side that meshes with the front gear.
+  # View along the pitch axis, which is the common axis of the two side gears.
+  # The rear side gear is drawn whole; the front one is cut away to its hub so
+  # that the rest can be seen. The output shaft lies in the plate.
+  O: [0, 0]
+  G: polar(O, rs_mm, start_deg)
+  K: polar(O, 1.8 * rs_mm, start_deg)
+  Y: polar(O, 1.45 * rs_mm, start_deg)
+  E1: perp(O, G, 1, ro_mm)
+  E2: perp(O, G, 1, -ro_mm)
+  I1: perp(O, G, 0.7, 0.7 * ro_mm)
+  I2: perp(O, G, 0.7, -0.7 * ro_mm)
+  M1: perp(O, G, 0.85, -0.66 * ro_mm)
+  M2: perp(O, G, 0.85, 0.66 * ro_mm)
+  F1: perp(O, K, 1, 0.8 * ro_mm)
+  F2: perp(O, K, 1, -0.8 * ro_mm)
+bodies:
+  - {id: ground, fixed: true}
+  - {id: gear_a, role: input, layer: 1, shape: {gear: {center: O, teeth: side_teeth, module_mm: module_mm}}}
+  - {id: gear_b, role: input, layer: 2, shape: {disc: {center: O, radius_mm: 0.6 * rs_mm}}}
+  - {id: yoke, role: moving, layer: 3, shape: {bar: [O, Y], width_mm: 0.32 * ro_mm}}
+  - id: output
+    role: output
+    layer: 4
+    shapes:
+      - {bar: [G, K], width_mm: 0.4 * ro_mm}
+      - {polygon: [E1, I1, I2, E2]}
+      - {screw: {line: [M2, M1], diameter_mm: 0.18 * rs_mm, lead_mm: pi * module_mm}}
+      - {bar: [F1, F2], width_mm: 0.3 * ro_mm}
+  - {id: reverse, role: moving}
+joints:
+  - {id: motor_a, type: revolute, between: [ground, gear_a], at: O}
+  - {id: motor_b, type: revolute, between: [ground, gear_b], at: O}
+  - {id: pitch_axis, type: revolute, between: [ground, yoke], at: O}
+  - {id: roll_axis, type: spin, between: [yoke, output], axis: [O, K]}
+  - {type: worm_mesh, between: [output, gear_a], at: O, starts: output_teeth, teeth: side_teeth, carrier: yoke}
+  # The front side gear meshes on the opposite side of the output gear, so the
+  # same tooth relation acts with the opposite sign. The sign is carried by a
+  # bookkeeping body that turns one to one against the front gear.
+  - {type: revolute, between: [yoke, reverse], at: O}
+  - {type: worm_mesh, between: [output, reverse], at: O, starts: output_teeth, teeth: side_teeth, carrier: yoke}
+  - {type: gear_mesh, between: [reverse, gear_b], at: [O, O], teeth: [side_teeth, side_teeth], carrier: yoke}
+drivers:
+  - {joint: motor_a, range_deg: [-swing_deg, swing_deg], wave: sine, name: gear_a_angle_deg}
+  - {joint: motor_b, range_deg: [-swing_deg, swing_deg], wave: sine, phase_deg: 90, name: gear_b_angle_deg}
+trace:
+  - {point: K, body: yoke, name: tool_centre}
+outputs:
+  - {name: pitch_deg, kind: rotation, body: yoke, primary: true}
+  - {name: roll_deg, kind: spin, body: output}

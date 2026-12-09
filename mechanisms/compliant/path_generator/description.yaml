@@ -1,0 +1,48 @@
+derived:
+  hi_deg: 100 + swing_deg
+  lo_deg: 100 - swing_deg
+  hi_diag_mm: sqrt(crank_mm**2 + 60**2 - 2 * crank_mm * 60 * cosd(hi_deg))
+  lo_diag_mm: sqrt(crank_mm**2 + 60**2 - 2 * crank_mm * 60 * cosd(lo_deg))
+  rocker_hi_deg: atan2d(crank_mm * sind(hi_deg), crank_mm * cosd(hi_deg) - 60) - acosd((rocker_mm**2 + hi_diag_mm**2 - coupler_mm**2) / (2 * rocker_mm * hi_diag_mm))
+  rocker_lo_deg: atan2d(crank_mm * sind(lo_deg), crank_mm * cosd(lo_deg) - 60) - acosd((rocker_mm**2 + lo_diag_mm**2 - coupler_mm**2) / (2 * rocker_mm * lo_diag_mm))
+points:
+  A: [0, 0]
+  D: [60, 0]
+  B: polar(A, crank_mm, 100)
+  C: intersect(B, coupler_mm, D, rocker_mm, 1)
+  AG: along(A, B, -4)
+  AK: along(A, B, 4)
+  BK: along(B, A, 4)
+  BC: along(B, A, -4)
+  DG: along(D, C, -4)
+  DK: along(D, C, 4)
+  CK: along(C, D, 4)
+  CC: along(C, D, -4)
+  P: perp(B, C, 0.5, 28)
+  G1: [-16, -18]
+  G2: [76, -18]
+  G3: [76, -6]
+  G4: [-16, -6]
+  GA1: [-7, -6]
+  GA2: [7, -6]
+  GD1: [53, -6]
+  GD2: [67, -6]
+bodies:
+  - {id: ground, fixed: true, shapes: [{plate: [G1, G2, G3, G4]}, {plate: [GA1, GA2, AG]}, {plate: [GD1, GD2, DG]}]}
+  - {id: crank, role: input, shape: {bar: [AK, BK], width_mm: 7}}
+  - {id: coupler, role: output, shape: {plate: [BC, CC, P]}}
+  - {id: rocker, role: moving, shape: {bar: [DK, CK], width_mm: 7}}
+joints:
+  - {id: crank_hinge, type: flexure, between: [ground, crank], at: A, model: leaf, length_mm: 8, thickness_mm: 0.5, width_mm: 10, modulus_mpa: 2000, max_strain_percent: 1.2, strips: [[AG, AK]]}
+  - {id: crank_tip, type: flexure, between: [crank, coupler], at: B, model: leaf, length_mm: 8, thickness_mm: 0.5, width_mm: 10, modulus_mpa: 2000, max_strain_percent: 1.2, strips: [[BK, BC]]}
+  - {id: rocker_tip, type: flexure, between: [rocker, coupler], at: C, model: leaf, length_mm: 8, thickness_mm: 0.5, width_mm: 10, modulus_mpa: 2000, max_strain_percent: 1.2, strips: [[CK, CC]]}
+  - {id: rocker_hinge, type: flexure, between: [ground, rocker], at: D, model: leaf, length_mm: 8, thickness_mm: 0.5, width_mm: 10, modulus_mpa: 2000, max_strain_percent: 1.2, strips: [[DG, DK]]}
+drivers:
+  - {joint: crank_hinge, range_deg: [-swing_deg, swing_deg], name: crank_angle_deg}
+trace:
+  - {point: P, body: coupler, name: coupler_point}
+outputs:
+  - {name: rocker_angle_deg, kind: direction, body: rocker, points: [D, C], primary: true}
+  - {name: coupler_turn_deg, kind: rotation, body: coupler}
+analysis:
+  four_bar: {input_pivot: A, input_pin: B, output_pin: C, output_pivot: D}

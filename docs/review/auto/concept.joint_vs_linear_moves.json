@@ -1,0 +1,25 @@
+{
+  "id": "concept.joint_vs_linear_moves",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Two copies of a two-link arm between the same end points: one tip runs an 80 deg arc of radius 139.37 mm, the other the chord (trace height 0.0, straight), with the elbow folding 32.4 deg and reopening. That is the contrast the name promises."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_oscillating in, planar_general out fits joints that turn out and back and tips that trace planar paths. dof 2 and actuator_count 2 agree with the text ('two inputs: one shoulder and the slider'); the text says the slider stands in for the controller of the second arm."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Reach sqrt(90^2 + 80^2 + 2*90*80*cos 70) = 139.374 mm against line_reach max 139.374. Arc out and back 2*139.374*1.39626 = 389.20 against 389.197. Chord 2R sin 40 = 179.176 (matches line_move_travel and trace width), out and back 358.35 against 358.351. Mid-chord reach R cos 40 = 106.767 against 106.767. Sagitta R(1 - cos 40) = 32.607 against path_gap max 32.6073. Elbow at mid-chord from the law of cosines: acos((106.767^2 - 14500)/14400) = 102.435 deg, change 32.435 against 32.4354. I also checked at quarter travel that the gap (24.4 mm) is below the midpoint value."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Correct: joint move is usually quickest with an unplanned tip curve; here only the shoulder turns because the elbow angle is equal at both ends; the chord passes nearer the shoulder so the elbow folds; a straight line can leave the reachable area or pass near a singular pose. The slider stand-in and the omission of speeds and accelerations are stated plainly. Reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "'A joint move always exists between two reachable poses' holds for kinematics and joint limits; collisions are mentioned separately under Watch out for."
+  ]
+}

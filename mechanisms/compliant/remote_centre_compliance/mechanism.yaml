@@ -1,0 +1,54 @@
+id: compliant.remote_centre_compliance
+schema_version: 1.0.0
+canonical_name: "Remote centre compliance (RCC) device"
+aliases:
+  en: ["RCC device", "remote center compliance", "RCC wrist"]
+  fr: []
+  de: []
+family: compliant
+functions: [passive_alignment, comply]
+input_motion: force
+output_motion: planar_general
+dof: 2
+compliant: lumped
+solver: flexure
+summary: "A flexure wrist that lets a held peg shift sideways and tilt about a point at its own tip, so that it slides into a hole instead of jamming."
+params:
+  - {name: link_mm, unit: mm, default: 30, range: [25, 40], description: "Length of each of the two parallel links, between hinge centres."}
+  - {name: focus_mm, unit: mm, default: 70, range: [60, 90], description: "Distance from the intermediate plate down to the point where the lines of the two slanted links meet."}
+  - {name: tilt_deg, unit: deg, default: 3, range: [2, 4], description: "Swing of each slanted link, each way, used to show the tilt."}
+  - {name: thickness_mm, unit: mm, default: 0.4, range: [0.3, 0.5], description: "Thickness of each leaf hinge."}
+hero_params: [link_mm, focus_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 0
+  part_count: 1
+  monolithic: true
+alternatives:
+  - target: linkage.remote_centre_of_motion
+    prefer_when: "The tool must be driven through large angles about the remote point."
+    trade_off: "Pin-jointed parallelograms turn far and can be motorised, but have play and do not centre themselves."
+  - target: compliant_joint.parallel_leaf_guide
+    prefer_when: "Only sideways float is needed and the part cannot tilt."
+    trade_off: "Simpler, but an angular error between peg and hole is not taken up."
+scale_classes: [desktop, mid]
+checks:
+  - quantity: flexures.hinges.0.stiffness_nmm_per_rad
+    formula: "2000 * 10 * thickness_mm**3 / 12 / 6"
+    note: "Rotational stiffness of one leaf hinge 6 mm long (modulus 2000 MPa, width 10 mm)."
+  - quantity: flexures.hinges.0.max_angle_deg
+    formula: "(0.6 / 100) / (thickness_mm / 12) * 180 / pi"
+    note: "Hinge rotation at which the surface strain reaches the limit of 0.6 percent."
+  - quantity: outputs.plate_shift_mm.stroke
+    formula: "2 * link_mm * sind(floor((0.6 / 100) / (thickness_mm / 12) * 180 / pi * 100) / 100)"
+    note: "Parallelogram stage: sideways shift is the link length times the sine of the link angle, both ways (limit rounded down to 0.01 degree)."
+  - quantity: outputs.tool_tilt_deg.stroke
+    formula: "abs(tool_hi_deg - tool_lo_deg)"
+    note: "Position of the trapezoid four-bar (intermediate plate, two slanted links, tool plate) with one slanted link at each end of its swing: the diagonal from the moved hinge to the other plate hinge and the law of cosines give the direction of the tool plate."
+  - quantity: outputs.tip_shift_mm.stroke
+    formula: "2 * link_mm * sind(floor((0.6 / 100) / (thickness_mm / 12) * 180 / pi * 100) / 100)"
+    note: "The peg tip sits where the slanted link lines meet, the instant centre of the tilt, so to first order tilting adds no sideways motion there: the tip shifts as far as the parallelogram does, although full shift and full tilt occur together."
+review_status: unreviewed
+updated_at: 2026-12-09

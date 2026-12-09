@@ -1,0 +1,48 @@
+derived:
+  # Shoulder-to-tip distance at both ends of the move (the elbow bend is the same at both).
+  reach_mm: sqrt(upper_mm**2 + forearm_mm**2 + 2 * upper_mm * forearm_mm * cosd(elbow_deg))
+  # Angle between the upper arm and the line from shoulder to tip.
+  lead_deg: atan2d(forearm_mm * sind(elbow_deg), upper_mm + forearm_mm * cosd(elbow_deg))
+  half_deg: sweep_deg / 2
+  chord_mm: 2 * reach_mm * sind(sweep_deg / 2)
+points:
+  O: [0, 0]
+  # Start P and goal Q of the move, at the same distance from the shoulder.
+  P: polar(O, reach_mm, 90 - half_deg)
+  Q: polar(O, reach_mm, 90 + half_deg)
+  E: polar(O, upper_mm, 90 - half_deg - lead_deg)
+  S0: along(P, Q, -14)
+  S1: along(Q, P, -14)
+  G1: [-16, -16]
+  G2: [16, -16]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {plate: [O, G1, G2]}
+      - {slot: {line: [S0, S1], width_mm: 9}}
+  # Arm of the joint move: both joint angles go evenly from start to goal.
+  - {id: joint_upper, role: input, layer: 1, shape: {bar: [O, E]}}
+  - {id: joint_forearm, role: input, layer: 2, shape: {bar: [E, P]}}
+  # Arm of the straight-line move: the tip is held on the line from P to Q.
+  - {id: line_upper, role: output, layer: 3, shape: {bar: [O, E]}}
+  - {id: line_forearm, role: output, layer: 4, shape: {bar: [E, P]}}
+  - {id: line_tip, role: moving, layer: 5, shape: {disc: {center: P, radius_mm: 4}}}
+joints:
+  - {id: joint_shoulder, type: revolute, between: [ground, joint_upper], at: O}
+  # The elbow angle is the same at start and goal, so the joint move leaves it still.
+  - {type: fixed, between: [joint_upper, joint_forearm]}
+  - {type: revolute, between: [ground, line_upper], at: O}
+  - {type: revolute, between: [line_upper, line_forearm], at: E}
+  - {type: revolute, between: [line_forearm, line_tip], at: P}
+  - {id: straight_path, type: prismatic, between: [ground, line_tip], at: P, axis: [P, Q]}
+drivers:
+  - {joint: joint_shoulder, range_deg: [0, sweep_deg], name: joint_move_shoulder_deg}
+  - {joint: straight_path, range_mm: [0, chord_mm], name: line_move_travel_mm}
+trace:
+  - {point: P, body: joint_forearm, name: joint_move_tip}
+  - {point: P, body: line_forearm, name: line_move_tip}
+outputs:
+  - {name: line_reach_mm, kind: distance, body: ground, points: [O, P], other: line_forearm, primary: true}
+  - {name: path_gap_mm, kind: distance, body: joint_forearm, points: [P, P], other: line_forearm}
+  - {name: line_elbow_deg, kind: rotation, body: line_forearm, relative_to: line_upper}

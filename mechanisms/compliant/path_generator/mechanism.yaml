@@ -1,0 +1,52 @@
+id: compliant.path_generator
+schema_version: 1.0.0
+canonical_name: "Compliant coupler-curve path generator"
+aliases:
+  en: ["compliant four-bar path generator", "flexure four-bar path generator", "compliant coupler-point mechanism"]
+  fr: []
+  de: []
+family: compliant
+subfamily: path_generator
+functions: [path_generation, comply]
+input_motion: rotary_oscillating
+output_motion: path_open
+dof: 1
+compliant: lumped
+solver: flexure
+summary: "A four-bar linkage with leaf hinges in place of its four pins, whose coupler carries a point along a chosen short curve."
+params:
+  - {name: crank_mm, unit: mm, default: 40, range: [34, 46], description: "Length of the driven link between hinge centres."}
+  - {name: coupler_mm, unit: mm, default: 50, range: [44, 58], description: "Length of the coupler between hinge centres."}
+  - {name: rocker_mm, unit: mm, default: 45, range: [40, 52], description: "Length of the following link between hinge centres."}
+  - {name: swing_deg, unit: deg, default: 8, range: [4, 10], description: "Swing of the driven link each way from the rest position."}
+hero_params: [crank_mm, swing_deg]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 1
+  monolithic: true
+alternatives:
+  - target: linkage.four_bar_double_rocker
+    prefer_when: "The links must swing through large angles."
+    trade_off: "Pins allow a long path, but add play, friction and assembly."
+  - target: linkage.roberts_straight_line
+    prefer_when: "The path wanted is a straight line and classic proportions will do."
+    trade_off: "Known proportions give a long nearly straight stretch, with pin joints."
+  - target: linkage.five_bar
+    prefer_when: "The path must be changed without making a new part."
+    trade_off: "Two motors can draw any path in reach, at the cost of control and a second actuator."
+scale_classes: [micro, desktop, mid]
+checks:
+  - quantity: outputs.rocker_angle_deg.stroke
+    formula: "abs(rocker_hi_deg - rocker_lo_deg)"
+    note: "Four-bar position at each end of the swing: the diagonal from the moved crank hinge to the rocker pivot, and the law of cosines in the triangle it forms with coupler and rocker, give the rocker direction."
+  - quantity: outputs.rocker_angle_deg.max
+    formula: "max(rocker_hi_deg, rocker_lo_deg)"
+    note: "Rocker direction at one end of the swing, from the same construction."
+  - quantity: flexures.hinges.0.stiffness_nmm_per_rad
+    formula: "2000 * 10 * 0.5**3 / 12 / 8"
+    note: "Rotational stiffness of one leaf hinge (0.5 mm thick, 8 mm long, modulus 2000 MPa, width 10 mm)."
+review_status: unreviewed
+updated_at: 2026-12-09

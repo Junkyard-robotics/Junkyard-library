@@ -1,0 +1,27 @@
+{
+  "id": "compliant.dial_indicator",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Plunger -> short arm of first lever -> long arm -> link -> short arm of pointer: 0.8 mm of plunger travel swings the pointer 19.2 deg and its tip 26.7 mm (about 33:1). Mobility 1. A two-stage lever comparator on flexure hinges, which the name's suffix and the text state."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Linear stroke in, oscillating rotation of a pointer out; fits."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values: gain 60/(12 x 12) = 0.41667 rad/mm = 23.873 deg/mm at mid travel; stroke 2 asin(60 x 0.4/144) = 19.188 deg; first lever asin(0.4/12) = 1.910 deg; pointer length from the tip ratio 33.33/0.41667 = 80 mm, tip stroke 2 x 80 x sin9.594 = 26.667 mm; hinge K = EI/L = 2000 x 10 x 0.3^3/12/4 = 11.25 N.mm/rad; Gruebler 3 x 5 - 2 x 7 = 1. Computed 23.8732, 19.1881, 1.91021, 26.6666, 11.25, 1. Declared formulas are right."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Product of the two lever ratios, ratio rising slightly towards the ends (23.87 to 24.23 deg/mm), sector not full dial, plunger force growing with travel, no lost motion on reversal: all correct. The text says the plunger guide is a plain slide and that scale, stops and workpiece force are left out. dof 1, one actuator. Freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "A 'dial indicator' in workshop usage is the rack-and-gear instrument; this record is a lever-type comparator with a sector scale. The canonical name's bracket and the README say so, but 'flexure lever comparator' would be the more exact name.",
+    "'No backlash or stick-slip' applies to the hinges; the plain slide of the plunger still has friction.",
+    "Hinge thickness 0.3 mm, length 4 mm and pointer length 80 mm are fixed, not params."
+  ]
+}

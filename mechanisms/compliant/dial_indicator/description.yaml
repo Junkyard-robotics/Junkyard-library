@@ -1,0 +1,66 @@
+derived:
+  pivot_x: -long_arm_mm + pointer_arm_mm
+points:
+  O1: [0, 0]
+  O1G: [0, -2]
+  O1L: [0, 2]
+  PP: [input_arm_mm, 0]
+  PL: [input_arm_mm, -2]
+  PV: [input_arm_mm, 2]
+  S: [input_arm_mm, -30]
+  SL: [input_arm_mm, -28]
+  SP: [input_arm_mm, -32]
+  SB: [input_arm_mm, -80]
+  SUP: [input_arm_mm, 0]
+  Q: [-long_arm_mm, 0]
+  QV: [-long_arm_mm, -2]
+  QL: [-long_arm_mm, 2]
+  R: [-long_arm_mm, 26]
+  RL: [-long_arm_mm, 24]
+  RP: [-long_arm_mm, 28]
+  O2: [pivot_x, 26]
+  O2P: [pivot_x - 2, 26]
+  O2G: [pivot_x + 2, 26]
+  LE1: [-long_arm_mm - 3, 0]
+  LE2: [input_arm_mm + 3, 0]
+  PA1: [-long_arm_mm - 3, 27]
+  PA2: [pivot_x - 2, 27]
+  PB: [pivot_x - 5, 27]
+  T: [pivot_x - 5, 106]
+  K1: [pivot_x + 2, 21]
+  K2: [pivot_x + 12, 21]
+  K3: [pivot_x + 12, 31]
+  K4: [pivot_x + 2, 31]
+  KB: [pivot_x + 8, -60]
+  KT: [pivot_x + 8, 26]
+  G1: [-long_arm_mm - 8, -70]
+  G2: [input_arm_mm + 14, -70]
+  G3: [input_arm_mm + 14, -58]
+  G4: [-long_arm_mm - 8, -58]
+  PG1: [0, -60]
+  SG1: [input_arm_mm, -58]
+  SG2: [input_arm_mm, -40]
+  TX: [pivot_x + 5, 106]
+bodies:
+  - {id: ground, fixed: true, shapes: [{plate: [G1, G2, G3, G4]}, {bar: [PG1, O1G], width_mm: 7}, {bar: [KB, KT], width_mm: 7}, {plate: [K1, K2, K3, K4]}, {slot: {line: [SG1, SG2], width_mm: 13}}]}
+  - {id: plunger, role: input, layer: 1, shape: {bar: [SP, SB], width_mm: 9}}
+  - {id: link_a, role: moving, layer: 1, shape: {bar: [SL, PL], width_mm: 5}}
+  - {id: lever, role: moving, layer: 2, shape: {bar: [LE1, LE2], width_mm: 7}}
+  - {id: link_b, role: moving, layer: 1, shape: {bar: [QL, RL], width_mm: 5}}
+  - {id: pointer, role: output, layer: 3, shapes: [{bar: [PA1, PA2], width_mm: 7}, {bar: [PB, T], width_mm: 4}]}
+joints:
+  - {id: lever_hinge, type: flexure, between: [ground, lever], at: O1, model: leaf, length_mm: 4, thickness_mm: 0.3, width_mm: 10, modulus_mpa: 2000, max_strain_percent: 1.5, strips: [[O1G, O1L]]}
+  - {id: plunger_hinge, type: flexure, between: [plunger, link_a], at: S, model: leaf, length_mm: 4, thickness_mm: 0.3, width_mm: 10, modulus_mpa: 2000, max_strain_percent: 1.5, strips: [[SP, SL]]}
+  - {id: link_a_tip, type: flexure, between: [link_a, lever], at: PP, model: leaf, length_mm: 4, thickness_mm: 0.3, width_mm: 10, modulus_mpa: 2000, max_strain_percent: 1.5, strips: [[PL, PV]]}
+  - {id: link_b_root, type: flexure, between: [lever, link_b], at: Q, model: leaf, length_mm: 4, thickness_mm: 0.3, width_mm: 10, modulus_mpa: 2000, max_strain_percent: 1.5, strips: [[QV, QL]]}
+  - {id: link_b_tip, type: flexure, between: [link_b, pointer], at: R, model: leaf, length_mm: 4, thickness_mm: 0.3, width_mm: 10, modulus_mpa: 2000, max_strain_percent: 1.5, strips: [[RL, RP]]}
+  - {id: pointer_hinge, type: flexure, between: [ground, pointer], at: O2, model: leaf, length_mm: 4, thickness_mm: 0.3, width_mm: 10, modulus_mpa: 2000, max_strain_percent: 1.5, strips: [[O2G, O2P]]}
+  - {id: plunger_guide, type: prismatic, between: [ground, plunger], at: S, axis: [S, SUP]}
+drivers:
+  - {joint: plunger_guide, range_mm: [-travel_mm, travel_mm], name: plunger_travel_mm}
+trace:
+  - {point: T, body: pointer, name: pointer_tip}
+outputs:
+  - {name: pointer_angle_deg, kind: rotation, body: pointer, primary: true}
+  - {name: lever_angle_deg, kind: rotation, body: lever}
+  - {name: tip_travel_mm, kind: travel, body: pointer, point: T, axis: [T, TX]}

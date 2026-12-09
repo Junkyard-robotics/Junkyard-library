@@ -1,0 +1,74 @@
+derived:
+  inner_r_mm: (pitch_mm - ball_mm) / 2
+  outer_r_mm: (pitch_mm + ball_mm) / 2
+  # Rolling without slip is written as a toothless mesh: the three contact
+  # diameters in thousandths of a millimetre stand in for tooth counts.
+  inner_units: round(1000 * (pitch_mm - ball_mm))
+  outer_units: round(1000 * (pitch_mm + ball_mm))
+  ball_units: round(1000 * ball_mm)
+points:
+  O: [0, 0]
+  B0: polar(O, pitch_mm / 2, 90)
+  B1: polar(O, pitch_mm / 2, 135)
+  B2: polar(O, pitch_mm / 2, 180)
+  B3: polar(O, pitch_mm / 2, 225)
+  B4: polar(O, pitch_mm / 2, 270)
+  B5: polar(O, pitch_mm / 2, 315)
+  B6: polar(O, pitch_mm / 2, 360)
+  B7: polar(O, pitch_mm / 2, 405)
+bodies:
+  - id: ground
+    fixed: true
+    shape:
+      polygon: ["polar(O, outer_r_mm + 0.14 * pitch_mm, 0)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 5)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 10)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 15)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 20)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 25)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 30)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 35)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 40)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 45)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 50)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 55)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 60)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 65)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 70)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 75)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 80)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 85)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 90)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 95)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 100)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 105)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 110)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 115)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 120)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 125)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 130)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 135)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 140)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 145)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 150)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 155)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 160)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 165)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 170)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 175)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 180)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 185)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 190)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 195)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 200)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 205)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 210)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 215)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 220)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 225)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 230)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 235)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 240)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 245)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 250)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 255)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 260)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 265)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 270)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 275)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 280)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 285)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 290)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 295)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 300)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 305)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 310)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 315)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 320)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 325)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 330)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 335)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 340)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 345)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 350)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 355)", "polar(O, outer_r_mm + 0.14 * pitch_mm, 360)", "polar(O, outer_r_mm, 360)", "polar(O, outer_r_mm, 355)", "polar(O, outer_r_mm, 350)", "polar(O, outer_r_mm, 345)", "polar(O, outer_r_mm, 340)", "polar(O, outer_r_mm, 335)", "polar(O, outer_r_mm, 330)", "polar(O, outer_r_mm, 325)", "polar(O, outer_r_mm, 320)", "polar(O, outer_r_mm, 315)", "polar(O, outer_r_mm, 310)", "polar(O, outer_r_mm, 305)", "polar(O, outer_r_mm, 300)", "polar(O, outer_r_mm, 295)", "polar(O, outer_r_mm, 290)", "polar(O, outer_r_mm, 285)", "polar(O, outer_r_mm, 280)", "polar(O, outer_r_mm, 275)", "polar(O, outer_r_mm, 270)", "polar(O, outer_r_mm, 265)", "polar(O, outer_r_mm, 260)", "polar(O, outer_r_mm, 255)", "polar(O, outer_r_mm, 250)", "polar(O, outer_r_mm, 245)", "polar(O, outer_r_mm, 240)", "polar(O, outer_r_mm, 235)", "polar(O, outer_r_mm, 230)", "polar(O, outer_r_mm, 225)", "polar(O, outer_r_mm, 220)", "polar(O, outer_r_mm, 215)", "polar(O, outer_r_mm, 210)", "polar(O, outer_r_mm, 205)", "polar(O, outer_r_mm, 200)", "polar(O, outer_r_mm, 195)", "polar(O, outer_r_mm, 190)", "polar(O, outer_r_mm, 185)", "polar(O, outer_r_mm, 180)", "polar(O, outer_r_mm, 175)", "polar(O, outer_r_mm, 170)", "polar(O, outer_r_mm, 165)", "polar(O, outer_r_mm, 160)", "polar(O, outer_r_mm, 155)", "polar(O, outer_r_mm, 150)", "polar(O, outer_r_mm, 145)", "polar(O, outer_r_mm, 140)", "polar(O, outer_r_mm, 135)", "polar(O, outer_r_mm, 130)", "polar(O, outer_r_mm, 125)", "polar(O, outer_r_mm, 120)", "polar(O, outer_r_mm, 115)", "polar(O, outer_r_mm, 110)", "polar(O, outer_r_mm, 105)", "polar(O, outer_r_mm, 100)", "polar(O, outer_r_mm, 95)", "polar(O, outer_r_mm, 90)", "polar(O, outer_r_mm, 85)", "polar(O, outer_r_mm, 80)", "polar(O, outer_r_mm, 75)", "polar(O, outer_r_mm, 70)", "polar(O, outer_r_mm, 65)", "polar(O, outer_r_mm, 60)", "polar(O, outer_r_mm, 55)", "polar(O, outer_r_mm, 50)", "polar(O, outer_r_mm, 45)", "polar(O, outer_r_mm, 40)", "polar(O, outer_r_mm, 35)", "polar(O, outer_r_mm, 30)", "polar(O, outer_r_mm, 25)", "polar(O, outer_r_mm, 20)", "polar(O, outer_r_mm, 15)", "polar(O, outer_r_mm, 10)", "polar(O, outer_r_mm, 5)", "polar(O, outer_r_mm, 0)"]
+  - id: inner_ring
+    role: input
+    layer: 1
+    shape: {disc: {center: O, radius_mm: inner_r_mm}}
+  - id: cage
+    role: output
+    layer: 2
+    shapes:
+      - {bar: [B0, B1], width_mm: 0.3 * ball_mm}
+      - {bar: [B1, B2], width_mm: 0.3 * ball_mm}
+      - {bar: [B2, B3], width_mm: 0.3 * ball_mm}
+      - {bar: [B3, B4], width_mm: 0.3 * ball_mm}
+      - {bar: [B4, B5], width_mm: 0.3 * ball_mm}
+      - {bar: [B5, B6], width_mm: 0.3 * ball_mm}
+      - {bar: [B6, B7], width_mm: 0.3 * ball_mm}
+      - {bar: [B7, B0], width_mm: 0.3 * ball_mm}
+  - {id: ball_0, role: moving, layer: 3, shape: {disc: {center: B0, radius_mm: ball_mm / 2}}}
+  - {id: ball_1, role: moving, layer: 3, shape: {disc: {center: B1, radius_mm: ball_mm / 2}}}
+  - {id: ball_2, role: moving, layer: 3, shape: {disc: {center: B2, radius_mm: ball_mm / 2}}}
+  - {id: ball_3, role: moving, layer: 3, shape: {disc: {center: B3, radius_mm: ball_mm / 2}}}
+  - {id: ball_4, role: moving, layer: 3, shape: {disc: {center: B4, radius_mm: ball_mm / 2}}}
+  - {id: ball_5, role: moving, layer: 3, shape: {disc: {center: B5, radius_mm: ball_mm / 2}}}
+  - {id: ball_6, role: moving, layer: 3, shape: {disc: {center: B6, radius_mm: ball_mm / 2}}}
+  - {id: ball_7, role: moving, layer: 3, shape: {disc: {center: B7, radius_mm: ball_mm / 2}}}
+joints:
+  - {id: shaft, type: revolute, between: [ground, inner_ring], at: O}
+  - {type: revolute, between: [ground, cage], at: O}
+  - {type: revolute, between: [cage, ball_0], at: B0}
+  - {type: revolute, between: [cage, ball_1], at: B1}
+  - {type: revolute, between: [cage, ball_2], at: B2}
+  - {type: revolute, between: [cage, ball_3], at: B3}
+  - {type: revolute, between: [cage, ball_4], at: B4}
+  - {type: revolute, between: [cage, ball_5], at: B5}
+  - {type: revolute, between: [cage, ball_6], at: B6}
+  - {type: revolute, between: [cage, ball_7], at: B7}
+  - {type: gear_mesh, between: [inner_ring, ball_0], at: [O, B0], teeth: [inner_units, ball_units], carrier: cage}
+  - {type: gear_mesh, between: [inner_ring, ball_1], at: [O, B1], teeth: [inner_units, ball_units], carrier: cage}
+  - {type: gear_mesh, between: [inner_ring, ball_2], at: [O, B2], teeth: [inner_units, ball_units], carrier: cage}
+  - {type: gear_mesh, between: [inner_ring, ball_3], at: [O, B3], teeth: [inner_units, ball_units], carrier: cage}
+  - {type: gear_mesh, between: [inner_ring, ball_4], at: [O, B4], teeth: [inner_units, ball_units], carrier: cage}
+  - {type: gear_mesh, between: [inner_ring, ball_5], at: [O, B5], teeth: [inner_units, ball_units], carrier: cage}
+  - {type: gear_mesh, between: [inner_ring, ball_6], at: [O, B6], teeth: [inner_units, ball_units], carrier: cage}
+  - {type: gear_mesh, between: [inner_ring, ball_7], at: [O, B7], teeth: [inner_units, ball_units], carrier: cage}
+  - {type: gear_mesh, between: [ball_0, ground], at: [B0, O], teeth: [ball_units, outer_units], internal: true, carrier: cage}
+drivers:
+  - {joint: shaft, range_deg: [0, 720], wave: sine, phase_deg: -90, name: inner_ring_turn_deg}
+trace:
+  - {point: B0, body: cage, name: ball_centre}
+outputs:
+  - {name: cage_turn_deg, kind: rotation, body: cage, primary: true}
+  - {name: ball_spin_deg, kind: rotation, body: ball_0, relative_to: cage}

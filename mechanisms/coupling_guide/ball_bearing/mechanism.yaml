@@ -1,0 +1,47 @@
+id: coupling_guide.ball_bearing
+schema_version: 1.0.0
+canonical_name: "Ball bearing"
+aliases:
+  en: ["deep groove ball bearing", "radial ball bearing"]
+  fr: ["roulement à billes"]
+  de: ["Kugellager", "Rillenkugellager"]
+family: coupling_guide
+subfamily: bearing
+functions: [rotary_support_bearing, rotary_joint_continuous]
+input_motion: rotary_continuous
+output_motion: rotary_continuous
+dof: 1
+compliant: none
+solver: ratio
+summary: "Balls roll between an inner and an outer ring and let a shaft turn with little friction; a cage spaces them and goes round at a little under half the shaft speed."
+params:
+  - {name: pitch_mm, unit: mm, default: 40, range: [32, 60], description: "Diameter of the circle through the ball centres."}
+  - {name: ball_mm, unit: mm, default: 8, range: [6, 10], description: "Ball diameter."}
+hero_params: [pitch_mm, ball_mm]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 11
+  monolithic: false
+alternatives:
+  - target: linkage.pin_joint
+    prefer_when: "Speed is low, the swing is limited and cost or size rules out a rolling bearing."
+    trade_off: "A plain pin in a bush is smaller and cheaper, but has more friction and needs clearance, which shows as play."
+  - target: compliant_joint.cross_strip_pivot
+    prefer_when: "The rotation is a few degrees and there must be no friction, play or lubricant."
+    trade_off: "Nothing rolls or slides, but the angle is limited and the pivot has a spring rate."
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: ratios.cage.value
+    formula: "(1 - ball_mm / pitch_mm) / 2"
+    note: "Cage speed over inner ring speed with the outer ring at rest and no slip, for contact square to the axis."
+  - quantity: outputs.cage_turn_deg.stroke
+    formula: "720 * (1 - ball_mm / pitch_mm) / 2"
+    note: "The same relation over the two turns of the inner ring shown."
+  - quantity: outputs.ball_spin_deg.stroke
+    formula: "720 * pitch_mm / (2 * ball_mm) * (1 - (ball_mm / pitch_mm)**2)"
+    note: "Spin of a ball about its own centre, seen from the cage, per turn of the inner ring: pitch over twice the ball diameter, times one minus the square of their ratio."
+review_status: unreviewed
+updated_at: 2026-12-09

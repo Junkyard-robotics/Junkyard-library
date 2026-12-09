@@ -1,0 +1,27 @@
+{
+  "id": "actuation.hobby_servo",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Two-stage spur reduction 1/16, horn swings +/-60 deg and returns (net 0), mobility 1, cluster opposite and output same sense as motor: what a hobby servo gear train with horn does."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Electrical input and limited oscillating rotation of the horn fit; the cycle is driven by motor turn (+/-960 deg), which is the internal kinematic input."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values: ratio (10/40)^2 = 0.0625, motor swing 1920 deg x 0.0625 = 120 deg horn stroke, ideal torque gain 16, horn tip arc out and back 2 x 20 mm x 2.0944 rad = 83.776 mm, chord 2 x 20 x sin60 = 34.641 mm, sagitta 20 x (1 - cos60) = 10.0 mm; computed 0.0625, 120.0, 16.0, 83.769 (polyline), 34.641, 10.0. Declared formulas are the right ones."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements are correct, including the undercut remark for 10-tooth pinions with a 20 degree form and the open backdrivability (traits null, text says it depends on ratio and motor). Text states that two stages stand in for the usual three or four and that motor, sensor, electronics and end stops are left out. dof 1 and one actuator agree with the text. Reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The stroke check (formula 'travel_deg') is close to a tautology because the motor sweep is itself derived from the travel; it guards the ratio only indirectly.",
+    "'a longer horn gives more travel and less force' is right for linear travel at the hole; adding 'linear' would remove any doubt.",
+    "Alias 'servo motor with horn' is loose but not wrong."
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "flexible_drive.bowden_cable",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Lever swing 35 deg pulls 18.33 mm of cable and the same travel turns the arm 52.5 deg, at a constant ratio 1.5. The one-to-one tie of the two cable ends is the essence of a Bowden cable."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_oscillating in (hand lever) and out (driven arm); dof 1, actuator_count 1. Agrees with the there-and-back cycle."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Cable travel r*theta = 30*35*pi/180 = 18.326 mm against 18.326. Arm angle 18.326/20 rad = 52.5 deg against 52.5; ratio 30/20 = 1.5 against 1.5; ideal torque ratio 20/30 = 0.667 against 0.666667. cable_out rate 30*pi/180 = 0.5236 mm/deg against 0.523599. Formulas are right for cable on round sectors."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Correct: the sheath does not shorten, cable tension is balanced by sheath compression so the route may move, pull only unless a stiff wire is used, lost motion from slack, stretch and sheath compression, friction rising steeply with total bend angle. The README states plainly that the two ends are tied one to one and that friction, cable stretch, sheath compression and the return spring are left out. Reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The plate returns the arm with the lever although the return spring is left out; the text says so, but a reader of the data alone sees a drive that works both ways.",
+    "traits.backdrivable and self_locking are null; in practice the cable backdrives in the pull direction with friction losses."
+  ]
+}

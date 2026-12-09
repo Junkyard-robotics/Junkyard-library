@@ -1,0 +1,77 @@
+derived:
+  a: needle_deg
+  # Sideways run of each needle tip over the stroke; the tips start half of it apart from the centre line.
+  run_mm: stroke_mm / tand(needle_deg)
+  gap_mm: stroke_mm / tand(needle_deg) / 2
+  # Length of needle and holder above the face, so the crosshead stays clear of the face.
+  inside_mm: (stroke_mm + 16) / sind(needle_deg)
+  head_mm: (stroke_mm + 16)
+  wide_mm: gap_mm + inside_mm * cosd(needle_deg) + 12
+points:
+  # The gripper face is the line y = 0; the workpiece lies below it.
+  O: [0, 0]
+  # Needle tips, flush with the face when retracted.
+  TL: [-gap_mm, 0]
+  TR: [gap_mm, 0]
+  # Needle holders: each carries a pin that rides in the slot of the crosshead.
+  CL: polar(TL, inside_mm, 180 - a)
+  CR: polar(TR, inside_mm, a)
+  # Crosshead of the piston, at the height of the pins.
+  H: [0, head_mm]
+  HL: [-wide_mm + 4, head_mm]
+  HR: [wide_mm - 4, head_mm]
+  HU: [0, head_mm + 10]
+  ROD: [0, head_mm + stroke_mm + 30]
+  Q0: [0, head_mm + stroke_mm + 12]
+  Q1: [0, head_mm + stroke_mm + 44]
+  # Housing sole and workpiece.
+  F0: [-wide_mm, 3]
+  F1: [-gap_mm - 5, 3]
+  F2: [gap_mm + 5, 3]
+  F3: [wide_mm, 3]
+  W1: [-wide_mm, -stroke_mm - 7]
+  W2: [wide_mm, -stroke_mm - 7]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      # Underside of the workpiece; its top lies against the face.
+      - {bar: [W1, W2], width_mm: 3}
+      - {bar: [F0, F1], width_mm: 6}
+      - {bar: [F2, F3], width_mm: 6}
+      - {slot: {line: [Q0, Q1], width_mm: 11}}
+  - id: piston
+    role: input
+    layer: 2
+    shapes:
+      - {bar: [H, ROD], width_mm: 7}
+      - {bar: [HL, HR], width_mm: 9}
+      - {slot: {line: [HL, HR], width_mm: 5}}
+  - id: left_needle
+    role: output
+    layer: 3
+    shapes:
+      - {bar: [CL, TL], width_mm: 2.2}
+      - {block: [CL, TL], length_mm: 12, width_mm: 7}
+  - id: right_needle
+    role: output
+    layer: 4
+    shapes:
+      - {bar: [CR, TR], width_mm: 2.2}
+      - {block: [CR, TR], length_mm: 12, width_mm: 7}
+joints:
+  - {id: stroke, type: prismatic, between: [ground, piston], at: H, axis: [HU, H]}
+  # Each needle slides in a guide bored through the housing at the needle angle.
+  - {type: prismatic, between: [ground, left_needle], at: CL, axis: [CL, TL]}
+  - {type: prismatic, between: [ground, right_needle], at: CR, axis: [CR, TR]}
+  - {type: pin_in_slot, between: [piston, left_needle], at: CL, axis: [HL, HR]}
+  - {type: pin_in_slot, between: [piston, right_needle], at: CR, axis: [HL, HR]}
+drivers:
+  - {joint: stroke, range_mm: [0, stroke_mm], name: piston_travel_mm}
+trace:
+  - {point: TL, body: left_needle, name: left_tip}
+  - {point: TR, body: right_needle, name: right_tip}
+outputs:
+  - {name: needle_travel_mm, kind: travel, body: left_needle, point: CL, axis: [CL, TL], primary: true}
+  - {name: tip_shift_mm, kind: x, body: left_needle, point: TL}
+  - {name: tip_height_mm, kind: y, body: right_needle, point: CR}

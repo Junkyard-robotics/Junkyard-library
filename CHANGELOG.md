@@ -5,6 +5,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (Phase 1: step 3B, third wave)
+
+- 31 mechanisms (126 in total): ten flexure mechanisms (guides, amplifier,
+  bistable switch, compliant slider-crank), gears and couplings seen in one
+  plane (bevel, helical, strain wave, cycloidal, ball bearing), omni and
+  mecanum bases, robot-arm concepts, and tendon and cable drives.
+- `check_symbols` in every record: the values behind the check formulas.
+
+### Changed
+
+- CI builds first and the tests reuse the build cache.
+
 ### Added (Phase 1: step 3B, second wave)
 
 - 45 mechanisms (95 in total): grippers, arms, mobility, actuation, concepts,

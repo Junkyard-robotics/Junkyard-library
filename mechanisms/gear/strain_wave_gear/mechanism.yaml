@@ -1,0 +1,44 @@
+id: gear.strain_wave_gear
+schema_version: 1.0.0
+canonical_name: "Strain wave gear"
+aliases:
+  en: ["strain wave gearing", "harmonic gear", "harmonic reducer", "flexspline drive"]
+  fr: ["réducteur à onde de déformation", "réducteur harmonique"]
+  de: ["Wellgetriebe", "Spannungswellengetriebe"]
+family: gear
+subfamily: reducer
+functions: [high_ratio_reduction, transmit_backlash_free, reduce_speed_increase_torque]
+input_motion: rotary_continuous
+output_motion: rotary_continuous
+dof: 1
+compliant: none
+solver: ratio
+summary: "An oval plug presses a thin toothed cup into a ring with two more teeth; each turn of the plug moves the cup back by two teeth."
+params:
+  - {name: flex_teeth, unit: count, default: 60, range: [40, 100], description: "Number of teeth on the flexible cup; the fixed ring has two more."}
+  - {name: ring_mm, unit: mm, default: 40, range: [30, 50], description: "Pitch radius of the fixed ring."}
+hero_params: [flex_teeth, ring_mm]
+traits:
+  backlash: null
+  backdrivable: null
+  self_locking: null
+  actuator_count: 1
+  part_count: 3
+  monolithic: false
+alternatives:
+  - target: gear.planetary_multi_stage
+    prefer_when: "Shock loads, low cost or high efficiency matter more than freedom from play."
+    trade_off: "Rigid teeth are robust and cheap, but backlash adds up over the stages and the gearbox is longer."
+  - target: flexible_drive.capstan_drive
+    prefer_when: "The joint has limited travel and must be easy to drive backwards."
+    trade_off: "Very low friction and no play, but a much lower ratio and a large drum."
+scale_classes: [micro, desktop, mid]
+checks:
+  - quantity: ratios.flexspline.value
+    formula: "2 / flex_teeth"
+    note: "Willis relation with the ring fixed and the wave generator as carrier: output over input is (flex teeth minus ring teeth) over flex teeth, here two teeth per turn, backwards."
+  - quantity: outputs.flexspline_turn_deg.stroke
+    formula: "1080 * 2 / flex_teeth"
+    note: "Over the three turns of the wave generator shown, the cup falls back by six teeth."
+review_status: unreviewed
+updated_at: 2026-12-09

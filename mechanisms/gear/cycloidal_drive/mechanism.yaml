@@ -1,0 +1,47 @@
+id: gear.cycloidal_drive
+schema_version: 1.0.0
+canonical_name: "Cycloidal drive"
+aliases:
+  en: ["cycloidal reducer", "cycloidal speed reducer", "cycloidal gearbox"]
+  fr: ["réducteur cycloïdal"]
+  de: ["Zykloidgetriebe"]
+family: gear
+subfamily: reducer
+functions: [high_ratio_reduction, reduce_speed_increase_torque]
+input_motion: rotary_continuous
+output_motion: rotary_continuous
+dof: 1
+compliant: none
+solver: planar
+summary: "An eccentric makes a lobed disc wobble inside a ring of pins; the disc falls back one lobe per input turn and output pins pick up that slow rotation."
+params:
+  - {name: lobes_count, unit: count, default: 10, range: [6, 14], description: "Number of lobes on the disc; the ring has one pin more."}
+  - {name: ring_mm, unit: mm, default: 50, range: [40, 60], description: "Radius of the circle on which the ring pin centres lie."}
+hero_params: [lobes_count, ring_mm]
+traits:
+  backlash: null
+  backdrivable: null
+  self_locking: null
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: gear.planetary_set
+    prefer_when: "A ratio below about ten is enough and efficiency at light load matters."
+    trade_off: "Involute gears are easier to buy and to make, but one stage gives a much smaller ratio and the teeth carry shock loads less well."
+  - target: gear.worm_drive
+    prefer_when: "The output shaft should stand at a right angle to the motor and hold its load."
+    trade_off: "Simple and usually self-locking, but the sliding mesh wastes much more power."
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: ratios.output.value
+    formula: "1 / lobes_count"
+    note: "Willis relation for a disc of n lobes inside n + 1 fixed pins on a carrier: the disc, and the output with it, turns back by 1/n of the input."
+  - quantity: outputs.output_turn_deg.net_per_cycle
+    formula: "-360"
+    note: "After as many input turns as there are lobes the output has made one turn the other way."
+  - quantity: outputs.eccentricity_mm.max
+    formula: "ring_mm / (2 * (lobes_count + 1))"
+    note: "The eccentricity drawn is half of ring radius over pin count; at the full value the lobes would come to sharp points."
+review_status: unreviewed
+updated_at: 2026-12-09

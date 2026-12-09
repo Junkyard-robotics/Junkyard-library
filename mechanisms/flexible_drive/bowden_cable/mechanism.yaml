@@ -1,0 +1,51 @@
+id: flexible_drive.bowden_cable
+schema_version: 1.0.0
+canonical_name: Bowden cable
+aliases:
+  en: [sheathed cable, cable in a flexible housing, cable and sheath, Bowden control cable]
+  fr: [câble Bowden, câble sous gaine]
+  de: [Bowdenzug, Seilzug mit Hülle]
+family: flexible_drive
+subfamily: cable
+functions: [transmit_cable_tendon, route_tendon]
+input_motion: rotary_oscillating
+output_motion: rotary_oscillating
+dof: 1
+compliant: none
+solver: planar
+summary: "An inner cable slides inside a flexible sheath whose two ends are held on the frame, so a pull at one end comes out as the same travel at the other, whatever path the sheath takes."
+params:
+  - {name: lever_radius_mm, unit: mm, default: 30, range: [20, 40], description: "Radius at which the cable wraps the sector of the hand lever."}
+  - {name: arm_radius_mm, unit: mm, default: 20, range: [14, 30], description: "Radius at which the cable wraps the sector of the driven arm."}
+  - {name: lever_deg, unit: deg, default: 35, range: [15, 45], description: "Swing of the hand lever."}
+hero_params: [lever_radius_mm, arm_radius_mm]
+traits:
+  backlash: true
+  backdrivable: null
+  self_locking: null
+  actuator_count: 1
+  part_count: 5
+  monolithic: false
+alternatives:
+  - target: flexible_drive.capstan_drive
+    prefer_when: "Input and output sit close together on one rigid frame and there must be no lost motion."
+    trade_off: "Low friction and no sheath to compress, but the cable must run straight between the pulleys."
+  - target: actuation.antagonistic_tendon_joint
+    prefer_when: "The joint must be driven firmly in both directions."
+    trade_off: "Two tendons and two actuators, with open routing over pulleys."
+  - target: linkage.bell_crank
+    prefer_when: "The path is fixed and short, and a rod can push as well as pull."
+    trade_off: "Stiff in both directions, but every corner needs a crank and the path cannot flex."
+scale_classes: [micro, desktop, mid]
+checks:
+  - quantity: outputs.arm_angle_deg.velocity_ratio.max
+    formula: lever_radius_mm / arm_radius_mm
+    note: "The cable travel is lever radius times lever angle, and the same travel turns the arm by travel over arm radius, at every position."
+  - quantity: outputs.cable_out_mm.stroke
+    formula: lever_radius_mm * lever_deg * pi / 180
+    note: "Cable travel at the far end equals the arc pulled in at the lever."
+  - quantity: outputs.arm_angle_deg.stroke
+    formula: lever_deg * lever_radius_mm / arm_radius_mm
+    note: "Arm swing is lever swing times the ratio of the two radii."
+review_status: unreviewed
+updated_at: 2026-12-09

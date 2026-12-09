@@ -1,0 +1,73 @@
+derived:
+  end_mm: (1 - 0.8517) / 2 * length_mm
+  half_mm: spacing_mm / 2
+points:
+  OA1: [-half_mm, end_mm]
+  OB1: [-half_mm, length_mm - end_mm]
+  OA2: [half_mm, end_mm]
+  OB2: [half_mm, length_mm - end_mm]
+  OR1: [-half_mm, 0]
+  OR2: [half_mm, 0]
+  OT1: [-half_mm, length_mm]
+  OT2: [half_mm, length_mm]
+  IA1: [-12, end_mm]
+  IB1: [-12, length_mm - end_mm]
+  IA2: [12, end_mm]
+  IB2: [12, length_mm - end_mm]
+  IR1: [-12, 0]
+  IR2: [12, 0]
+  IT1: [-12, length_mm]
+  IT2: [12, length_mm]
+  F1: [-half_mm - 8, -24]
+  F2: [-half_mm + 4, -24]
+  F3: [-half_mm + 4, 0]
+  F4: [-half_mm - 8, 0]
+  F5: [half_mm - 4, -24]
+  F6: [half_mm + 8, -24]
+  F7: [half_mm + 8, 0]
+  F8: [half_mm - 4, 0]
+  F9: [half_mm + 8, -17]
+  F10: [-half_mm - 8, -17]
+  N1: [-half_mm - 8, length_mm]
+  N2: [half_mm + 8, length_mm]
+  N3: [half_mm + 8, length_mm + 8]
+  N4: [-half_mm - 8, length_mm + 8]
+  M1: [-17, -10]
+  M2: [17, -10]
+  M3: [17, 0]
+  M4: [-17, 0]
+  C: [0, -5]
+  X: [10, -5]
+  Y: [0, 5]
+  D: [0, length_mm + 4]
+  DX: [10, length_mm + 4]
+  DY: [0, length_mm + 14]
+bodies:
+  - {id: ground, fixed: true, shapes: [{plate: [F1, F2, F3, F4]}, {plate: [F5, F6, F7, F8]}, {plate: [F1, F6, F9, F10]}]}
+  - {id: outer_a, role: flexible, shape: {bar: [OA1, OB1], width_mm: 2}}
+  - {id: outer_b, role: flexible, shape: {bar: [OA2, OB2], width_mm: 2}}
+  - {id: mid_stage, role: moving, shape: {plate: [N1, N2, N3, N4]}}
+  - {id: inner_a, role: flexible, shape: {bar: [IA1, IB1], width_mm: 2}}
+  - {id: inner_b, role: flexible, shape: {bar: [IA2, IB2], width_mm: 2}}
+  - {id: stage, role: output, shape: {plate: [M1, M2, M3, M4]}}
+joints:
+  - {id: root_a, type: flexure, between: [ground, outer_a], at: OA1, model: fixed_guided, length_mm: length_mm, thickness_mm: thickness_mm, width_mm: 10, modulus_mpa: 2000, max_strain_percent: max_strain_percent, strips: [[OR1, OA1]]}
+  - {id: tip_a, type: flexure, between: [outer_a, mid_stage], at: OB1, model: fixed_guided, length_mm: length_mm, thickness_mm: thickness_mm, width_mm: 10, modulus_mpa: 2000, max_strain_percent: max_strain_percent, strips: [[OB1, OT1]]}
+  - {id: root_b, type: flexure, between: [ground, outer_b], at: OA2, model: fixed_guided, length_mm: length_mm, thickness_mm: thickness_mm, width_mm: 10, modulus_mpa: 2000, max_strain_percent: max_strain_percent, strips: [[OR2, OA2]]}
+  - {id: tip_b, type: flexure, between: [outer_b, mid_stage], at: OB2, model: fixed_guided, length_mm: length_mm, thickness_mm: thickness_mm, width_mm: 10, modulus_mpa: 2000, max_strain_percent: max_strain_percent, strips: [[OB2, OT2]]}
+  - {id: hang_a, type: flexure, between: [inner_a, mid_stage], at: IB1, model: fixed_guided, length_mm: length_mm, thickness_mm: thickness_mm, width_mm: 10, modulus_mpa: 2000, max_strain_percent: max_strain_percent, strips: [[IB1, IT1]]}
+  - {id: foot_a, type: flexure, between: [inner_a, stage], at: IA1, model: fixed_guided, length_mm: length_mm, thickness_mm: thickness_mm, width_mm: 10, modulus_mpa: 2000, max_strain_percent: max_strain_percent, strips: [[IA1, IR1]]}
+  - {id: hang_b, type: flexure, between: [inner_b, mid_stage], at: IB2, model: fixed_guided, length_mm: length_mm, thickness_mm: thickness_mm, width_mm: 10, modulus_mpa: 2000, max_strain_percent: max_strain_percent, strips: [[IB2, IT2]]}
+  - {id: foot_b, type: flexure, between: [inner_b, stage], at: IA2, model: fixed_guided, length_mm: length_mm, thickness_mm: thickness_mm, width_mm: 10, modulus_mpa: 2000, max_strain_percent: max_strain_percent, strips: [[IA2, IR2]]}
+drivers:
+  - {joint: root_a, range_deg: auto, name: outer_leaf_angle_deg}
+  - {joint: hang_a, range_deg: auto, name: inner_leaf_angle_deg}
+trace:
+  - {point: C, body: stage, name: stage_centre}
+  - {point: D, body: mid_stage, name: mid_stage_centre}
+outputs:
+  - {name: stage_travel_mm, kind: travel, body: stage, point: C, axis: [C, X], primary: true}
+  - {name: stage_drop_mm, kind: travel, body: stage, point: C, axis: [C, Y]}
+  - {name: mid_travel_mm, kind: travel, body: mid_stage, point: D, axis: [D, DX]}
+  - {name: mid_drop_mm, kind: travel, body: mid_stage, point: D, axis: [D, DY]}
+  - {name: stage_tilt_deg, kind: rotation, body: stage}

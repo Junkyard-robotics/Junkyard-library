@@ -1,0 +1,27 @@
+{
+  "id": "gear.cycloidal_drive",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Eccentric at input speed, disc centre on a circle of radius e (trace 4.545 mm across = 2e), disc and output turning back at 1/10 of the input, -360 deg after 10 input turns. This is a cycloidal drive with fixed ring pins."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous in and out, coaxial, opposite sense; agrees with computed -0.1 deg/deg. dof 1, one actuator."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My ratio by Willis with N = 11 pins fixed, n = 10 lobes: omega_disc/omega_in = (n - N)/n = -1/10 against computed 0.1 opposite; net -360 deg per 3600 deg against -360. Eccentricity drawn 50/(2*11) = 2.2727 mm against 2.27273; cusp limit R/N = 4.545 mm, so half of it is as stated. Disc-centre path: 10 turns sampled 12 points per turn gives 10*12*2e*sin(15 deg) = 141.17 mm against 141.174 (true circle length 142.8 mm)."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Correct: one lobe fewer than pins, reduction equals lobe count, reverse sense, output holes larger than pins by twice the eccentricity, cusps when e reaches pin-circle radius / pin count, two discs half a turn apart in real units. The stand-ins (tooth-count relation for lobe contact, crossed slides for pins in holes, one disc) are named plainly. Traits left null for backdrivability with the text saying it depends on friction and ratio; acceptable. Reads as original wording."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "outputs.eccentricity_mm reports dwell_fraction 0.575 and at_max/at_min for a constant; numerical noise on a constant quantity, harmless but odd.",
+    "traces.disc_centre.length_mm is the chord-sum over 120 frames (141.17 mm), about 1.1 % under the true 142.8 mm.",
+    "Cycloidal reducers of this ratio are normally backdrivable in practice; null in traits is cautious rather than wrong."
+  ]
+}

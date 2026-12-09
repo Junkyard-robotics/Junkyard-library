@@ -1,0 +1,55 @@
+id: actuation.hobby_servo
+schema_version: 1.0.0
+canonical_name: Hobby servo
+aliases:
+  en: [RC servo, radio-control servo, model servo, servo motor with horn]
+  fr: [servomoteur de modélisme]
+  de: [Modellbauservo]
+family: actuation
+subfamily: electric
+functions: [rotary_joint_limited, reduce_speed_increase_torque, rotate]
+input_motion: electrical
+output_motion: rotary_oscillating
+dof: 1
+compliant: none
+solver: planar
+summary: "A small motor turns an output shaft through a multi-stage gear reduction; a sensor on the shaft lets its electronics hold the horn at a commanded angle within a limited travel."
+params:
+  - {name: pinion_teeth, unit: count, default: 10, range: [8, 12], description: "Number of teeth on the motor pinion and on the small gear of the middle shaft."}
+  - {name: gear_teeth, unit: count, default: 40, range: [32, 48], description: "Number of teeth on the large gear of the middle shaft and on the output gear."}
+  - {name: travel_deg, unit: deg, default: 120, range: [60, 180], description: "Total swing of the output horn."}
+  - {name: horn_mm, unit: mm, default: 20, range: [14, 28], description: "Length of the horn from the output shaft to its outer hole."}
+hero_params: [gear_teeth, travel_deg]
+traits:
+  backlash: true
+  backdrivable: null
+  self_locking: null
+  actuator_count: 1
+  part_count: 5
+  monolithic: false
+alternatives:
+  - target: gear.compound_train
+    prefer_when: "Continuous rotation is needed and position is measured elsewhere or not at all."
+    trade_off: "No built-in sensor or controller, so it does not hold an angle by itself."
+  - target: gear.worm_drive
+    prefer_when: "The joint must stay where it is with the power off."
+    trade_off: "Holds without power, but is slower and less efficient."
+  - target: flexible_drive.capstan_drive
+    prefer_when: "Backlash at the joint is not acceptable."
+    trade_off: "No play, but only a modest reduction and a cable to tension."
+scale_classes: [micro, desktop]
+checks:
+  - quantity: ratios.output_shaft.value
+    formula: (pinion_teeth / gear_teeth)**2
+    note: "Two equal stages in series: the overall speed ratio is the product of the stage ratios."
+  - quantity: ratios.cluster.value
+    formula: pinion_teeth / gear_teeth
+    note: "The middle shaft turns at the first stage ratio."
+  - quantity: outputs.horn_angle_deg.stroke
+    formula: travel_deg
+    note: "The motor turn shown is the travel times the reduction, so the horn must sweep exactly the travel."
+  - quantity: traces.horn_tip.length_mm
+    formula: 2 * horn_mm * travel_deg * pi / 180
+    note: "Arc length is radius times angle; the horn tip runs the arc out and back."
+review_status: unreviewed
+updated_at: 2026-12-09

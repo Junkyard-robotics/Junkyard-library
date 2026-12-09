@@ -1,0 +1,78 @@
+derived:
+  ra: lever_radius_mm
+  rb: arm_radius_mm
+  # Travel of the inner cable for the full lever swing.
+  travel_mm: lever_radius_mm * lever_deg * pi / 180
+  # Radius of the bend of the sheath, its thickness, and its straight end pieces.
+  bend_mm: 45
+  sheath_mm: 7
+  straight_mm: lever_radius_mm * lever_deg * pi / 180 + 10
+  # Each cable end runs on under a flange by the length that is wrapped on its sector.
+  flange_a_mm: sqrt(lever_radius_mm**2 + (lever_radius_mm * lever_deg * pi / 180 + 2)**2) + 1.5
+  flange_b_mm: sqrt(arm_radius_mm**2 + (lever_radius_mm * lever_deg * pi / 180 + 2)**2) + 1.5
+points:
+  # The sheath runs from E1 along +x, turns a quarter circle about K and ends at E2, pointing up.
+  E1: [0, 0]
+  K: [straight_mm, bend_mm]
+  E2: [straight_mm + bend_mm, bend_mm + straight_mm]
+  X0: [-10, 0]
+  Y0: [straight_mm + bend_mm, bend_mm + straight_mm + 10]
+  # Hand lever: pivot A below the cable line, cable wrapped on a sector of radius ra.
+  A: [-flange_a_mm - 8, -ra]
+  AT: [-flange_a_mm - 8, 0]
+  HA: polar(A, 2.4 * ra, 215)
+  # Inner cable, lever end: from the sector into the straight end of the sheath.
+  CA0: [-flange_a_mm - 8, 0]
+  CA1: [lever_radius_mm * lever_deg * pi / 180 + 5, 0]
+  # Driven arm: pivot B beside the cable line, cable wrapped on a sector of radius rb.
+  B: [straight_mm + bend_mm + rb, bend_mm + straight_mm + flange_b_mm + 8]
+  HB: polar(B, 2.2 * rb, 20)
+  # Where the equal-travel relation is written; it lies under the flange of the arm.
+  BT: [straight_mm + bend_mm, bend_mm + straight_mm + flange_b_mm + 8]
+  BD: [straight_mm + bend_mm + 10, bend_mm + straight_mm + flange_b_mm - 2]
+  # Inner cable, arm end.
+  CB0: [straight_mm + bend_mm, bend_mm + lever_radius_mm * lever_deg * pi / 180 + 5]
+  CB1: [straight_mm + bend_mm, bend_mm + straight_mm + flange_b_mm + 8 + lever_radius_mm * lever_deg * pi / 180 + 2]
+  GA1: offset(A, -12, -ra - 22)
+  GA2: offset(A, 12, -ra - 22)
+  GB1: offset(B, rb + 24, -12)
+  GB2: offset(B, rb + 24, 12)
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {polygon: ["offset(E1, 0, -sheath_mm / 2)", "polar(K, bend_mm + sheath_mm / 2, -90)", "polar(K, bend_mm + sheath_mm / 2, -80)", "polar(K, bend_mm + sheath_mm / 2, -70)", "polar(K, bend_mm + sheath_mm / 2, -60)", "polar(K, bend_mm + sheath_mm / 2, -50)", "polar(K, bend_mm + sheath_mm / 2, -40)", "polar(K, bend_mm + sheath_mm / 2, -30)", "polar(K, bend_mm + sheath_mm / 2, -20)", "polar(K, bend_mm + sheath_mm / 2, -10)", "polar(K, bend_mm + sheath_mm / 2, 0)", "offset(E2, sheath_mm / 2, 0)", "offset(E2, -sheath_mm / 2, 0)", "polar(K, bend_mm - sheath_mm / 2, 0)", "polar(K, bend_mm - sheath_mm / 2, -10)", "polar(K, bend_mm - sheath_mm / 2, -20)", "polar(K, bend_mm - sheath_mm / 2, -30)", "polar(K, bend_mm - sheath_mm / 2, -40)", "polar(K, bend_mm - sheath_mm / 2, -50)", "polar(K, bend_mm - sheath_mm / 2, -60)", "polar(K, bend_mm - sheath_mm / 2, -70)", "polar(K, bend_mm - sheath_mm / 2, -80)", "polar(K, bend_mm - sheath_mm / 2, -90)", "offset(E1, 0, sheath_mm / 2)"]}
+      - {plate: [A, GA1, GA2]}
+      - {plate: [B, GB1, GB2]}
+  - id: lever
+    role: input
+    layer: 3
+    shapes:
+      - {disc: {center: A, radius_mm: flange_a_mm}}
+      - {bar: [A, HA], width_mm: 9}
+  - {id: cable_in, role: flexible, layer: 2, shape: {bar: [CA0, CA1], width_mm: 2.5}}
+  - {id: cable_out, role: flexible, layer: 2, shape: {bar: [CB0, CB1], width_mm: 2.5}}
+  - id: arm
+    role: output
+    layer: 3
+    shapes:
+      - {disc: {center: B, radius_mm: flange_b_mm}}
+      - {bar: [B, HB], width_mm: 9}
+joints:
+  - {id: hand, type: revolute, between: [ground, lever], at: A}
+  - {type: prismatic, between: [ground, cable_in], at: E1, axis: [X0, E1]}
+  - {type: prismatic, between: [ground, cable_out], at: E2, axis: [E2, Y0]}
+  - {type: revolute, between: [ground, arm], at: B}
+  # A cable wrapped on a round sector obeys the law of a rack on a pinion: travel = radius x angle.
+  - {type: rack_mesh, between: [lever, cable_in], at: A, teeth: 20, module_mm: ra / 10, axis: [X0, E1]}
+  # The inner cable keeps its length inside the sheath: what goes in at one end comes out at the other.
+  # Written as a pin of one end in a 45 degree slot of the other, which makes the two travels equal.
+  - {type: pin_in_slot, between: [cable_in, cable_out], at: BT, axis: [BT, BD]}
+  - {type: rack_mesh, between: [arm, cable_out], at: B, teeth: 20, module_mm: rb / 10, axis: [E2, Y0]}
+drivers:
+  - {joint: hand, range_deg: [0, lever_deg], name: lever_angle_deg}
+trace:
+  - {point: HB, body: arm, name: arm_tip}
+outputs:
+  - {name: arm_angle_deg, kind: rotation, body: arm, primary: true}
+  - {name: cable_out_mm, kind: travel, body: cable_out, point: E2, axis: [Y0, E2]}

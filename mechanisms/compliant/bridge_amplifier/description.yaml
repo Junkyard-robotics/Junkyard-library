@@ -1,0 +1,118 @@
+derived:
+  cx: cosd(angle_deg)
+  sy: sind(angle_deg)
+  face_mm: (arm_mm + 8) * cosd(angle_deg)
+  rise_mm: (arm_mm + 8) * sind(angle_deg)
+  span_mm: 2 * (arm_mm + 8) * cosd(angle_deg) + 14
+points:
+  O: [0, 0]
+  R: [span_mm, 0]
+  RX: [span_mm + 10, 0]
+  G1: [-12, -24]
+  G2: [0, -24]
+  G3: [0, 24]
+  G4: [-12, 24]
+  R1: [span_mm, -24]
+  R2: [span_mm + 12, -24]
+  R3: [span_mm + 12, 24]
+  R4: [span_mm, 24]
+  T1: [face_mm, rise_mm + 1]
+  T2: [face_mm + 14, rise_mm + 1]
+  T3: [face_mm + 14, rise_mm + 19]
+  T4: [face_mm, rise_mm + 19]
+  U1: [face_mm, -rise_mm - 1]
+  U2: [face_mm + 14, -rise_mm - 1]
+  U3: [face_mm + 14, -rise_mm - 19]
+  U4: [face_mm, -rise_mm - 19]
+  TC: [face_mm + 7, rise_mm + 10]
+  TY: [face_mm + 7, rise_mm + 20]
+  UC: [face_mm + 7, -rise_mm - 10]
+  A1: [0.56 * span_mm, 0]
+  A2: [0.44 * span_mm, 0]
+  Blt0: [0 * cx, 5 + 0 * sy]
+  Jlt0: [4 * cx, 5 + 4 * sy]
+  Nlt0: [8 * cx, 5 + 8 * sy]
+  Klt0: [(arm_mm) * cx, 5 + (arm_mm) * sy]
+  Hlt0: [(arm_mm + 4) * cx, 5 + (arm_mm + 4) * sy]
+  Elt0: [(arm_mm + 8) * cx, 5 + (arm_mm + 8) * sy]
+  Blt1: [0 * cx, 15 + 0 * sy]
+  Jlt1: [4 * cx, 15 + 4 * sy]
+  Nlt1: [8 * cx, 15 + 8 * sy]
+  Klt1: [(arm_mm) * cx, 15 + (arm_mm) * sy]
+  Hlt1: [(arm_mm + 4) * cx, 15 + (arm_mm + 4) * sy]
+  Elt1: [(arm_mm + 8) * cx, 15 + (arm_mm + 8) * sy]
+  Blb0: [0 * cx, -(5 + 0 * sy)]
+  Jlb0: [4 * cx, -(5 + 4 * sy)]
+  Nlb0: [8 * cx, -(5 + 8 * sy)]
+  Klb0: [(arm_mm) * cx, -(5 + (arm_mm) * sy)]
+  Hlb0: [(arm_mm + 4) * cx, -(5 + (arm_mm + 4) * sy)]
+  Elb0: [(arm_mm + 8) * cx, -(5 + (arm_mm + 8) * sy)]
+  Blb1: [0 * cx, -(15 + 0 * sy)]
+  Jlb1: [4 * cx, -(15 + 4 * sy)]
+  Nlb1: [8 * cx, -(15 + 8 * sy)]
+  Klb1: [(arm_mm) * cx, -(15 + (arm_mm) * sy)]
+  Hlb1: [(arm_mm + 4) * cx, -(15 + (arm_mm + 4) * sy)]
+  Elb1: [(arm_mm + 8) * cx, -(15 + (arm_mm + 8) * sy)]
+  Brt0: [span_mm - 0 * cx, 5 + 0 * sy]
+  Jrt0: [span_mm - 4 * cx, 5 + 4 * sy]
+  Nrt0: [span_mm - 8 * cx, 5 + 8 * sy]
+  Krt0: [span_mm - (arm_mm) * cx, 5 + (arm_mm) * sy]
+  Hrt0: [span_mm - (arm_mm + 4) * cx, 5 + (arm_mm + 4) * sy]
+  Ert0: [span_mm - (arm_mm + 8) * cx, 5 + (arm_mm + 8) * sy]
+  Brt1: [span_mm - 0 * cx, 15 + 0 * sy]
+  Jrt1: [span_mm - 4 * cx, 15 + 4 * sy]
+  Nrt1: [span_mm - 8 * cx, 15 + 8 * sy]
+  Krt1: [span_mm - (arm_mm) * cx, 15 + (arm_mm) * sy]
+  Hrt1: [span_mm - (arm_mm + 4) * cx, 15 + (arm_mm + 4) * sy]
+  Ert1: [span_mm - (arm_mm + 8) * cx, 15 + (arm_mm + 8) * sy]
+  Brb0: [span_mm - 0 * cx, -(5 + 0 * sy)]
+  Jrb0: [span_mm - 4 * cx, -(5 + 4 * sy)]
+  Nrb0: [span_mm - 8 * cx, -(5 + 8 * sy)]
+  Krb0: [span_mm - (arm_mm) * cx, -(5 + (arm_mm) * sy)]
+  Hrb0: [span_mm - (arm_mm + 4) * cx, -(5 + (arm_mm + 4) * sy)]
+  Erb0: [span_mm - (arm_mm + 8) * cx, -(5 + (arm_mm + 8) * sy)]
+  Brb1: [span_mm - 0 * cx, -(15 + 0 * sy)]
+  Jrb1: [span_mm - 4 * cx, -(15 + 4 * sy)]
+  Nrb1: [span_mm - 8 * cx, -(15 + 8 * sy)]
+  Krb1: [span_mm - (arm_mm) * cx, -(15 + (arm_mm) * sy)]
+  Hrb1: [span_mm - (arm_mm + 4) * cx, -(15 + (arm_mm + 4) * sy)]
+  Erb1: [span_mm - (arm_mm + 8) * cx, -(15 + (arm_mm + 8) * sy)]
+bodies:
+  - {id: ground, fixed: true, shapes: [{plate: [G1, G2, G3, G4]}, {bar: [O, A1], width_mm: 10}]}
+  - {id: side_block, role: input, shapes: [{plate: [R1, R2, R3, R4]}, {bar: [A2, R], width_mm: 5}]}
+  - {id: top_block, role: output, shape: {plate: [T1, T2, T3, T4]}}
+  - {id: bottom_block, role: output, shape: {plate: [U1, U2, U3, U4]}}
+  - {id: arm_lt0, role: moving, shape: {bar: [Nlt0, Klt0], width_mm: 5}}
+  - {id: arm_lt1, role: moving, shape: {bar: [Nlt1, Klt1], width_mm: 5}}
+  - {id: arm_lb0, role: moving, shape: {bar: [Nlb0, Klb0], width_mm: 5}}
+  - {id: arm_lb1, role: moving, shape: {bar: [Nlb1, Klb1], width_mm: 5}}
+  - {id: arm_rt0, role: moving, shape: {bar: [Nrt0, Krt0], width_mm: 5}}
+  - {id: arm_rt1, role: moving, shape: {bar: [Nrt1, Krt1], width_mm: 5}}
+  - {id: arm_rb0, role: moving, shape: {bar: [Nrb0, Krb0], width_mm: 5}}
+  - {id: arm_rb1, role: moving, shape: {bar: [Nrb1, Krb1], width_mm: 5}}
+joints:
+  - {id: in_lt0, type: flexure, between: [ground, arm_lt0], at: Jlt0, model: notch_circular, radius_mm: 4, thickness_mm: 0.8, width_mm: 10, modulus_mpa: 2000, max_strain_percent: 1.5, strips: [[Blt0, Nlt0]]}
+  - {id: out_lt0, type: flexure, between: [arm_lt0, top_block], at: Hlt0, model: notch_circular, radius_mm: 4, thickness_mm: 0.8, width_mm: 10, modulus_mpa: 2000, max_strain_percent: 1.5, strips: [[Klt0, Elt0]]}
+  - {id: in_lt1, type: flexure, between: [ground, arm_lt1], at: Jlt1, model: notch_circular, radius_mm: 4, thickness_mm: 0.8, width_mm: 10, modulus_mpa: 2000, max_strain_percent: 1.5, strips: [[Blt1, Nlt1]]}
+  - {id: out_lt1, type: flexure, between: [arm_lt1, top_block], at: Hlt1, model: notch_circular, radius_mm: 4, thickness_mm: 0.8, width_mm: 10, modulus_mpa: 2000, max_strain_percent: 1.5, strips: [[Klt1, Elt1]]}
+  - {id: in_lb0, type: flexure, between: [ground, arm_lb0], at: Jlb0, model: notch_circular, radius_mm: 4, thickness_mm: 0.8, width_mm: 10, modulus_mpa: 2000, max_strain_percent: 1.5, strips: [[Blb0, Nlb0]]}
+  - {id: out_lb0, type: flexure, between: [arm_lb0, bottom_block], at: Hlb0, model: notch_circular, radius_mm: 4, thickness_mm: 0.8, width_mm: 10, modulus_mpa: 2000, max_strain_percent: 1.5, strips: [[Klb0, Elb0]]}
+  - {id: in_lb1, type: flexure, between: [ground, arm_lb1], at: Jlb1, model: notch_circular, radius_mm: 4, thickness_mm: 0.8, width_mm: 10, modulus_mpa: 2000, max_strain_percent: 1.5, strips: [[Blb1, Nlb1]]}
+  - {id: out_lb1, type: flexure, between: [arm_lb1, bottom_block], at: Hlb1, model: notch_circular, radius_mm: 4, thickness_mm: 0.8, width_mm: 10, modulus_mpa: 2000, max_strain_percent: 1.5, strips: [[Klb1, Elb1]]}
+  - {id: in_rt0, type: flexure, between: [side_block, arm_rt0], at: Jrt0, model: notch_circular, radius_mm: 4, thickness_mm: 0.8, width_mm: 10, modulus_mpa: 2000, max_strain_percent: 1.5, strips: [[Brt0, Nrt0]]}
+  - {id: out_rt0, type: flexure, between: [arm_rt0, top_block], at: Hrt0, model: notch_circular, radius_mm: 4, thickness_mm: 0.8, width_mm: 10, modulus_mpa: 2000, max_strain_percent: 1.5, strips: [[Krt0, Ert0]]}
+  - {id: in_rt1, type: flexure, between: [side_block, arm_rt1], at: Jrt1, model: notch_circular, radius_mm: 4, thickness_mm: 0.8, width_mm: 10, modulus_mpa: 2000, max_strain_percent: 1.5, strips: [[Brt1, Nrt1]]}
+  - {id: out_rt1, type: flexure, between: [arm_rt1, top_block], at: Hrt1, model: notch_circular, radius_mm: 4, thickness_mm: 0.8, width_mm: 10, modulus_mpa: 2000, max_strain_percent: 1.5, strips: [[Krt1, Ert1]]}
+  - {id: in_rb0, type: flexure, between: [side_block, arm_rb0], at: Jrb0, model: notch_circular, radius_mm: 4, thickness_mm: 0.8, width_mm: 10, modulus_mpa: 2000, max_strain_percent: 1.5, strips: [[Brb0, Nrb0]]}
+  - {id: out_rb0, type: flexure, between: [arm_rb0, bottom_block], at: Hrb0, model: notch_circular, radius_mm: 4, thickness_mm: 0.8, width_mm: 10, modulus_mpa: 2000, max_strain_percent: 1.5, strips: [[Krb0, Erb0]]}
+  - {id: in_rb1, type: flexure, between: [side_block, arm_rb1], at: Jrb1, model: notch_circular, radius_mm: 4, thickness_mm: 0.8, width_mm: 10, modulus_mpa: 2000, max_strain_percent: 1.5, strips: [[Brb1, Nrb1]]}
+  - {id: out_rb1, type: flexure, between: [arm_rb1, bottom_block], at: Hrb1, model: notch_circular, radius_mm: 4, thickness_mm: 0.8, width_mm: 10, modulus_mpa: 2000, max_strain_percent: 1.5, strips: [[Krb1, Erb1]]}
+  - {id: actuator, type: prismatic, between: [ground, side_block], at: R, axis: [O, RX]}
+drivers:
+  - {joint: actuator, range_mm: [0, stroke_mm], name: extension_mm}
+trace:
+  - {point: TC, body: top_block, name: top_block_centre}
+outputs:
+  - {name: top_travel_mm, kind: travel, body: top_block, point: TC, axis: [TC, TY], primary: true}
+  - {name: gap_mm, kind: distance, body: top_block, points: [TC, UC], other: bottom_block}
+  - {name: top_side_shift_mm, kind: travel, body: top_block, point: TC, axis: [O, RX]}

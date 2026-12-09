@@ -1,0 +1,49 @@
+id: gear.helical_pair
+schema_version: 1.0.0
+canonical_name: "Helical gear pair (parallel axes)"
+aliases:
+  en: ["helical gears", "parallel helical gears", "helical gear pair"]
+  fr: ["engrenage hélicoïdal", "engrenage cylindrique à denture hélicoïdale"]
+  de: ["Schrägstirnradpaar", "schrägverzahntes Stirnradpaar"]
+family: gear
+subfamily: gear_pair
+functions: [reduce_speed_increase_torque, transmit_parallel_shafts]
+input_motion: rotary_continuous
+output_motion: rotary_continuous
+dof: 1
+compliant: none
+solver: ratio
+summary: "Two gears on parallel shafts whose teeth are cut at a slant, so each tooth comes into contact gradually and the pair runs quietly."
+params:
+  - {name: pinion_teeth, unit: count, default: 18, range: [17, 25], description: "Number of teeth on the driving gear."}
+  - {name: gear_teeth, unit: count, default: 36, range: [24, 48], description: "Number of teeth on the driven gear."}
+  - {name: normal_module_mm, unit: mm, default: 2, range: [1.5, 3], description: "Tooth size measured square to the tooth, as set by the cutting tool."}
+  - {name: helix_deg, unit: deg, default: 20, range: [8, 35], description: "Angle between a tooth and the shaft direction, at the pitch cylinder."}
+hero_params: [helix_deg, gear_teeth]
+traits:
+  backlash: true
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 3
+  monolithic: false
+alternatives:
+  - target: gear.spur_pair
+    prefer_when: "Speed is moderate, noise matters little and the bearings should carry no thrust."
+    trade_off: "Straight teeth are cheaper and push only sideways on the shafts, but they run louder."
+  - target: flexible_drive.timing_belt_reduction
+    prefer_when: "The shafts are far apart and the drive must run dry and quietly."
+    trade_off: "No lubrication and a free choice of centre distance, but less stiff and wider for the same torque."
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: ratios.gear.value
+    formula: "pinion_teeth / gear_teeth"
+    note: "Speed ratio of a gear pair is the inverse ratio of the tooth counts; the helix angle does not enter."
+  - quantity: outputs.centre_distance_mm.max
+    formula: "normal_module_mm * (pinion_teeth + gear_teeth) / (2 * cosd(helix_deg))"
+    note: "The pitch diameter of a helical gear is normal module times teeth divided by the cosine of the helix angle."
+  - quantity: outputs.gear_turn_deg.stroke
+    formula: "360 * pinion_teeth"
+    note: "Over gear_teeth turns of the pinion the gear makes pinion_teeth turns."
+review_status: unreviewed
+updated_at: 2026-12-09

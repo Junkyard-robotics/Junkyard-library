@@ -36,10 +36,11 @@ jobs:
         run: uv run junkyard leak-check
       - name: Records validate
         run: uv run junkyard check
+      # The build runs first: the tests reuse its content-keyed cache.
+      - name: Build; every mechanism passes every gate
+        run: uv run junkyard build --strict
       - name: Tests (including invariants)
         run: uv run pytest
-      - name: Build; every mechanism passes every gate
-        run: uv run junkyard build --strict --no-cache
       - name: Need-to-mechanism benchmark
         run: |
           uv run junkyard benchmark --minimum 0.85

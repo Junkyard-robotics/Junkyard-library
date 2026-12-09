@@ -2,7 +2,7 @@ id: actuation.rotary_vane_actuator
 schema_version: 1.0.0
 canonical_name: Rotary vane actuator
 aliases:
-  en: [vane actuator, vane-type rotary actuator, pneumatic rotary actuator, semi-rotary actuator]
+  en: [vane actuator, vane-type rotary actuator, semi-rotary actuator]
   fr: [vérin rotatif à palette]
   de: [Schwenkflügelantrieb, Drehflügelantrieb]
 family: actuation

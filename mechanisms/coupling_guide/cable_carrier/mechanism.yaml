@@ -1,0 +1,44 @@
+id: coupling_guide.cable_carrier
+schema_version: 1.0.0
+canonical_name: Cable carrier
+aliases:
+  en: [drag chain, cable chain, cable track, cable drag chain]
+  fr: [chaîne porte-câbles]
+  de: [Energieführungskette, Schleppkette]
+family: coupling_guide
+subfamily: guide
+functions: [cable_management, route]
+input_motion: linear_stroke
+output_motion: linear_stroke
+dof: 1
+compliant: none
+solver: planar
+summary: "A chain of hinged links carries cables from a fixed point to a moving carriage in a U-shaped loop whose bend travels at half the speed of the carriage."
+params:
+  - {name: travel_mm, unit: mm, default: 160, range: [100, 240], description: "Travel of the carriage."}
+  - {name: bend_radius_mm, unit: mm, default: 28, range: [18, 40], description: "Radius of the bend, measured to the centre line of the chain."}
+hero_params: [travel_mm, bend_radius_mm]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 0
+  part_count: 3
+  monolithic: false
+alternatives:
+  - target: coupling_guide.linear_guide
+    prefer_when: "The question is how to carry the load along the axis; the carrier only brings cables to it."
+    trade_off: "A guide carries load and gives the straight motion, but does nothing for the cables."
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.bend_travel_mm.stroke
+    formula: travel_mm / 2
+    note: "The chain does not stretch: what the upper run gains the lower run must lose, so the bend moves half as far as the carriage."
+  - quantity: outputs.links_round_bend_deg.stroke
+    formula: travel_mm / (2 * bend_radius_mm) * 180 / pi
+    note: "Chain length passed round the bend is half the travel; divided by the bend radius it is the angle rolled."
+  - quantity: outputs.bend_travel_mm.velocity_ratio.max
+    formula: "0.5"
+    note: "At every position the bend moves at exactly half the carriage speed."
+review_status: unreviewed
+updated_at: 2026-12-09

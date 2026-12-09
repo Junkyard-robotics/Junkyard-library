@@ -1,0 +1,71 @@
+derived:
+  end_mm: (1 - 0.8517) / 2 * length_mm
+points:
+  IA1: [-12, end_mm]
+  IB1: [-12, length_mm - end_mm]
+  IA2: [12, end_mm]
+  IB2: [12, length_mm - end_mm]
+  IR1: [-12, 0]
+  IR2: [12, 0]
+  IT1: [-12, length_mm]
+  IT2: [12, length_mm]
+  OA1: [-48, end_mm]
+  OB1: [-48, length_mm - end_mm]
+  OA2: [48, end_mm]
+  OB2: [48, length_mm - end_mm]
+  OR1: [-48, 0]
+  OR2: [48, 0]
+  OT1: [-48, length_mm]
+  OT2: [48, length_mm]
+  G1: [-18, -8]
+  G2: [18, -8]
+  G3: [18, 0]
+  G4: [-18, 0]
+  N1: [-54, length_mm]
+  N2: [54, length_mm]
+  N3: [54, length_mm + 6]
+  N4: [-54, length_mm + 6]
+  P1: [-54, -26]
+  P2: [-44, -26]
+  P3: [-44, 0]
+  P4: [-54, 0]
+  P5: [44, -26]
+  P6: [54, -26]
+  P7: [54, 0]
+  P8: [44, 0]
+  P9: [54, -16]
+  P10: [-54, -16]
+  C: [0, -21]
+  X: [10, -21]
+  Y: [0, -11]
+  D: [0, length_mm + 3]
+  DX: [10, length_mm + 3]
+  DY: [0, length_mm + 13]
+bodies:
+  - {id: ground, fixed: true, shape: {plate: [G1, G2, G3, G4]}}
+  - {id: inner_a, role: flexible, shape: {bar: [IA1, IB1], width_mm: 2}}
+  - {id: inner_b, role: flexible, shape: {bar: [IA2, IB2], width_mm: 2}}
+  - {id: truss, role: moving, shape: {plate: [N1, N2, N3, N4]}}
+  - {id: outer_a, role: flexible, shape: {bar: [OA1, OB1], width_mm: 2}}
+  - {id: outer_b, role: flexible, shape: {bar: [OA2, OB2], width_mm: 2}}
+  - {id: shuttle, role: output, shapes: [{plate: [P1, P2, P3, P4]}, {plate: [P5, P6, P7, P8]}, {plate: [P1, P6, P9, P10]}]}
+joints:
+  - {id: root_a, type: flexure, between: [ground, inner_a], at: IA1, model: fixed_guided, length_mm: length_mm, thickness_mm: thickness_mm, width_mm: 10, modulus_mpa: modulus_mpa, max_strain_percent: max_strain_percent, strips: [[IR1, IA1]]}
+  - {id: tip_a, type: flexure, between: [inner_a, truss], at: IB1, model: fixed_guided, length_mm: length_mm, thickness_mm: thickness_mm, width_mm: 10, modulus_mpa: modulus_mpa, max_strain_percent: max_strain_percent, strips: [[IB1, IT1]]}
+  - {id: root_b, type: flexure, between: [ground, inner_b], at: IA2, model: fixed_guided, length_mm: length_mm, thickness_mm: thickness_mm, width_mm: 10, modulus_mpa: modulus_mpa, max_strain_percent: max_strain_percent, strips: [[IR2, IA2]]}
+  - {id: tip_b, type: flexure, between: [inner_b, truss], at: IB2, model: fixed_guided, length_mm: length_mm, thickness_mm: thickness_mm, width_mm: 10, modulus_mpa: modulus_mpa, max_strain_percent: max_strain_percent, strips: [[IB2, IT2]]}
+  - {id: hang_a, type: flexure, between: [outer_a, truss], at: OB1, model: fixed_guided, length_mm: length_mm, thickness_mm: thickness_mm, width_mm: 10, modulus_mpa: modulus_mpa, max_strain_percent: max_strain_percent, strips: [[OB1, OT1]]}
+  - {id: foot_a, type: flexure, between: [outer_a, shuttle], at: OA1, model: fixed_guided, length_mm: length_mm, thickness_mm: thickness_mm, width_mm: 10, modulus_mpa: modulus_mpa, max_strain_percent: max_strain_percent, strips: [[OA1, OR1]]}
+  - {id: hang_b, type: flexure, between: [outer_b, truss], at: OB2, model: fixed_guided, length_mm: length_mm, thickness_mm: thickness_mm, width_mm: 10, modulus_mpa: modulus_mpa, max_strain_percent: max_strain_percent, strips: [[OB2, OT2]]}
+  - {id: foot_b, type: flexure, between: [outer_b, shuttle], at: OA2, model: fixed_guided, length_mm: length_mm, thickness_mm: thickness_mm, width_mm: 10, modulus_mpa: modulus_mpa, max_strain_percent: max_strain_percent, strips: [[OA2, OR2]]}
+drivers:
+  - {joint: root_a, range_deg: auto, name: inner_beam_angle_deg}
+  - {joint: hang_a, range_deg: auto, name: outer_beam_angle_deg}
+trace:
+  - {point: C, body: shuttle, name: shuttle_centre}
+  - {point: D, body: truss, name: truss_centre}
+outputs:
+  - {name: shuttle_travel_mm, kind: travel, body: shuttle, point: C, axis: [C, X], primary: true}
+  - {name: shuttle_drop_mm, kind: travel, body: shuttle, point: C, axis: [C, Y]}
+  - {name: truss_travel_mm, kind: travel, body: truss, point: D, axis: [D, DX]}
+  - {name: truss_drop_mm, kind: travel, body: truss, point: D, axis: [D, DY]}

@@ -1,0 +1,47 @@
+derived:
+  half_play_deg: asind(clearance_mm / (2 * radius_mm))
+  pin_d_mm: 0.3 * radius_mm
+  lean_deg: 90 - half_play_deg
+points:
+  O: [0, 0]
+  # Pin of the held input, straight above the axis.
+  P: [0, radius_mm]
+  # Centre line of the fork slot. The reference pose has the pin against one wall.
+  F0: polar(O, 0.45 * radius_mm, lean_deg)
+  F1: polar(O, 0.7 * radius_mm, lean_deg)
+  F2: polar(O, 1.3 * radius_mm, lean_deg)
+  F3: polar(O, 1.55 * radius_mm, lean_deg)
+  T: polar(O, arm_mm, lean_deg)
+  # Line through the pin, parallel to the slot, and the direction across the slot.
+  Q1: polar(P, 10, lean_deg)
+  W: polar(P, 10, lean_deg - 90)
+bodies:
+  - {id: ground, fixed: true}
+  # The input crank with its pin, held still.
+  - id: held_input
+    role: input
+    layer: 2
+    shapes:
+      - {bar: [O, P], width_mm: 0.4 * pin_d_mm}
+      - {disc: {center: P, radius_mm: pin_d_mm / 2}}
+  - id: fork
+    role: output
+    layer: 1
+    shapes:
+      - {bar: [F0, F3], width_mm: pin_d_mm + clearance_mm + 0.3 * radius_mm}
+      - {bar: [O, T], width_mm: 0.2 * radius_mm}
+      - {slot: {line: [F1, F2], width_mm: pin_d_mm + clearance_mm}}
+  # Bookkeeping body: it carries the line on which the pin centre lies and is
+  # moved across the slot from one wall to the other.
+  - {id: gap, role: moving}
+joints:
+  - {type: fixed, between: [ground, held_input]}
+  - {type: revolute, between: [ground, fork], at: O}
+  - {id: across, type: prismatic, between: [fork, gap], at: P, axis: [P, W]}
+  - {type: pin_in_slot, between: [gap, held_input], at: P, axis: [P, Q1]}
+drivers:
+  - {joint: across, range_mm: [0, clearance_mm], name: pin_position_in_gap_mm}
+trace:
+  - {point: T, body: fork, name: tip}
+outputs:
+  - {name: play_deg, kind: rotation, body: fork, primary: true}

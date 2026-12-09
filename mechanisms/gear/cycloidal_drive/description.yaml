@@ -1,0 +1,448 @@
+derived:
+  pins_count: lobes_count + 1
+  step_deg: 360 / pins_count
+  half_deg: 180 / pins_count
+  # Eccentricity: half of the largest value that still gives smooth lobes.
+  ecc_mm: ring_mm / (2 * pins_count)
+  k1: ring_mm**2 + (ecc_mm * pins_count)**2
+  k2: 2 * ring_mm * ecc_mm * pins_count
+  pin_mm: 0.38 * ring_mm * sind(half_deg)
+  outer_mm: 1.2 * ring_mm
+  hole_circle_mm: 0.55 * ring_mm
+  roller_mm: 0.07 * ring_mm
+points:
+  O: [0, 0]
+  # Centre of the eccentric and of the lobed disc, in the reference pose.
+  C: [ecc_mm, 0]
+  CX: [ecc_mm + 10, 0]
+  OY: [0, 10]
+  # Ring pins. Fifteen are listed; with fewer pins the later ones fall exactly on the first ones.
+  R0: polar(O, ring_mm, 0 * step_deg)
+  R1: polar(O, ring_mm, 1 * step_deg)
+  R2: polar(O, ring_mm, 2 * step_deg)
+  R3: polar(O, ring_mm, 3 * step_deg)
+  R4: polar(O, ring_mm, 4 * step_deg)
+  R5: polar(O, ring_mm, 5 * step_deg)
+  R6: polar(O, ring_mm, 6 * step_deg)
+  R7: polar(O, ring_mm, 7 * step_deg)
+  R8: polar(O, ring_mm, 8 * step_deg)
+  R9: polar(O, ring_mm, 9 * step_deg)
+  R10: polar(O, ring_mm, 10 * step_deg)
+  R11: polar(O, ring_mm, 11 * step_deg)
+  R12: polar(O, ring_mm, 12 * step_deg)
+  R13: polar(O, ring_mm, 13 * step_deg)
+  R14: polar(O, ring_mm, 14 * step_deg)
+  H0a: [ecc_mm + hole_circle_mm*cosd(30) - 0.01, hole_circle_mm*sind(30)]
+  H0b: [ecc_mm + hole_circle_mm*cosd(30) + 0.01, hole_circle_mm*sind(30)]
+  Q0: polar(O, hole_circle_mm, 30)
+  H1a: [ecc_mm + hole_circle_mm*cosd(90) - 0.01, hole_circle_mm*sind(90)]
+  H1b: [ecc_mm + hole_circle_mm*cosd(90) + 0.01, hole_circle_mm*sind(90)]
+  Q1: polar(O, hole_circle_mm, 90)
+  H2a: [ecc_mm + hole_circle_mm*cosd(150) - 0.01, hole_circle_mm*sind(150)]
+  H2b: [ecc_mm + hole_circle_mm*cosd(150) + 0.01, hole_circle_mm*sind(150)]
+  Q2: polar(O, hole_circle_mm, 150)
+  H3a: [ecc_mm + hole_circle_mm*cosd(210) - 0.01, hole_circle_mm*sind(210)]
+  H3b: [ecc_mm + hole_circle_mm*cosd(210) + 0.01, hole_circle_mm*sind(210)]
+  Q3: polar(O, hole_circle_mm, 210)
+  H4a: [ecc_mm + hole_circle_mm*cosd(270) - 0.01, hole_circle_mm*sind(270)]
+  H4b: [ecc_mm + hole_circle_mm*cosd(270) + 0.01, hole_circle_mm*sind(270)]
+  Q4: polar(O, hole_circle_mm, 270)
+  H5a: [ecc_mm + hole_circle_mm*cosd(330) - 0.01, hole_circle_mm*sind(330)]
+  H5b: [ecc_mm + hole_circle_mm*cosd(330) + 0.01, hole_circle_mm*sind(330)]
+  Q5: polar(O, hole_circle_mm, 330)
+bodies:
+  - id: ground
+    fixed: true
+    shape:
+      polygon: [
+          "polar(O, outer_mm, 0)",
+          "polar(O, outer_mm, 5)",
+          "polar(O, outer_mm, 10)",
+          "polar(O, outer_mm, 15)",
+          "polar(O, outer_mm, 20)",
+          "polar(O, outer_mm, 25)",
+          "polar(O, outer_mm, 30)",
+          "polar(O, outer_mm, 35)",
+          "polar(O, outer_mm, 40)",
+          "polar(O, outer_mm, 45)",
+          "polar(O, outer_mm, 50)",
+          "polar(O, outer_mm, 55)",
+          "polar(O, outer_mm, 60)",
+          "polar(O, outer_mm, 65)",
+          "polar(O, outer_mm, 70)",
+          "polar(O, outer_mm, 75)",
+          "polar(O, outer_mm, 80)",
+          "polar(O, outer_mm, 85)",
+          "polar(O, outer_mm, 90)",
+          "polar(O, outer_mm, 95)",
+          "polar(O, outer_mm, 100)",
+          "polar(O, outer_mm, 105)",
+          "polar(O, outer_mm, 110)",
+          "polar(O, outer_mm, 115)",
+          "polar(O, outer_mm, 120)",
+          "polar(O, outer_mm, 125)",
+          "polar(O, outer_mm, 130)",
+          "polar(O, outer_mm, 135)",
+          "polar(O, outer_mm, 140)",
+          "polar(O, outer_mm, 145)",
+          "polar(O, outer_mm, 150)",
+          "polar(O, outer_mm, 155)",
+          "polar(O, outer_mm, 160)",
+          "polar(O, outer_mm, 165)",
+          "polar(O, outer_mm, 170)",
+          "polar(O, outer_mm, 175)",
+          "polar(O, outer_mm, 180)",
+          "polar(O, outer_mm, 185)",
+          "polar(O, outer_mm, 190)",
+          "polar(O, outer_mm, 195)",
+          "polar(O, outer_mm, 200)",
+          "polar(O, outer_mm, 205)",
+          "polar(O, outer_mm, 210)",
+          "polar(O, outer_mm, 215)",
+          "polar(O, outer_mm, 220)",
+          "polar(O, outer_mm, 225)",
+          "polar(O, outer_mm, 230)",
+          "polar(O, outer_mm, 235)",
+          "polar(O, outer_mm, 240)",
+          "polar(O, outer_mm, 245)",
+          "polar(O, outer_mm, 250)",
+          "polar(O, outer_mm, 255)",
+          "polar(O, outer_mm, 260)",
+          "polar(O, outer_mm, 265)",
+          "polar(O, outer_mm, 270)",
+          "polar(O, outer_mm, 275)",
+          "polar(O, outer_mm, 280)",
+          "polar(O, outer_mm, 285)",
+          "polar(O, outer_mm, 290)",
+          "polar(O, outer_mm, 295)",
+          "polar(O, outer_mm, 300)",
+          "polar(O, outer_mm, 305)",
+          "polar(O, outer_mm, 310)",
+          "polar(O, outer_mm, 315)",
+          "polar(O, outer_mm, 320)",
+          "polar(O, outer_mm, 325)",
+          "polar(O, outer_mm, 330)",
+          "polar(O, outer_mm, 335)",
+          "polar(O, outer_mm, 340)",
+          "polar(O, outer_mm, 345)",
+          "polar(O, outer_mm, 350)",
+          "polar(O, outer_mm, 355)",
+          "polar(O, outer_mm, 360)",
+          "polar(O, ring_mm, 360)",
+          "polar(O, ring_mm, 355)",
+          "polar(O, ring_mm, 350)",
+          "polar(O, ring_mm, 345)",
+          "polar(O, ring_mm, 340)",
+          "polar(O, ring_mm, 335)",
+          "polar(O, ring_mm, 330)",
+          "polar(O, ring_mm, 325)",
+          "polar(O, ring_mm, 320)",
+          "polar(O, ring_mm, 315)",
+          "polar(O, ring_mm, 310)",
+          "polar(O, ring_mm, 305)",
+          "polar(O, ring_mm, 300)",
+          "polar(O, ring_mm, 295)",
+          "polar(O, ring_mm, 290)",
+          "polar(O, ring_mm, 285)",
+          "polar(O, ring_mm, 280)",
+          "polar(O, ring_mm, 275)",
+          "polar(O, ring_mm, 270)",
+          "polar(O, ring_mm, 265)",
+          "polar(O, ring_mm, 260)",
+          "polar(O, ring_mm, 255)",
+          "polar(O, ring_mm, 250)",
+          "polar(O, ring_mm, 245)",
+          "polar(O, ring_mm, 240)",
+          "polar(O, ring_mm, 235)",
+          "polar(O, ring_mm, 230)",
+          "polar(O, ring_mm, 225)",
+          "polar(O, ring_mm, 220)",
+          "polar(O, ring_mm, 215)",
+          "polar(O, ring_mm, 210)",
+          "polar(O, ring_mm, 205)",
+          "polar(O, ring_mm, 200)",
+          "polar(O, ring_mm, 195)",
+          "polar(O, ring_mm, 190)",
+          "polar(O, ring_mm, 185)",
+          "polar(O, ring_mm, 180)",
+          "polar(O, ring_mm, 175)",
+          "polar(O, ring_mm, 170)",
+          "polar(O, ring_mm, 165)",
+          "polar(O, ring_mm, 160)",
+          "polar(O, ring_mm, 155)",
+          "polar(O, ring_mm, 150)",
+          "polar(O, ring_mm, 145)",
+          "polar(O, ring_mm, 140)",
+          "polar(O, ring_mm, 135)",
+          "polar(O, ring_mm, 130)",
+          "polar(O, ring_mm, 125)",
+          "polar(O, ring_mm, 120)",
+          "polar(O, ring_mm, 115)",
+          "polar(O, ring_mm, 110)",
+          "polar(O, ring_mm, 105)",
+          "polar(O, ring_mm, 100)",
+          "polar(O, ring_mm, 95)",
+          "polar(O, ring_mm, 90)",
+          "polar(O, ring_mm, 85)",
+          "polar(O, ring_mm, 80)",
+          "polar(O, ring_mm, 75)",
+          "polar(O, ring_mm, 70)",
+          "polar(O, ring_mm, 65)",
+          "polar(O, ring_mm, 60)",
+          "polar(O, ring_mm, 55)",
+          "polar(O, ring_mm, 50)",
+          "polar(O, ring_mm, 45)",
+          "polar(O, ring_mm, 40)",
+          "polar(O, ring_mm, 35)",
+          "polar(O, ring_mm, 30)",
+          "polar(O, ring_mm, 25)",
+          "polar(O, ring_mm, 20)",
+          "polar(O, ring_mm, 15)",
+          "polar(O, ring_mm, 10)",
+          "polar(O, ring_mm, 5)",
+          "polar(O, ring_mm, 0)"
+        ]
+  # Ring pins, half sunk in the bore of the housing, one more than the disc has lobes.
+  - id: ring_pins
+    role: fixed
+    layer: 1
+    shapes:
+      - {disc: {center: R0, radius_mm: pin_mm}}
+      - {disc: {center: R1, radius_mm: pin_mm}}
+      - {disc: {center: R2, radius_mm: pin_mm}}
+      - {disc: {center: R3, radius_mm: pin_mm}}
+      - {disc: {center: R4, radius_mm: pin_mm}}
+      - {disc: {center: R5, radius_mm: pin_mm}}
+      - {disc: {center: R6, radius_mm: pin_mm}}
+      - {disc: {center: R7, radius_mm: pin_mm}}
+      - {disc: {center: R8, radius_mm: pin_mm}}
+      - {disc: {center: R9, radius_mm: pin_mm}}
+      - {disc: {center: R10, radius_mm: pin_mm}}
+      - {disc: {center: R11, radius_mm: pin_mm}}
+      - {disc: {center: R12, radius_mm: pin_mm}}
+      - {disc: {center: R13, radius_mm: pin_mm}}
+      - {disc: {center: R14, radius_mm: pin_mm}}
+  # Lobed disc. Its outline is the inner envelope of the ring pins as the disc
+  # orbits on the eccentric and turns back one lobe per orbit.
+  - id: disc
+    role: moving
+    layer: 2
+    shapes:
+      - polygon: [
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*0))), 0), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*0)) - 1), pins_count*0)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*2))), 2), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*2)) - 1), pins_count*2)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*4))), 4), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*4)) - 1), pins_count*4)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*6))), 6), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*6)) - 1), pins_count*6)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*8))), 8), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*8)) - 1), pins_count*8)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*10))), 10), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*10)) - 1), pins_count*10)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*12))), 12), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*12)) - 1), pins_count*12)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*14))), 14), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*14)) - 1), pins_count*14)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*16))), 16), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*16)) - 1), pins_count*16)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*18))), 18), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*18)) - 1), pins_count*18)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*20))), 20), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*20)) - 1), pins_count*20)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*22))), 22), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*22)) - 1), pins_count*22)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*24))), 24), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*24)) - 1), pins_count*24)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*26))), 26), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*26)) - 1), pins_count*26)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*28))), 28), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*28)) - 1), pins_count*28)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*30))), 30), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*30)) - 1), pins_count*30)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*32))), 32), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*32)) - 1), pins_count*32)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*34))), 34), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*34)) - 1), pins_count*34)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*36))), 36), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*36)) - 1), pins_count*36)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*38))), 38), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*38)) - 1), pins_count*38)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*40))), 40), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*40)) - 1), pins_count*40)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*42))), 42), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*42)) - 1), pins_count*42)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*44))), 44), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*44)) - 1), pins_count*44)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*46))), 46), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*46)) - 1), pins_count*46)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*48))), 48), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*48)) - 1), pins_count*48)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*50))), 50), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*50)) - 1), pins_count*50)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*52))), 52), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*52)) - 1), pins_count*52)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*54))), 54), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*54)) - 1), pins_count*54)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*56))), 56), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*56)) - 1), pins_count*56)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*58))), 58), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*58)) - 1), pins_count*58)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*60))), 60), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*60)) - 1), pins_count*60)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*62))), 62), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*62)) - 1), pins_count*62)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*64))), 64), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*64)) - 1), pins_count*64)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*66))), 66), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*66)) - 1), pins_count*66)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*68))), 68), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*68)) - 1), pins_count*68)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*70))), 70), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*70)) - 1), pins_count*70)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*72))), 72), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*72)) - 1), pins_count*72)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*74))), 74), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*74)) - 1), pins_count*74)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*76))), 76), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*76)) - 1), pins_count*76)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*78))), 78), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*78)) - 1), pins_count*78)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*80))), 80), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*80)) - 1), pins_count*80)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*82))), 82), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*82)) - 1), pins_count*82)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*84))), 84), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*84)) - 1), pins_count*84)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*86))), 86), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*86)) - 1), pins_count*86)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*88))), 88), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*88)) - 1), pins_count*88)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*90))), 90), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*90)) - 1), pins_count*90)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*92))), 92), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*92)) - 1), pins_count*92)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*94))), 94), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*94)) - 1), pins_count*94)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*96))), 96), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*96)) - 1), pins_count*96)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*98))), 98), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*98)) - 1), pins_count*98)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*100))), 100), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*100)) - 1), pins_count*100)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*102))), 102), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*102)) - 1), pins_count*102)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*104))), 104), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*104)) - 1), pins_count*104)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*106))), 106), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*106)) - 1), pins_count*106)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*108))), 108), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*108)) - 1), pins_count*108)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*110))), 110), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*110)) - 1), pins_count*110)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*112))), 112), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*112)) - 1), pins_count*112)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*114))), 114), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*114)) - 1), pins_count*114)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*116))), 116), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*116)) - 1), pins_count*116)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*118))), 118), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*118)) - 1), pins_count*118)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*120))), 120), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*120)) - 1), pins_count*120)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*122))), 122), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*122)) - 1), pins_count*122)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*124))), 124), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*124)) - 1), pins_count*124)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*126))), 126), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*126)) - 1), pins_count*126)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*128))), 128), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*128)) - 1), pins_count*128)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*130))), 130), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*130)) - 1), pins_count*130)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*132))), 132), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*132)) - 1), pins_count*132)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*134))), 134), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*134)) - 1), pins_count*134)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*136))), 136), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*136)) - 1), pins_count*136)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*138))), 138), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*138)) - 1), pins_count*138)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*140))), 140), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*140)) - 1), pins_count*140)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*142))), 142), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*142)) - 1), pins_count*142)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*144))), 144), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*144)) - 1), pins_count*144)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*146))), 146), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*146)) - 1), pins_count*146)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*148))), 148), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*148)) - 1), pins_count*148)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*150))), 150), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*150)) - 1), pins_count*150)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*152))), 152), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*152)) - 1), pins_count*152)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*154))), 154), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*154)) - 1), pins_count*154)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*156))), 156), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*156)) - 1), pins_count*156)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*158))), 158), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*158)) - 1), pins_count*158)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*160))), 160), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*160)) - 1), pins_count*160)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*162))), 162), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*162)) - 1), pins_count*162)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*164))), 164), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*164)) - 1), pins_count*164)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*166))), 166), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*166)) - 1), pins_count*166)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*168))), 168), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*168)) - 1), pins_count*168)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*170))), 170), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*170)) - 1), pins_count*170)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*172))), 172), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*172)) - 1), pins_count*172)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*174))), 174), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*174)) - 1), pins_count*174)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*176))), 176), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*176)) - 1), pins_count*176)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*178))), 178), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*178)) - 1), pins_count*178)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*180))), 180), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*180)) - 1), pins_count*180)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*182))), 182), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*182)) - 1), pins_count*182)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*184))), 184), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*184)) - 1), pins_count*184)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*186))), 186), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*186)) - 1), pins_count*186)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*188))), 188), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*188)) - 1), pins_count*188)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*190))), 190), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*190)) - 1), pins_count*190)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*192))), 192), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*192)) - 1), pins_count*192)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*194))), 194), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*194)) - 1), pins_count*194)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*196))), 196), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*196)) - 1), pins_count*196)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*198))), 198), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*198)) - 1), pins_count*198)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*200))), 200), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*200)) - 1), pins_count*200)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*202))), 202), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*202)) - 1), pins_count*202)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*204))), 204), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*204)) - 1), pins_count*204)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*206))), 206), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*206)) - 1), pins_count*206)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*208))), 208), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*208)) - 1), pins_count*208)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*210))), 210), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*210)) - 1), pins_count*210)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*212))), 212), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*212)) - 1), pins_count*212)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*214))), 214), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*214)) - 1), pins_count*214)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*216))), 216), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*216)) - 1), pins_count*216)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*218))), 218), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*218)) - 1), pins_count*218)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*220))), 220), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*220)) - 1), pins_count*220)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*222))), 222), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*222)) - 1), pins_count*222)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*224))), 224), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*224)) - 1), pins_count*224)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*226))), 226), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*226)) - 1), pins_count*226)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*228))), 228), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*228)) - 1), pins_count*228)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*230))), 230), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*230)) - 1), pins_count*230)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*232))), 232), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*232)) - 1), pins_count*232)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*234))), 234), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*234)) - 1), pins_count*234)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*236))), 236), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*236)) - 1), pins_count*236)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*238))), 238), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*238)) - 1), pins_count*238)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*240))), 240), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*240)) - 1), pins_count*240)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*242))), 242), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*242)) - 1), pins_count*242)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*244))), 244), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*244)) - 1), pins_count*244)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*246))), 246), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*246)) - 1), pins_count*246)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*248))), 248), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*248)) - 1), pins_count*248)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*250))), 250), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*250)) - 1), pins_count*250)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*252))), 252), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*252)) - 1), pins_count*252)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*254))), 254), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*254)) - 1), pins_count*254)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*256))), 256), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*256)) - 1), pins_count*256)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*258))), 258), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*258)) - 1), pins_count*258)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*260))), 260), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*260)) - 1), pins_count*260)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*262))), 262), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*262)) - 1), pins_count*262)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*264))), 264), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*264)) - 1), pins_count*264)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*266))), 266), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*266)) - 1), pins_count*266)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*268))), 268), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*268)) - 1), pins_count*268)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*270))), 270), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*270)) - 1), pins_count*270)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*272))), 272), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*272)) - 1), pins_count*272)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*274))), 274), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*274)) - 1), pins_count*274)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*276))), 276), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*276)) - 1), pins_count*276)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*278))), 278), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*278)) - 1), pins_count*278)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*280))), 280), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*280)) - 1), pins_count*280)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*282))), 282), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*282)) - 1), pins_count*282)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*284))), 284), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*284)) - 1), pins_count*284)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*286))), 286), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*286)) - 1), pins_count*286)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*288))), 288), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*288)) - 1), pins_count*288)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*290))), 290), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*290)) - 1), pins_count*290)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*292))), 292), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*292)) - 1), pins_count*292)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*294))), 294), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*294)) - 1), pins_count*294)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*296))), 296), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*296)) - 1), pins_count*296)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*298))), 298), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*298)) - 1), pins_count*298)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*300))), 300), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*300)) - 1), pins_count*300)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*302))), 302), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*302)) - 1), pins_count*302)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*304))), 304), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*304)) - 1), pins_count*304)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*306))), 306), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*306)) - 1), pins_count*306)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*308))), 308), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*308)) - 1), pins_count*308)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*310))), 310), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*310)) - 1), pins_count*310)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*312))), 312), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*312)) - 1), pins_count*312)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*314))), 314), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*314)) - 1), pins_count*314)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*316))), 316), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*316)) - 1), pins_count*316)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*318))), 318), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*318)) - 1), pins_count*318)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*320))), 320), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*320)) - 1), pins_count*320)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*322))), 322), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*322)) - 1), pins_count*322)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*324))), 324), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*324)) - 1), pins_count*324)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*326))), 326), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*326)) - 1), pins_count*326)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*328))), 328), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*328)) - 1), pins_count*328)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*330))), 330), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*330)) - 1), pins_count*330)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*332))), 332), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*332)) - 1), pins_count*332)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*334))), 334), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*334)) - 1), pins_count*334)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*336))), 336), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*336)) - 1), pins_count*336)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*338))), 338), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*338)) - 1), pins_count*338)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*340))), 340), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*340)) - 1), pins_count*340)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*342))), 342), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*342)) - 1), pins_count*342)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*344))), 344), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*344)) - 1), pins_count*344)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*346))), 346), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*346)) - 1), pins_count*346)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*348))), 348), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*348)) - 1), pins_count*348)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*350))), 350), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*350)) - 1), pins_count*350)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*352))), 352), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*352)) - 1), pins_count*352)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*354))), 354), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*354)) - 1), pins_count*354)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*356))), 356), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*356)) - 1), pins_count*356)",
+          "polar(polar(C, ring_mm*(1 - pin_mm/sqrt(k1 - k2*cosd(lobes_count*358))), 358), ecc_mm*(pin_mm*pins_count/sqrt(k1 - k2*cosd(lobes_count*358)) - 1), pins_count*358)"
+        ]
+      - {slot: {line: [H0a, H0b], width_mm: 2 * (roller_mm + ecc_mm)}}
+      - {slot: {line: [H1a, H1b], width_mm: 2 * (roller_mm + ecc_mm)}}
+      - {slot: {line: [H2a, H2b], width_mm: 2 * (roller_mm + ecc_mm)}}
+      - {slot: {line: [H3a, H3b], width_mm: 2 * (roller_mm + ecc_mm)}}
+      - {slot: {line: [H4a, H4b], width_mm: 2 * (roller_mm + ecc_mm)}}
+      - {slot: {line: [H5a, H5b], width_mm: 2 * (roller_mm + ecc_mm)}}
+  - {id: eccentric, role: input, layer: 3, shape: {disc: {center: C, radius_mm: 0.3 * ring_mm}}}
+  - id: output
+    role: output
+    layer: 4
+    shapes:
+      - {disc: {center: Q0, radius_mm: roller_mm}}
+      - {disc: {center: Q1, radius_mm: roller_mm}}
+      - {disc: {center: Q2, radius_mm: roller_mm}}
+      - {disc: {center: Q3, radius_mm: roller_mm}}
+      - {disc: {center: Q4, radius_mm: roller_mm}}
+      - {disc: {center: Q5, radius_mm: roller_mm}}
+  # Bookkeeping body: two crossed slides that keep disc and output at the same
+  # angle while the disc centre orbits, as the output pins in their holes do.
+  - {id: cross, role: moving}
+joints:
+  - {id: input_shaft, type: revolute, between: [ground, eccentric], at: O}
+  - {type: fixed, between: [ground, ring_pins]}
+  - {type: revolute, between: [eccentric, disc], at: C}
+  - {type: gear_mesh, between: [disc, ground], at: [C, O], teeth: [lobes_count, pins_count], internal: true, carrier: eccentric}
+  - {type: revolute, between: [ground, output], at: O}
+  - {type: prismatic, between: [disc, cross], at: C, axis: [C, CX]}
+  - {type: prismatic, between: [output, cross], at: O, axis: [O, OY]}
+drivers:
+  - {joint: input_shaft, range_deg: [0, 360 * lobes_count], name: input_turn_deg}
+trace:
+  - {point: C, body: disc, name: disc_centre}
+outputs:
+  - {name: output_turn_deg, kind: rotation, body: output, primary: true}
+  - {name: disc_turn_deg, kind: rotation, body: disc}
+  - {name: eccentricity_mm, kind: distance, body: ground, points: [O, C], other: disc}

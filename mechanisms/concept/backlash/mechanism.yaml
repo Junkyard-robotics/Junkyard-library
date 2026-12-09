@@ -1,0 +1,47 @@
+id: concept.backlash
+schema_version: 1.0.0
+canonical_name: "Backlash"
+aliases:
+  en: ["backlash", "lost motion", "free play", "play in a drive", "dead band on reversal"]
+  fr: ["jeu à l'inversion", "jeu mécanique"]
+  de: ["Umkehrspiel", "Lose"]
+family: concept
+functions: [reduce_joint_backlash]
+input_motion: rotary_oscillating
+output_motion: rotary_oscillating
+dof: 1
+compliant: none
+solver: planar
+summary: "Clearance between a driving part and the part it drives lets the output move a little while the input stands still; the plate rocks a fork over a held pin to show that angle."
+params:
+  - {name: clearance_mm, unit: mm, default: 3, range: [1, 6], description: "Slot width minus pin diameter: the gap the pin can cross."}
+  - {name: radius_mm, unit: mm, default: 40, range: [25, 50], description: "Distance from the shaft axis to the driving pin."}
+  - {name: arm_mm, unit: mm, default: 110, range: [90, 140], description: "Length of the pointer on the output, from the axis to its tip."}
+hero_params: [clearance_mm, radius_mm]
+traits:
+  backlash: true
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 3
+  monolithic: false
+alternatives:
+  - target: flexible_drive.capstan_drive
+    prefer_when: "A joint of limited travel must follow its motor with no play at all."
+    trade_off: "The preloaded cable removes the clearance but stretches, and cannot turn without limit."
+  - target: compliant_joint.cross_strip_pivot
+    prefer_when: "The motion is a small swing and any play is unacceptable."
+    trade_off: "Bending strips have no clearance to cross, but the angle is limited and the pivot pushes back like a spring."
+  - target: gear.anti_backlash_split_gear
+    prefer_when: "The drive must stay a gear pair but may not lose motion on reversal."
+    trade_off: "A spring keeps the teeth in contact on both sides, at the cost of friction and a low torque limit."
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.play_deg.stroke
+    formula: "2 * asind(clearance_mm / (2 * radius_mm))"
+    note: "The pin centre can sit half the clearance to either side of the slot centre line, at a fixed distance from the axis: angular play is twice the arcsine of half the clearance over the pin radius."
+  - quantity: traces.tip.length_mm
+    formula: "2 * arm_mm * 2 * asind(clearance_mm / (2 * radius_mm)) * pi / 180"
+    note: "Lost motion at the pointer tip is the angular play times the arm length; the tip runs that arc out and back."
+review_status: unreviewed
+updated_at: 2026-12-09

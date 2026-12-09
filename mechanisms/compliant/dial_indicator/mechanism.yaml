@@ -1,0 +1,52 @@
+id: compliant.dial_indicator
+schema_version: 1.0.0
+canonical_name: "Compliant dial indicator (lever-chain pointer)"
+aliases:
+  en: ["flexure lever indicator", "compliant lever-chain indicator", "flexure pointer amplifier", "two-stage flexure lever amplifier"]
+  fr: []
+  de: []
+family: compliant
+subfamily: amplifier
+functions: [motion_amplification]
+input_motion: linear_stroke
+output_motion: rotary_oscillating
+dof: 1
+compliant: lumped
+solver: flexure
+summary: "A plunger tilts a first lever, which tilts a pointer through a second short arm; leaf hinges replace every pin, so a small plunger travel becomes a wide, play-free pointer swing."
+params:
+  - {name: input_arm_mm, unit: mm, default: 12, range: [10, 15], description: "Short arm of the first lever, from its hinge to the plunger link."}
+  - {name: long_arm_mm, unit: mm, default: 60, range: [45, 70], description: "Long arm of the first lever, from its hinge to the link that drives the pointer."}
+  - {name: pointer_arm_mm, unit: mm, default: 12, range: [10, 15], description: "Short arm of the pointer, from its hinge to the driving link."}
+  - {name: travel_mm, unit: mm, default: 0.4, range: [0.2, 0.5], description: "Plunger travel each way from the middle position."}
+hero_params: [long_arm_mm, pointer_arm_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 2
+  monolithic: false
+alternatives:
+  - target: linkage.bell_crank
+    prefer_when: "One lever stage gives enough magnification."
+    trade_off: "A single pinned lever is simpler, but its ratio is limited and the pin has play."
+  - target: gear.rack_and_pinion
+    prefer_when: "The pointer must turn through a large angle or several turns."
+    trade_off: "A rack on the plunger turns a pinion without limit, but gear play must be taken up with a hairspring."
+  - target: gear.compound_train
+    prefer_when: "A high, constant ratio over a long range is needed."
+    trade_off: "Constant ratio over many turns, at the price of backlash, friction and more parts."
+scale_classes: [micro, desktop]
+checks:
+  - quantity: outputs.pointer_angle_deg.velocity_ratio.min
+    formula: "long_arm_mm / (input_arm_mm * pointer_arm_mm) * 180 / pi"
+    note: "Lever chain at mid travel: the first lever turns by travel over its short arm, and the pointer turns faster again by the ratio of the long arm to the pointer's short arm (in degrees per mm)."
+  - quantity: outputs.pointer_angle_deg.stroke
+    formula: "2 * asind(long_arm_mm * travel_mm / (input_arm_mm * pointer_arm_mm))"
+    note: "With the links square to the arms at mid travel, the arm ends move with the sine of the lever angles, so the sine of the pointer angle is the travel times the chain ratio."
+  - quantity: flexures.hinges.0.stiffness_nmm_per_rad
+    formula: "2000 * 10 * 0.3**3 / 12 / 4"
+    note: "Rotational stiffness of one leaf hinge (0.3 mm thick, 4 mm long, modulus 2000 MPa, width 10 mm)."
+review_status: unreviewed
+updated_at: 2026-12-09

@@ -1,0 +1,26 @@
+{
+  "id": "coupling_guide.jaw_coupling",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Input and output hubs turn one to one, 360 deg per cycle, constant ratio 1; a section through three plus three interleaved jaws with six spider lobes. Matches an aligned jaw coupling with the spider taken as stiff."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous in and out; dof 1; actuator_count 1. Agrees with the computed motion."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Ratio 1 and 360 deg net by inspection. Jaw tip path pi*40 = 125.664 mm; as a 120-sided polygon 120*2*20*sin(1.5 deg) = 125.649, equal to computed 125.649. Jaw 34 deg plus lobe 26 deg fills each 60 deg share of six jaws and six lobes."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Correct: lobes work in compression, three lobes carry each direction, a squeezed-in spider leaves no play, the coupling still drives metal to metal if the spider fails, wind-up under torque matters for positioning, thinner lobes are stiffer. The README states plainly that the spider is taken as stiff and that its twist under load and give under misalignment are left out. Reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The elastic behaviour that distinguishes a jaw coupling is described but not shown; the computed motion is the same as for a rigid coupling.",
+    "part_count 4 is not explained by the text (two hubs and one spider make three, unless the frame is counted)."
+  ]
+}

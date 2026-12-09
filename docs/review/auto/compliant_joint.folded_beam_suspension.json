@@ -1,0 +1,26 @@
+{
+  "id": "compliant_joint.folded_beam_suspension",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Anchor -> inner beams -> free truss -> outer beams -> shuttle: shuttle travels +/-12.0 mm on a straight line (drop at numerical zero), truss makes half the travel and moves 0.714 mm towards the anchor. Mobility 2 for the rigid model. Matches the folded-beam (folded-flexure) suspension."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Linear reciprocating in and out fits a shuttle pushed along its line; the cycle is driven by the two beam angles, as the text explains."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values: EI = 2000 x 10 x 0.5^3/12 = 208.33 N.mm2; pseudo-rigid pivot K = 2 x 0.8517 x 2.65 x EI / 30 = 31.347 N.mm/rad; from small-deflection fixed-guided beam theory (end moment 6EI.d/L^2, so strain = 3.t.d/L^2, with d = 0.8517 L sin(angle)) the limit is asin(0.01 x 30 / (3 x 0.5 x 0.8517)) = 13.581 deg; one pair travels 0.8517 x 30 x sin(13.58) = 5.9994 mm, so the shuttle makes 11.999 mm each way, stroke 23.998; truss drop 25.551 x (1 - cos 13.58) = 0.7143 mm; energy 8 x 0.5 x 31.347 x 0.23702^2 = 7.044 N.mm; effort 8 x K x angle = 59.44 N.mm. Computed 31.3473, 13.5813, 23.9978, 0.714329, 7.04392, 59.4384. Declared formulas are the standard fixed-guided pseudo-rigid-body ones and are right."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Beams not stretched so the rate stays nearly constant, residual stress and uniform expansion released by the free truss, stiffness proportional to t^3/L^3, travel proportional to L^2/t, extra truss resonance: all correct. The text says the rigid model has two freedoms, that both beam pairs are driven equally, that a real suspension has one drive, and that the mirrored second set of beams is left out. dof 2 and actuator_count 1 agree. Freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "Only one half of the usual symmetric suspension is modelled (stated in the README); the stiffness of a real two-sided device is double.",
+    "Kinematics and numbers equal those of compliant_joint.compound_parallelogram_guide at defaults."
+  ]
+}

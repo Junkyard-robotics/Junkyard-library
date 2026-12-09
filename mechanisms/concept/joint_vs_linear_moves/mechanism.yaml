@@ -1,0 +1,51 @@
+id: concept.joint_vs_linear_moves
+schema_version: 1.0.0
+canonical_name: Joint moves versus straight-line moves
+aliases:
+  en: [joint move and linear move, joint interpolation versus linear interpolation, joint-space and Cartesian moves, point-to-point move versus straight-line move]
+  fr: [mouvement articulaire et mouvement linéaire]
+  de: [Gelenkbewegung und Linearbewegung]
+family: concept
+functions: [position, path_generation]
+input_motion: rotary_oscillating
+output_motion: planar_general
+dof: 2
+compliant: none
+solver: planar
+summary: "Two copies of one arm go between the same two points: one turns its joints evenly and its tip swings along an arc, the other keeps its tip on the straight line and must flex its elbow."
+params:
+  - {name: upper_mm, unit: mm, default: 90, range: [70, 110], description: "Length of the upper arm from shoulder to elbow."}
+  - {name: forearm_mm, unit: mm, default: 80, range: [60, 100], description: "Length of the forearm from elbow to tip."}
+  - {name: elbow_deg, unit: deg, default: 70, range: [50, 100], description: "Elbow bend at the start and at the goal, measured from the straight arm."}
+  - {name: sweep_deg, unit: deg, default: 80, range: [40, 110], description: "Angle at the shoulder between the start point and the goal point."}
+hero_params: [sweep_deg, elbow_deg]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 2
+  part_count: 6
+  monolithic: false
+alternatives:
+  - target: concept.elbow_up_elbow_down
+    prefer_when: "The question is which of two arm poses reaches a point, not how to travel between points."
+    trade_off: "It shows one tip path with both poses, not two kinds of move."
+  - target: concept.singularity_serial_arm
+    prefer_when: "A straight-line move runs close to full stretch and the joint speeds are the concern."
+    trade_off: "It shows the difficult pose, not the choice of move."
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: traces.joint_move_tip.length_mm
+    formula: 2 * sqrt(upper_mm**2 + forearm_mm**2 + 2 * upper_mm * forearm_mm * cosd(elbow_deg)) * sweep_deg * pi / 180
+    note: "With the elbow still, the tip of the joint move runs on a circle about the shoulder: arc length is reach times angle, out and back."
+  - quantity: traces.line_move_tip.length_mm
+    formula: 4 * sqrt(upper_mm**2 + forearm_mm**2 + 2 * upper_mm * forearm_mm * cosd(elbow_deg)) * sind(sweep_deg / 2)
+    note: "The straight-line move runs along the chord of that arc, out and back."
+  - quantity: outputs.line_reach_mm.min
+    formula: sqrt(upper_mm**2 + forearm_mm**2 + 2 * upper_mm * forearm_mm * cosd(elbow_deg)) * cosd(sweep_deg / 2)
+    note: "Halfway along the chord the tip is nearest the shoulder, at reach times the cosine of half the angle; the elbow must fold to get there."
+  - quantity: outputs.path_gap_mm.max
+    formula: sqrt(upper_mm**2 + forearm_mm**2 + 2 * upper_mm * forearm_mm * cosd(elbow_deg)) * (1 - cosd(sweep_deg / 2))
+    note: "Halfway, the two tips are apart by the height of the arc above its chord."
+review_status: unreviewed
+updated_at: 2026-12-09

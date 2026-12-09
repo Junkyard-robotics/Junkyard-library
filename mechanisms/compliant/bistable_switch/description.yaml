@@ -1,0 +1,32 @@
+derived:
+  half_swing_deg: acosd((lever_mm**2 + span_mm**2 - link_mm**2) / (2 * lever_mm * span_mm))
+points:
+  A: [0, 0]
+  C: [span_mm, 0]
+  B: intersect(A, lever_mm, C, link_mm, 1)
+  H: along(A, B, lever_mm + 22)
+  D: [span_mm, -50]
+  DG: [span_mm, -56]
+  DA: [span_mm, -44]
+  G1: [-14, -68]
+  G2: [span_mm + 14, -68]
+  G3: [span_mm + 14, -56]
+  G4: [-14, -56]
+  GA: [0, -56]
+bodies:
+  - {id: ground, fixed: true, shapes: [{plate: [G1, G2, G3, G4]}, {bar: [GA, A], width_mm: 8}]}
+  - {id: lever, role: input, layer: 2, shape: {bar: [A, H]}}
+  - {id: link, role: moving, layer: 1, shape: {bar: [B, C]}}
+  - {id: spring_arm, role: flexible, shape: {bar: [DA, C], width_mm: 6}}
+joints:
+  - {id: lever_pivot, type: revolute, between: [lever, ground], at: A}
+  - {type: revolute, between: [lever, link], at: B}
+  - {type: revolute, between: [link, spring_arm], at: C}
+  - {id: arm_root, type: flexure, between: [ground, spring_arm], at: D, model: leaf, length_mm: 12, thickness_mm: thickness_mm, width_mm: 10, modulus_mpa: 2000, max_strain_percent: 1.5, strips: [[DG, DA]]}
+drivers:
+  - {joint: lever_pivot, range_deg: [0, 2 * half_swing_deg], name: lever_angle_deg}
+trace:
+  - {point: C, body: spring_arm, name: arm_tip}
+outputs:
+  - {name: lever_angle_deg, kind: rotation, body: lever, primary: true}
+  - {name: arm_deflection_deg, kind: rotation, body: spring_arm}

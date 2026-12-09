@@ -1,0 +1,47 @@
+id: coupling_guide.rigid_coupling
+schema_version: 1.0.0
+canonical_name: "Rigid shaft coupling"
+aliases:
+  en: ["rigid coupling", "flange coupling", "solid coupling", "rigid shaft coupler"]
+  fr: ["accouplement rigide", "accouplement à plateaux"]
+  de: ["starre Kupplung", "Scheibenkupplung"]
+family: coupling_guide
+subfamily: coupling
+functions: [couple_shafts]
+input_motion: rotary_continuous
+output_motion: rotary_continuous
+dof: 1
+compliant: none
+solver: planar
+summary: "Two flanged hubs bolted face to face join two shafts in line into one, so they turn together with no lag and no give."
+params:
+  - {name: bolt_circle_mm, unit: mm, default: 60, range: [50, 80], description: "Diameter of the circle on which the flange bolts sit."}
+  - {name: shaft_mm, unit: mm, default: 20, range: [12, 28], description: "Diameter of the two shafts."}
+hero_params: [bolt_circle_mm, shaft_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 3
+  monolithic: false
+alternatives:
+  - target: coupling_guide.oldham_coupling
+    prefer_when: "The two shafts are parallel but cannot be brought exactly into line."
+    trade_off: "It takes up a sideways offset at exactly equal speed, but its sliding faces wear and develop play."
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.output_turn_deg.net_per_cycle
+    formula: "360"
+    note: "One turn in gives one turn out."
+  - quantity: outputs.output_turn_deg.velocity_ratio.min
+    formula: "1"
+    note: "The hubs are one rigid piece, so the speeds are equal at every instant."
+  - quantity: outputs.output_turn_deg.velocity_ratio.max
+    formula: "1"
+    note: "Same relation, upper bound."
+  - quantity: traces.bolt.length_mm
+    formula: "pi * bolt_circle_mm"
+    note: "Each bolt runs once round the bolt circle per turn; the torque is the sum of the bolt forces times half this diameter."
+review_status: unreviewed
+updated_at: 2026-12-09

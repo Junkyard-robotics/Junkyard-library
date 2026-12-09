@@ -1,0 +1,26 @@
+{
+  "id": "coupling_guide.cable_carrier",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Carriage travel 160 mm moves the bend 80 mm at a constant ratio 0.5, and 80 mm of chain (163.7 deg at 28 mm radius) passes round the bend. That is how a cable carrier loop behaves."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "linear_stroke in (carriage) and out (bend) fits; dof 1; actuator_count 0 agrees with 'The carrier has no drive of its own'."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "From rolling of the bend between a fixed lower run and an upper run moving at v: centre speed v/2, so 80 mm against 80.0; angular rate v/(2R), so 160/(2*28) = 2.857 rad = 163.70 deg against 163.702; ratio 0.5 against 0.5. Bend centre trace 2*80 = 160 against 160.0. Chain length rule (half travel plus pi*R plus end links, fixed end at mid travel) agrees with the usual sizing rule."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Correct statements on one-way hinge stops, minimum radius, sag of a long upper run, loose cable fill and added drag. The README states plainly that runs and bend are drawn as rigid pieces, that passing links are written as rolling, and that separate links, sag and the cables are left out. Reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "mechanical_advantage 2.0 for the bend travel has no physical meaning for an undriven carrier.",
+    "The sign of links_round_bend_deg (negative) is a convention that the record does not explain."
+  ]
+}

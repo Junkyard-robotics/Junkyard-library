@@ -1,0 +1,27 @@
+{
+  "id": "compliant.bridge_amplifier",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Side blocks spread by 0.8 mm; top and bottom blocks close the gap by 3.26 mm; ratio -3.73 at rest rising to -4.47 as the arms flatten. Mobility 1 with 2 redundant constraints from the paired arms. That is the bridge-type amplifier."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Linear stroke in, linear stroke out at right angles; fits."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values: new slope acos(cos15 + 0.4/40) = 12.598 deg, hinge turn 2.402 deg; top block 40 x (sin15 - sin12.598) = 1.6286 mm, gap 3.2573 mm; ratio at rest cot15 = 3.7321, at the end cot12.598 = 4.474; hinge K = 40000 x 0.8^2.5/(9 pi x 2) = 404.91 N.mm/rad; energy 16 x 0.5 x 404.914 x 0.04193^2 = 5.695 N.mm; force 16 K angle /(2 x 40 x sin12.598) = 15.57 N; Gruebler with a guide on the right block 3 x 11 - 2 x 17 = -1. Computed 2.4024, 1.62865, 3.25731, -3.73205, -4.47462, 404.914, 5.69497, 15.5675, -1. Declared formulas are right."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Ratio = cotangent of the slope at rest, more gain and less force at a shallower slope, real gain below the geometric one and more so at shallow slope, stack extension of about a thousandth of length: all correct. The text says the left block is the frame so the output blocks drift sideways by half the extension, that the stroke is enlarged, and that actuator force and arm stretch are left out. dof 1, one actuator. Freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The count grubler -1 implies the right block is guided along the actuator axis. Without that guide the diamond has a second, shearing freedom (my count: 2), which in a real device is held only by hinge stiffness and the actuator; the README does not mention the guide.",
+    "Hinge neck 0.8 mm and radius 4 mm are fixed in the formulas, not params.",
+    "velocity_ratio.max = -3.732 is the smallest gain in magnitude because the values are negative."
+  ]
+}

@@ -1,0 +1,69 @@
+derived:
+  r: wheel_radius_mm
+  # A wheel that rolls without slipping along its own rolling direction, and is free
+  # sideways on its rollers, advances the base by r per radian along that direction only:
+  # the law of a screw of lead 2 pi r laid along the rolling direction.
+  lead_mm: 2 * pi * wheel_radius_mm
+  wheel_width_mm: 0.7 * wheel_radius_mm
+  inner_mm: base_radius_mm - wheel_width_mm / 2
+  outer_mm: base_radius_mm + wheel_width_mm / 2
+points:
+  # Top view. Three wheels at 120 degrees; each axle points at the centre of the base.
+  M: [0, 0]
+  MX: [10, 0]
+  MY: [0, 10]
+  WA: polar(M, base_radius_mm, 90)
+  WB: polar(M, base_radius_mm, 210)
+  WC: polar(M, base_radius_mm, 330)
+  # Rolling direction of each wheel: square to its axle.
+  TA: polar(WA, 10, 180)
+  TB: polar(WB, 10, 300)
+  TC: polar(WC, 10, 60)
+  # Axle ends, for drawing the wheels.
+  A0: polar(M, inner_mm, 90)
+  A1: polar(M, outer_mm, 90)
+  B0: polar(M, inner_mm, 210)
+  B1: polar(M, outer_mm, 210)
+  C0: polar(M, inner_mm, 330)
+  C1: polar(M, outer_mm, 330)
+  H1: polar(M, inner_mm - 3, 30)
+  H2: polar(M, inner_mm - 3, 90)
+  H3: polar(M, inner_mm - 3, 150)
+  H4: polar(M, inner_mm - 3, 210)
+  H5: polar(M, inner_mm - 3, 270)
+  H6: polar(M, inner_mm - 3, 330)
+  N0: [0.4 * base_radius_mm, 0]
+  N1: [0.87 * base_radius_mm + 2 * circle_mm + 4, 0]
+bodies:
+  - {id: ground, fixed: true, shape: {disc: {center: N1, radius_mm: 4}}}
+  - {id: stage, role: moving}
+  - id: base
+    role: output
+    layer: 1
+    shapes:
+      - {plate: [H1, H2, H3, H4, H5, H6]}
+      - {bar: [N0, N1], width_mm: 5}
+  - {id: wheel_a, role: input, layer: 2, shape: {screw: {line: [A0, A1], diameter_mm: 2 * r, lead_mm: wheel_width_mm / 3}}}
+  - {id: wheel_b, role: input, layer: 2, shape: {screw: {line: [B0, B1], diameter_mm: 2 * r, lead_mm: wheel_width_mm / 3}}}
+  - {id: wheel_c, role: input, layer: 2, shape: {screw: {line: [C0, C1], diameter_mm: 2 * r, lead_mm: wheel_width_mm / 3}}}
+joints:
+  # The base may move anywhere without turning.
+  - {id: along_x, type: prismatic, between: [ground, stage], at: M, axis: [M, MX]}
+  - {id: along_y, type: prismatic, between: [stage, base], at: M, axis: [M, MY]}
+  - {type: spin, between: [base, wheel_a], axis: [WA, TA]}
+  - {type: spin, between: [base, wheel_b], axis: [WB, TB]}
+  - {type: spin, between: [base, wheel_c], axis: [WC, TC]}
+  # Rolling of each wheel on the floor.
+  - {type: screw, between: [wheel_a, ground], lead_mm: lead_mm}
+  - {type: screw, between: [wheel_b, ground], lead_mm: lead_mm}
+  - {type: screw, between: [wheel_c, ground], lead_mm: lead_mm}
+drivers:
+  # The base centre runs round a circle; the base does not turn.
+  - {joint: along_x, range_mm: [-circle_mm, circle_mm], wave: sine, phase_deg: 90, name: base_x_mm}
+  - {joint: along_y, range_mm: [-circle_mm, circle_mm], wave: sine, name: base_y_mm}
+trace:
+  - {point: N1, body: base, name: base_pointer}
+outputs:
+  - {name: wheel_a_turn_deg, kind: spin, body: wheel_a, primary: true}
+  - {name: wheel_b_turn_deg, kind: spin, body: wheel_b}
+  - {name: wheel_c_turn_deg, kind: spin, body: wheel_c}

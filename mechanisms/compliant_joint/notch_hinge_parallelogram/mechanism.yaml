@@ -1,0 +1,58 @@
+id: compliant_joint.notch_hinge_parallelogram
+schema_version: 1.0.0
+canonical_name: "Notch-hinge parallelogram stage"
+aliases:
+  en: ["notch-hinge parallelogram flexure", "four-hinge parallelogram stage", "monolithic parallelogram flexure stage"]
+  fr: []
+  de: []
+family: compliant_joint
+subfamily: flexure_guide
+functions: [linear_guidance, precision_positioning]
+input_motion: linear_reciprocating
+output_motion: linear_reciprocating
+dof: 1
+compliant: lumped
+solver: flexure
+summary: "Two stiff links with a circular notch hinge at each end carry a stage that moves sideways without turning."
+params:
+  - {name: link_mm, unit: mm, default: 40, range: [30, 60], description: "Distance between the two hinge centres of each link."}
+  - {name: thickness_mm, unit: mm, default: 1.0, range: [0.6, 1.5], description: "Thickness of each neck at its thinnest point."}
+  - {name: radius_mm, unit: mm, default: 5, range: [3, 8], description: "Radius of the round cuts that form each hinge."}
+  - {name: max_strain_percent, unit: percent, default: 1.5, range: [1.0, 2.0], description: "Largest surface strain the material may see in service."}
+hero_params: [link_mm, thickness_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 1
+  monolithic: true
+alternatives:
+  - target: compliant_joint.parallel_leaf_guide
+    prefer_when: "More travel is needed from the same footprint and lower stiffness across the travel is acceptable."
+    trade_off: "Leaves bend along their whole length and travel further, but they are softer against side loads and buckle more easily."
+  - target: linkage.parallelogram
+    prefer_when: "The stage must swing through a large angle."
+    trade_off: "Pin joints turn freely and far, but they bring play, friction and wear."
+  - target: coupling_guide.linear_guide
+    prefer_when: "Long, truly straight travel is needed."
+    trade_off: "Unlimited stroke on a straight line, but with rolling or sliding friction and more parts."
+scale_classes: [micro, desktop, mid]
+checks:
+  - quantity: flexures.hinges.0.stiffness_nmm_per_rad
+    formula: "2 * 2000 * 10 * thickness_mm**2.5 / (9 * pi * sqrt(radius_mm))"
+    note: "Rotational stiffness of one thin circular neck from beam theory (modulus 2000 MPa, width 10 mm)."
+  - quantity: flexures.hinges.0.max_angle_deg
+    formula: "(max_strain_percent / 100) / (4 / (3 * pi) * sqrt(thickness_mm / radius_mm)) * 180 / pi"
+    note: "Hinge rotation at which the surface strain in the neck reaches the limit."
+  - quantity: outputs.stage_travel_mm.stroke
+    formula: "2 * link_mm * sind(floor((max_strain_percent / 100) / (4 / (3 * pi) * sqrt(thickness_mm / radius_mm)) * 180 / pi * 100) / 100)"
+    note: "Parallelogram: the stage moves sideways by the link length times the sine of the link angle, both ways (limit rounded down to 0.01 degree)."
+  - quantity: outputs.stage_drop_mm.stroke
+    formula: "link_mm * (1 - cosd(floor((max_strain_percent / 100) / (4 / (3 * pi) * sqrt(thickness_mm / radius_mm)) * 180 / pi * 100) / 100))"
+    note: "The stage moves on a circular arc, so it also comes closer to the base by the link length times one minus the cosine."
+  - quantity: flexures.peak_energy_nmm
+    formula: "4 * 0.5 * (2 * 2000 * 10 * thickness_mm**2.5 / (9 * pi * sqrt(radius_mm))) * (floor((max_strain_percent / 100) / (4 / (3 * pi) * sqrt(thickness_mm / radius_mm)) * 180 / pi * 100) / 100 * pi / 180)**2"
+    note: "Four equal hinges turn through the same angle: stored energy is four times half the stiffness times the angle squared."
+review_status: unreviewed
+updated_at: 2026-12-09

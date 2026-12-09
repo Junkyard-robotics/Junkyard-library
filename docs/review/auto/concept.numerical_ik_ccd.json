@@ -1,0 +1,27 @@
+{
+  "id": "concept.numerical_ik_ccd",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Three-link arm starting straight; wrist turns 116.04 deg, then elbow 29.44 deg, then shoulder 14.69 deg, and the tip-to-target distance falls from 160.9 to 40.7 mm. That is one sweep of cyclic coordinate descent, last joint first."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_oscillating in (each joint turns and is turned back to close the cycle), planar_general out for the tip path. dof 3, mobility 3 and actuator_count 3 agree with the text; the cycle inputs are three hidden timing clocks, which the text names as stand-ins for the program."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "I stepped the sweep with coordinates: target (65, 112.583), tip (180, 0), start distance 160.935 against 160.935. Wrist at (120, 0): atan2(112.583, -55) = 116.037 deg against 116.037. Tip then (93.66, 53.91); elbow sees it at 58.02 deg and the target at 87.457 deg, turn 29.439 against 29.4387. Tip then (62.82, 63.50); shoulder turn 60 - 45.31 = 14.69 against 14.6938; remaining distance 130 - 89.32 = 40.68 against 40.6805. Declared formulas (isosceles half-angle, law of cosines) are right."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Correct: each step puts the tip on the joint-to-target line and cannot increase the distance; convergence slows near the target; result depends on start pose and joint order; tip direction is not controlled; the chain tends to curl at its end. The README states plainly that the plate undoes the steps to close its cycle, that hidden cams stand in for the program, and that later sweeps, joint limits and the stopping test are left out. Reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The check for tip_to_target_mm.min uses reach_mm, which is not a param; the note describes how to get it but the formula cannot be evaluated from the record alone.",
+    "computed.cams reports a 39.8 deg pressure angle for the hidden wrist timing cam; it is an artefact of the stand-in and may confuse readers of the data.",
+    "The alternative text 'a closed formula exists only for simple arms' is loose; many six-axis arms with a spherical wrist also have one."
+  ]
+}

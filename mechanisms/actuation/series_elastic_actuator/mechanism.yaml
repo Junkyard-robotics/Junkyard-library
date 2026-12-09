@@ -1,0 +1,58 @@
+id: actuation.series_elastic_actuator
+schema_version: 1.0.0
+canonical_name: "Series elastic actuator"
+aliases:
+  en: ["SEA", "series-elastic actuator", "series elastic drive"]
+  fr: ["actionneur élastique série"]
+  de: ["seriell-elastischer Aktor"]
+family: actuation
+subfamily: drivetrain
+functions: [rotary_joint_limited, comply]
+input_motion: rotary_oscillating
+output_motion: rotary_oscillating
+dof: 2
+compliant: lumped
+solver: flexure
+summary: "A spring of known stiffness sits between the geared motor and the output arm, so the twist of the spring measures and limits the torque."
+params:
+  - {name: swing_deg, unit: deg, default: 40, range: [20, 50], description: "Swing of the gear hub on the motor side of the spring, each way from the middle."}
+  - {name: thickness_mm, unit: mm, default: 0.8, range: [0.6, 1.2], description: "Thickness of each spoke of the spring."}
+  - {name: length_mm, unit: mm, default: 15, range: [10, 20], description: "Length of each spoke of the spring, from the hub centre to the rim."}
+  - {name: max_strain_percent, unit: percent, default: 1.0, range: [0.5, 1.5], description: "Largest surface strain the spring material may see in service."}
+hero_params: [thickness_mm, length_mm]
+traits:
+  backlash: null
+  backdrivable: null
+  self_locking: null
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: gear.spur_pair
+    prefer_when: "Position accuracy and stiffness matter more than force control or shock tolerance."
+    trade_off: "A rigid drive is stiffer and simpler, but it passes impacts straight to the teeth and gives no torque signal."
+  - target: actuation.antagonistic_tendon_joint
+    prefer_when: "The joint stiffness itself should be adjustable, or the motors must sit away from the joint."
+    trade_off: "Two motors pulling against each other can set stiffness, at the cost of a second motor and tendon routing."
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: flexures.hinges.0.stiffness_nmm_per_rad
+    formula: "4 * 2000 * 10 * thickness_mm**3 / 12 / length_mm"
+    note: "Rotational stiffness of the four-spoke spring from beam theory (modulus 2000 MPa, width 10 mm)."
+  - quantity: flexures.hinges.0.max_angle_deg
+    formula: "(max_strain_percent / 100) / (thickness_mm / length_mm) * 180 / pi"
+    note: "Spring twist at which the surface strain reaches the limit."
+  - quantity: outputs.spring_twist_deg.stroke
+    formula: "2 * floor(((max_strain_percent / 100) / (thickness_mm / length_mm) * 180 / pi) * 100) / 100"
+    note: "The model twists the spring to its strain limit both ways (limit rounded down to 0.01 degree)."
+  - quantity: outputs.arm_angle_deg.stroke
+    formula: "2 * (swing_deg - floor(((max_strain_percent / 100) / (thickness_mm / length_mm) * 180 / pi) * 100) / 100)"
+    note: "Series connection: the arm angle is the hub angle less the spring twist."
+  - quantity: outputs.hub_angle_deg.stroke
+    formula: "2 * swing_deg"
+    note: "The 18-tooth pinion turns three times as far as the 54-tooth hub gear."
+  - quantity: flexures.peak_energy_nmm
+    formula: "0.5 * (4 * 2000 * 10 * thickness_mm**3 / 12 / length_mm) * (floor(((max_strain_percent / 100) / (thickness_mm / length_mm) * 180 / pi) * 100) / 100 * pi / 180)**2"
+    note: "Energy stored in the spring at full twist: half the stiffness times the twist squared."
+review_status: unreviewed
+updated_at: 2026-12-09

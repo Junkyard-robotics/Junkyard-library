@@ -1,0 +1,48 @@
+id: mobility.mecanum_drive
+schema_version: 1.0.0
+canonical_name: Mecanum drive
+aliases:
+  en: [mecanum wheel base, mecanum wheel drive, four-wheel mecanum platform]
+  fr: [plateforme à roues mecanum]
+  de: [Mecanum-Antrieb, Mecanum-Radantrieb]
+family: mobility
+subfamily: wheeled_base
+functions: [omnidirectional_drive, wheel_drive, locomote]
+input_motion: rotary_continuous
+output_motion: planar_general
+dof: 2
+compliant: none
+solver: planar
+summary: "Four wheels with free rollers set at 45 degrees move a base forwards, sideways or diagonally without turning it, by the mix of the wheel speeds."
+params:
+  - {name: wheel_radius_mm, unit: mm, default: 30, range: [20, 40], description: "Radius of each wheel, measured to the floor contact of its rollers."}
+  - {name: circle_mm, unit: mm, default: 30, range: [15, 45], description: "Radius of the circle the base centre is moved round in the motion shown."}
+  - {name: track_mm, unit: mm, default: 150, range: [120, 200], description: "Distance between the left and right wheel centres."}
+hero_params: [wheel_radius_mm, circle_mm]
+traits:
+  backlash: null
+  backdrivable: null
+  self_locking: null
+  actuator_count: 4
+  part_count: 5
+  monolithic: false
+alternatives:
+  - target: mobility.differential_drive
+    prefer_when: "Sideways motion is not needed and the floor is rough or dirty."
+    trade_off: "Two motors and plain wheels with full grip, but the base must turn before it can move off in a new direction."
+  - target: mobility.ackermann_steering
+    prefer_when: "The vehicle runs fast and mostly straight."
+    trade_off: "Efficient and stable at speed, but it needs room to turn and cannot move sideways."
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.front_left_turn_deg.stroke
+    formula: 2 * sqrt(2) * circle_mm / wheel_radius_mm * 180 / pi
+    note: "A wheel with 45 degree rollers turns by (forward travel minus or plus sideways travel) / radius. Round a circle these two travels are a quarter cycle apart, so the swing is sqrt(2) x circle radius / wheel radius each way."
+  - quantity: outputs.front_right_turn_deg.stroke
+    formula: 2 * sqrt(2) * circle_mm / wheel_radius_mm * 180 / pi
+    note: "The mirrored wheel swings by the same amount, a quarter cycle apart."
+  - quantity: outputs.rear_right_turn_deg.stroke
+    formula: 2 * sqrt(2) * circle_mm / wheel_radius_mm * 180 / pi
+    note: "Without turning of the base, each rear wheel copies the front wheel on the opposite corner, whose rollers lie the same way."
+review_status: unreviewed
+updated_at: 2026-12-09

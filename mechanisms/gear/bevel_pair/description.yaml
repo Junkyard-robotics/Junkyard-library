@@ -1,0 +1,38 @@
+derived:
+  rp_mm: module_mm * pinion_teeth / 2
+  rg_mm: module_mm * gear_teeth / 2
+  # Face width along the pinion axis, about 0.3 of the cone distance.
+  face_mm: 0.3 * rg_mm
+  small_mm: rp_mm * (1 - 0.3)
+points:
+  # View along the shaft of the large gear. The pinion shaft lies in the plate
+  # and points at the gear centre C, where the two pitch cones have their apex.
+  C: [0, 0]
+  W0: [rg_mm, 0]
+  W1: [rg_mm + 0.9 * rg_mm, 0]
+  E: [rg_mm, rp_mm]
+  E2: [rg_mm, -rp_mm]
+  I1: [rg_mm - face_mm, small_mm]
+  I2: [rg_mm - face_mm, -small_mm]
+  M1: [rg_mm - face_mm / 2, -0.78 * rp_mm]
+  M2: [rg_mm - face_mm / 2, 0.78 * rp_mm]
+bodies:
+  - {id: ground, fixed: true}
+  - {id: gear, role: output, layer: 1, shape: {gear: {center: C, teeth: gear_teeth, module_mm: module_mm}}}
+  - id: pinion
+    role: input
+    layer: 2
+    shapes:
+      - {bar: [W0, W1], width_mm: 0.5 * rp_mm}
+      - {polygon: [E, I1, I2, E2]}
+      - {screw: {line: [M2, M1], diameter_mm: 0.6 * face_mm, lead_mm: pi * module_mm}}
+joints:
+  - {id: pinion_bearing, type: spin, between: [ground, pinion], axis: [W0, W1]}
+  - {type: revolute, between: [ground, gear], at: C}
+  - {type: worm_mesh, between: [pinion, gear], at: C, starts: pinion_teeth, teeth: gear_teeth}
+drivers:
+  - {joint: pinion_bearing, range_deg: [0, 360 * gear_teeth], name: pinion_turn_deg}
+outputs:
+  - {name: gear_turn_deg, kind: rotation, body: gear, primary: true}
+  - {name: pinion_pitch_angle_deg, kind: direction, body: pinion, points: [C, E]}
+  - {name: cone_distance_mm, kind: distance, body: pinion, points: [C, E]}

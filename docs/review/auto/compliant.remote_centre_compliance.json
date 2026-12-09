@@ -1,0 +1,27 @@
+{
+  "id": "compliant.remote_centre_compliance",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Mobility 2 with a parallelogram stage giving pure sideways shift (stroke 10.74 mm) and a trapezoid stage giving tilt (stroke 4.18 deg) about the point where the slanted link lines meet; the tip at that point shifts 10.746 mm against 10.738 mm for the plate, so tilt adds almost nothing there. That is what an RCC device does."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "input_motion 'force' with actuator_count 0 fits a passive device moved by contact forces; output 'planar_general' fits shift plus tilt of the tool plate. dof 2 agrees with mobility 2 and with the text (two freedoms)."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Hinge stiffness E*b*t^3/(12*L) = 2000*10*0.4^3/12/6 = 17.778 Nmm/rad against computed 17.7778. Strain-limited angle 2*eps*L/t = 2*0.006*6/0.4 = 0.18 rad = 10.313 deg against 10.3132. Plate shift 2*30*sin(10.31 deg) = 10.739 mm against 10.7384. Tilt: the trapezoid geometry is not in params, so I fitted it; a trapezoid with about 58 mm hinge spacing and 31 mm slanted links aimed at a focus 70 mm down gives +2.12 / -2.04 deg for +-3 deg of one link, against computed +2.131 / -2.051, and the first-order ratio L/(d-L) = 31/44.8 = 0.69 gives 2.08 deg. Lower hinge angles equal link angle plus tilt (3.0 + 2.131 = 5.131), consistent. Declared formulas are the right ones."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements on the compliance centre (side force at the centre gives shift without tilt, moment gives tilt with the tip in place), on small-tilt validity, chamfer capture and elastomer-pad 3D devices are correct. The README states plainly that there is no actuator, that the plate drives the two freedoms directly, that contact with the hole is left out and that one plane is shown. Reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The check for outputs.tool_tilt_deg.stroke uses tool_hi_deg and tool_lo_deg, which are not params, and the trapezoid hinge spacing and slanted link length are not published, so that check cannot be recomputed from the record alone.",
+    "Param tilt_deg says 'Swing of each slanted link', but only one slanted link swings exactly 3 deg; the other reaches 3.119 deg.",
+    "tool_tilt at_max/at_min are given in terms of the first input (side link angle), since tilt runs at three times the frequency of the shift; this is easy to misread."
+  ]
+}
