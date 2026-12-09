@@ -65,7 +65,10 @@ def _extent(system: System) -> float:
                 continue
             pts += [c + np.array([r, r]), c - np.array([r, r])]
     for info in system.cams:
-        r = info.base_radius + info.law.max_lift
+        if info.motion == "oscillating":
+            r = float(np.linalg.norm(info.profile, axis=1).max())
+        else:
+            r = info.base_radius + info.law.max_lift
         pts += [info.centre + np.array([r, r]), info.centre - np.array([r, r])]
     for info in system.genevas:
         r = info.geneva.wheel_radius

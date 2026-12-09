@@ -382,15 +382,33 @@ class Driver(Record):
     joint: Snake | int
     range_deg: tuple[Expr, Expr] | Literal["auto"] | None = None
     range_mm: tuple[Expr, Expr] | None = None
-    wave: Literal["linear", "sine"] = "linear"
-    phase_deg: float = 0.0
+    wave: Literal["linear", "sine", "keyframes"] = "linear"
+    phase_deg: float = Field(default=0.0, description="Phase of a sine wave.")
     cycles: int = Field(default=1, ge=1, le=8)
+    keyframes: list[tuple[Expr, Expr]] | None = Field(
+        default=None,
+        min_length=3,
+        description="For wave 'keyframes': (fraction of the cycle, fraction of the range) pairs, "
+        "from cycle fraction 0 to 1, ending at the value they start with. Equal neighbours hold.",
+    )
+    ease: Literal["cycloidal", "poly345"] = Field(
+        default="cycloidal",
+        description="Law joining two keyframes; both start and end at rest.",
+    )
     name: Snake | None = None
 
     @model_validator(mode="after")
     def _one_range(self) -> Driver:
         if (self.range_deg is None) == (self.range_mm is None):
             raise ValueError("a driver needs exactly one of range_deg and range_mm")
+        if (self.wave == "keyframes") != (self.keyframes is not None):
+            raise ValueError("'keyframes' go with wave: keyframes, and only with it")
+        if self.wave == "keyframes" and self.range_deg == "auto":
+            raise ValueError("a keyframed driver needs a stated range, not 'auto'")
+        if self.phase_deg != 0 and self.wave != "sine":
+            raise ValueError(
+                f"phase_deg has no effect on wave: {self.wave}; use wave: sine, or keyframes"
+            )
         return self
 
 

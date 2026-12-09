@@ -33,6 +33,11 @@ def _law(name: str, u: float) -> tuple[float, float]:
     raise CamError(f"unknown motion law {name!r}")
 
 
+def law_value(name: str, u: float) -> tuple[float, float]:
+    """Normalised displacement and its derivative of a named law, ``u`` clamped to [0, 1]."""
+    return _law(name, min(1.0, max(0.0, u)))
+
+
 @dataclass(frozen=True)
 class Segment:
     start: float  # rad
@@ -123,7 +128,11 @@ def profile(
     pitch = _rot(tip0[None, :] + lift[:, None] * axis[None, :], -theta)
     if follower == "knife" or roller_radius == 0:
         return pitch
-    # Roller: the profile is the pitch curve moved inwards by the roller radius.
+    return _inside(pitch, roller_radius)
+
+
+def _inside(pitch: np.ndarray, roller_radius: float) -> np.ndarray:
+    """Roller: the profile is the pitch curve moved inwards by the roller radius."""
     tangent = np.roll(pitch, -1, axis=0) - np.roll(pitch, 1, axis=0)
     tangent /= np.linalg.norm(tangent, axis=1)[:, None]
     normal = np.stack([tangent[:, 1], -tangent[:, 0]], axis=1)
@@ -133,6 +142,62 @@ def profile(
     if area < 0:  # clockwise curve: the outward normal is on the other side
         normal = -normal
     return pitch - roller_radius * normal
+
+
+def _swing(law: MotionLaw, tip0: np.ndarray, pivot0: np.ndarray, sign: float, theta: np.ndarray):
+    """Roller centre of a swinging follower at each cam angle, relative to the cam centre."""
+    phi = sign * np.array([law(float(t))[0] for t in theta])
+    return pivot0[None, :] + _rot(np.repeat((tip0 - pivot0)[None, :], len(theta), axis=0), phi)
+
+
+def profile_oscillating(
+    law: MotionLaw,
+    tip0: np.ndarray,
+    pivot0: np.ndarray,
+    sign: float,
+    roller_radius: float = 0.0,
+    samples: int = 720,
+) -> np.ndarray:
+    """Cam outline for a swinging (pivoted) knife or roller follower, in the cam's own frame.
+
+    ``law`` gives the arm angle in radians; ``tip0`` and ``pivot0`` are the
+    roller centre and the arm pivot relative to the cam centre at lift zero;
+    ``sign`` is +1 when a counter-clockwise swing of the arm is a positive
+    lift. Kinematic inversion as for ``profile``: the roller centre is carried
+    backwards round the still cam (the pitch curve), and the profile is the
+    inner envelope of the roller, one roller radius inside it.
+    """
+    theta = np.linspace(0.0, TWO_PI, samples, endpoint=False)
+    pitch = _rot(_swing(law, tip0, pivot0, sign, theta), -theta)
+    if roller_radius == 0:
+        return pitch
+    return _inside(pitch, roller_radius)
+
+
+def pressure_angle_oscillating_deg(
+    law: MotionLaw, tip0: np.ndarray, pivot0: np.ndarray, sign: float, samples: int = 720
+) -> float:
+    """Largest pressure angle of a swinging knife or roller follower.
+
+    The pressure angle lies between the path of the roller centre (square to
+    the arm) and the common normal at the contact. Seen from the cam, the
+    roller centre moves along ``v = phi' perp(T - D) - perp(T - O)`` per radian
+    of cam turn; the normal is square to ``v``, so ``sin(alpha) = |v . t| / |v|``
+    with ``t`` the unit vector square to the arm.
+    """
+    theta = np.linspace(0.0, TWO_PI, samples, endpoint=False)
+    tips = _swing(law, tip0, pivot0, sign, theta)
+    worst = 0.0
+    for t, tip in zip(theta, tips, strict=True):
+        arm = tip - pivot0
+        across = np.array([-arm[1], arm[0]])
+        v = sign * law(float(t))[1] * across - np.array([-tip[1], tip[0]])
+        speed = float(np.linalg.norm(v))
+        if speed < 1e-12:
+            return 90.0
+        s = abs(float(v @ across)) / (speed * float(np.linalg.norm(across)))
+        worst = max(worst, math.degrees(math.asin(min(1.0, s))))
+    return worst
 
 
 def min_curvature_radius(curve: np.ndarray) -> float:

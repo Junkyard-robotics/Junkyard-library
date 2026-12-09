@@ -10,6 +10,7 @@ from __future__ import annotations
 import math
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from itertools import pairwise
 
 import numpy as np
 
@@ -51,6 +52,8 @@ class DriverProgram:
     phase_deg: float = 0.0
     cycles: int = 1
     auto: bool = False
+    keyframes: tuple[tuple[float, float], ...] = ()  # (fraction of cycle, fraction of range)
+    ease: str = "cycloidal"
 
     def values(self, frames: int = FRAMES) -> np.ndarray:
         """``frames + 1`` input values; the last closes the cycle."""
@@ -60,9 +63,27 @@ class DriverProgram:
         if self.wave == "sine":
             mid, amp = (self.lo + self.hi) / 2, (self.hi - self.lo) / 2
             return mid + amp * np.sin(2 * np.pi * self.cycles * k + math.radians(self.phase_deg))
+        if self.wave == "keyframes":
+            t = (k * self.cycles) % 1.0
+            t[-1] = 0.0
+            return self.lo + (self.hi - self.lo) * np.array([self.keyed(float(x))[0] for x in t])
         tri = 1 - np.abs(1 - 2 * ((k * self.cycles) % 1.0))
         tri[-1] = 0.0
         return self.lo + (self.hi - self.lo) * tri
+
+    def keyed(self, t: float) -> tuple[float, float]:
+        """Fraction of the range, and its rate per cycle, at cycle fraction ``t`` in [0, 1].
+
+        Neighbouring keyframes are joined by a cam law that starts and ends at
+        rest, so the speed is continuous and zero at every keyframe.
+        """
+        for (t0, f0), (t1, f1) in pairwise(self.keyframes):
+            if t <= t1:
+                if f0 == f1:
+                    return f0, 0.0
+                f, df = camlib.law_value(self.ease, (t - t0) / (t1 - t0))
+                return f0 + (f1 - f0) * f, (f1 - f0) * df / (t1 - t0)
+        return self.keyframes[-1][1], 0.0
 
     def to_internal(self, value):
         return np.radians(value) if self.unit == "deg" else value
@@ -103,6 +124,11 @@ class CamInfo:
     base_radius: float
     law: camlib.MotionLaw
     profile: np.ndarray  # cam frame, relative to the centre
+    motion: str = "translating"  # translating | oscillating
+    pivot: np.ndarray | None = None  # arm pivot of an oscillating follower
+    sign: float = 1.0  # +1: a counter-clockwise swing of the arm is a positive lift
+    measure: Measure | None = None  # follower position: travel in mm, or swing in radians
+    pitch_min_radius: float = math.inf  # tightest convex curve of the pitch curve, mm
 
 
 @dataclass
@@ -512,15 +538,24 @@ def _compile_cam(
 ) -> None:
     carrier = index[joint.carrier]
     centre, tip = sys_.point(joint.at), sys_.point(joint.tip)
-    guide = None
+    guide = pivot = None
     for other in sys_.description.joints:
-        if other.type == "prismatic" and {index[x] for x in other.between} == {carrier, follower}:
+        if {index[x] for x in other.between} != {carrier, follower}:
+            continue
+        if other.type == "prismatic":
             guide = other
+        elif other.type == "revolute":
+            pivot = other
+    if guide is None and pivot is not None:
+        _compile_swinging_cam(sys_, joint, label, cam, follower, carrier, pivot)
+        return
     if guide is None:
         raise CompileError(
-            f"{label}: the follower needs a prismatic joint to {joint.carrier!r} "
-            "(oscillating followers are not supported yet)"
+            f"{label}: the follower needs a prismatic joint (translating follower) or a "
+            f"revolute joint (oscillating follower) to {joint.carrier!r}"
         )
+    if any(s.lift_deg is not None for s in joint.segments):
+        raise CompileError(f"{label}: a translating follower takes lift_mm, not lift_deg")
     u = _unit(sys_.point(guide.axis[1]) - sys_.point(guide.axis[0]), f"{label} guide axis")
     tip0 = tip - centre
     if float(u @ tip0) < 0:
@@ -572,13 +607,9 @@ def _compile_cam(
             raise CompileError(
                 f"{label}: a flat follower needs a convex cam; increase base_radius_mm"
             )
+    measure = Proj(carrier, follower, tip, tip, u)
     sys_.constraints.append(
-        Scalar(
-            [(1.0, Proj(carrier, follower, tip, tip, u))],
-            function=law,
-            source=Rot(cam, carrier),
-            label=label,
-        )
+        Scalar([(1.0, measure)], function=law, source=Rot(cam, carrier), label=label)
     )
     sys_.cams.append(
         CamInfo(
@@ -594,6 +625,102 @@ def _compile_cam(
             base,
             law,
             outline,
+            measure=measure,
+        )
+    )
+
+
+def _compile_swinging_cam(
+    sys_: System, joint, label: str, cam: int, follower: int, carrier: int, pivot_joint
+) -> None:
+    """A roller (or knife) follower on an arm pivoted on the carrier: the law gives the arm angle."""
+    centre, tip, pivot = sys_.point(joint.at), sys_.point(joint.tip), sys_.point(pivot_joint.at)
+    if joint.follower == "flat":
+        raise CompileError(f"{label}: an oscillating follower is a roller or a knife, not a flat")
+    if any(s.lift_mm is not None for s in joint.segments):
+        raise CompileError(f"{label}: an oscillating follower takes lift_deg, not lift_mm")
+    try:
+        law = camlib.MotionLaw.build(
+            [
+                (
+                    sys_.num(s.until_deg),
+                    s.law,
+                    None if s.lift_deg is None else math.radians(sys_.num(s.lift_deg)),
+                )
+                for s in joint.segments
+            ]
+        )
+    except camlib.CamError as exc:
+        raise CompileError(f"{label}: {exc}") from exc
+    base = sys_.num(joint.base_radius_mm)
+    roller = sys_.num(joint.roller_radius_mm) if joint.roller_radius_mm is not None else 0.0
+    if joint.follower == "roller" and roller <= 0:
+        raise CompileError(f"{label}: a roller follower needs roller_radius_mm")
+    if joint.follower != "roller":
+        roller = 0.0
+    tip0, pivot0 = tip - centre, pivot - centre
+    arm = tip - pivot
+    length = float(np.linalg.norm(arm))
+    if length < 1e-9:
+        raise CompileError(f"{label}: the roller centre coincides with the follower pivot")
+    got, wanted = float(np.linalg.norm(tip0)), base + roller
+    if abs(got - wanted) > 1e-6 * max(wanted, 1.0):
+        raise CompileError(
+            f"{label}: in the reference pose the roller centre must sit {wanted:.4f} mm from the cam centre "
+            f"(lift 0), but it is at {got:.4f} mm"
+        )
+    # A positive lift swings the roller away from the cam centre.
+    away = float(arm[0] * tip0[1] - arm[1] * tip0[0])
+    if abs(away) < 1e-9 * length * wanted:
+        raise CompileError(
+            f"{label}: the follower arm points at the cam centre, so it cannot be lifted"
+        )
+    sign = 1.0 if away > 0 else -1.0
+    frame = float(np.linalg.norm(pivot0))
+    lo = min(min(s.lift0, s.lift1) for s in law.segments)
+    start = math.acos(
+        max(-1.0, min(1.0, (frame**2 + length**2 - wanted**2) / (2 * frame * length)))
+    )
+    if start + lo <= 0 or start + law.max_lift >= math.pi:
+        raise CompileError(
+            f"{label}: the lift swings the follower arm through the line from the cam centre to its pivot"
+        )
+    pitch = camlib.profile_oscillating(law, tip0, pivot0, sign)
+    tightest = camlib.min_curvature_radius(pitch)
+    if joint.follower == "roller" and tightest <= roller:
+        raise CompileError(
+            f"{label}: the roller is larger than the tightest curve of the pitch curve (undercut)"
+        )
+    outline = camlib.profile_oscillating(law, tip0, pivot0, sign, roller)
+    measure = Rot(follower, carrier)
+    sys_.constraints.append(
+        Scalar(
+            [(sign, measure)],
+            scale=sys_.scale,
+            function=law,
+            source=Rot(cam, carrier),
+            label=label,
+        )
+    )
+    sys_.cams.append(
+        CamInfo(
+            joint.id or label,
+            cam,
+            follower,
+            carrier,
+            centre,
+            tip,
+            _unit(np.array([-arm[1], arm[0]]) * sign, f"{label} arm"),
+            joint.follower,
+            roller,
+            base,
+            law,
+            outline,
+            motion="oscillating",
+            pivot=pivot,
+            sign=sign,
+            measure=measure,
+            pitch_min_radius=tightest,
         )
     )
 
@@ -642,6 +769,25 @@ def _compile_driver(sys_: System, d: int, driver: Driver, index: dict[str, int],
         raise CompileError(
             f"driver {d}: range 'auto' needs at least one flexure joint to set the limit"
         )
+    keyframes: list[tuple[float, float]] = []
+    if driver.wave == "keyframes":
+        keyframes = [(sys_.num(t), sys_.num(f)) for t, f in driver.keyframes]
+        times = [t for t, _ in keyframes]
+        if abs(times[0]) > 1e-12 or abs(times[-1] - 1.0) > 1e-12:
+            raise CompileError(f"driver {d}: keyframes run from cycle fraction 0 to 1")
+        keyframes[0], keyframes[-1] = (0.0, keyframes[0][1]), (1.0, keyframes[-1][1])
+        if any(t1 - t0 < 1e-9 for t0, t1 in pairwise(times)):
+            raise CompileError(f"driver {d}: keyframe times must increase")
+        if any(not -1e-12 <= f <= 1 + 1e-12 for _, f in keyframes):
+            raise CompileError(
+                f"driver {d}: keyframe values are fractions of the range, between 0 and 1"
+            )
+        if abs(keyframes[0][1] - keyframes[-1][1]) > 1e-12:
+            raise CompileError(
+                f"driver {d}: the last keyframe must return to the value of the first"
+            )
+        if len({round(f, 12) for _, f in keyframes}) < 2:
+            raise CompileError(f"driver {d}: the keyframes never move the input")
     span = hi - lo
     whole_turns = unit == "deg" and not auto and abs(span / 360 - round(span / 360)) < 1e-9
     rotate = whole_turns and driver.wave == "linear"
@@ -649,7 +795,17 @@ def _compile_driver(sys_: System, d: int, driver: Driver, index: dict[str, int],
     sys_.drivers.append(con)
     sys_.programs.append(
         DriverProgram(
-            name, unit, lo, hi, rotate, driver.wave, driver.phase_deg, driver.cycles, auto
+            name,
+            unit,
+            lo,
+            hi,
+            rotate,
+            driver.wave,
+            driver.phase_deg,
+            driver.cycles,
+            auto,
+            tuple(keyframes),
+            driver.ease,
         )
     )
 

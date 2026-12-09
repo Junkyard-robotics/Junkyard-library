@@ -463,6 +463,16 @@
           "title": "Cycles",
           "type": "integer"
         },
+        "ease": {
+          "default": "cycloidal",
+          "description": "Law joining two keyframes; both start and end at rest.",
+          "enum": [
+            "cycloidal",
+            "poly345"
+          ],
+          "title": "Ease",
+          "type": "string"
+        },
         "joint": {
           "anyOf": [
             {
@@ -474,6 +484,53 @@
             }
           ],
           "title": "Joint"
+        },
+        "keyframes": {
+          "anyOf": [
+            {
+              "items": {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  }
+                ],
+                "type": "array"
+              },
+              "minItems": 3,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "For wave 'keyframes': (fraction of the cycle, fraction of the range) pairs, from cycle fraction 0 to 1, ending at the value they start with. Equal neighbours hold.",
+          "title": "Keyframes"
         },
         "name": {
           "anyOf": [
@@ -490,6 +547,7 @@
         },
         "phase_deg": {
           "default": 0.0,
+          "description": "Phase of a sine wave.",
           "title": "Phase Deg",
           "type": "number"
         },
@@ -585,7 +643,8 @@
           "default": "linear",
           "enum": [
             "linear",
-            "sine"
+            "sine",
+            "keyframes"
           ],
           "title": "Wave",
           "type": "string"

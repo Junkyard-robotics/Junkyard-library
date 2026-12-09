@@ -4,7 +4,7 @@ Finds joint angles that bring the tip of an arm to a target without solving an e
 
 ## How it works
 
-Take the last joint. Draw one line from it to the tip and one from it to the target, and turn the joint by the angle between them. The tip then lies on the line to the target. Do the same at the next joint towards the base, and so on to the first: that is one sweep. No step can increase the distance to the target, so repeated sweeps usually close in on a target within reach. Here the arm starts straight; the wrist turns, then the elbow, then the shoulder. The plate then undoes the three steps in reverse order to close its cycle, where the method would start a second sweep. Hidden timing cams, one per joint, give each joint its turn; they stand in for the program. Later sweeps, joint limits and the stopping test are left out.
+Take the last joint. Draw one line from it to the tip and one from it to the target, and turn the joint by the angle between them. The tip then lies on the line to the target. Do the same at the next joint towards the base, and so on to the first: that is one sweep. No step can increase the distance to the target, so repeated sweeps usually close in on a target within reach. Here the arm starts straight; the wrist turns, then the elbow, then the shoulder. The plate then undoes the three steps in reverse order to close its cycle, where the method would start a second sweep. Each joint is driven directly in its own time slot and holds in between; these timed inputs stand in for the program. Later sweeps, joint limits and the stopping test are left out.
 
 ## Typical uses
 

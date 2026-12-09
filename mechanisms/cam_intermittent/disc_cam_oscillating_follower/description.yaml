@@ -1,0 +1,53 @@
+derived:
+  # Roller centre to cam centre while the roller rests on the base circle.
+  prime_mm: base_radius_mm + roller_radius_mm
+  # Frame distance from the cam shaft to the follower pivot: the arm is square to the
+  # line from shaft to roller at the low rest.
+  frame_mm: hypot(arm_mm, base_radius_mm + roller_radius_mm)
+  # Angle at the pivot between the frame line and the arm at the low rest.
+  rest_deg: atand((base_radius_mm + roller_radius_mm) / arm_mm)
+points:
+  O: [0, 0]
+  T: [0, prime_mm]
+  D: [-arm_mm, prime_mm]
+  G1: [-14, -base_radius_mm - 16]
+  G2: [14, -base_radius_mm - 16]
+  P1: offset(D, -16, -12)
+  P2: offset(D, -16, 12)
+  E: lerp(D, T, 1.35)
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {plate: [O, G1, G2]}
+      - {plate: [D, P1, P2]}
+  - {id: cam, role: input, layer: 2, shape: {cam: {joint: contact}}}
+  - id: follower
+    role: output
+    layer: 3
+    shapes:
+      - {bar: [D, E], width_mm: 8}
+      - {disc: {center: T, radius_mm: roller_radius_mm}}
+joints:
+  - {id: shaft, type: revolute, between: [ground, cam], at: O}
+  - {id: pivot, type: revolute, between: [ground, follower], at: D}
+  - id: contact
+    type: cam_contact
+    between: [cam, follower]
+    at: O
+    follower: roller
+    tip: T
+    base_radius_mm: base_radius_mm
+    roller_radius_mm: roller_radius_mm
+    segments:
+      - {until_deg: 120, law: cycloidal, lift_deg: swing_deg}
+      - {until_deg: 180, law: dwell}
+      - {until_deg: 300, law: cycloidal, lift_deg: 0}
+      - {until_deg: 360, law: dwell}
+drivers:
+  - {joint: shaft, range_deg: [0, 360], name: cam_angle_deg}
+trace:
+  - {point: E, body: follower, name: arm_tip}
+outputs:
+  - {name: follower_swing_deg, kind: rotation, body: follower, primary: true}
+  - {name: roller_centre_radius_mm, kind: distance, body: follower, points: [T, O]}
