@@ -1,0 +1,28 @@
+{
+  "id": "linkage.remote_centre_of_motion",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Tool angle follows the crank 1:1 over 60 deg, a tool pin keeps a constant 65 mm from the remote centre (stroke about 1e-13 mm), tip and top traces are circular arcs about that centre, mobility 1 with 6 links and 7 pins. This is what a double-parallelogram RCM does."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Rocking crank in, rocking tool out; both rotary_oscillating is right."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Tip arc: radius 40 mm, 60 deg, out and back = 2*40*pi/3 = 83.776 mm against 83.775; chord width 2*40*sin30 = 40.0 against 40.0; sagitta 40*(1-cos30) = 5.359 against 5.359. Top trace with radius 110: length 230.383 against 230.381, sagitta 14.737 against 14.737. Gruebler 3*5-2*7 = 1 against 1. Declared checks (constant pin radius, stroke 2*swing, arc length) are the right relations."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Explanation by translated copies of crank points is correct; folding at the line of pivots is the right singularity; traits (backdrivable, not self-locking) are right. Wording reads as freshly written. Planar scope is evident from the text and no claim about a second axis is made."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "How it works says the second bar 'is also held parallel to that line' one sentence before the tool pin that actually holds it parallel is introduced; the order could be swapped for clarity.",
+    "Surgical RCM holders usually add a second rotation about an axis through the centre and a tool insertion slide; a half-sentence saying the plate shows the single in-plane tilt would help.",
+    "The constant 45 in the check 'arm_mm - 45' is a fixed model dimension not exposed as a parameter; it happens to equal the lower limit of offset_mm, which can confuse a reader.",
+    "function label 'Flexure rotary guidance' sits oddly on a pin-jointed linkage (compliant: none)."
+  ]
+}

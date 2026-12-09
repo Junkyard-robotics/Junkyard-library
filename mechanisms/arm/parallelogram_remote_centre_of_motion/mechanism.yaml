@@ -1,0 +1,52 @@
+id: arm.parallelogram_remote_centre_of_motion
+schema_version: 1.0.0
+canonical_name: "Double-parallelogram remote-centre-of-motion arm"
+aliases:
+  en: ["remote centre of motion mechanism", "remote center of motion mechanism", "RCM linkage", "double parallelogram RCM"]
+  fr: []
+  de: []
+family: arm
+subfamily: parallel
+functions: [rotary_joint_limited, position]
+input_motion: rotary_oscillating
+output_motion: rotary_oscillating
+dof: 1
+compliant: none
+solver: planar
+summary: "Two stacked parallelograms make a tool pivot about a fixed point in free space, beyond the end of the linkage, where no physical joint exists."
+params:
+  - {name: reach_mm, unit: mm, default: 80, range: [60, 100], description: "Distance from the nearer base pivot to the remote centre, equal to the overhang of the lower bar."}
+  - {name: base_mm, unit: mm, default: 40, range: [30, 50], description: "Distance between the two base pivots."}
+  - {name: link_mm, unit: mm, default: 100, range: [80, 120], description: "Length of the driven link from its base pivot to the upper bar; the lower bar sits at 0.6 of it."}
+  - {name: swing_deg, unit: deg, default: 25, range: [10, 35], description: "Largest tilt of the tool to each side of the reference pose."}
+hero_params: [reach_mm, swing_deg]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 6
+  monolithic: false
+alternatives:
+  - target: linkage.parallelogram
+    prefer_when: "The tool only has to stay parallel to itself."
+    trade_off: "No point of the tool stays fixed in space."
+scale_classes: [desktop, mid]
+checks:
+  - quantity: outputs.centre_distance_mm.max
+    formula: "base_mm + reach_mm"
+    note: "The point of the tool that starts at the remote centre stays at base + reach from the driven base pivot: it does not move."
+  - quantity: outputs.centre_distance_mm.min
+    formula: "base_mm + reach_mm"
+    note: "The same at the other end of the swing."
+  - quantity: outputs.tool_angle_deg.velocity_ratio.min
+    formula: "1"
+    note: "The tool stays parallel to the driven link, so it turns at the same rate at every instant."
+  - quantity: outputs.tool_angle_deg.stroke
+    formula: "2 * swing_deg"
+    note: "The tool tilts through the same angle as the driven link."
+  - quantity: traces.tool_tip.length_mm
+    formula: "2 * 30 * 2 * swing_deg * pi / 180"
+    note: "The tip, 30 mm beyond the remote centre, moves on a circular arc about that centre; the arc of twice the swing is travelled out and back."
+review_status: unreviewed
+updated_at: 2026-12-09

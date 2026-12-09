@@ -30,3 +30,25 @@ gear.worm_drive:
   - Marked self-locking; that holds for the single-start default and depends on friction. The worm is drawn as a plain threaded block.
 flexible_drive.chain_drive:
   - The chain is drawn like a belt, and the motion uses the mean radius, so the polygon ripple is described in the text but not computed.
+mobility.differential_drive:
+  - Top view with the base pinned at its turning centre; the pin stands in for the rolling of the two wheels, and the record has one degree of freedom where the real base has two inputs. Decide whether this is an honest picture or should be removed (decision A24).
+mobility.rocker_bogie:
+  - One side in side view; the front wheel is lifted on a vertical guide that stands in for an obstacle, and the wheels do not roll.
+gripper.underactuated_linkage_finger:
+  - Two drivers stand in for one actuator and a spring; the contact-dependent sequence (swing, stop, curl) is described but not animated.
+gripper.underactuated_tendon_finger:
+  - Both joints are driven in the model; the contact-then-curl sequence is described but not animated. The tendon is written as a rolling constraint at the pulley radius.
+linkage.whiffletree:
+  - The beams are guided by pins in slots so the averaging is exact; a real whiffletree floats on links or chains.
+linkage.six_bar_dwell_coupler_curve:
+  - The dwell has no closed form and is not checked; the checks cover the underlying four-bar only.
+arm.excavator_arm:
+  - The bucket cylinder acts on the bucket directly; the real bucket four-bar is left out.
+arm.frog_leg_arm:
+  - Only the radial stroke is animated; rotation about the hub is described in the text.
+concept.singularity_serial_arm:
+  - The statement about unbounded joint speed at the singularity is in the text only; no velocity ratio is computed for two-input motion.
+flexible_drive.winch:
+  - The rope is written as a rolling constraint at the drum radius; single layer only.
+gripper.parallel_belt:
+  - The jaw clamps on the belt are written as rolling constraints at the pulley radius.

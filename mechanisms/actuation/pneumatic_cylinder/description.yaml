@@ -1,0 +1,42 @@
+derived:
+  mid_mm: retracted_mm + stroke_mm / 2
+  # Pivot spacing that puts the rod square to the lever at mid-stroke.
+  pivot_mm: sqrt(lever_mm**2 + mid_mm**2)
+points:
+  O: [0, 0]
+  A: [pivot_mm, 0]
+  B: intersect(O, retracted_mm, A, lever_mm, 1)
+  T: along(A, B, 1.7 * lever_mm)
+  C1: along(O, B, 6)
+  C2: along(O, B, retracted_mm - 14)
+  E: along(B, O, retracted_mm - 24)
+  G1: [-14, -14]
+  G2: [14, -14]
+  G3: [pivot_mm - 14, -14]
+  G4: [pivot_mm + 14, -14]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {plate: [O, G1, G2]}
+      - {plate: [A, G3, G4]}
+  - {id: barrel, role: moving, layer: 1, shape: {slot: {line: [C1, C2], width_mm: 24}}}
+  - id: rod
+    role: input
+    layer: 2
+    shapes:
+      - {bar: [B, E], width_mm: 6}
+      - {block: [E, B], length_mm: 10, width_mm: 20}
+  - {id: lever, role: output, layer: 3, shape: {bar: [A, T]}}
+joints:
+  - {type: revolute, between: [ground, barrel], at: O}
+  - {id: piston, type: prismatic, between: [barrel, rod], at: B, axis: [O, B]}
+  - {type: revolute, between: [rod, lever], at: B}
+  - {type: revolute, between: [ground, lever], at: A}
+drivers:
+  - {joint: piston, range_mm: [0, stroke_mm], name: rod_travel_mm}
+trace:
+  - {point: T, body: lever, name: lever_tip}
+outputs:
+  - {name: pin_distance_mm, kind: distance, body: barrel, points: [O, B], other: rod, primary: true}
+  - {name: lever_angle_deg, kind: direction, body: lever, points: [A, B]}

@@ -1,0 +1,25 @@
+{
+  "id": "linkage.eccentric_and_strap",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Disc centre circles the shaft at the eccentricity, strap and rod move a slider with stroke of twice the eccentricity, like a short in-line slider-crank; mobility 1, full rotation."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Continuous shaft rotation to reciprocating slider."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Stroke 2*12 = 24 mm against 24.0; slider position relative to the 60 deg reference pose: 122 - (6 + sqrt(110^2 - 10.392^2)) = 6.492 mm against 6.49201, minimum -17.508 against -17.508; dead centres at shaft input 300 and 120 deg, as computed; peak rate about 12*(1 + small rod term)*pi/180 = 0.2107 mm/deg against 0.210681; centre path 2*pi*12 = 75.40 against 75.39 (120-sided polygon). Declared formulas are correct."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements are correct and read as original. The poor reverse drive caused by friction on the large strap diameter is right, and backdrivable is rightly left open."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "'It is a crank whose pin has grown larger than the shaft itself' restates the classic pin-enlargement idea in its own words; not a recognisable quotation."
+  ]
+}

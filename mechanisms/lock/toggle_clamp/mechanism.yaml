@@ -1,0 +1,46 @@
+id: lock.toggle_clamp
+schema_version: 1.0.0
+canonical_name: Toggle clamp
+aliases:
+  en: [hold-down toggle clamp, over-centre clamp, toggle action clamp, quick-release clamp]
+  fr: [sauterelle, sauterelle de bridage]
+  de: [Kniehebelspanner, Schnellspanner]
+family: lock
+subfamily: over_centre
+functions: [lock_over_center, hold_position]
+input_motion: rotary_oscillating
+output_motion: rotary_oscillating
+dof: 1
+compliant: none
+solver: planar
+summary: A hand lever swings a clamp arm down through a short link; lever and link pass just beyond a straight line and rest on a stop, so the arm stays clamped.
+params:
+  - {name: crank_mm, unit: mm, default: 20, range: [16, 24], description: "Distance on the handle from its fixed pivot to the link pin."}
+  - {name: link_mm, unit: mm, default: 35, range: [30, 40], description: "Length of the link between the handle and the clamp arm."}
+  - {name: arm_mm, unit: mm, default: 30, range: [26, 34], description: "Distance on the clamp arm from its fixed pivot to the link pin."}
+  - {name: over_centre_deg, unit: deg, default: 3, range: [1, 6], description: "Angle the handle turns beyond the straight position before it meets its stop."}
+hero_params: [crank_mm, link_mm]
+traits:
+  backlash: null
+  backdrivable: false
+  self_locking: true
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: linkage.toggle_linkage
+    prefer_when: The force should act along a straight slide, as in a press.
+    trade_off: Needs a guided slider and an actuator that holds the knee; it does not rest on a stop by itself.
+  - target: flexible_drive.lead_screw
+    prefer_when: The work thickness varies and the force must be set by feel.
+    trade_off: Holds at any position, but closing takes many turns.
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.arm_angle_deg.max
+    formula: acosd((arm_mm**2 + 45**2 - (crank_mm + link_mm)**2) / (2 * arm_mm * 45))
+    note: The arm is lowest when handle crank and link lie in one line; fixed pivots 45 mm apart, arm pin and handle pivot then form a triangle with sides arm, 45 and crank plus link (law of cosines).
+  - quantity: outputs.toggle_reach_mm.max
+    formula: crank_mm + link_mm
+    note: The arm pin is farthest from the handle pivot when crank and link are in line.
+review_status: unreviewed
+updated_at: 2026-12-09

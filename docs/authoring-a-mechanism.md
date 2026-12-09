@@ -154,3 +154,8 @@ mechanism was found, and none of the words "tested", "proven", "validated",
   friction or lead (screws).
 - **Tooth counts.** A standard 20 degree pinion undercuts below 17 teeth; say
   so when a default is smaller.
+- A `plate` is drawn as the convex hull of its points: build an L or a fork
+  from several rectangles.
+- The `belt` joint wraps exactly two pulleys; a cable or belt clamped to a
+  slider can be written as a `rack_mesh` at the wrap radius (say so in the
+  README).

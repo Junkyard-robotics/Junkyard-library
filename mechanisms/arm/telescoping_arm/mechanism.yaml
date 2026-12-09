@@ -1,0 +1,48 @@
+id: arm.telescoping_arm
+schema_version: 1.0.0
+canonical_name: Telescoping arm
+aliases:
+  en: [telescopic arm, telescoping boom, extending arm, telescopic boom, polar arm with telescopic reach]
+  fr: [bras télescopique]
+  de: [Teleskoparm, Teleskopausleger]
+family: arm
+subfamily: serial
+functions: [position, linear_actuation]
+input_motion: linear_stroke
+output_motion: planar_general
+dof: 2
+compliant: none
+solver: planar
+summary: Nested sections slide out of one another to change the reach of an arm that swings on a shoulder; a cable loop makes the inner section move twice as far as the middle one.
+params:
+  - {name: section_mm, unit: mm, default: 140, range: [120, 180], description: Length of each of the three sections.}
+  - {name: stroke_mm, unit: mm, default: 70, range: [40, 80], description: Travel of the middle section out of the base section.}
+  - {name: lift_deg, unit: deg, default: 20, range: [10, 30], description: Amplitude of the shoulder swing about the reference direction.}
+hero_params: [stroke_mm, lift_deg]
+traits:
+  backlash: null
+  backdrivable: null
+  self_locking: null
+  actuator_count: 2
+  part_count: 8
+  monolithic: false
+alternatives:
+  - target: linkage.scissor_lift
+    prefer_when: A large extension from a very short folded length matters more than stiffness.
+    trade_off: Many pins, and play adds up along the stages.
+  - target: linkage.five_bar
+    prefer_when: A fast, light arm with both motors on the frame can cover the working area.
+    trade_off: Needs room to swing its elbows and reaches less far for its size.
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.reach_mm.stroke
+    formula: 2 * stroke_mm
+    note: The loop is clamped to the base on one run and to the inner section on the other, so the inner section moves as far relative to the middle one as the middle one moves relative to the base.
+  - quantity: outputs.reach_mm.max
+    formula: section_mm + 40 + 2 * stroke_mm
+    note: Retracted, each section stands 20 mm proud of the one outside it; extended, two strokes are added.
+  - quantity: outputs.middle_extension_mm.stroke
+    formula: stroke_mm
+    note: The middle section itself moves by the driven stroke.
+review_status: unreviewed
+updated_at: 2026-12-09

@@ -1,0 +1,28 @@
+{
+  "id": "gripper.angular_jaw",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Two jaws swing symmetrically about fixed pivots from parallel (90 deg) to 113.96 deg as one piston moves 8 mm; tips trace mirror-image arcs; mobility 1: an angular gripper with a pin-in-slot drive."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Linear piston stroke in, oscillating jaw angle out."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Pin-in-slot: atan(8/18) = 23.9625 deg against computed 23.9625; rate at parallel 180/(pi*18) = 3.1831 deg/mm against 3.1831, at full stroke cos^2(23.96)*3.1831 = 2.658 against 2.65805; tip gap 60 + 2*55*sin(23.9625) = 104.675 mm against 104.675; tip speed ratio at parallel 2*55/18 = 6.111 against 6.11111; tip arc 2*55*0.41822 = 46.0 mm there and back against 46.005. Declared formulas are correct."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Correct: tangent of jaw angle = piston travel / lever distance, the rate falls as the jaws open, faces are parallel at one opening only, grip force falls as finger length grows. dof 1 and actuator_count 1 agree with 'One piston keeps both jaws symmetric'. Reads as original."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The model is the jaw linkage only; contact with the part and the grip force are not modelled and the README does not say so in so many words. Since the text makes no computed claim about grip force and the linkage is the whole mechanism, this is not counted as a failure; one sentence would settle it.",
+    "The 12 mm half-spacing of the piston pins is a fixed constant inside the tip-gap check, not a parameter; the closed (parallel) gap is therefore always 2*(12 + lever_mm) = 60 mm at defaults.",
+    "Aliases: 'radial gripper' usually means the 180-degree-opening kind, and 'scissor gripper' usually means crossed jaws on one common pivot; both are loose for this two-pivot design.",
+    "backdrivable true means the grip is held only while the piston force is applied; worth saying under Watch out for."
+  ]
+}

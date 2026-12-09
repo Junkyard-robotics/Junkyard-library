@@ -1,0 +1,39 @@
+derived:
+  lower_mm: arm_mm - 45
+points:
+  O: [0, 0]
+  P1: [offset_mm, 0]
+  P2: [offset_mm + 35, 0]
+  T1: polar(O, lower_mm, 90)
+  T2: polar(O, arm_mm, 90)
+  TIP: polar(O, depth_mm, -90)
+  Q1A: polar(P1, lower_mm, 90)
+  Q2A: polar(P2, lower_mm, 90)
+  Q1B: polar(P1, arm_mm, 90)
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {bar: [P1, P2]}
+      - {disc: {center: O, radius_mm: 8}}
+  - {id: inner_crank, role: input, layer: 2, shape: {bar: [P1, Q1B]}}
+  - {id: outer_crank, role: moving, layer: 2, shape: {bar: [P2, Q2A]}}
+  - {id: lower_bar, role: moving, layer: 1, shape: {bar: [T1, Q2A]}}
+  - {id: upper_bar, role: moving, layer: 1, shape: {bar: [T2, Q1B]}}
+  - {id: tool, role: output, layer: 3, shape: {bar: [T2, TIP], width_mm: 6}}
+joints:
+  - {id: drive, type: revolute, between: [ground, inner_crank], at: P1}
+  - {type: revolute, between: [ground, outer_crank], at: P2}
+  - {type: revolute, between: [inner_crank, lower_bar], at: Q1A}
+  - {type: revolute, between: [outer_crank, lower_bar], at: Q2A}
+  - {type: revolute, between: [inner_crank, upper_bar], at: Q1B}
+  - {type: revolute, between: [lower_bar, tool], at: T1}
+  - {type: revolute, between: [upper_bar, tool], at: T2}
+drivers:
+  - {joint: drive, range_deg: [-swing_deg, swing_deg], name: crank_angle_deg}
+trace:
+  - {point: TIP, body: tool, name: tool_tip}
+  - {point: T2, body: tool, name: tool_top}
+outputs:
+  - {name: tool_angle_deg, kind: direction, body: tool, points: [TIP, T2], primary: true}
+  - {name: centre_to_pin_mm, kind: distance, body: tool, points: [T1, O], other: ground}

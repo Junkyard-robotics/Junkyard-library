@@ -1,0 +1,36 @@
+derived:
+  half_mm: 0.5 * travel_mm
+  ball_mm: 0.18 * diameter_mm
+points:
+  S0: [-half_mm - 30, 0]
+  S1: [half_mm + 30, 0]
+  N: [-half_mm, 0]
+  B1: [-half_mm - 0.6 * diameter_mm, 0.5 * diameter_mm]
+  B2: [-half_mm, 0.5 * diameter_mm]
+  B3: [-half_mm + 0.6 * diameter_mm, 0.5 * diameter_mm]
+  B4: [-half_mm - 0.6 * diameter_mm, -0.5 * diameter_mm]
+  B5: [-half_mm, -0.5 * diameter_mm]
+  B6: [-half_mm + 0.6 * diameter_mm, -0.5 * diameter_mm]
+bodies:
+  - {id: ground, fixed: true}
+  - {id: screw, role: input, shape: {screw: {line: [S0, S1], diameter_mm: diameter_mm, lead_mm: lead_mm}}}
+  - id: nut
+    role: output
+    layer: 3
+    shapes:
+      - {block: [N, S1], length_mm: 2.4 * diameter_mm, width_mm: 2.2 * diameter_mm}
+      - {disc: {center: B1, radius_mm: ball_mm}}
+      - {disc: {center: B2, radius_mm: ball_mm}}
+      - {disc: {center: B3, radius_mm: ball_mm}}
+      - {disc: {center: B4, radius_mm: ball_mm}}
+      - {disc: {center: B5, radius_mm: ball_mm}}
+      - {disc: {center: B6, radius_mm: ball_mm}}
+joints:
+  - {id: bearing, type: spin, between: [ground, screw], axis: [S0, S1]}
+  - {type: prismatic, between: [ground, nut], at: N, axis: [S0, S1]}
+  - {type: screw, between: [screw, nut], lead_mm: lead_mm}
+drivers:
+  - {joint: bearing, range_deg: [0, 360 * travel_mm / lead_mm], wave: sine, phase_deg: -90, name: screw_turn_deg}
+outputs:
+  - {name: nut_travel_mm, kind: travel, body: nut, point: N, axis: [S0, S1], primary: true}
+  - {name: screw_turn_deg, kind: spin, body: screw}

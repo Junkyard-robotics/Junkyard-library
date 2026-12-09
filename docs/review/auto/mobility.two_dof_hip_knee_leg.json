@@ -1,0 +1,26 @@
+{
+  "id": "mobility.two_dof_hip_knee_leg",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Thigh on a hip pin, shank on a knee pin, two independent angles; hip-to-foot length depends on the knee alone (113.1 to 145.0 mm) and the foot runs a closed loop. Mobility 2. Matches a 2R serial leg."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Two oscillating joint angles in, foot moving in the plane out: rotary_oscillating / planar_general. dof 2 and actuator_count 2 agree with the text."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Law of cosines with knee bend from straight: 50 deg gives sqrt(12800 + 12800*cos50) = 145.009 mm against 145.009; 90 deg gives 113.137 against 113.137. Own simulation with hip = 20*sin(t), knee = 70 + 20*cos(t) and the foot under the hip in the reference pose: foot height from -109.633 to -144.186 mm against -109.633 / -144.182, trace width 100.05 against 100.033 (differences are frame sampling). Declared checks are the right formula."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Triangle argument, equal links for widest range, loss of extension rate near a straight knee, moving mass of the knee motor and the quarter-cycle phase are all correct. Reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "knee_swing_deg description fixes the mean knee bend at 70 deg inside the text; exposing it as a parameter or naming it in the README would help.",
+    "Ground contact is not modelled; the README makes no claim about it."
+  ]
+}

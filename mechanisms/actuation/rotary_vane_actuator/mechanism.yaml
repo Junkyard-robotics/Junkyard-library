@@ -1,0 +1,45 @@
+id: actuation.rotary_vane_actuator
+schema_version: 1.0.0
+canonical_name: Rotary vane actuator
+aliases:
+  en: [vane actuator, vane-type rotary actuator, pneumatic rotary actuator, semi-rotary actuator]
+  fr: [vérin rotatif à palette]
+  de: [Schwenkflügelantrieb, Drehflügelantrieb]
+family: actuation
+subfamily: fluid
+functions: [rotary_joint_limited, rotate]
+input_motion: fluid_pressure
+output_motion: rotary_oscillating
+dof: 1
+compliant: none
+solver: planar
+summary: Fluid pressure on one face of a vane fixed to a shaft swings the shaft through part of a turn inside a round chamber.
+params:
+  - {name: vane_mm, unit: mm, default: 40, range: [25, 60], description: Radius from the shaft axis to the tip of the vane.}
+  - {name: hub_mm, unit: mm, default: 10, range: [8, 14], description: Radius of the shaft hub that carries the vane.}
+  - {name: swing_deg, unit: deg, default: 270, range: [90, 280], description: Angle the shaft turns between its two end positions.}
+hero_params: [swing_deg, vane_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 3
+  monolithic: false
+alternatives:
+  - target: gear.rack_and_pinion
+    prefer_when: More than one turn or a high torque is needed; two pistons push a rack that turns a pinion.
+    trade_off: Longer and with more parts, and the teeth add backlash.
+  - target: actuation.pneumatic_cylinder
+    prefer_when: A straight push is wanted, or a lever can turn it into the swing.
+    trade_off: Easier to seal, but the torque on a lever changes along the stroke.
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.shaft_angle_deg.stroke
+    formula: swing_deg
+    note: The shaft turns through the angle left free between the two faces of the fixed barrier.
+  - quantity: traces.vane_tip.length_mm
+    formula: 2 * vane_mm * swing_deg * pi / 180
+    note: Arc length is radius times angle; the tip runs the arc out and back in one cycle.
+review_status: unreviewed
+updated_at: 2026-12-09

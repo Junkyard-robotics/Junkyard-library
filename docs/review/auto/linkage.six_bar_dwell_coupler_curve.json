@@ -1,0 +1,29 @@
+{
+  "id": "linkage.six_bar_dwell_coupler_curve",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Hoecken proportions (crank 1, frame 2, rocker 2.5, coupler 2.5 + 2.5) give a D-shaped coupler curve with a nearly straight side at 4 cranks = 80 mm from the frame line; a slotted lever pivoted on the extension of that line stays near 0 deg for about half the turn (dwell fraction 0.517) and swings 20 deg out and back, net zero per cycle. Six members (frame, crank, coupler, rocker, slide, lever), mobility 1. This is the single-dwell coupler-curve six-bar."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous crank in, rotary_oscillating lever out: correct."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My own solve of the four-bar: coupler point y from 80.000 to 97.980 mm (2*sqrt(6)*20 = 97.980) against computed 80.0 and 97.9796; path width 94.07 mm against 94.055; lever swing seen from a pivot 25 mm beyond the crank pivot on the straight line 20.020 deg, reached about 20 deg of crank before the arch top, against computed 20.0203 deg at 220.22 (arch top at 240). Rocker limits 180 - acos(-0.2) = 78.46 deg and 180 - acos(0.8) = 143.13 deg against 78.4635 and 143.13. Transmission angle limits acos(0.28) = 73.74 and acos(0.92) = 23.07 deg match. Grashof margin 90 - 70 = 20 mm matches. The three declared formulas are right for this linkage."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements correct: proportions, half a crank turn on the straight side, pin slides in the slot without turning the lever, approximate rest with small creep, rest length and swing not freely selectable, a push on the resting lever does no work on the crank, larger swing with the pivot nearer the end of the straight part, arc-type dwell with a link as the slide-free alternative. Aliases acceptable. Wording reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "quick_return_ratio 4.11 is taken between the lever reversal points (149.8 and 220.2 deg) and so counts the whole dwell as part of the return; it is not a quick-return ratio in the usual sense and could mislead. The four-bar rocker itself has 225.6/134.4 = 1.68.",
+    "traits.backdrivable false is true during the dwell (about half the cycle) and at the two reversal points, but during the swing the lever can drive the crank; the README sentence is correctly limited to the resting lever.",
+    "The four-bar minimum transmission angle is 23 deg, inherent in these proportions; the README does not mention it.",
+    "The description of pivot_offset_mm ('from the line through the crank pivot, measured along the straight part ... and away from it') is hard to parse; I read it as 25 mm beyond the crank pivot, measured parallel to the straight side, which reproduces the computed swing.",
+    "'at speeds where a cam would be noisy' is an opinion rather than a general fact; a pin in a slot is not quiet either."
+  ]
+}

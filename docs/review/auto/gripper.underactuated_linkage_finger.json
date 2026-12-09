@@ -1,0 +1,27 @@
+{
+  "id": "gripper.underactuated_linkage_finger",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Five links, five pins, mobility 2 (3*4 - 2*5 = 2), one actuator link coaxial with the first phalanx, coupler to a short lever on the second phalanx: this is the classic two-phalanx linkage finger. The cycle first swings the first phalanx 40 deg, then leads the actuator link by up to 25 deg, which flexes the tip 43 deg; that is the swing-then-curl sequence of the named finger, with contact replaced by a prescribed second input."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_oscillating input (actuator link swings) and planar_general output (fingertip path in the plane) are right. dof 2 with actuator_count 1 is the definition of underactuation and agrees with the text."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "I rebuilt the inner four-bar by circle intersection (frame 60, actuator 25 at 25 deg lead from the perpendicular, lever 15, coupler from the zero-flex position = sqrt(60^2 + 10^2) = 60.83 mm): distal flex at full lead 43.1314 deg against computed 43.1314 deg. Proximal stroke 40 deg is an imposed input, as its check note says. The declared law-of-cosines formula is correct for this loop (I confirmed d^2 + l^2 - k^2 = 2a(l - p sin c))."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements correct: two freedoms with one actuator, spring and stop keep the tip straight until the first phalanx is stopped, final posture depends on the object, possible ejection with unfavourable proportions, spring force reduces grip. The omissions are stated plainly ('The model has no contact, so it moves the two freedoms directly'; spring and stop described as belonging to the real finger). Wording reads as freshly written. self_locking false is right."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "actuator_turn_deg has min 4.11 deg, not 0: with the lead phased a sixth of a cycle after the swing, the fully open finger with zero actuator angle never occurs in the cycle. Harmless, but a reader may expect the cycle to start from the open rest position.",
+    "The coupler length and the second phalanx length are not parameters and are not given in the record; the coupler length can only be inferred from the zero-flex condition.",
+    "The text could say in one more clause that on the return stroke the model still has the tip curled while the first phalanx is already back, which a real spring-returned finger would not do."
+  ]
+}

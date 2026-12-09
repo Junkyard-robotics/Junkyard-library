@@ -1,0 +1,25 @@
+{
+  "id": "gripper.parallelogram_link",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Each finger is the coupler of a parallelogram (face angle constant at 90 deg), pads move on arcs of the link radius, gear pair mirrors the two sides; mobility 1 (7 links, 8 pins, 1 gear mesh gives 18 - 16 - 1 = 1)."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Gear swing in (rotary_oscillating); the finger translates on a circular arc without turning, which planar_general covers (curvilinear translation)."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Gap stroke 4*45*sin(15) = 46.587 mm against 46.5874; pad dip 45*(1 - cos 15) = 1.533 against 1.533; pad arc 45*30 deg = 23.56 mm one way, 47.12 there and back against 47.124; gap rate at upright -90*pi/180 = -1.5708 mm/deg against -1.5708. Declared formulas are correct."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements are correct and read as original. Arc motion of the pads, varying force ratio and summed play are stated. Traits agree."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "spacing_mm does not affect any computed output; the README correctly gives it only a stiffness role."
+  ]
+}

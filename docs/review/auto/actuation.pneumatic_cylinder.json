@@ -1,0 +1,27 @@
+{
+  "id": "actuation.pneumatic_cylinder",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Rod travel lengthens the pin-to-pin distance one for one and rocks a lever through about 49 deg while the barrel swings on its rear pivot; this is a trunnion or clevis mounted cylinder working a lever, a fair picture of the named actuator."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "fluid_pressure in and linear_stroke out match a cylinder; the primary output is the pin distance (stroke 50 mm). The lever swing is a secondary output."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My value: pivot spacing hypot(60,145) = 156.924 mm; lever angle by law of cosines at L=120 is 42.763 deg and at L=170 is 92.054 deg, swing 49.2912 deg against computed 49.2912. Rate at mid stroke 180/(pi*60) = 0.95493 deg/mm against 0.95493 (sign by convention); end rate from dtheta/dL = L/(l*D*sin(theta)) at L=120 is 1.0755 deg/mm against 1.07551. Declared formulas are the right ones."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Force = pressure times area, smaller return force because of the rod area, springiness of air, side load warning and 'fastest near the ends' are all correct (computed ratio grows from 0.955 at mid to 1.076 at the retracted end). The plate arrangement is stated plainly. No recognisable source passage."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "Alias 'double-acting cylinder' and 'pneumatic actuator' are broader than this record (hydraulic cylinders are also double-acting; vane and diaphragm units are also pneumatic actuators).",
+    "velocity_ratio.max = -0.95493 is the algebraic maximum, i.e. the smallest magnitude; the check note explains this, which is easy to misread.",
+    "Pressure and force are not modelled, only rod travel; the record's disclaimer covers this."
+  ]
+}

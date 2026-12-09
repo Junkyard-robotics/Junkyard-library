@@ -1,0 +1,25 @@
+derived:
+  r_mm: module_mm * pinion_teeth / 2
+points:
+  A: [0, 0]
+  E: [-70, 0]
+  F0: [-25, -r_mm]
+  F1: [stroke_mm + 25, -r_mm]
+  T0: [-stroke_mm - 25, r_mm]
+  T1: [25, r_mm]
+bodies:
+  - {id: ground, fixed: true, shape: {rack: {line: [F0, F1], module_mm: module_mm, side: 1}}}
+  - {id: axle, role: input, layer: 3, shape: {bar: [E, A]}}
+  - {id: pinion, role: moving, layer: 2, shape: {gear: {center: A, teeth: pinion_teeth, module_mm: module_mm}}}
+  - {id: rack, role: output, layer: 1, shape: {rack: {line: [T0, T1], module_mm: module_mm, side: -1}}}
+joints:
+  - {id: push, type: prismatic, between: [ground, axle], at: A, axis: [F0, F1]}
+  - {type: revolute, between: [axle, pinion], at: A}
+  - {type: prismatic, between: [ground, rack], at: T0, axis: [T0, T1]}
+  - {type: rack_mesh, between: [pinion, ground], at: A, teeth: pinion_teeth, module_mm: module_mm, axis: [F0, F1], carrier: axle}
+  - {type: rack_mesh, between: [pinion, rack], at: A, teeth: pinion_teeth, module_mm: module_mm, axis: [T0, T1], carrier: axle}
+drivers:
+  - {joint: push, range_mm: [0, stroke_mm], name: axle_travel_mm}
+outputs:
+  - {name: rack_travel_mm, kind: travel, body: rack, point: T0, axis: [T0, T1], primary: true}
+  - {name: pinion_turn_deg, kind: rotation, body: pinion}

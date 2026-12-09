@@ -1,0 +1,60 @@
+derived:
+  r: pulley_radius_mm
+  # The drawn disc is the pulley with its flanges; the tendons lie in the groove at radius r.
+  # Each tendon bar runs on under the flange by the length that is wrapped on the pulley.
+  flange_mm: sqrt(r**2 + (2 * pull_mm)**2) + 1.5
+points:
+  J: [0, 0]
+  TIP: [arm_mm, 0]
+  U0: [-115, r]
+  U1: [0, r]
+  UG: [-65, r]
+  L0: [-115, -r]
+  L1: [0, -r]
+  LG: [-65, -r]
+  SU: [-90, r]
+  SL: [-90, -r]
+  UE: [pull_mm, r]
+  LE: [pull_mm, -r]
+  G1: [-10, -r - 34]
+  G2: [10, -r - 34]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {plate: [J, G1, G2]}
+      - {slot: {line: [U0, UG], width_mm: 12}}
+      - {slot: {line: [L0, LG], width_mm: 12}}
+  - id: link
+    role: output
+    layer: 4
+    shapes:
+      - {disc: {center: J, radius_mm: flange_mm}}
+      - {bar: [J, TIP]}
+  - id: upper_actuator
+    role: input
+    layer: 2
+    shapes:
+      - {bar: [SU, UE], width_mm: 2.5}
+      - {block: [SU, U1], length_mm: 18, width_mm: 12}
+  - id: lower_actuator
+    role: input
+    layer: 2
+    shapes:
+      - {bar: [SL, LE], width_mm: 2.5}
+      - {block: [SL, L1], length_mm: 18, width_mm: 12}
+joints:
+  - {type: revolute, between: [ground, link], at: J}
+  - {id: upper_slide, type: prismatic, between: [ground, upper_actuator], at: SU, axis: [U1, U0]}
+  - {type: prismatic, between: [ground, lower_actuator], at: SL, axis: [L1, L0]}
+  # A taut tendon wrapped on a round pulley obeys the same law as a rack on a pinion:
+  # travel = radius x angle. The tooth count only sets the radius (module x teeth / 2 = r).
+  - {type: rack_mesh, between: [link, upper_actuator], at: J, teeth: 20, module_mm: r / 10, axis: [U0, U1]}
+  - {type: rack_mesh, between: [link, lower_actuator], at: J, teeth: 20, module_mm: r / 10, axis: [L0, L1]}
+drivers:
+  - {joint: upper_slide, range_mm: [-pull_mm, pull_mm], wave: sine, name: upper_tendon_pull_mm}
+trace:
+  - {point: TIP, body: link, name: link_tip}
+outputs:
+  - {name: joint_angle_deg, kind: rotation, body: link, primary: true}
+  - {name: lower_tendon_mm, kind: travel, body: lower_actuator, point: SL, axis: [L1, L0]}

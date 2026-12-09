@@ -1,0 +1,51 @@
+id: linkage.six_bar_dwell_coupler_curve
+schema_version: 1.0.0
+canonical_name: Coupler-curve dwell linkage (single dwell six-bar)
+aliases:
+  en: [single-dwell six-bar linkage, coupler-curve dwell mechanism, dwell linkage, straight-line dwell linkage]
+  fr: []
+  de: [Rastgetriebe, Koppelrastgetriebe]
+family: linkage
+subfamily: dwell
+functions: [rotary_to_oscillating, path_generation]
+input_motion: rotary_continuous
+output_motion: rotary_oscillating
+dof: 1
+compliant: none
+solver: planar
+summary: A four-bar moves a coupler point along a nearly straight line for half a crank turn; a slotted lever pivoted on that line stays almost still meanwhile, then swings out and back.
+params:
+  - {name: crank_mm, unit: mm, default: 20, range: [15, 25], description: "Length of the crank; the frame is 2 times, the rocker and each half of the coupler 2.5 times this length."}
+  - {name: pivot_offset_mm, unit: mm, default: 25, range: [15, 40], description: "Distance of the lever pivot from the line through the crank pivot, measured along the straight part of the coupler path and away from it."}
+hero_params: [crank_mm, pivot_offset_mm]
+traits:
+  backlash: null
+  backdrivable: false
+  self_locking: null
+  actuator_count: 1
+  part_count: 6
+  monolithic: false
+alternatives:
+  - target: cam_intermittent.disc_cam_roller_follower
+    prefer_when: The rest must be exact or the motion between rests must follow a chosen law.
+    trade_off: Any dwell is possible, but a cam profile has to be made and kept in contact.
+  - target: cam_intermittent.geneva_drive
+    prefer_when: The output should step onward in one direction and be locked at rest.
+    trade_off: Steps instead of swinging back, with a sharper start and stop.
+  - target: linkage.hoecken_straight_line
+    prefer_when: Only the straight path is wanted, without a dwelling output.
+    trade_off: Four bars instead of six.
+composed_of: [linkage.hoecken_straight_line]
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.coupler_point_y_mm.max
+    formula: 2 * sqrt(6) * crank_mm
+    note: Top of the return arch, on the symmetry line of the coupler path. With the crank pointing at the rocker pivot, crank pin, rocker pivot and coupler point form a right triangle whose hypotenuse is the 5-crank coupler and whose short side is 1 crank (Pythagoras).
+  - quantity: outputs.rocker_angle_deg.min
+    formula: 180 - acosd(((2.5 * crank_mm)**2 + (2 * crank_mm)**2 - (3.5 * crank_mm)**2) / (2 * 2.5 * crank_mm * 2 * crank_mm))
+    note: Rocker limit with crank and coupler half stretched in line (law of cosines in the triangle of frame, rocker and 3.5 cranks).
+  - quantity: outputs.rocker_angle_deg.max
+    formula: 180 - acosd(((2.5 * crank_mm)**2 + (2 * crank_mm)**2 - (1.5 * crank_mm)**2) / (2 * 2.5 * crank_mm * 2 * crank_mm))
+    note: Rocker limit with the crank folded back on the coupler (same triangle with 1.5 cranks).
+review_status: unreviewed
+updated_at: 2026-12-09

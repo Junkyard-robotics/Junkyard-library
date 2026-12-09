@@ -1,0 +1,48 @@
+id: gripper.parallel_twin_thread_screw
+schema_version: 1.0.0
+canonical_name: "Twin-thread (left- and right-hand) screw gripper"
+aliases:
+  en: ["left-right screw gripper", "opposed-thread screw gripper", "self-centring screw gripper", "bidirectional lead screw gripper"]
+  fr: ["pince à vis à pas inversés", "pince à vis à pas gauche et droit"]
+  de: ["Greifer mit Rechts-Links-Gewindespindel"]
+family: gripper
+subfamily: parallel_jaw
+functions: [grip_parallel, grip, rotary_to_linear, hold_position]
+input_motion: rotary_continuous
+output_motion: linear_stroke
+dof: 1
+compliant: none
+solver: ratio
+summary: "One screw with a right-hand thread on one half and a left-hand thread on the other moves two nuts, and the jaws on them, together or apart."
+params:
+  - {name: lead_mm, unit: mm, default: 4, range: [2, 8], description: "Distance each jaw moves per turn of the screw."}
+  - {name: travel_mm, unit: mm, default: 30, range: [15, 45], description: "Stroke of each jaw."}
+  - {name: diameter_mm, unit: mm, default: 8, range: [6, 12], description: "Outside diameter of the screw."}
+hero_params: [lead_mm, travel_mm]
+traits:
+  backlash: true
+  backdrivable: null
+  self_locking: null
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: flexible_drive.lead_screw
+    prefer_when: "One fixed jaw is acceptable and the part need not be centred."
+    trade_off: "A standard single-hand screw and one nut, but the grip centre moves with part size."
+  - target: gear.rack_and_pinion
+    prefer_when: "Speed matters more than force or holding without power."
+    trade_off: "Fast and efficient, but it back-drives and gives less force for the same motor."
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.jaw_gap_mm.stroke
+    formula: "2 * travel_mm"
+    note: "Each nut moves one lead per turn, in opposite directions, so the opening changes by two leads per turn."
+  - quantity: ratios.right_jaw.slide.value
+    formula: "lead_mm / (2 * pi)"
+    note: "Travel of one jaw per radian of screw turn is the lead divided by two pi."
+  - quantity: outputs.jaw_gap_mm.max
+    formula: "diameter_mm + 8 + 2 * travel_mm"
+    note: "Fully open: the closed gap of the drawing, the screw diameter plus 8 mm, plus the stroke of both jaws."
+review_status: unreviewed
+updated_at: 2026-12-09

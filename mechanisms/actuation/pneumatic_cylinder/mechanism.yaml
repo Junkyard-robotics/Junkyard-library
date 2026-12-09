@@ -1,0 +1,48 @@
+id: actuation.pneumatic_cylinder
+schema_version: 1.0.0
+canonical_name: Pneumatic cylinder
+aliases:
+  en: [air cylinder, pneumatic actuator, pneumatic ram, double-acting cylinder]
+  fr: [vérin pneumatique]
+  de: [Pneumatikzylinder, Druckluftzylinder]
+family: actuation
+subfamily: fluid
+functions: [linear_actuation]
+input_motion: fluid_pressure
+output_motion: linear_stroke
+dof: 1
+compliant: none
+solver: planar
+summary: Air pressure on a piston pushes a rod out of a barrel; here the barrel swings on a rear pivot and the rod turns a lever.
+params:
+  - {name: stroke_mm, unit: mm, default: 50, range: [30, 60], description: Travel of the piston rod from retracted to extended.}
+  - {name: lever_mm, unit: mm, default: 60, range: [45, 80], description: Distance from the lever pivot to the pin where the rod is attached.}
+  - {name: retracted_mm, unit: mm, default: 120, range: [110, 140], description: Distance between the rear pivot and the rod pin with the rod retracted.}
+hero_params: [stroke_mm, lever_mm]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: flexible_drive.lead_screw
+    prefer_when: The load must stop and hold at any position along the travel.
+    trade_off: Slower, and needs a motor and a controller instead of a valve.
+  - target: linkage.oscillating_cylinder
+    prefer_when: The swinging cylinder should turn a full crank instead of rocking a lever.
+    trade_off: Continuous rotation needs timed valves and a flywheel to pass the dead centres.
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.pin_distance_mm.stroke
+    formula: stroke_mm
+    note: The distance between the two pins grows by exactly the rod travel.
+  - quantity: outputs.lever_angle_deg.stroke
+    formula: acosd((2 * lever_mm**2 + (retracted_mm + stroke_mm / 2)**2 - (retracted_mm + stroke_mm)**2) / (2 * lever_mm * sqrt(lever_mm**2 + (retracted_mm + stroke_mm / 2)**2))) - acosd((2 * lever_mm**2 + (retracted_mm + stroke_mm / 2)**2 - retracted_mm**2) / (2 * lever_mm * sqrt(lever_mm**2 + (retracted_mm + stroke_mm / 2)**2)))
+    note: Law of cosines in the triangle rear pivot, lever pivot, rod pin, at both ends of the stroke. The pivot spacing is the hypotenuse of lever and mid-stroke length.
+  - quantity: outputs.lever_angle_deg.velocity_ratio.max
+    formula: -180 / (pi * lever_mm)
+    note: At mid-stroke the rod is square to the lever, so the lever turns one radian per lever length of rod travel. The measured direction decreases, hence the sign; everywhere else the lever turns faster.
+review_status: unreviewed
+updated_at: 2026-12-09

@@ -1,0 +1,46 @@
+id: arm.gravity_balanced_arm
+schema_version: 1.0.0
+canonical_name: Gravity-balanced arm
+aliases:
+  en: [spring-balanced arm, statically balanced arm, gravity compensated arm, counterbalanced arm, zero-free-length spring balancer]
+  fr: [bras équilibré par ressort]
+  de: [federausgeglichener Arm]
+family: arm
+subfamily: serial
+functions: [arm_segment, store_energy_spring]
+input_motion: rotary_oscillating
+output_motion: force
+dof: 1
+compliant: none
+solver: planar
+summary: A spring from a point above the pivot to a point on the arm carries the weight of the arm and its load at every angle.
+params:
+  - {name: arm_mm, unit: mm, default: 160, range: [120, 200], description: Distance from the pivot to the load at the end of the arm.}
+  - {name: anchor_mm, unit: mm, default: 50, range: [35, 70], description: Height of the fixed spring anchor straight above the pivot.}
+  - {name: attach_mm, unit: mm, default: 60, range: [40, 80], description: Distance from the pivot to the spring attachment on the arm.}
+  - {name: swing_deg, unit: deg, default: 45, range: [20, 60], description: Angle the arm swings above and below horizontal.}
+hero_params: [swing_deg, anchor_mm]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 0
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: linkage.parallelogram
+    prefer_when: The end of the arm must also stay level while it moves; the same spring can be fitted across a parallelogram.
+    trade_off: Two more bars and four more pins.
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.spring_length_mm.max
+    formula: sqrt(anchor_mm**2 + attach_mm**2 + 2 * anchor_mm * attach_mm * sind(swing_deg))
+    note: Law of cosines in the triangle pivot, anchor, attachment with the arm at its lowest; the angle at the pivot is 90 degrees plus the swing.
+  - quantity: outputs.spring_length_mm.min
+    formula: sqrt(anchor_mm**2 + attach_mm**2 - 2 * anchor_mm * attach_mm * sind(swing_deg))
+    note: The same triangle with the arm at its highest. The square of the length is linear in the sine of the arm angle, which is what makes the balance exact.
+  - quantity: outputs.load_height_mm.stroke
+    formula: 2 * arm_mm * sind(swing_deg)
+    note: The load rises and falls by the arm length times the sine of the arm angle.
+review_status: unreviewed
+updated_at: 2026-12-09

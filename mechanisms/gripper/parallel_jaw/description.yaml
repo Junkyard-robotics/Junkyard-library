@@ -1,0 +1,77 @@
+derived:
+  t_mm: stroke_mm * tand(wedge_deg)
+  p_mm: t_mm + 12
+  top_mm: stroke_mm + 10
+  out_mm: 2 * t_mm + 26
+  run_mm: stroke_mm / cosd(wedge_deg)
+points:
+  O: [0, 0]
+  OU: [0, 10]
+  OD: [0, -55]
+  G0: [0, -58]
+  G1: [0, -24]
+  H0: [-out_mm - 8, top_mm / 2 - 5]
+  H1: [out_mm + 8, top_mm / 2 - 5]
+  PR: [p_mm, 0]
+  PL: [-p_mm, 0]
+  SR0: polar(PR, 4, 270 - wedge_deg)
+  SR1: polar(PR, run_mm + 4, 90 - wedge_deg)
+  SL0: polar(PL, 4, 270 + wedge_deg)
+  SL1: polar(PL, run_mm + 4, 90 + wedge_deg)
+  RA: [t_mm + 4, -10]
+  RB: [out_mm, -10]
+  RC: [out_mm, top_mm]
+  RD: [t_mm + 4, top_mm]
+  RE: [t_mm + 8, top_mm]
+  RF: [t_mm + 20, top_mm]
+  RG: [t_mm + 20, top_mm + 55]
+  RH: [t_mm + 8, top_mm + 55]
+  FR: [t_mm + 8, top_mm + 35]
+  RX: [out_mm + 10, -10]
+  LA: [-t_mm - 4, -10]
+  LB: [-out_mm, -10]
+  LC: [-out_mm, top_mm]
+  LD: [-t_mm - 4, top_mm]
+  LE: [-t_mm - 8, top_mm]
+  LF: [-t_mm - 20, top_mm]
+  LG: [-t_mm - 20, top_mm + 55]
+  LH: [-t_mm - 8, top_mm + 55]
+  FL: [-t_mm - 8, top_mm + 35]
+  LX: [-out_mm - 10, -10]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {bar: [H0, H1], width_mm: top_mm + 22}
+      - {slot: {line: [G0, G1], width_mm: 13}}
+  - id: piston
+    role: input
+    layer: 3
+    shapes:
+      - {bar: [O, OD], width_mm: 7}
+      - {bar: [PL, PR], width_mm: 5}
+  - id: right_jaw
+    role: output
+    layer: 1
+    shapes:
+      - {plate: [RA, RB, RC, RD]}
+      - {plate: [RE, RF, RG, RH]}
+      - {slot: {line: [SR0, SR1], width_mm: 6}}
+  - id: left_jaw
+    role: output
+    layer: 1
+    shapes:
+      - {plate: [LA, LB, LC, LD]}
+      - {plate: [LE, LF, LG, LH]}
+      - {slot: {line: [SL0, SL1], width_mm: 6}}
+joints:
+  - {id: stroke, type: prismatic, between: [ground, piston], at: O, axis: [O, OU]}
+  - {type: prismatic, between: [ground, right_jaw], at: RB, axis: [RB, RX]}
+  - {type: prismatic, between: [ground, left_jaw], at: LB, axis: [LB, LX]}
+  - {type: pin_in_slot, between: [right_jaw, piston], at: PR, axis: [SR0, SR1]}
+  - {type: pin_in_slot, between: [left_jaw, piston], at: PL, axis: [SL0, SL1]}
+drivers:
+  - {joint: stroke, range_mm: [0, stroke_mm], name: piston_travel_mm}
+outputs:
+  - {name: jaw_gap_mm, kind: distance, body: right_jaw, points: [FR, FL], other: left_jaw, primary: true}
+  - {name: right_jaw_travel_mm, kind: travel, body: right_jaw, point: RB, axis: [RX, RB]}

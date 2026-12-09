@@ -1,0 +1,28 @@
+points:
+  R0: [0, 0]
+  R1: [rail_mm, 0]
+  C: [carriage_mm / 2, 0]
+  B0: [-8, -14]
+  B1: [rail_mm + 8, -14]
+  T0: [carriage_mm / 2 - 0.7 * carriage_mm, 19]
+  T1: [carriage_mm / 2 + 0.7 * carriage_mm, 19]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {bar: [B0, B1], width_mm: 8}
+      - {slot: {line: [R0, R1], width_mm: 12}}
+  - id: carriage
+    role: input
+    layer: 2
+    shapes:
+      - {block: [C, R1], length_mm: carriage_mm, width_mm: 26}
+      - {bar: [T0, T1], width_mm: 8}
+joints:
+  - {type: prismatic, between: [ground, carriage], at: C, axis: [R0, R1]}
+drivers:
+  - {joint: 0, range_mm: [0, rail_mm - carriage_mm], name: carriage_position_mm}
+trace:
+  - {point: C, body: carriage, name: carriage_centre}
+outputs:
+  - {name: carriage_travel_mm, kind: travel, body: carriage, point: C, axis: [R0, R1], primary: true}

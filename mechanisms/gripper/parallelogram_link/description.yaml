@@ -1,0 +1,53 @@
+points:
+  AR: [15, 0]
+  AL: [-15, 0]
+  DR: [15 + spacing_mm, 0]
+  DL: [-15 - spacing_mm, 0]
+  BR: polar(AR, crank_mm, 90)
+  CR: offset(BR, spacing_mm, 0)
+  BL: polar(AL, crank_mm, 90)
+  CL: offset(BL, -spacing_mm, 0)
+  HR: offset(BR, 12, 12)
+  FR: offset(BR, 12, 55)
+  GR: offset(BR, 22, 55)
+  HL: offset(BL, -12, 12)
+  FL: offset(BL, -12, 55)
+  GL: offset(BL, -22, 55)
+  TR: offset(BR, 12, 40)
+  TL: offset(BL, -12, 40)
+bodies:
+  - {id: ground, fixed: true, shape: {bar: [DL, DR]}}
+  - id: right_crank
+    role: input
+    layer: 2
+    shapes:
+      - {gear: {center: AR, teeth: 20, module_mm: 1.5}}
+      - {bar: [AR, BR]}
+  - id: left_crank
+    role: moving
+    layer: 2
+    shapes:
+      - {gear: {center: AL, teeth: 20, module_mm: 1.5}}
+      - {bar: [AL, BL]}
+  - {id: right_link, role: moving, layer: 1, shape: {bar: [DR, CR]}}
+  - {id: left_link, role: moving, layer: 1, shape: {bar: [DL, CL]}}
+  - {id: right_finger, role: output, layer: 3, shape: {plate: [BR, CR, GR, FR, HR]}}
+  - {id: left_finger, role: output, layer: 3, shape: {plate: [BL, CL, GL, FL, HL]}}
+joints:
+  - {id: drive, type: revolute, between: [ground, right_crank], at: AR}
+  - {type: revolute, between: [ground, left_crank], at: AL}
+  - {type: revolute, between: [ground, right_link], at: DR}
+  - {type: revolute, between: [ground, left_link], at: DL}
+  - {type: revolute, between: [right_crank, right_finger], at: BR}
+  - {type: revolute, between: [right_link, right_finger], at: CR}
+  - {type: revolute, between: [left_crank, left_finger], at: BL}
+  - {type: revolute, between: [left_link, left_finger], at: CL}
+  - {type: gear_mesh, between: [right_crank, left_crank], at: [AR, AL], teeth: [20, 20]}
+drivers:
+  - {joint: drive, range_deg: [-swing_deg, swing_deg], name: crank_angle_deg}
+trace:
+  - {point: TR, body: right_finger, name: right_pad}
+  - {point: TL, body: left_finger, name: left_pad}
+outputs:
+  - {name: jaw_gap_mm, kind: distance, body: right_finger, points: [TR, TL], other: left_finger, primary: true}
+  - {name: finger_face_angle_deg, kind: direction, body: right_finger, points: [HR, FR]}

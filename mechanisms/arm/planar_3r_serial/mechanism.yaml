@@ -1,0 +1,52 @@
+id: arm.planar_3r_serial
+schema_version: 1.0.0
+canonical_name: "Planar three-revolute serial arm"
+aliases:
+  en: ["planar 3R arm", "three-link planar arm", "RRR planar manipulator", "planar 3R manipulator"]
+  fr: []
+  de: []
+family: arm
+subfamily: serial
+functions: [position]
+input_motion: rotary_oscillating
+output_motion: planar_general
+dof: 3
+compliant: none
+solver: planar
+summary: "Three links in a chain on three driven pins place a tool in a plane and set its angle independently."
+params:
+  - {name: upper_mm, unit: mm, default: 90, range: [70, 110], description: "Length of the first link from shoulder to elbow."}
+  - {name: fore_mm, unit: mm, default: 70, range: [55, 85], description: "Length of the second link from elbow to wrist."}
+  - {name: tool_mm, unit: mm, default: 30, range: [20, 40], description: "Length of the tool link from wrist to tip."}
+  - {name: swing_deg, unit: deg, default: 20, range: [10, 30], description: "Amplitude of the shoulder and elbow swings; the wrist swings sqrt(2) times as far."}
+hero_params: [upper_mm, swing_deg]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 3
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: linkage.parallelogram
+    prefer_when: "The tool only has to stay at one fixed angle."
+    trade_off: "The tool angle cannot be commanded."
+  - target: linkage.five_bar
+    prefer_when: "Only the position matters and the motors should not move."
+    trade_off: "No control of the tool angle and a smaller working area."
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.tool_angle_deg.max
+    formula: "-90"
+    note: "The tool angle is the sum of the three joint angles. Shoulder and elbow swing a quarter cycle apart, so their sum is a sine of sqrt(2) times the amplitude, which the wrist cancels: the tool keeps pointing straight down."
+  - quantity: outputs.tool_angle_deg.min
+    formula: "-90"
+    note: "The same sum at the other end of the cycle."
+  - quantity: outputs.wrist_reach_mm.max
+    formula: "sqrt(upper_mm**2 + fore_mm**2 + 2 * upper_mm * fore_mm * cosd(90 - swing_deg))"
+    note: "Law of cosines in the triangle shoulder, elbow, wrist with the elbow at its straightest."
+  - quantity: outputs.wrist_reach_mm.min
+    formula: "sqrt(upper_mm**2 + fore_mm**2 + 2 * upper_mm * fore_mm * cosd(90 + swing_deg))"
+    note: "The same relation with the elbow at its most bent."
+review_status: unreviewed
+updated_at: 2026-12-09

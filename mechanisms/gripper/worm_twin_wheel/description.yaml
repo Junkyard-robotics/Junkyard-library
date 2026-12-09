@@ -1,0 +1,41 @@
+derived:
+  module_mm: 2
+  wheel_r_mm: module_mm * wheel_teeth / 2
+  worm_d_mm: 8 * module_mm
+  e_mm: wheel_r_mm + worm_d_mm / 2
+  lean_deg: asind((2 * e_mm - 6) / (2 * finger_mm))
+points:
+  W0: [0, -0.9 * wheel_r_mm]
+  W1: [0, 0.9 * wheel_r_mm]
+  CL: [-e_mm, 0]
+  CR: [e_mm, 0]
+  TL: polar(CL, finger_mm, 90 - lean_deg)
+  TR: polar(CR, finger_mm, 90 + lean_deg)
+bodies:
+  - {id: ground, fixed: true}
+  - {id: worm, role: input, layer: 2, shape: {screw: {line: [W0, W1], diameter_mm: worm_d_mm, lead_mm: pi * module_mm}}}
+  - id: left_claw
+    role: output
+    layer: 1
+    shapes:
+      - {gear: {center: CL, teeth: wheel_teeth, module_mm: module_mm}}
+      - {bar: [CL, TL]}
+  - id: right_claw
+    role: output
+    layer: 1
+    shapes:
+      - {gear: {center: CR, teeth: wheel_teeth, module_mm: module_mm}}
+      - {bar: [CR, TR]}
+joints:
+  - {id: worm_bearing, type: spin, between: [ground, worm], axis: [W0, W1]}
+  - {type: revolute, between: [ground, left_claw], at: CL}
+  - {type: revolute, between: [ground, right_claw], at: CR}
+  - {type: worm_mesh, between: [worm, left_claw], at: CL, starts: 1, teeth: wheel_teeth}
+  - {type: worm_mesh, between: [worm, right_claw], at: CR, starts: 1, teeth: wheel_teeth}
+drivers:
+  - {joint: worm_bearing, range_deg: [0, swing_deg * wheel_teeth], wave: sine, phase_deg: -90, name: worm_turn_deg}
+trace:
+  - {point: TR, body: right_claw, name: right_tip}
+outputs:
+  - {name: tip_gap_mm, kind: distance, body: left_claw, other: right_claw, points: [TL, TR], primary: true}
+  - {name: right_claw_angle_deg, kind: rotation, body: right_claw}

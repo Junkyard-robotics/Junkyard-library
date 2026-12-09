@@ -1,0 +1,26 @@
+{
+  "id": "arm.parallelogram_remote_centre_of_motion",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Tool angle follows the driven link one to one (+/-25 deg) while the tool point at base + reach from the driven pivot stays put (stroke 1.3e-13 mm) and the tip sweeps an arc about it; mobility 1. This is a double-parallelogram remote centre."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_oscillating in and out is right: the tool tilts about the remote centre."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My value: tip 30 mm beyond the centre, arc out and back 2*30*50*pi/180 = 52.360 mm against computed 52.359; chord 2*30*sin25 = 25.357 against width 25.357; sagitta 30*(1-cos25) = 2.811 against height 2.811; centre distance 40+80 = 120 against 120.0. Gruebler: 5 moving links and 7 pins give 15-14 = 1, matching the README's seven pins. Formulas are right."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Location of the centre on the base line at the bar overhang, tool parallel to the swinging links, second tilt axis by rotating the frame about the base line, and the sensitivity to mismatched lengths are all correct. Freshly worded."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "Seven pins means the second swinging link reaches only one of the two bars; 'Two bars pinned to them' could be read as eight pins, which would be an over-constrained layout.",
+    "Tool insertion along its axis, present on surgical arms, is not part of this record and is not claimed."
+  ]
+}

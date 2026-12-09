@@ -1,0 +1,44 @@
+id: coupling_guide.linear_guide
+schema_version: 1.0.0
+canonical_name: Linear guide
+aliases:
+  en: [linear rail, linear slide, guide rail and carriage, linear bearing guide, profile rail guide]
+  fr: [guidage linéaire, rail de guidage]
+  de: [Linearführung, Profilschienenführung]
+family: coupling_guide
+subfamily: guide
+functions: [linear_guidance]
+input_motion: linear_stroke
+output_motion: linear_stroke
+dof: 1
+compliant: none
+solver: planar
+summary: A carriage runs along a straight rail and carries a load; its usable travel is the rail length minus the carriage length.
+params:
+  - {name: rail_mm, unit: mm, default: 200, range: [120, 300], description: Length of the rail.}
+  - {name: carriage_mm, unit: mm, default: 50, range: [30, 80], description: Length of the carriage along the rail.}
+hero_params: [rail_mm, carriage_mm]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 0
+  part_count: 2
+  monolithic: false
+alternatives:
+  - target: linkage.sliding_joint
+    prefer_when: A plain sliding fit is good enough and rolling elements are not worth their cost.
+    trade_off: More friction and wear, and some play.
+  - target: compliant_joint.parallel_leaf_guide
+    prefer_when: The stroke is a few millimetres and there must be no friction or play at all.
+    trade_off: Very short travel, with a spring force that grows with deflection.
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.carriage_travel_mm.stroke
+    formula: rail_mm - carriage_mm
+    note: The carriage must stay wholly on the rail, so the usable travel is the rail length minus the carriage length.
+  - quantity: traces.carriage_centre.length_mm
+    formula: 2 * (rail_mm - carriage_mm)
+    note: The carriage centre runs the travel out and back in one cycle.
+review_status: unreviewed
+updated_at: 2026-12-09

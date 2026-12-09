@@ -1,0 +1,27 @@
+{
+  "id": "arm.palletizing_parallelogram_arm",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Two base inputs move a flange through a closed area in the plane (trace 64 by 71 mm) while the tool angle stays at -90 deg throughout, and the forearm angle follows the crank (+/-15 deg, extremes when the lower arm is at mid swing). That is the drive parallelogram plus two levelling parallelograms of a palletizing arm. Mobility 2 agrees with my count: 8 moving bodies (lower arm, forearm, crank, drive rod, triangle plate, two levelling rods, flange) and 11 pins, 24 - 22 = 2."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Inputs are two motor angles swinging and returning (rotary_oscillating); the flange translates over an area without rotating (planar_general). dof 2 and actuator_count 2 agree with 'both motors at the base'."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Law of cosines in base pivot, elbow, wrist with 120 and 140 mm. The two inputs each swing 15 deg in quadrature, so their difference reaches 15*sqrt(2) = 21.213 deg (computed extremes sit at lower-arm angle +/-10.6066 = 15/sqrt(2), consistent). Elbow 86.213 deg: my reach 178.272 mm against computed 178.272. Elbow 43.787 deg: mine 98.709 mm against computed 98.7092. Forearm stroke 30 deg equals the crank stroke, as a parallelogram drive requires. Tool angle constant at -90 against computed -90 with stroke 1.7e-13. Declared formulas are the right ones."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements are correct: rod from crank to rear forearm extension closes a parallelogram with the lower arm so the forearm keeps the crank angle; a free triangle plate on the elbow pin links two further parallelograms that carry the base direction to the wrist; eleven pins (my count agrees); parallelograms lose stiffness as they flatten; unequal paired links tilt the flange; a longer crank and extension lower the rod force. The text says plainly that base rotation and flange spin of a complete robot are left out. Wording reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "'balanced lamp-style arms' in Typical uses is a loose fit: such lamps share the level-keeping parallelograms but have no crank drive from the base.",
+    "The sqrt(2) in the reach formulas comes from the quadrature phasing of the two inputs in the drawn cycle; the check note could say so in so many words.",
+    "Flange trace extents could not be recomputed because the reference pose angles are not in the record."
+  ]
+}

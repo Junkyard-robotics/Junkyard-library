@@ -1,0 +1,52 @@
+id: linkage.remote_centre_of_motion
+schema_version: 1.0.0
+canonical_name: Remote-centre-of-motion linkage
+aliases:
+  en: [RCM linkage, remote center of motion mechanism, double-parallelogram RCM, virtual pivot linkage]
+  fr: [mécanisme à centre de rotation déporté]
+  de: []
+family: linkage
+subfamily: four_bar
+functions: [limited_angle_rotary_guidance, position]
+input_motion: rotary_oscillating
+output_motion: rotary_oscillating
+dof: 1
+compliant: none
+solver: planar
+summary: Two coupled parallelograms make a tool pivot about a fixed point in empty space, with no joint or bearing at that point.
+params:
+  - {name: offset_mm, unit: mm, default: 60, range: [45, 80], description: "Distance from the remote centre to the nearer fixed pivot."}
+  - {name: arm_mm, unit: mm, default: 110, range: [95, 130], description: "Length of the long crank, equal to the height of the upper bar above the remote centre along the tool."}
+  - {name: depth_mm, unit: mm, default: 40, range: [20, 60], description: "Length of tool that reaches beyond the remote centre."}
+  - {name: swing_deg, unit: deg, default: 30, range: [15, 40], description: "Tilt of the tool to each side of upright."}
+hero_params: [offset_mm, swing_deg]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 6
+  monolithic: false
+alternatives:
+  - target: linkage.parallelogram
+    prefer_when: The carried part only has to keep its direction, not pivot about a point.
+    trade_off: Four bars instead of six, but no remote centre.
+  - target: linkage.pin_joint
+    prefer_when: A bearing can be put at the pivot point itself.
+    trade_off: One part and far stiffer, but the pivot point is occupied.
+scale_classes: [micro, desktop, mid]
+checks:
+  - quantity: outputs.centre_to_pin_mm.max
+    formula: arm_mm - 45
+    note: A pin of the tool stays at a fixed distance from the remote centre, which is what turning about that point means; largest distance over the cycle.
+  - quantity: outputs.centre_to_pin_mm.min
+    formula: arm_mm - 45
+    note: Smallest distance of the same pin over the cycle.
+  - quantity: outputs.tool_angle_deg.stroke
+    formula: 2 * swing_deg
+    note: The tool stays parallel to the cranks, so it tilts through the same angle.
+  - quantity: traces.tool_tip.length_mm
+    formula: 2 * depth_mm * 2 * swing_deg * pi / 180
+    note: The tip moves on a circle about the remote centre with the tool depth as radius; arc out and back.
+review_status: unreviewed
+updated_at: 2026-12-09

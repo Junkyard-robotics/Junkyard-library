@@ -1,0 +1,51 @@
+id: arm.palletizing_parallelogram_arm
+schema_version: 1.0.0
+canonical_name: "Parallelogram-linkage palletizing arm"
+aliases:
+  en: ["palletizing arm linkage", "palletizer linkage", "parallel-link robot arm", "level-flange parallelogram arm"]
+  fr: []
+  de: []
+family: arm
+subfamily: serial
+functions: [arm_parallel_linkage, position]
+input_motion: rotary_oscillating
+output_motion: planar_general
+dof: 2
+compliant: none
+solver: planar
+summary: "Two base motors move a wrist flange in a vertical plane; one parallelogram drives the forearm from the base and two more keep the flange level."
+params:
+  - {name: lower_arm_mm, unit: mm, default: 120, range: [100, 140], description: "Length of the lower arm from base pivot to elbow."}
+  - {name: forearm_mm, unit: mm, default: 140, range: [120, 160], description: "Length of the forearm from elbow to wrist pivot."}
+  - {name: swing_deg, unit: deg, default: 15, range: [8, 20], description: "Amplitude of the swing of each base motor about the reference pose."}
+hero_params: [forearm_mm, swing_deg]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 2
+  part_count: 9
+  monolithic: false
+alternatives:
+  - target: linkage.parallelogram
+    prefer_when: "One input and a circular path are enough."
+    trade_off: "The level platform cannot be placed freely in the plane."
+  - target: linkage.pantograph
+    prefer_when: "A small motion near the base should be copied, enlarged, at the tool."
+    trade_off: "The tool point is placed, but its angle is not held."
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.tool_angle_deg.max
+    formula: "-90"
+    note: "The two levelling parallelograms carry the direction of the base to the wrist, so the tool axis stays vertical."
+  - quantity: outputs.tool_angle_deg.min
+    formula: "-90"
+    note: "The same at the other end of the motion."
+  - quantity: outputs.wrist_reach_mm.max
+    formula: "sqrt(lower_arm_mm**2 + forearm_mm**2 - 2 * lower_arm_mm * forearm_mm * cosd(65 + swing_deg * sqrt(2)))"
+    note: "Law of cosines in the triangle base pivot, elbow, wrist. The drive parallelogram makes the forearm follow the crank, so the elbow angle is 65 degrees in the reference pose and changes by the difference of the two motor angles, up to swing * sqrt(2)."
+  - quantity: outputs.wrist_reach_mm.min
+    formula: "sqrt(lower_arm_mm**2 + forearm_mm**2 - 2 * lower_arm_mm * forearm_mm * cosd(65 - swing_deg * sqrt(2)))"
+    note: "The same relation with the elbow at its most closed."
+review_status: unreviewed
+updated_at: 2026-12-09

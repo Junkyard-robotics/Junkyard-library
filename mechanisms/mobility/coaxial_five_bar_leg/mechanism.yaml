@@ -1,0 +1,44 @@
+id: mobility.coaxial_five_bar_leg
+schema_version: 1.0.0
+canonical_name: "Coaxial five-bar leg"
+aliases:
+  en: ["coaxial five-bar linkage leg", "symmetric five-bar leg", "diamond leg", "parallel leg with coaxial motors"]
+  fr: []
+  de: []
+family: mobility
+subfamily: leg
+functions: [walking_leg, position]
+input_motion: rotary_oscillating
+output_motion: planar_general
+dof: 2
+compliant: none
+solver: planar
+summary: "Two motors on one hip axis drive a diamond of four links: turning them together swings the leg, turning them apart changes its length."
+params:
+  - {name: upper_mm, unit: mm, default: 50, range: [40, 60], description: "Length of each motor-driven upper link."}
+  - {name: lower_mm, unit: mm, default: 100, range: [80, 120], description: "Length of each lower link from knee to foot."}
+  - {name: spread_deg, unit: deg, default: 50, range: [40, 60], description: "Angle of each upper link from the leg axis in the reference pose."}
+  - {name: swing_deg, unit: deg, default: 20, range: [10, 25], description: "Amplitude of the swing of each motor about the reference pose."}
+hero_params: [upper_mm, swing_deg]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 2
+  part_count: 5
+  monolithic: false
+alternatives:
+  - target: linkage.five_bar
+    prefer_when: "Two motors side by side are easier to mount than two on one axis."
+    trade_off: "The working area is no longer symmetric about one axis."
+variant_of: linkage.five_bar
+scale_classes: [micro, desktop, mid]
+checks:
+  - quantity: outputs.leg_length_mm.max
+    formula: "upper_mm * cosd(spread_deg - swing_deg / sqrt(2)) + sqrt(lower_mm**2 - (upper_mm * sind(spread_deg - swing_deg / sqrt(2)))**2)"
+    note: "The foot lies on the bisector of the upper links. Longest leg when the links have closed by swing / sqrt(2) each: projection of an upper link on the bisector plus the height of the lower-link triangle (Pythagoras)."
+  - quantity: outputs.leg_length_mm.min
+    formula: "upper_mm * cosd(spread_deg + swing_deg / sqrt(2)) + sqrt(lower_mm**2 - (upper_mm * sind(spread_deg + swing_deg / sqrt(2)))**2)"
+    note: "Shortest leg when the upper links have opened by swing / sqrt(2) each."
+review_status: unreviewed
+updated_at: 2026-12-09

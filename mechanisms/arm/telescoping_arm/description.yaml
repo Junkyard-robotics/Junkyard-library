@@ -1,0 +1,54 @@
+points:
+  O: [0, 0]
+  # Reference pose: retracted, 30 degrees above horizontal. Distances below are along O -> X.
+  X: polar(O, 400, 30)
+  B1: along(O, X, section_mm)
+  M0: along(O, X, 20)
+  M1: along(O, X, section_mm + 20)
+  N0: along(O, X, 40)
+  TIP: along(O, X, section_mm + 40)
+  # Cable loop on the middle section: two pulleys of 5 mm radius, runs 5 mm either side of the axis.
+  PA: along(O, X, 30)
+  PB: along(O, X, section_mm + 10)
+  U0: perp(O, X, 0, 5)
+  U1: perp(O, X, 1, 5)
+  D0: perp(O, X, 0, -5)
+  D1: perp(O, X, 1, -5)
+  # Clamps: base to the upper run, inner section to the lower run.
+  CB: perp(O, X, (section_mm + 40 + stroke_mm) / 800, 5)
+  CS: perp(O, X, (section_mm + 40 - stroke_mm) / 800, -5)
+  G1: [-22, -34]
+  G2: [22, -34]
+bodies:
+  - {id: ground, fixed: true, shape: {plate: [O, G1, G2]}}
+  - {id: base, role: moving, layer: 1, shape: {bar: [O, B1], width_mm: 36}}
+  - {id: middle, role: input, layer: 2, shape: {bar: [M0, M1], width_mm: 26}}
+  - {id: inner, role: output, layer: 3, shape: {bar: [N0, TIP], width_mm: 16}}
+  # Drawn on top so the loop and its clamps stay visible; each is welded to its section.
+  - {id: loop_frame, role: moving, layer: 4}
+  - {id: rear_pulley, role: moving, layer: 5, shape: {pulley: {center: PA, radius_mm: 5}}}
+  - {id: front_pulley, role: moving, layer: 5, shape: {pulley: {center: PB, radius_mm: 5}}}
+  - {id: base_clamp, role: moving, layer: 6, shape: {block: [CB, U1], length_mm: 9, width_mm: 7}}
+  - {id: inner_clamp, role: output, layer: 6, shape: {block: [CS, D1], length_mm: 9, width_mm: 7}}
+joints:
+  - {id: shoulder, type: revolute, between: [ground, base], at: O}
+  - {id: extend, type: prismatic, between: [base, middle], at: M0, axis: [O, X]}
+  - {type: prismatic, between: [middle, inner], at: N0, axis: [O, X]}
+  - {type: fixed, between: [middle, loop_frame]}
+  - {type: fixed, between: [base, base_clamp]}
+  - {type: fixed, between: [inner, inner_clamp]}
+  - {type: revolute, between: [middle, rear_pulley], at: PA}
+  - {type: revolute, between: [middle, front_pulley], at: PB}
+  - {type: belt, between: [rear_pulley, front_pulley], at: [PA, PB], radii_mm: [5, 5], style: cable, carrier: loop_frame}
+  # A run of the loop clamped to a section obeys the rack law on the pulley it passes:
+  # travel relative to the middle section = pulley radius x pulley angle (module x teeth / 2 = 5 mm).
+  - {type: rack_mesh, between: [rear_pulley, base], at: PA, teeth: 20, module_mm: 0.5, axis: [U0, U1], carrier: middle}
+  - {type: rack_mesh, between: [rear_pulley, inner], at: PA, teeth: 20, module_mm: 0.5, axis: [D0, D1], carrier: middle}
+drivers:
+  - {joint: extend, range_mm: [0, stroke_mm], wave: sine, phase_deg: -90, name: middle_travel_mm}
+  - {joint: shoulder, range_deg: [-lift_deg, lift_deg], wave: sine, name: shoulder_angle_deg}
+trace:
+  - {point: TIP, body: inner, name: tip}
+outputs:
+  - {name: reach_mm, kind: distance, body: ground, points: [O, TIP], other: inner, primary: true}
+  - {name: middle_extension_mm, kind: distance, body: ground, points: [O, M1], other: middle}

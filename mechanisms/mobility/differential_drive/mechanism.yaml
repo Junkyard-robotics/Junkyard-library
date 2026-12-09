@@ -1,0 +1,41 @@
+id: mobility.differential_drive
+schema_version: 1.0.0
+canonical_name: Differential drive
+aliases:
+  en: [differential drive base, differential steering, two-wheel drive base]
+  fr: [entraînement différentiel, robot à conduite différentielle]
+  de: [Differentialantrieb]
+family: mobility
+subfamily: wheeled_base
+functions: [wheel_drive, locomote]
+input_motion: rotary_continuous
+output_motion: planar_general
+dof: 1
+compliant: none
+solver: planar
+summary: Two wheels on one axis, driven at different speeds, carry a base round an arc whose centre lies on the line of the axle.
+params:
+  - {name: track_mm, unit: mm, default: 160, range: [100, 240], description: Distance between the two wheel contact points.}
+  - {name: speed_ratio, unit: ratio, default: 0.5, range: [0.2, 0.7], description: Speed of the inner wheel divided by the speed of the outer wheel.}
+  - {name: turn_deg, unit: deg, default: 90, range: [30, 120], description: Change of heading over the arc shown.}
+hero_params: [speed_ratio, track_mm]
+traits:
+  backlash: null
+  backdrivable: null
+  self_locking: null
+  actuator_count: 2
+  part_count: 4
+  monolithic: false
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: traces.outer_wheel.length_mm
+    formula: 2 * turn_deg * pi / 180 * track_mm / (1 - speed_ratio)
+    note: The outer wheel rolls on a circle of radius track / (1 - ratio) about the turning centre, there and back.
+  - quantity: traces.inner_wheel.length_mm
+    formula: 2 * turn_deg * pi / 180 * track_mm * speed_ratio / (1 - speed_ratio)
+    note: The inner wheel rolls on a circle of radius track x ratio / (1 - ratio), so the two rolled distances are in the ratio of the wheel speeds.
+  - quantity: traces.axle_centre.length_mm
+    formula: 2 * turn_deg * pi / 180 * track_mm / 2 * (1 + speed_ratio) / (1 - speed_ratio)
+    note: Turning radius of the axle centre, half the track times the sum of the wheel speeds over their difference.
+review_status: unreviewed
+updated_at: 2026-12-09

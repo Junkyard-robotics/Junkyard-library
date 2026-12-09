@@ -1,0 +1,26 @@
+{
+  "id": "gripper.gear_sector_claw",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Two equal meshing gears give equal and opposite finger angles (ratio 1, opposite), mobility 1, tips on mirror arcs with no net motion per cycle: this is the geared claw."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Servo swing in (rotary_oscillating), swinging fingers out (rotary_oscillating); primary output is the tip gap in mm, which is a derived measure of the same swing."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Pivot spacing m*z = 40 mm; closed lean asin(36/160) = 13.00 deg; open gap 40 + 160*sin(40 - 13.00) = 112.63 mm against computed 112.631. Tip arc 80 mm * 40 deg = 55.85 mm one way, 111.70 there and back against trace length 111.7. Gap rate at the lean-free position 160*pi/180 = 2.7925 mm/deg against 2.79248. Declared formulas are the right ones."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements are correct and read as original. The full-circle drawing of the sectors is stated. Backdrivable and backlash traits agree with the text."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The 4 mm closed tip gap is a constant in the check formula and is not a parameter or mentioned in the README.",
+    "'Pushing the fingers apart turns the servo back' is listed under Strengths; it is true of the gear pair, but a hobby servo's own gearbox resists back-driving, and for a gripper it is as much a limit as a strength."
+  ]
+}

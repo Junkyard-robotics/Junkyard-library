@@ -1,0 +1,45 @@
+id: mobility.rocker_bogie
+schema_version: 1.0.0
+canonical_name: "Rocker-bogie suspension"
+aliases:
+  en: ["rocker-bogie", "rocker bogie mechanism", "rover suspension", "six-wheel rover suspension"]
+  fr: []
+  de: []
+family: mobility
+subfamily: suspension
+functions: [locomote]
+input_motion: linear_stroke
+output_motion: rotary_oscillating
+dof: 1
+compliant: none
+solver: planar
+summary: "A pivoted two-wheel bogie on the end of a rocker beam lets three wheels per side follow rough ground without springs while the body sees a fraction of each bump."
+params:
+  - {name: rocker_mm, unit: mm, default: 120, range: [100, 160], description: "Distance from the rear wheel axle to the bogie pivot."}
+  - {name: bogie_mm, unit: mm, default: 80, range: [60, 100], description: "Distance between the front and middle wheel axles on the bogie; the pivot is midway."}
+  - {name: lift_mm, unit: mm, default: 30, range: [10, 40], description: "Height the front wheel is lifted by the obstacle."}
+hero_params: [lift_mm, bogie_mm]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 0
+  part_count: 5
+  monolithic: false
+alternatives:
+  - target: linkage.klann_leg
+    prefer_when: "The ground is too broken for wheels and a stepping foot is wanted."
+    trade_off: "The body bobs with every step and the speed is low."
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.bogie_angle_deg.max
+    formula: "asind(lift_mm / bogie_mm)"
+    note: "The middle wheel stays on the ground and the front wheel is one bogie length away, lifted by the obstacle height."
+  - quantity: outputs.rocker_angle_deg.max
+    formula: "asind(lift_mm / (2 * rocker_mm))"
+    note: "The bogie pivot is midway between its wheels, so it rises by half the lift; the rocker turns about the rear wheel axle."
+  - quantity: outputs.body_pivot_height_mm.stroke
+    formula: "lift_mm / 4 - 0.4 * rocker_mm * (1 - cosd(asind(lift_mm / (2 * rocker_mm))))"
+    note: "The body pivot is above the middle of the rocker at 0.4 of its length: half of the bogie pivot rise, less the small drop of the raised apex as the rocker tilts."
+review_status: unreviewed
+updated_at: 2026-12-09

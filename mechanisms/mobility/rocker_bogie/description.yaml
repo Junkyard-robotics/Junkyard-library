@@ -1,0 +1,44 @@
+derived:
+  r: 16
+  apex: 0.4 * rocker_mm
+  x1: rocker_mm + bogie_mm / 2
+points:
+  W3: [0, r]
+  P: [rocker_mm, r]
+  W2: [rocker_mm - bogie_mm / 2, r]
+  W1: [x1, r]
+  Q: [rocker_mm / 2, r + apex]
+  G0: [-34, -3]
+  G1: [x1 - 15, -3]
+  K: [x1, -10]
+  KS: [x1 + 10, -10]
+  KU: [x1, 10]
+bodies:
+  - {id: ground, fixed: true, shape: {bar: [G0, G1], width_mm: 6}}
+  - {id: obstacle, role: input, layer: 0, shape: {block: [K, KS], length_mm: 26, width_mm: 20}}
+  - id: rocker
+    role: output
+    layer: 2
+    shapes:
+      - {disc: {center: W3, radius_mm: r}}
+      - {bar: [W3, Q]}
+      - {bar: [Q, P]}
+  - id: bogie
+    role: moving
+    layer: 1
+    shapes:
+      - {disc: {center: W2, radius_mm: r}}
+      - {disc: {center: W1, radius_mm: r}}
+      - {bar: [W2, W1]}
+joints:
+  - {id: lift, type: prismatic, between: [ground, obstacle], at: K, axis: [K, KU]}
+  - {type: revolute, between: [obstacle, bogie], at: W1}
+  - {type: pin_in_slot, between: [ground, bogie], at: W2, axis: [W3, P]}
+  - {type: pin_in_slot, between: [ground, rocker], at: W3, axis: [W3, P]}
+  - {type: revolute, between: [rocker, bogie], at: P}
+drivers:
+  - {joint: lift, range_mm: [0, lift_mm], name: front_wheel_lift_mm}
+outputs:
+  - {name: bogie_angle_deg, kind: direction, body: bogie, points: [W2, W1], primary: true}
+  - {name: rocker_angle_deg, kind: direction, body: rocker, points: [W3, P]}
+  - {name: body_pivot_height_mm, kind: y, body: rocker, point: Q}

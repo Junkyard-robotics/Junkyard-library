@@ -1,0 +1,27 @@
+{
+  "id": "arm.telescoping_arm",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Middle section driven 70 mm, tip moves 140 mm, with a shoulder swing aiming the arm; mobility 2. The 2:1 doubling of a cable-synchronised three-section telescope is shown."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "linear_stroke in (with a second, rotary shoulder input), planar_general out for the tip is right."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My value: a loop over two pulleys on the middle section, one run fixed to the base and the other to the inner section, gives inner travel = 2 * middle travel, so reach stroke 2*70 = 140 mm against computed 140.0; retracted reach 140+20+20 = 180 and extended 180+140 = 320 against 180.0 and 320.0; middle section end 160 to 230 against 160.0 and 230.0. Travel 70 mm leaves 70 mm overlap in a 140 mm section, consistent with the README. Formulas are right."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Cable loop action, travel limited by overlap, stiffness falling with extension and play adding at the tip are correct. dof 2 and actuator_count 2 (shoulder and extension) agree with the text. Freshly worded."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "If the cable loop is represented in the model by a 2:1 constraint between the sliding joints and not by a cable, a short sentence saying so would be in keeping with the other records; this cannot be judged from the record alone.",
+    "'Retracted, the arm is little longer than one section': 180 mm against 140 mm is 29 percent longer.",
+    "The shoulder input parameter is named lift_deg while the cycle calls it shoulder_angle_deg."
+  ]
+}

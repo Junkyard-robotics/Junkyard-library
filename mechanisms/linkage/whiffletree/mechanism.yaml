@@ -1,0 +1,47 @@
+id: linkage.whiffletree
+schema_version: 1.0.0
+canonical_name: Whiffletree
+aliases:
+  en: [whippletree, swingletree, equalising beam, load-sharing beam, doubletree]
+  fr: [palonnier]
+  de: [Waagscheit, Ortscheit]
+family: linkage
+subfamily: multi_dof
+functions: [distribute_load]
+input_motion: linear_reciprocating
+output_motion: linear_reciprocating
+dof: 4
+compliant: none
+solver: planar
+summary: A tree of centre-pivoted beams joins four load points to one drawbar; each beam shares its force equally between its ends, and the drawbar moves by the average of the four.
+params:
+  - {name: beam_mm, unit: mm, default: 60, range: [40, 80], description: "Length of each lower beam between its two load pins; the top beam is twice as long."}
+  - {name: stroke_mm, unit: mm, default: 10, range: [5, 14], description: "Travel of each load point to each side of the level position."}
+hero_params: [beam_mm, stroke_mm]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: null
+  part_count: 10
+  monolithic: false
+alternatives:
+  - target: flexible_drive.belt_drive_open
+    prefer_when: Two pulls must be equalised over a long travel.
+    trade_off: A cable over a pulley equalises without limit of travel, but only in tension.
+  - target: linkage.bell_crank
+    prefer_when: One force has to be redirected, not shared.
+    trade_off: A single lever with a fixed pivot, so nothing is equalised.
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.drawbar_travel_mm.max
+    formula: stroke_mm
+    note: The drawbar sits at the average of the four load positions; halfway through the cycle all four are at the top of their stroke together.
+  - quantity: outputs.left_hanger_travel_mm.stroke
+    formula: 1.5625 * stroke_mm
+    note: "The centre of a beam sits at the mean of its ends. The left ends move as -s cos(t) and s cos(2t), so the mean runs from -0.5625 s (where cos t = 1/4) up to s."
+  - quantity: outputs.left_hanger_travel_mm.min
+    formula: -0.5625 * stroke_mm
+    note: Lowest point of the same mean.
+review_status: unreviewed
+updated_at: 2026-12-09

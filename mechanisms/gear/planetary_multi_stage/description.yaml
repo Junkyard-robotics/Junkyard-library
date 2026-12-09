@@ -1,0 +1,56 @@
+derived:
+  planet_teeth: sun_teeth * planet_multiple_count
+  ring_teeth: sun_teeth + 2 * planet_teeth
+  orbit_mm: module_mm * (sun_teeth + planet_teeth) / 2
+  stage_ratio: 2 + 2 * planet_multiple_count
+points:
+  O: [0, 0]
+  P1: polar(O, orbit_mm, 90)
+  P2: polar(O, orbit_mm, 210)
+  P3: polar(O, orbit_mm, 330)
+  Q1: polar(O, orbit_mm, 30)
+  Q2: polar(O, orbit_mm, 150)
+  Q3: polar(O, orbit_mm, 270)
+bodies:
+  - {id: ground, fixed: true, shape: {gear: {center: O, teeth: ring_teeth, module_mm: module_mm, internal: true, rim_mm: 3 * module_mm}}}
+  - {id: output_carrier, role: output, layer: 2, shape: {plate: [Q1, Q2, Q3]}}
+  - {id: back_planet_a, role: moving, layer: 1, shape: {gear: {center: Q1, teeth: planet_teeth, module_mm: module_mm}}}
+  - {id: back_planet_b, role: moving, layer: 1, shape: {gear: {center: Q2, teeth: planet_teeth, module_mm: module_mm}}}
+  - {id: back_planet_c, role: moving, layer: 1, shape: {gear: {center: Q3, teeth: planet_teeth, module_mm: module_mm}}}
+  - id: first_carrier
+    role: moving
+    layer: 3
+    shapes:
+      - {gear: {center: O, teeth: sun_teeth, module_mm: module_mm}}
+      - {plate: [P1, P2, P3]}
+  - {id: planet_a, role: moving, layer: 4, shape: {gear: {center: P1, teeth: planet_teeth, module_mm: module_mm}}}
+  - {id: planet_b, role: moving, layer: 4, shape: {gear: {center: P2, teeth: planet_teeth, module_mm: module_mm}}}
+  - {id: planet_c, role: moving, layer: 4, shape: {gear: {center: P3, teeth: planet_teeth, module_mm: module_mm}}}
+  - {id: sun, role: input, layer: 5, shape: {gear: {center: O, teeth: sun_teeth, module_mm: module_mm}}}
+joints:
+  - {id: input_shaft, type: revolute, between: [ground, sun], at: O}
+  - {type: revolute, between: [ground, first_carrier], at: O}
+  - {type: revolute, between: [ground, output_carrier], at: O}
+  - {type: revolute, between: [first_carrier, planet_a], at: P1}
+  - {type: revolute, between: [first_carrier, planet_b], at: P2}
+  - {type: revolute, between: [first_carrier, planet_c], at: P3}
+  - {type: revolute, between: [output_carrier, back_planet_a], at: Q1}
+  - {type: revolute, between: [output_carrier, back_planet_b], at: Q2}
+  - {type: revolute, between: [output_carrier, back_planet_c], at: Q3}
+  - {type: gear_mesh, between: [sun, planet_a], at: [O, P1], teeth: [sun_teeth, planet_teeth], carrier: first_carrier}
+  - {type: gear_mesh, between: [sun, planet_b], at: [O, P2], teeth: [sun_teeth, planet_teeth], carrier: first_carrier}
+  - {type: gear_mesh, between: [sun, planet_c], at: [O, P3], teeth: [sun_teeth, planet_teeth], carrier: first_carrier}
+  - {type: gear_mesh, between: [planet_a, ground], at: [P1, O], teeth: [planet_teeth, ring_teeth], internal: true, carrier: first_carrier}
+  - {type: gear_mesh, between: [planet_b, ground], at: [P2, O], teeth: [planet_teeth, ring_teeth], internal: true, carrier: first_carrier}
+  - {type: gear_mesh, between: [planet_c, ground], at: [P3, O], teeth: [planet_teeth, ring_teeth], internal: true, carrier: first_carrier}
+  - {type: gear_mesh, between: [first_carrier, back_planet_a], at: [O, Q1], teeth: [sun_teeth, planet_teeth], carrier: output_carrier}
+  - {type: gear_mesh, between: [first_carrier, back_planet_b], at: [O, Q2], teeth: [sun_teeth, planet_teeth], carrier: output_carrier}
+  - {type: gear_mesh, between: [first_carrier, back_planet_c], at: [O, Q3], teeth: [sun_teeth, planet_teeth], carrier: output_carrier}
+  - {type: gear_mesh, between: [back_planet_a, ground], at: [Q1, O], teeth: [planet_teeth, ring_teeth], internal: true, carrier: output_carrier}
+  - {type: gear_mesh, between: [back_planet_b, ground], at: [Q2, O], teeth: [planet_teeth, ring_teeth], internal: true, carrier: output_carrier}
+  - {type: gear_mesh, between: [back_planet_c, ground], at: [Q3, O], teeth: [planet_teeth, ring_teeth], internal: true, carrier: output_carrier}
+drivers:
+  - {joint: input_shaft, range_deg: [0, 360 * stage_ratio * stage_ratio], name: sun_turn_deg}
+outputs:
+  - {name: output_turn_deg, kind: rotation, body: output_carrier, primary: true}
+  - {name: first_carrier_turn_deg, kind: rotation, body: first_carrier}

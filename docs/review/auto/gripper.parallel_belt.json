@@ -1,0 +1,26 @@
+{
+  "id": "gripper.parallel_belt",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Jaws on opposite runs of one loop move equal and opposite; gap changes linearly with pulley angle, mobility 1, no net motion: matches the name."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Pulley turn there and back (rotary_oscillating) to straight jaw travel (linear_stroke)."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Jaw travel r*theta = 10*pi = 31.416 mm against 31.4159; gap stroke 62.832 against 62.8319; open gap 72.832 against 72.8319; gap rate 2*10*pi/180 = 0.34907 mm/deg against 0.349066. Declared formulas are correct."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements are correct and read as original. Back-driving, belt stretch and the need for opposite runs are all stated."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "'no backlash when the belt is tensioned' and backlash=false are the usual first-order claim; a toothed belt still has a small tooth-to-groove clearance and the grip is elastic, which the README does mention.",
+    "Grip force per jaw is T/(2r) because the drive torque is shared by two jaws; the README only says a small pulley gives more force, which is correct but not quantified."
+  ]
+}

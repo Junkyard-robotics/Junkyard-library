@@ -1,0 +1,48 @@
+id: flexible_drive.ball_screw
+schema_version: 1.0.0
+canonical_name: "Ball screw"
+aliases:
+  en: ["ballscrew", "recirculating ball screw", "ball lead screw", "ball screw drive"]
+  fr: ["vis à billes"]
+  de: ["Kugelgewindetrieb", "Kugelumlaufspindel"]
+family: flexible_drive
+subfamily: screw
+functions: [rotary_to_linear, linear_actuation, precision_positioning]
+input_motion: rotary_continuous
+output_motion: linear_stroke
+dof: 1
+compliant: none
+solver: ratio
+summary: "A screw and nut with balls rolling in the thread grooves between them turn rotation into travel with very little friction."
+params:
+  - {name: lead_mm, unit: mm, default: 5, range: [2, 10], description: "Distance the nut moves per turn of the screw."}
+  - {name: travel_mm, unit: mm, default: 60, range: [30, 90], description: "Stroke of the nut."}
+  - {name: diameter_mm, unit: mm, default: 12, range: [8, 16], description: "Outside diameter of the screw."}
+hero_params: [lead_mm, travel_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: flexible_drive.lead_screw
+    prefer_when: "Cost matters more than efficiency, or the load must stay put without a brake."
+    trade_off: "Cheap and can self-lock, but with high friction, wear and usually some backlash."
+  - target: gear.rack_and_pinion
+    prefer_when: "The travel is long and speed is high."
+    trade_off: "No length limit from screw whip, but lower thrust and tooth backlash."
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: ratios.nut.slide.value
+    formula: "lead_mm / (2 * pi)"
+    note: "Travel per radian is the lead divided by two pi."
+  - quantity: outputs.nut_travel_mm.stroke
+    formula: "travel_mm"
+    note: "The nut moves one lead per turn over the declared travel."
+  - quantity: outputs.screw_turn_deg.stroke
+    formula: "360 * travel_mm / lead_mm"
+    note: "Screw angle for the stroke: one turn per lead."
+review_status: unreviewed
+updated_at: 2026-12-09

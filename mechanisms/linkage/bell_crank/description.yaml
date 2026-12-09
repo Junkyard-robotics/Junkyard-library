@@ -1,0 +1,51 @@
+points:
+  O: [0, 0]
+  A: [0, input_arm_mm]
+  B: [output_arm_mm, 0]
+  AX: offset(A, 10, 0)
+  AL: offset(A, -80, 0)
+  A1: offset(A, 0, -0.3 * input_arm_mm - 4)
+  A2: offset(A, 0, 0.12 * input_arm_mm + 4)
+  GA0: offset(A, -75, 0)
+  GA1: offset(A, -45, 0)
+  BD: offset(B, 0, -10)
+  BL: offset(B, 0, -80)
+  B1: offset(B, -0.3 * output_arm_mm - 4, 0)
+  B2: offset(B, 0.12 * output_arm_mm + 4, 0)
+  GB0: offset(B, 0, -75)
+  GB1: offset(B, 0, -45)
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {slot: {line: [GA0, GA1], width_mm: 14}}
+      - {slot: {line: [GB0, GB1], width_mm: 14}}
+  - id: crank
+    role: moving
+    layer: 3
+    shapes:
+      - {bar: [O, A]}
+      - {bar: [O, B]}
+  - id: input_rod
+    role: input
+    layer: 2
+    shapes:
+      - {bar: [AL, A], width_mm: 7}
+      - {slot: {line: [A1, A2], width_mm: 9}}
+  - id: output_rod
+    role: output
+    layer: 2
+    shapes:
+      - {bar: [BL, B], width_mm: 7}
+      - {slot: {line: [B1, B2], width_mm: 9}}
+joints:
+  - {type: revolute, between: [ground, crank], at: O}
+  - {id: push, type: prismatic, between: [ground, input_rod], at: A, axis: [A, AX]}
+  - {type: prismatic, between: [ground, output_rod], at: B, axis: [B, BD]}
+  - {type: pin_in_slot, between: [input_rod, crank], at: A, axis: [A1, A2]}
+  - {type: pin_in_slot, between: [output_rod, crank], at: B, axis: [B1, B2]}
+drivers:
+  - {joint: push, range_mm: [-stroke_mm, stroke_mm], name: input_travel_mm}
+outputs:
+  - {name: output_travel_mm, kind: travel, body: output_rod, point: B, axis: [B, BD], primary: true}
+  - {name: crank_turn_deg, kind: rotation, body: crank}

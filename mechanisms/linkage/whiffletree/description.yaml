@@ -1,0 +1,66 @@
+derived:
+  h_mm: beam_mm / 2
+  rise_mm: 0.75 * beam_mm
+points:
+  P1: [-3 * h_mm, 0]
+  P2: [-h_mm, 0]
+  P3: [h_mm, 0]
+  P4: [3 * h_mm, 0]
+  M1: [-2 * h_mm, 0]
+  M2: [2 * h_mm, 0]
+  T1: [-2 * h_mm, rise_mm]
+  T2: [2 * h_mm, rise_mm]
+  T0: [0, rise_mm]
+  TU: [0, 2 * rise_mm]
+  D1: [-3 * h_mm, -rise_mm]
+  D2: [-h_mm, -rise_mm]
+  D3: [h_mm, -rise_mm]
+  D4: [3 * h_mm, -rise_mm]
+  U1: offset(P1, 0, 10)
+  U2: offset(P2, 0, 10)
+  U3: offset(P3, 0, 10)
+  U4: offset(P4, 0, 10)
+  LA0: lerp(P1, P2, -0.2)
+  LA1: lerp(P1, P2, 1.2)
+  LB0: lerp(P3, P4, -0.2)
+  LB1: lerp(P3, P4, 1.2)
+  TA0: lerp(T1, T2, -0.12)
+  TA1: lerp(T1, T2, 1.12)
+bodies:
+  - {id: ground, fixed: true}
+  - {id: load_a, role: input, layer: 1, shape: {bar: [D1, P1], width_mm: 6}}
+  - {id: load_b, role: input, layer: 1, shape: {bar: [D2, P2], width_mm: 6}}
+  - {id: load_c, role: input, layer: 1, shape: {bar: [D3, P3], width_mm: 6}}
+  - {id: load_d, role: input, layer: 1, shape: {bar: [D4, P4], width_mm: 6}}
+  - {id: left_beam, role: moving, layer: 2, shapes: [{bar: [LA0, LA1], width_mm: 15}, {slot: {line: [LA0, LA1], width_mm: 6}}]}
+  - {id: right_beam, role: moving, layer: 2, shapes: [{bar: [LB0, LB1], width_mm: 15}, {slot: {line: [LB0, LB1], width_mm: 6}}]}
+  - {id: left_hanger, role: moving, layer: 1, shape: {bar: [M1, T1], width_mm: 6}}
+  - {id: right_hanger, role: moving, layer: 1, shape: {bar: [M2, T2], width_mm: 6}}
+  - {id: top_beam, role: moving, layer: 2, shapes: [{bar: [TA0, TA1], width_mm: 15}, {slot: {line: [TA0, TA1], width_mm: 6}}]}
+  - {id: drawbar, role: output, layer: 3, shape: {bar: [T0, TU], width_mm: 8}}
+joints:
+  - {id: slide_a, type: prismatic, between: [ground, load_a], at: P1, axis: [P1, U1]}
+  - {id: slide_b, type: prismatic, between: [ground, load_b], at: P2, axis: [P2, U2]}
+  - {id: slide_c, type: prismatic, between: [ground, load_c], at: P3, axis: [P3, U3]}
+  - {id: slide_d, type: prismatic, between: [ground, load_d], at: P4, axis: [P4, U4]}
+  - {type: prismatic, between: [ground, left_hanger], at: M1, axis: [M1, T1]}
+  - {type: prismatic, between: [ground, right_hanger], at: M2, axis: [M2, T2]}
+  - {type: prismatic, between: [ground, drawbar], at: T0, axis: [T0, TU]}
+  - {type: pin_in_slot, between: [left_beam, load_a], at: P1, axis: [P1, P2]}
+  - {type: pin_in_slot, between: [left_beam, load_b], at: P2, axis: [P1, P2]}
+  - {type: revolute, between: [left_hanger, left_beam], at: M1}
+  - {type: pin_in_slot, between: [right_beam, load_c], at: P3, axis: [P3, P4]}
+  - {type: pin_in_slot, between: [right_beam, load_d], at: P4, axis: [P3, P4]}
+  - {type: revolute, between: [right_hanger, right_beam], at: M2}
+  - {type: pin_in_slot, between: [top_beam, left_hanger], at: T1, axis: [T1, T2]}
+  - {type: pin_in_slot, between: [top_beam, right_hanger], at: T2, axis: [T1, T2]}
+  - {type: revolute, between: [drawbar, top_beam], at: T0}
+drivers:
+  - {joint: slide_a, range_mm: [-stroke_mm, stroke_mm], wave: sine, phase_deg: -90, cycles: 1, name: load_a_travel_mm}
+  - {joint: slide_b, range_mm: [-stroke_mm, stroke_mm], wave: sine, phase_deg: 90, cycles: 2, name: load_b_travel_mm}
+  - {joint: slide_c, range_mm: [-stroke_mm, stroke_mm], wave: sine, phase_deg: -90, cycles: 3, name: load_c_travel_mm}
+  - {joint: slide_d, range_mm: [-stroke_mm, stroke_mm], wave: sine, phase_deg: 90, cycles: 2, name: load_d_travel_mm}
+outputs:
+  - {name: drawbar_travel_mm, kind: travel, body: drawbar, point: T0, axis: [T0, TU], primary: true}
+  - {name: left_hanger_travel_mm, kind: travel, body: left_hanger, point: M1, axis: [M1, T1]}
+  - {name: right_hanger_travel_mm, kind: travel, body: right_hanger, point: M2, axis: [M2, T2]}

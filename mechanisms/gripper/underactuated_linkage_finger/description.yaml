@@ -1,0 +1,31 @@
+derived:
+  distal_mm: 0.7 * proximal_mm
+points:
+  O1: [0, 0]
+  O2: [0, proximal_mm]
+  B: [actuator_mm, 0]
+  C: [lever_mm, proximal_mm]
+  T: [0, proximal_mm + distal_mm]
+  GL: [-20, 0]
+  GR: [10, 0]
+bodies:
+  - {id: ground, fixed: true, shape: {bar: [GL, GR]}}
+  - {id: proximal, role: moving, layer: 1, shape: {bar: [O1, O2], width_mm: 12}}
+  - {id: distal, role: output, layer: 2, shape: {plate: [O2, C, T]}}
+  - {id: actuator, role: input, layer: 3, shape: {bar: [O1, B]}}
+  - {id: coupler, role: moving, layer: 3, shape: {bar: [B, C], width_mm: 6}}
+joints:
+  - {id: knuckle, type: revolute, between: [ground, proximal], at: O1}
+  - {id: drive, type: revolute, between: [proximal, actuator], at: O1}
+  - {type: revolute, between: [actuator, coupler], at: B}
+  - {type: revolute, between: [coupler, distal], at: C}
+  - {type: revolute, between: [proximal, distal], at: O2}
+drivers:
+  - {joint: knuckle, range_deg: [0, 40], wave: sine, phase_deg: -90, name: proximal_angle_deg}
+  - {joint: drive, range_deg: [0, curl_deg], wave: sine, phase_deg: -150, name: actuator_lead_deg}
+trace:
+  - {point: T, body: distal, name: fingertip}
+outputs:
+  - {name: distal_flex_deg, kind: rotation, body: distal, relative_to: proximal, primary: true}
+  - {name: proximal_turn_deg, kind: rotation, body: proximal}
+  - {name: actuator_turn_deg, kind: rotation, body: actuator}

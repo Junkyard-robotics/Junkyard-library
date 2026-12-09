@@ -1,0 +1,51 @@
+id: gripper.parallelogram_link
+schema_version: 1.0.0
+canonical_name: Parallelogram-link parallel gripper
+aliases:
+  en: [parallelogram gripper, parallel-link gripper, four-bar parallel gripper, swing-link parallel gripper]
+  fr: [pince à parallélogramme]
+  de: [Parallelogrammgreifer]
+family: gripper
+subfamily: parallel_jaw
+functions: [grip_parallel, grip]
+input_motion: rotary_oscillating
+output_motion: planar_general
+dof: 1
+compliant: none
+solver: planar
+summary: Each finger rides on two equal swinging links, so its face keeps its direction while it moves on an arc; two meshing gears make both sides close together.
+params:
+  - {name: crank_mm, unit: mm, default: 45, range: [35, 60], description: "Length of each of the four swinging links."}
+  - {name: spacing_mm, unit: mm, default: 22, range: [20, 30], description: "Distance between the two pivots of one side, on the palm and on the finger."}
+  - {name: swing_deg, unit: deg, default: 15, range: [8, 20], description: "Angle the links swing to each side of the upright position."}
+hero_params: [crank_mm, swing_deg]
+traits:
+  backlash: true
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 7
+  monolithic: false
+alternatives:
+  - target: linkage.parallelogram
+    prefer_when: Only one carried part has to keep its direction.
+    trade_off: The same four bars once, without the gear pair that ties two sides together.
+  - target: gripper.parallel_rack_pinion
+    prefer_when: The jaws must close along a straight line, with no shift of the grip point.
+    trade_off: Needs straight guides, which are harder to seal and to keep free of play.
+scale_classes: [micro, desktop, mid]
+checks:
+  - quantity: outputs.jaw_gap_mm.stroke
+    formula: 4 * crank_mm * sind(swing_deg)
+    note: Each finger moves sideways by the link length times the sine of the link angle from upright; two fingers, swinging to both sides of upright.
+  - quantity: outputs.finger_face_angle_deg.max
+    formula: "90"
+    note: The finger is the coupler of a parallelogram, so its face stays upright; largest direction over the cycle.
+  - quantity: outputs.finger_face_angle_deg.min
+    formula: "90"
+    note: Smallest direction of the same face over the cycle.
+  - quantity: traces.right_pad.height_mm
+    formula: crank_mm * (1 - cosd(swing_deg))
+    note: Every point of the finger moves on a circle of the link radius, so the pad dips by the sagitta of the arc.
+review_status: unreviewed
+updated_at: 2026-12-09

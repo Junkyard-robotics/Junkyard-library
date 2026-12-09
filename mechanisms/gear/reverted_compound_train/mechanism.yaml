@@ -1,0 +1,48 @@
+id: gear.reverted_compound_train
+schema_version: 1.0.0
+canonical_name: "Reverted compound gear train"
+aliases:
+  en: ["reverted gear train", "reverted train", "coaxial two-stage gear train", "back gear"]
+  fr: ["train d'engrenages à retour"]
+  de: []
+family: gear
+subfamily: gear_train
+functions: [reduce_speed_increase_torque, high_ratio_reduction]
+input_motion: rotary_continuous
+output_motion: rotary_continuous
+dof: 1
+compliant: none
+solver: ratio
+summary: "A two-stage gear train folded back on itself so that the output gear turns on the same axis as the input pinion."
+params:
+  - {name: first_pinion_teeth, unit: count, default: 18, range: [17, 24], description: "Number of teeth on the input pinion."}
+  - {name: first_gear_teeth, unit: count, default: 54, range: [42, 66], description: "Number of teeth on the large gear of the side shaft."}
+  - {name: second_pinion_teeth, unit: count, default: 24, range: [18, 30], description: "Number of teeth on the small gear of the side shaft; the output gear gets the teeth that close the centre distance."}
+hero_params: [first_gear_teeth, second_pinion_teeth]
+traits:
+  backlash: true
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: gear.compound_train
+    prefer_when: "The output shaft does not have to line up with the input."
+    trade_off: "Any pair of stage ratios can be used, but the shafts end up offset."
+  - target: gear.planetary_set
+    prefer_when: "The drive must be coaxial and carry high torque in a small diameter."
+    trade_off: "Shares load over several planets, but has more parts and needs an internal gear."
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: ratios.output_gear.value
+    formula: "(first_pinion_teeth / first_gear_teeth) * (second_pinion_teeth / (first_pinion_teeth + first_gear_teeth - second_pinion_teeth))"
+    note: "Product of the two stage ratios, with the output tooth count fixed by the shared centre distance: N1 + N2 = N3 + N4 at equal module."
+  - quantity: ratios.cluster.value
+    formula: "first_pinion_teeth / first_gear_teeth"
+    note: "The side shaft turns at the first stage ratio."
+  - quantity: outputs.output_turn_deg.net_per_cycle
+    formula: "360 * first_pinion_teeth * second_pinion_teeth / (first_pinion_teeth + first_gear_teeth - second_pinion_teeth)"
+    note: "Signed turn of the output over first_gear_teeth turns of the input; positive because the two reversals cancel."
+review_status: unreviewed
+updated_at: 2026-12-09

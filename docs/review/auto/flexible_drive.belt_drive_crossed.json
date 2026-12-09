@@ -1,0 +1,26 @@
+{
+  "id": "flexible_drive.belt_drive_crossed",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Driven pulley turns at half speed in the opposite sense (-720 deg for +1440 deg), mobility 1: the reversing action of a crossed belt."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Continuous rotation in and out."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Equal rim speed: 15/30 = 0.5, opposite sense; four driver turns give -360*4*0.5 = -720 deg against computed -720.0; torque gain 2 against 2.0. My wrap angle on both pulleys 180 + 2*asin(45/110) = 228.3 deg (no computed value to compare, but it supports the README's wrap claim; an open belt would give 164.3 deg on the small pulley). Declared formulas are correct."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Correct: crossing reverses the sense, wrap is larger on both pulleys than with an open belt, runs rub at the crossing, V and toothed belts do not suit, creep makes the ratio inexact, centre distance must exceed the sum of radii. The twist of the runs and the creep that the ideal ratio leaves out are both mentioned. Reads as original."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "README 'The ratio is the driven radius divided by the driving radius' (2, a reduction ratio) uses the opposite convention to computed ratios.driven.value (0.5, a speed ratio); stating 'reduction ratio' would avoid confusion.",
+    "centre_mm does not enter any computed value; a belt length or wrap angle output would make use of it."
+  ]
+}

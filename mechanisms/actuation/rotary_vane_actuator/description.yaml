@@ -1,0 +1,30 @@
+derived:
+  # The fixed barrier sits at the bottom; the vane starts beside it.
+  start_deg: -90 + (360 - swing_deg) / 2
+points:
+  A: [0, 0]
+  V: polar(A, vane_mm, start_deg)
+  S1: polar(A, vane_mm + 4, -102)
+  S2: polar(A, vane_mm + 4, -78)
+  S3: polar(A, hub_mm, -70)
+  S4: polar(A, hub_mm, -110)
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {polygon: ["polar(A, vane_mm + 9, 0)", "polar(A, vane_mm + 9, 15)", "polar(A, vane_mm + 9, 30)", "polar(A, vane_mm + 9, 45)", "polar(A, vane_mm + 9, 60)", "polar(A, vane_mm + 9, 75)", "polar(A, vane_mm + 9, 90)", "polar(A, vane_mm + 9, 105)", "polar(A, vane_mm + 9, 120)", "polar(A, vane_mm + 9, 135)", "polar(A, vane_mm + 9, 150)", "polar(A, vane_mm + 9, 165)", "polar(A, vane_mm + 9, 180)", "polar(A, vane_mm + 9, 195)", "polar(A, vane_mm + 9, 210)", "polar(A, vane_mm + 9, 225)", "polar(A, vane_mm + 9, 240)", "polar(A, vane_mm + 9, 255)", "polar(A, vane_mm + 9, 270)", "polar(A, vane_mm + 9, 285)", "polar(A, vane_mm + 9, 300)", "polar(A, vane_mm + 9, 315)", "polar(A, vane_mm + 9, 330)", "polar(A, vane_mm + 9, 345)", "polar(A, vane_mm + 9, 0)", "polar(A, vane_mm + 2, 360)", "polar(A, vane_mm + 2, 345)", "polar(A, vane_mm + 2, 330)", "polar(A, vane_mm + 2, 315)", "polar(A, vane_mm + 2, 300)", "polar(A, vane_mm + 2, 285)", "polar(A, vane_mm + 2, 270)", "polar(A, vane_mm + 2, 255)", "polar(A, vane_mm + 2, 240)", "polar(A, vane_mm + 2, 225)", "polar(A, vane_mm + 2, 210)", "polar(A, vane_mm + 2, 195)", "polar(A, vane_mm + 2, 180)", "polar(A, vane_mm + 2, 165)", "polar(A, vane_mm + 2, 150)", "polar(A, vane_mm + 2, 135)", "polar(A, vane_mm + 2, 120)", "polar(A, vane_mm + 2, 105)", "polar(A, vane_mm + 2, 90)", "polar(A, vane_mm + 2, 75)", "polar(A, vane_mm + 2, 60)", "polar(A, vane_mm + 2, 45)", "polar(A, vane_mm + 2, 30)", "polar(A, vane_mm + 2, 15)", "polar(A, vane_mm + 2, 0)"]}
+      - {plate: [S1, S2, S3, S4]}
+  - id: vane
+    role: output
+    layer: 2
+    shapes:
+      - {bar: [A, V], width_mm: 7}
+      - {disc: {center: A, radius_mm: hub_mm}}
+joints:
+  - {type: revolute, between: [ground, vane], at: A}
+drivers:
+  - {joint: 0, range_deg: [0, swing_deg], name: shaft_turn_deg}
+trace:
+  - {point: V, body: vane, name: vane_tip}
+outputs:
+  - {name: shaft_angle_deg, kind: rotation, body: vane, primary: true}

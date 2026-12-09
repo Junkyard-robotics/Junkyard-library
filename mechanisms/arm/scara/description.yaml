@@ -1,0 +1,25 @@
+points:
+  O: [0, 0]
+  E: polar(O, inner_mm, 20)
+  T: polar(E, outer_mm, 110)
+bodies:
+  - {id: ground, fixed: true, shape: {disc: {center: O, radius_mm: 20}}}
+  - {id: inner_link, role: input, layer: 1, shape: {bar: [O, E]}}
+  - id: outer_link
+    role: output
+    layer: 2
+    shapes:
+      - {bar: [E, T]}
+      - {disc: {center: T, radius_mm: 7}}
+joints:
+  - {id: shoulder, type: revolute, between: [ground, inner_link], at: O}
+  - {id: elbow, type: revolute, between: [inner_link, outer_link], at: E}
+drivers:
+  - {joint: shoulder, range_deg: [-shoulder_swing_deg, shoulder_swing_deg], wave: sine, name: shoulder_angle_deg}
+  - {joint: elbow, range_deg: [-elbow_swing_deg, elbow_swing_deg], wave: sine, cycles: 2, name: elbow_angle_deg}
+trace:
+  - {point: T, body: outer_link, name: tool}
+outputs:
+  - {name: reach_mm, kind: distance, body: ground, points: [O, T], other: outer_link, primary: true}
+  - {name: tool_x_mm, kind: x, body: outer_link, point: T}
+  - {name: tool_y_mm, kind: y, body: outer_link, point: T}

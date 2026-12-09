@@ -1,0 +1,45 @@
+derived:
+  # Turning radius of the axle centre for a constant ratio of wheel speeds.
+  radius_mm: track_mm / 2 * (1 + speed_ratio) / (1 - speed_ratio)
+  half_mm: track_mm / 2
+points:
+  # Top view. The turning centre C stands in for the rolling of the two wheels:
+  # with a constant speed ratio the base turns about this fixed point.
+  C: [0, 0]
+  M: [radius_mm, 0]
+  WI: [radius_mm - half_mm, 0]
+  WO: [radius_mm + half_mm, 0]
+  FI: [radius_mm - half_mm, 10]
+  FO: [radius_mm + half_mm, 10]
+  P1: [radius_mm - half_mm + 13, -0.35 * track_mm]
+  P2: [radius_mm + half_mm - 13, -0.35 * track_mm]
+  P3: [radius_mm + half_mm - 13, 0.45 * track_mm]
+  P4: [radius_mm + 0.2 * track_mm, 0.62 * track_mm]
+  P5: [radius_mm - 0.2 * track_mm, 0.62 * track_mm]
+  P6: [radius_mm - half_mm + 13, 0.45 * track_mm]
+  K: [radius_mm, 0.45 * track_mm]
+bodies:
+  - {id: ground, fixed: true, shape: {disc: {center: C, radius_mm: 5}}}
+  - id: base
+    role: output
+    layer: 1
+    shapes:
+      - {plate: [P1, P2, P3, P4, P5, P6]}
+      - {disc: {center: K, radius_mm: 0.06 * track_mm}}
+  - id: wheels
+    role: input
+    layer: 2
+    shapes:
+      - {block: [WI, FI], length_mm: 0.4 * track_mm, width_mm: 0.11 * track_mm}
+      - {block: [WO, FO], length_mm: 0.4 * track_mm, width_mm: 0.11 * track_mm}
+joints:
+  - {id: turning_centre, type: revolute, between: [ground, base], at: C}
+  - {type: fixed, between: [base, wheels]}
+drivers:
+  - {joint: turning_centre, range_deg: [0, turn_deg], name: heading_deg}
+trace:
+  - {point: WO, body: base, name: outer_wheel}
+  - {point: WI, body: base, name: inner_wheel}
+  - {point: M, body: base, name: axle_centre}
+outputs:
+  - {name: base_heading_deg, kind: rotation, body: base, primary: true}

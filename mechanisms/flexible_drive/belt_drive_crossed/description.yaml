@@ -1,0 +1,15 @@
+points:
+  A: [0, 0]
+  B: [centre_mm, 0]
+bodies:
+  - {id: ground, fixed: true}
+  - {id: driver, role: input, shape: {pulley: {center: A, radius_mm: driver_radius_mm}}}
+  - {id: driven, role: output, shape: {pulley: {center: B, radius_mm: driven_radius_mm}}}
+joints:
+  - {type: revolute, between: [ground, driver], at: A}
+  - {type: revolute, between: [ground, driven], at: B}
+  - {type: belt, between: [driver, driven], at: [A, B], radii_mm: [driver_radius_mm, driven_radius_mm], crossed: true}
+drivers:
+  - {joint: 0, range_deg: [0, 1440], name: driver_turn_deg}
+outputs:
+  - {name: driven_turn_deg, kind: rotation, body: driven, primary: true}

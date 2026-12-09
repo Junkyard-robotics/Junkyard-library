@@ -1,0 +1,33 @@
+derived:
+  d_mm: module_mm * gear_teeth
+  lean_deg: asind((d_mm - 4) / (2 * finger_mm))
+points:
+  A: [-d_mm / 2, 0]
+  B: [d_mm / 2, 0]
+  TA: polar(A, finger_mm, 90 - lean_deg)
+  TB: polar(B, finger_mm, 90 + lean_deg)
+bodies:
+  - {id: ground, fixed: true, shape: {bar: [A, B]}}
+  - id: left_claw
+    role: input
+    layer: 1
+    shapes:
+      - {gear: {center: A, teeth: gear_teeth, module_mm: module_mm}}
+      - {bar: [A, TA]}
+  - id: right_claw
+    role: output
+    layer: 1
+    shapes:
+      - {gear: {center: B, teeth: gear_teeth, module_mm: module_mm}}
+      - {bar: [B, TB]}
+joints:
+  - {id: servo, type: revolute, between: [ground, left_claw], at: A}
+  - {type: revolute, between: [ground, right_claw], at: B}
+  - {type: gear_mesh, between: [left_claw, right_claw], at: [A, B], teeth: [gear_teeth, gear_teeth]}
+drivers:
+  - {joint: servo, range_deg: [0, swing_deg], name: left_claw_angle_deg}
+trace:
+  - {point: TB, body: right_claw, name: right_tip}
+outputs:
+  - {name: tip_gap_mm, kind: distance, body: left_claw, other: right_claw, points: [TA, TB], primary: true}
+  - {name: right_claw_angle_deg, kind: rotation, body: right_claw}

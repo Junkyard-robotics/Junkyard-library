@@ -1,0 +1,50 @@
+derived:
+  half: wrist_mm / 2
+  xw: link_mm * cosd(60) + sqrt(link_mm**2 - (link_mm * sind(60) - half)**2)
+points:
+  O: [0, 0]
+  A1: polar(O, link_mm, 60)
+  A2: polar(O, link_mm, -60)
+  W1: [xw, half]
+  W2: [xw, -half]
+  WM: [xw, 0]
+  C: [xw + 50, 0]
+bodies:
+  - {id: ground, fixed: true, shape: {disc: {center: O, radius_mm: 13}}}
+  - {id: arm_a, role: input, layer: 2, shape: {bar: [O, A1]}}
+  - {id: arm_b, role: input, layer: 2, shape: {bar: [O, A2]}}
+  - id: forearm_a
+    role: moving
+    layer: 3
+    shapes:
+      - {bar: [A1, W1]}
+      - {gear: {center: W1, teeth: 12, module_mm: wrist_mm / 12}}
+  - id: forearm_b
+    role: moving
+    layer: 3
+    shapes:
+      - {bar: [A2, W2]}
+      - {gear: {center: W2, teeth: 12, module_mm: wrist_mm / 12}}
+  - id: carrier
+    role: output
+    layer: 1
+    shapes:
+      - {bar: [W1, W2]}
+      - {bar: [WM, C]}
+      - {disc: {center: C, radius_mm: 24}}
+joints:
+  - {id: motor_a, type: revolute, between: [ground, arm_a], at: O}
+  - {id: motor_b, type: revolute, between: [ground, arm_b], at: O}
+  - {type: revolute, between: [arm_a, forearm_a], at: A1}
+  - {type: revolute, between: [arm_b, forearm_b], at: A2}
+  - {type: revolute, between: [forearm_a, carrier], at: W1}
+  - {type: revolute, between: [forearm_b, carrier], at: W2}
+  - {type: gear_mesh, between: [forearm_a, forearm_b], at: [W1, W2], teeth: [12, 12], carrier: carrier}
+drivers:
+  - {joint: motor_a, range_deg: [-swing_deg, swing_deg], wave: sine, name: arm_a_angle_deg}
+  - {joint: motor_b, range_deg: [-swing_deg, swing_deg], wave: sine, phase_deg: 180, name: arm_b_angle_deg}
+trace:
+  - {point: C, body: carrier, name: carrier}
+outputs:
+  - {name: carrier_reach_mm, kind: x, body: carrier, point: C, primary: true}
+  - {name: carrier_angle_deg, kind: direction, body: carrier, points: [W2, W1]}

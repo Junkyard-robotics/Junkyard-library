@@ -1,0 +1,64 @@
+derived:
+  r_mm: module_mm * pinion_teeth / 2
+  s_mm: r_mm * turn_deg * pi / 180
+  a_mm: s_mm + 24
+  c_mm: 5
+  yb_mm: r_mm + 5 * module_mm + 4
+points:
+  A: [0, 0]
+  TL: [-a_mm, r_mm]
+  TR: [s_mm + 12, r_mm]
+  BL: [-s_mm - 12, -r_mm]
+  BR: [a_mm, -r_mm]
+  LA: [-a_mm - 12, r_mm]
+  LB: [-a_mm, r_mm]
+  LD: [-c_mm, -yb_mm]
+  LE: [-c_mm, -yb_mm - 56]
+  LF: [-c_mm - 12, -yb_mm - 56]
+  LH: [-a_mm - 12, -yb_mm - 12]
+  RA: [a_mm + 12, -r_mm]
+  RB: [a_mm, -r_mm]
+  RD: [c_mm, -yb_mm]
+  RE: [c_mm, -yb_mm - 56]
+  RF: [c_mm + 12, -yb_mm - 56]
+  RH: [a_mm + 12, -yb_mm - 12]
+  LC2: [-a_mm, -yb_mm - 12]
+  LI: [-a_mm - 12, -yb_mm]
+  LJ: [-c_mm, -yb_mm - 12]
+  LK: [-c_mm - 12, -yb_mm]
+  RC2: [a_mm, -yb_mm - 12]
+  RI: [a_mm + 12, -yb_mm]
+  RJ: [c_mm, -yb_mm - 12]
+  RK: [c_mm + 12, -yb_mm]
+  GL: [-c_mm, -yb_mm - 40]
+  GR: [c_mm, -yb_mm - 40]
+bodies:
+  - {id: ground, fixed: true}
+  - {id: pinion, role: input, layer: 3, shape: {gear: {center: A, teeth: pinion_teeth, module_mm: module_mm}}}
+  - id: left_jaw
+    role: output
+    layer: 1
+    shapes:
+      - {rack: {line: [TL, TR], module_mm: module_mm, side: -1}}
+      - {plate: [LA, LB, LC2, LH]}
+      - {plate: [LH, LI, LD, LJ]}
+      - {plate: [LK, LD, LE, LF]}
+  - id: right_jaw
+    role: output
+    layer: 2
+    shapes:
+      - {rack: {line: [BL, BR], module_mm: module_mm, side: 1}}
+      - {plate: [RA, RB, RC2, RH]}
+      - {plate: [RH, RI, RD, RJ]}
+      - {plate: [RK, RD, RE, RF]}
+joints:
+  - {id: motor, type: revolute, between: [ground, pinion], at: A}
+  - {type: prismatic, between: [ground, left_jaw], at: TL, axis: [TL, TR]}
+  - {type: prismatic, between: [ground, right_jaw], at: BL, axis: [BL, BR]}
+  - {type: rack_mesh, between: [pinion, left_jaw], at: A, teeth: pinion_teeth, module_mm: module_mm, axis: [TL, TR]}
+  - {type: rack_mesh, between: [pinion, right_jaw], at: A, teeth: pinion_teeth, module_mm: module_mm, axis: [BL, BR]}
+drivers:
+  - {joint: motor, range_deg: [0, turn_deg], name: pinion_turn_deg}
+outputs:
+  - {name: jaw_gap_mm, kind: distance, body: left_jaw, other: right_jaw, points: [GL, GR], primary: true}
+  - {name: left_jaw_travel_mm, kind: travel, body: left_jaw, point: TL, axis: [TR, TL]}

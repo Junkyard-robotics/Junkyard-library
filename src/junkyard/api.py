@@ -99,6 +99,39 @@ class Library:
             "disclaimer": DISCLAIMER,
         }
 
+        self._index_words()
+
+    def _index_words(self) -> None:
+        """Words of each record by where they occur, and how rare each word is."""
+        import math
+
+        vocab = self.catalog.vocab
+        self._word_sets: dict[str, tuple[set, set, set, set]] = {}
+        seen: dict[str, int] = {}
+        for mid, doc in self.documents.items():
+            names = " ".join(
+                [
+                    doc["canonical_name"],
+                    *functools.reduce(operator.iadd, doc["aliases"].values(), []),
+                ]
+            ).lower()
+            name_words = set(_words(names) + _words(mid.replace(".", " ").replace("_", " ")))
+            function_words: set[str] = set()
+            for fid in doc["functions"]:
+                term = vocab.functions[fid]
+                function_words |= set(
+                    _words(" ".join([fid.replace("_", " "), term.label, *term.aliases]))
+                )
+            summary_words = set(
+                _words(doc["summary"] + " " + doc["readme"].get("What it does", ""))
+            )
+            body_words = set(_words(" ".join(doc["readme"].values())))
+            self._word_sets[mid] = (name_words, function_words, summary_words, body_words)
+            for w in name_words | function_words | summary_words | body_words:
+                seen[w] = seen.get(w, 0) + 1
+        n = max(len(self.documents), 1)
+        self._rarity = {w: round(math.log(1 + n / count), 6) for w, count in seen.items()}
+
     # -- helpers ------------------------------------------------------------
     def _error(self, code: str, message: str) -> dict:
         return self.envelope | {"error": {"code": code, "message": message}}
@@ -243,21 +276,18 @@ class Library:
             if text and text in normalize_phrase(names):
                 score += 20
                 matched.append("name")
-            name_words = set(_words(names) + _words(mid.replace(".", " ").replace("_", " ")))
-            body_words = set(_words(doc["summary"] + " " + " ".join(doc["readme"].values())))
-            function_words = set()
-            for fid in doc["functions"]:
-                term = vocab.functions[fid]
-                function_words |= set(
-                    _words(" ".join([fid.replace("_", " "), term.label, *term.aliases]))
-                )
+            name_words, function_words, summary_words, body_words = self._word_sets[mid]
+            # A word found in few mechanisms says more than one found in most.
             for w in dict.fromkeys(words):
+                rarity = self._rarity.get(w, 0.0)
                 if w in name_words:
-                    score += 3
+                    score += 3 * rarity
+                elif w in summary_words:
+                    score += 2 * rarity
                 elif w in function_words:
-                    score += 2
+                    score += 1.5 * rarity
                 elif w in body_words:
-                    score += 1
+                    score += 0.5 * rarity
             if query.strip() and score == 0:
                 continue
             results.append((score, mid, matched))

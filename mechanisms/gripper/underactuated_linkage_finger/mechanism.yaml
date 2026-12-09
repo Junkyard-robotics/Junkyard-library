@@ -1,0 +1,49 @@
+id: gripper.underactuated_linkage_finger
+schema_version: 1.0.0
+canonical_name: Linkage-driven underactuated finger
+aliases:
+  en: [underactuated finger, adaptive linkage finger, self-adaptive finger, two-phalanx linkage finger]
+  fr: [doigt sous-actionné]
+  de: [unteraktuierter Finger]
+family: gripper
+subfamily: underactuated
+functions: [grip_adaptive_underactuated, conform_to_shape]
+input_motion: rotary_oscillating
+output_motion: planar_general
+dof: 2
+compliant: none
+solver: planar
+summary: One actuator link drives a two-phalanx finger through a coupler; the finger has two freedoms, so it first swings as a whole and then curls its tip around whatever stops the first phalanx.
+params:
+  - {name: proximal_mm, unit: mm, default: 60, range: [50, 70], description: "Length of the first phalanx between its two joints."}
+  - {name: actuator_mm, unit: mm, default: 25, range: [20, 28], description: "Length of the actuator link at the base joint."}
+  - {name: lever_mm, unit: mm, default: 15, range: [14, 18], description: "Distance on the second phalanx from its joint to the coupler pin."}
+  - {name: curl_deg, unit: deg, default: 25, range: [15, 30], description: "Largest angle the actuator link turns ahead of the first phalanx."}
+hero_params: [actuator_mm, curl_deg]
+traits:
+  backlash: null
+  backdrivable: null
+  self_locking: false
+  actuator_count: 1
+  part_count: 5
+  monolithic: false
+alternatives:
+  - target: gripper.underactuated_tendon_finger
+    prefer_when: Space inside the finger is tight or more than two phalanges are needed.
+    trade_off: Compact and light, but a tendon only pulls and needs a return spring.
+  - target: linkage.five_bar
+    prefer_when: Both freedoms should be placed exactly by two motors.
+    trade_off: Full control of the tip, at the price of a second motor and no passive adaptation.
+  - target: linkage.four_bar_double_rocker
+    prefer_when: A fixed, repeatable curling motion is enough.
+    trade_off: One freedom only, so the finger cannot settle around parts of different shapes.
+scale_classes: [micro, desktop, mid]
+checks:
+  - quantity: outputs.distal_flex_deg.max
+    formula: atan2d(actuator_mm * cosd(curl_deg), proximal_mm - actuator_mm * sind(curl_deg)) + acosd(actuator_mm * (lever_mm - proximal_mm * sind(curl_deg)) / (lever_mm * sqrt(actuator_mm**2 + proximal_mm**2 - 2 * actuator_mm * proximal_mm * sind(curl_deg)))) - 90
+    note: Position of the four-bar inside the finger (first phalanx as frame, actuator link, coupler, tip lever) with the actuator link turned fully ahead; the diagonal from the tip joint to the actuator pin splits the lever angle into two parts, each from the law of cosines.
+  - quantity: outputs.proximal_turn_deg.stroke
+    formula: "40"
+    note: The first phalanx is swung through the 40 degrees the model assigns to it; a consistency check on the second input.
+review_status: unreviewed
+updated_at: 2026-12-09

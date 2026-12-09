@@ -1,0 +1,45 @@
+id: arm.frog_leg_arm
+schema_version: 1.0.0
+canonical_name: "Frog-leg wafer-handling arm"
+aliases:
+  en: ["frog-leg arm", "frog-leg robot", "frog-leg linkage", "wafer transfer arm"]
+  fr: []
+  de: []
+family: arm
+subfamily: parallel
+functions: [position, linear_actuation_horizontal]
+input_motion: rotary_oscillating
+output_motion: planar_general
+dof: 2
+compliant: none
+solver: planar
+summary: "Two arms on one hub axis and two forearms geared together at the wrist move a carrier straight in and out when the arms turn in opposite directions."
+params:
+  - {name: link_mm, unit: mm, default: 80, range: [60, 100], description: "Length of each upper arm and of each forearm."}
+  - {name: wrist_mm, unit: mm, default: 30, range: [20, 40], description: "Distance between the two forearm pins on the carrier."}
+  - {name: swing_deg, unit: deg, default: 35, range: [20, 40], description: "Amplitude of the opposite swing of the two arms about 60 degrees from the radial line."}
+hero_params: [link_mm, swing_deg]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 2
+  part_count: 5
+  monolithic: false
+alternatives:
+  - target: linkage.five_bar
+    prefer_when: "Only a point has to be placed and the angle of the carrier is free."
+    trade_off: "No straight radial stroke from simple opposite motor angles."
+scale_classes: [desktop, mid]
+checks:
+  - quantity: outputs.carrier_reach_mm.max
+    formula: "link_mm * cosd(60 - swing_deg) + sqrt(link_mm**2 - (link_mm * sind(60 - swing_deg) - wrist_mm / 2)**2) + 50"
+    note: "Symmetric pose with each arm at 60 - swing from the radial line: projection of the arm on that line, plus the projection of the forearm (Pythagoras, with the wrist pin half the wrist spacing off the line), plus the 50 mm blade."
+  - quantity: outputs.carrier_reach_mm.min
+    formula: "link_mm * cosd(60 + swing_deg) + sqrt(link_mm**2 - (link_mm * sind(60 + swing_deg) - wrist_mm / 2)**2) + 50"
+    note: "The same relation with the arms folded back to 60 + swing."
+  - quantity: traces.carrier.straight_fraction
+    formula: "1"
+    note: "The wrist gears keep the linkage symmetric, so the carrier centre moves along the radial line and nowhere else."
+review_status: unreviewed
+updated_at: 2026-12-09

@@ -1,0 +1,28 @@
+{
+  "id": "mobility.rocker_bogie",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "One side in side view: bogie with front and middle wheels pivots at mid-length on the rocker, rocker turns about the rear wheel, body pivot rises by about a quarter of the front-wheel lift (7.12 of 30 mm). Mobility 1 for the lifted-wheel input. This shows the averaging action that defines a rocker-bogie."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Front-wheel lift in (linear), bogie tilt out (rotary_oscillating). dof 1 and actuator_count 0 agree with the text (passive, one side, one wheel lifted)."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Bogie tilt asin(30/80) = 22.024 deg against 22.0243. Bogie pivot rise 15 mm, rocker tilt asin(15/120) = 7.181 deg against 7.18076. Body pivot at (60, 48) mm from the rear axle on the rocker: rise = 60*sin(7.181) - 48*(1 - cos(7.181)) = 7.500 - 0.376 = 7.124 mm against 7.12352; ratio to lift 0.237 against mean velocity ratio 0.2375. Declared checks are the right relations for this geometry (bogie pivot on the line of its axles and level with the rear axle)."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Half-then-quarter averaging, the role of the differential, low-speed limitation and uses are correct. The README states the omissions plainly: one side only, grip not modelled, wheels drawn without rolling, differential absent in the plate. Reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "input_motion is 'linear_stroke' while other records with a there-and-back linear input use 'linear_reciprocating'; check the vocabulary is consistent.",
+    "'No springs and no actuators' refers to the suspension; a real rocker-bogie needs every wheel driven to climb. A phrase such as 'no suspension actuators' would avoid a misreading.",
+    "'The obstacle must stay well below the bogie wheel spacing' is a limit of this plate's geometry; on a real rover the climbable step is usually quoted against wheel diameter.",
+    "The plate has the bogie at the front (as on Sojourner); the later Mars rovers carry the bogie at the rear. Either is a rocker-bogie."
+  ]
+}

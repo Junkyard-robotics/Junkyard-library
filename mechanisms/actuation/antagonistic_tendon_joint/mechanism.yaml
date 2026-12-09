@@ -1,0 +1,48 @@
+id: actuation.antagonistic_tendon_joint
+schema_version: 1.0.0
+canonical_name: Antagonistic tendon joint
+aliases:
+  en: [antagonistic tendon drive, agonist-antagonist joint, opposed tendon pair, pull-pull tendon joint]
+  fr: [articulation à tendons antagonistes]
+  de: [antagonistischer Seilzugantrieb]
+family: actuation
+subfamily: drivetrain
+functions: [transmit_cable_tendon, rotary_joint_limited]
+input_motion: linear_stroke
+output_motion: rotary_oscillating
+dof: 1
+compliant: none
+solver: planar
+summary: Two tendons wrapped opposite ways round a joint pulley are pulled by two actuators; one takes in what the other lets out, and the joint turns.
+params:
+  - {name: pulley_radius_mm, unit: mm, default: 16, range: [12, 22], description: Radius at which the tendons wrap the joint pulley; the moment arm of each tendon.}
+  - {name: pull_mm, unit: mm, default: 7, range: [3, 9], description: Tendon travel to either side of the middle position.}
+  - {name: arm_mm, unit: mm, default: 80, range: [60, 110], description: Length of the link carried by the joint.}
+hero_params: [pulley_radius_mm, pull_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 2
+  part_count: 6
+  monolithic: false
+alternatives:
+  - target: flexible_drive.capstan_drive
+    prefer_when: One motor in both directions is enough and the stiffness need not be adjustable.
+    trade_off: The cable loop is pretensioned once; its tension cannot be changed in use.
+  - target: gear.spur_pair
+    prefer_when: The motor can sit at the joint and its weight there does not matter.
+    trade_off: Rigid and compact, but with backlash and more mass on the moving link.
+scale_classes: [micro, desktop, mid]
+checks:
+  - quantity: outputs.joint_angle_deg.max
+    formula: pull_mm / pulley_radius_mm * 180 / pi
+    note: A tendon wrapped on a round pulley moves by radius times angle, so the angle is the travel over the radius.
+  - quantity: outputs.joint_angle_deg.stroke
+    formula: 2 * pull_mm / pulley_radius_mm * 180 / pi
+    note: The joint swings equally to both sides of the middle position.
+  - quantity: outputs.lower_tendon_mm.stroke
+    formula: 2 * pull_mm
+    note: With equal moment arms the second tendon lets out exactly what the first takes in.
+review_status: unreviewed
+updated_at: 2026-12-09

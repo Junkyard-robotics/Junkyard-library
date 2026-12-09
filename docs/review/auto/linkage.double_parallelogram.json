@@ -1,0 +1,26 @@
+{
+  "id": "linkage.double_parallelogram",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Two parallelograms in series through an elbow plate; elbow and end plate angles stay at 90 deg while the tool point covers an area; mobility 2 (7 links, 8 pins: 18 - 16 = 2)."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Two rotary swings in (rotary_oscillating), tool point on a general plane path at fixed orientation (planar_general). dof 2 and actuator_count 2 agree with 'Two rotary inputs set the position'."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Own model x = 90*cos(70+s) + 80*cos(25+e) + 25, y = 90*sin(70+s) - 80*sin(25+e), shoulder once and elbow twice per cycle, sinusoidal: x max 162.546, x min 104.696, y max 83.028, y min 27.172, path length 245.99 mm against computed 162.546, 104.696, 83.0275, 27.1724 and 245.986. Declared formulas are correct."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements are correct and read as original. The folding (change-point) positions, the nodding with unequal links and the once/twice input pattern of the model are stated."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The reference pose (upper arm 70 deg above level, forearm 25 deg below level, 25 mm tool offset) is only visible in a check formula; the forearm sloping downward from the elbow is not said anywhere.",
+    "Palletising arms usually keep both motors at the base and drive the forearm through a further link; here the second input acts at the elbow plate. The README does not claim otherwise."
+  ]
+}

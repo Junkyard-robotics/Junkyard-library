@@ -1,0 +1,25 @@
+{
+  "id": "gripper.parallel_rack_pinion",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "One pinion between two facing racks; jaws move equal and opposite at constant ratio, mobility 1."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Pinion swing (rotary_oscillating) to straight jaw travel (linear_stroke)."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Pitch radius m*z/2 = 18 mm; jaw travel 18*pi/2 = 28.274 mm against 28.2743; gap stroke 56.549 against 56.5487; open gap 66.549 against 66.5487; gap rate 36*pi/180 = 0.62832 mm/deg against 0.628319. Declared formulas are correct."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements are correct, including the 17-tooth undercut limit for a 20 degree full-depth pinion, and read as original. Traits agree with the text."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The 10 mm closed gap is a drawing constant (said in the check note, not in the README)."
+  ]
+}

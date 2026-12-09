@@ -1,0 +1,52 @@
+id: concept.dead_point_toggle
+schema_version: 1.0.0
+canonical_name: Dead point and toggle position
+aliases:
+  en: [dead point, dead centre, dead center, toggle position, toggle point, limit position]
+  fr: [point mort]
+  de: [Totpunkt, Totlage, Strecklage]
+family: concept
+functions: [rotary_to_oscillating, lock_over_center]
+input_motion: rotary_continuous
+output_motion: rotary_oscillating
+dof: 1
+compliant: none
+solver: planar
+summary: When two bars of a linkage line up, the driven bar stops and reverses; the same pose is a toggle for the crank and a dead point for the rocker.
+params:
+  - {name: ground_mm, unit: mm, default: 100, range: [95, 105], description: Distance between the two fixed pivots.}
+  - {name: crank_mm, unit: mm, default: 30, range: [20, 35], description: Length of the crank.}
+  - {name: coupler_mm, unit: mm, default: 90, range: [85, 100], description: Length of the coupler between crank and rocker.}
+  - {name: rocker_mm, unit: mm, default: 70, range: [65, 80], description: Length of the rocker.}
+hero_params: [crank_mm, rocker_mm]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+variant_of: linkage.four_bar_crank_rocker
+alternatives:
+  - target: linkage.toggle_linkage
+    prefer_when: The force gain near the in-line pose is the purpose, as in a clamp or a press.
+    trade_off: Works over a short stroke only and loads its pins heavily.
+  - target: linkage.four_bar_double_crank
+    prefer_when: Both the input and the output must turn fully with no reversal.
+    trade_off: The output speed is uneven and the frame must be the shortest bar.
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: dead_points.at.0
+    formula: acosd((ground_mm**2 + (coupler_mm + crank_mm)**2 - rocker_mm**2) / (2 * ground_mm * (coupler_mm + crank_mm)))
+    note: Crank angle, from the line of the fixed pivots, at which crank and coupler are stretched in one line (law of cosines in the triangle they form with the rocker and the frame).
+  - quantity: dead_points.at.1
+    formula: 180 + acosd((ground_mm**2 + (coupler_mm - crank_mm)**2 - rocker_mm**2) / (2 * ground_mm * (coupler_mm - crank_mm)))
+    note: Crank angle at which the crank is folded back over the coupler.
+  - quantity: outputs.rocker_angle_deg.stroke
+    formula: acosd((ground_mm**2 + rocker_mm**2 - (coupler_mm + crank_mm)**2) / (2 * ground_mm * rocker_mm)) - acosd((ground_mm**2 + rocker_mm**2 - (coupler_mm - crank_mm)**2) / (2 * ground_mm * rocker_mm))
+    note: The rocker swings between the stretched and the folded pose.
+  - quantity: quick_return_ratio
+    formula: (180 + abs(acosd((ground_mm**2 + (coupler_mm - crank_mm)**2 - rocker_mm**2) / (2 * ground_mm * (coupler_mm - crank_mm))) - acosd((ground_mm**2 + (coupler_mm + crank_mm)**2 - rocker_mm**2) / (2 * ground_mm * (coupler_mm + crank_mm))))) / (180 - abs(acosd((ground_mm**2 + (coupler_mm - crank_mm)**2 - rocker_mm**2) / (2 * ground_mm * (coupler_mm - crank_mm))) - acosd((ground_mm**2 + (coupler_mm + crank_mm)**2 - rocker_mm**2) / (2 * ground_mm * (coupler_mm + crank_mm)))))
+    note: The two in-line poses are not half a turn apart, so the two strokes of the rocker take unequal shares of the crank turn.
+review_status: unreviewed
+updated_at: 2026-12-09

@@ -1,0 +1,36 @@
+points:
+  A: [0, 0]
+  A2: [-25, 0]
+  B: polar(A, upper_mm, 70)
+  B2: offset(B, -25, 0)
+  B3: offset(B, 0, 25)
+  C: polar(B, fore_mm, -25)
+  C3: offset(C, 0, 25)
+  T: offset(C, 25, 0)
+bodies:
+  - {id: ground, fixed: true, shape: {bar: [A2, A]}}
+  - {id: upper_arm, role: input, layer: 2, shape: {bar: [A, B]}}
+  - {id: upper_link, role: moving, layer: 1, shape: {bar: [A2, B2], width_mm: 6}}
+  - {id: elbow_plate, role: moving, layer: 0, shape: {plate: [B, B2, B3]}}
+  - {id: forearm, role: input, layer: 3, shape: {bar: [B, C]}}
+  - {id: fore_link, role: moving, layer: 1, shape: {bar: [B3, C3], width_mm: 6}}
+  - {id: end_plate, role: output, layer: 4, shape: {plate: [C, C3, T]}}
+joints:
+  - {id: shoulder, type: revolute, between: [ground, upper_arm], at: A}
+  - {type: revolute, between: [ground, upper_link], at: A2}
+  - {type: revolute, between: [upper_arm, elbow_plate], at: B}
+  - {type: revolute, between: [upper_link, elbow_plate], at: B2}
+  - {id: elbow, type: revolute, between: [elbow_plate, forearm], at: B}
+  - {type: revolute, between: [elbow_plate, fore_link], at: B3}
+  - {type: revolute, between: [forearm, end_plate], at: C}
+  - {type: revolute, between: [fore_link, end_plate], at: C3}
+drivers:
+  - {joint: shoulder, range_deg: [-swing_deg, swing_deg], wave: sine, phase_deg: -90, cycles: 1, name: shoulder_angle_deg}
+  - {joint: elbow, range_deg: [-swing_deg, swing_deg], wave: sine, phase_deg: 90, cycles: 2, name: elbow_angle_deg}
+trace:
+  - {point: T, body: end_plate, name: tool_point}
+outputs:
+  - {name: tool_x_mm, kind: x, body: end_plate, point: T, primary: true}
+  - {name: tool_y_mm, kind: y, body: end_plate, point: T}
+  - {name: end_plate_angle_deg, kind: direction, body: end_plate, points: [C, C3]}
+  - {name: elbow_plate_angle_deg, kind: direction, body: elbow_plate, points: [B, B3]}

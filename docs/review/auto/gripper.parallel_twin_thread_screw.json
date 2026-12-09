@@ -1,0 +1,27 @@
+{
+  "id": "gripper.parallel_twin_thread_screw",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "One screw rotation moves two jaws symmetrically; the gap opens from 16 to 76 mm, 60 mm for 30 mm travel of each jaw, linear in screw angle, returning on reversal. That is the left- and right-hand screw gripper. Mobility 1 is right: screw turn, with both nuts tied to it by their threads and held from turning by guides."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Input is multi-turn screw rotation (7.5 turns each way; rotary_continuous is the usual label for a screw input, though a gripper reverses it), output is straight jaw travel (linear_stroke). dof 1 and actuator_count 1 agree with the text."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Travel = lead * turns: 30 mm / 4 mm = 7.5 turns = 2700 deg against cycle end 2700. Jaw rate 4/360 = 0.011111 mm/deg against computed 0.0111111; gap rate 0.022222 against 0.0222222; 4/(2*pi) = 0.63662 mm/rad against 0.63662. Gap stroke 60 against 60.0; max 8 + 8 + 60 = 76 against 76.0. Self-locking cross-check for the null traits: mean diameter about 7 mm gives lead angle atan(4/(pi*7)) = 10.3 deg, tan = 0.18, which is inside the usual range of thread friction, so leaving self_locking and backdrivable undetermined is correct; at lead 8 on 6 mm it back-drives, at lead 2 on 12 mm it holds. Declared formulas are right (the third rests on a drawing convention for the closed gap)."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements are correct: opposite-hand nuts each move one lead per turn in opposite directions, the opening changes by two leads per turn, the axially held rod keeps the grip centre fixed, unequal leads shift the centre, a fine lead raises force and makes the thread hold, a coarse lead may back-drive, a ball screw does not hold, backlash shows on load reversal. Holding is consistently made conditional on lead and friction. Wording reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "ratios.left_jaw.slide and ratios.right_jaw.slide both read +0.63662; this is consistent only if each jaw's slide axis is taken outward from the centre. A direction field, as other records carry, would remove the ambiguity.",
+    "'The diameter sets how much clamping load the rod takes without stretching or bending': the two nut forces cancel inside the rod, so the section between the nuts is in tension or compression; bending arises only if the jaw guides do not carry the offset moment.",
+    "The model shows jaw travel only; contact with the part and grip force are outside it, which is normal for a kinematic record."
+  ]
+}
