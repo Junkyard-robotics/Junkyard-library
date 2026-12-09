@@ -1,0 +1,42 @@
+id: compliant_joint.living_hinge
+schema_version: 1.0.0
+canonical_name: "Living hinge"
+aliases:
+  en: ["integral hinge", "film hinge", "moulded-in hinge"]
+  fr: ["charnière film", "charnière intégrée"]
+  de: ["Filmscharnier", "Filmgelenk"]
+family: compliant_joint
+subfamily: flexure_hinge
+functions: [fold_hinge_compliant, limited_angle_rotary_guidance]
+input_motion: rotary_oscillating
+output_motion: rotary_oscillating
+dof: 1
+compliant: lumped
+solver: flexure
+summary: "A very thin web of the same plastic as the two parts it joins lets them fold like a lid."
+params:
+  - {name: thickness_mm, unit: mm, default: 0.4, range: [0.3, 0.6], description: "Thickness of the web."}
+  - {name: length_mm, unit: mm, default: 2, range: [1, 3], description: "Length of the web between the two thick parts."}
+  - {name: modulus_mpa, unit: mpa, default: 1300, range: [1000, 2000], description: "Young's modulus; the default describes a generic polypropylene-like plastic."}
+  - {name: max_strain_percent, unit: percent, default: 6, range: [3, 8], description: "Largest surface strain taken as elastic."}
+hero_params: [thickness_mm, length_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 1
+  monolithic: true
+scale_classes: [micro, desktop, mid]
+checks:
+  - quantity: flexures.hinges.0.stiffness_nmm_per_rad
+    formula: "modulus_mpa * 10 * thickness_mm**3 / 12 / length_mm"
+    note: "Rotational stiffness from beam theory."
+  - quantity: flexures.hinges.0.max_angle_deg
+    formula: "(max_strain_percent / 100) / (thickness_mm / (2 * length_mm)) * 180 / pi"
+    note: "Rotation at which the surface strain reaches the limit."
+  - quantity: outputs.arm_angle_deg.stroke
+    formula: "2 * floor(((max_strain_percent / 100) / (thickness_mm / (2 * length_mm)) * 180 / pi) * 100) / 100"
+    note: "The arm swings to the strain limit on both sides (limit rounded down to 0.01 degree)."
+review_status: unreviewed
+updated_at: 2026-12-09

@@ -1,0 +1,34 @@
+points:
+  O: [0, 0]
+  P: [-length_mm / 2, 0]
+  Q: [length_mm / 2, 0]
+  G1: [-length_mm / 2 - 30, -3]
+  G2: [-length_mm / 2, -3]
+  G3: [-length_mm / 2, 0.5]
+  G4: [-length_mm / 2 - 30, 0.5]
+  M1: [length_mm / 2, -3]
+  M2: [length_mm / 2 + 30, -3]
+  M3: [length_mm / 2 + 30, 0.5]
+  M4: [length_mm / 2, 0.5]
+  T: [length_mm / 2 + 30, 0]
+bodies:
+  - {id: ground, fixed: true, shapes: [{plate: [G1, G2, G3, G4]}]}
+  - {id: arm, role: output, shapes: [{plate: [M1, M2, M3, M4]}]}
+joints:
+  - id: hinge
+    type: flexure
+    between: [ground, arm]
+    at: O
+    model: leaf
+    length_mm: length_mm
+    thickness_mm: thickness_mm
+    width_mm: 10
+    modulus_mpa: modulus_mpa
+    max_strain_percent: max_strain_percent
+    strips: [[P, Q]]
+drivers:
+  - {joint: hinge, range_deg: auto, name: arm_turn_deg}
+trace:
+  - {point: T, body: arm, name: tip}
+outputs:
+  - {name: arm_angle_deg, kind: rotation, body: arm, primary: true}

@@ -1,0 +1,38 @@
+derived:
+  half_mm: stroke_mm / 2
+points:
+  O: [0, 0]
+  B: polar(O, arm_mm, 75)
+  P: polar(B, arm_mm, -45)
+  A: lerp(O, B, 1 / scale_ratio)
+  C: lerp(B, P, 1 / scale_ratio)
+  T: lerp(O, P, 1 / scale_ratio)
+  TX: offset(T, 10, 0)
+  TY: offset(T, 0, 10)
+bodies:
+  - {id: ground, fixed: true}
+  - {id: stage, role: moving}
+  - {id: tracer, role: input, layer: 4, shape: {disc: {center: T, radius_mm: 5}}}
+  - {id: base_arm, role: moving, layer: 1, shape: {bar: [O, B]}}
+  - {id: pen_arm, role: output, layer: 2, shape: {bar: [B, P]}}
+  - {id: tracer_link, role: moving, layer: 2, shape: {bar: [A, T]}}
+  - {id: return_link, role: moving, layer: 3, shape: {bar: [C, T]}}
+joints:
+  - {id: stage_x, type: prismatic, between: [ground, stage], at: T, axis: [T, TX]}
+  - {id: stage_y, type: prismatic, between: [stage, tracer], at: T, axis: [T, TY]}
+  - {type: revolute, between: [tracer, tracer_link], at: T}
+  - {type: revolute, between: [tracer_link, return_link], at: T}
+  - {type: revolute, between: [ground, base_arm], at: O}
+  - {type: revolute, between: [base_arm, tracer_link], at: A}
+  - {type: revolute, between: [base_arm, pen_arm], at: B}
+  - {type: revolute, between: [pen_arm, return_link], at: C}
+drivers:
+  - {joint: stage_x, range_mm: [-half_mm, half_mm], wave: sine, phase_deg: -90, cycles: 1, name: tracer_x_mm}
+  - {joint: stage_y, range_mm: [-half_mm, half_mm], wave: sine, cycles: 2, name: tracer_y_mm}
+trace:
+  - {point: T, body: tracer, name: tracer}
+  - {point: P, body: pen_arm, name: pen}
+outputs:
+  - {name: pen_x_mm, kind: x, body: pen_arm, point: P, primary: true}
+  - {name: pen_y_mm, kind: y, body: pen_arm, point: P}
+  - {name: tracer_x_mm, kind: x, body: tracer, point: T}

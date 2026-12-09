@@ -124,3 +124,26 @@ Choosing parameters, Strengths, Watch out for, Alternatives. 150 to 300 words
 in total. Plain words, written fresh, no web addresses, no mention of where the
 mechanism was found, and none of the words "tested", "proven", "validated",
 "verified".
+
+## Notes from the first 50
+
+- **Ratchet and pawl.** A `ratchet` joint takes `wheel`, `teeth`, `direction`
+  (1 or -1) and `lift_deg`; a `pawl` joint holds the wheel against return. The
+  reference pose is "pawl hard against a tooth". Put the overtravel of the
+  driving arm on the return side (a negative range start). `lift_deg` is not
+  tied to `direction`: a pawl that trails the tooth face needs a negative
+  value. The `ratchet` shape puts tooth faces at whole pitches from 0°.
+- **Crossed loops.** The side picked by `intersect` decides the assembly
+  branch; the closed-form check is what catches the wrong one.
+- **Angles near ±180°** jump by 360°: measure a direction that stays away
+  from the cut.
+- **A quantity that is exactly 0** cannot be checked within a percentage;
+  check a speed ratio or a path length instead.
+- **Inputs that do not turn fully.** With `wave: sine`, several `cycles` or
+  two drivers, extremes are taken over the whole cycle at the sampled frames
+  (not refined between frames).
+- **Shapes.** `disc` shapes get marker holes; `slot` shapes are drawn unfilled
+  on top; `plate` corners are rounded, so sharp tips look blunt.
+- `junkyard simulate` answers only for mechanisms that have built; use
+  `junkyard build --only <id>` to see why one fails.
+- The 150 to 300 words count the section bodies, not the headings.

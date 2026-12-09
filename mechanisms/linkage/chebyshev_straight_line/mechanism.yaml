@@ -1,0 +1,35 @@
+id: linkage.chebyshev_straight_line
+schema_version: 1.0.0
+canonical_name: Chebyshev straight-line linkage
+aliases:
+  en: [Chebyshev linkage, Chebyshev crossed four-bar, Tchebycheff straight-line motion]
+  fr: [mécanisme de Tchebychev]
+  de: []
+family: linkage
+subfamily: straight_line
+functions: [path_generation, linear_guidance]
+input_motion: rotary_oscillating
+output_motion: path_straight
+dof: 1
+compliant: none
+solver: planar
+summary: Two long crossed rockers carry a short coupler whose midpoint moves along a nearly straight line parallel to the frame.
+params:
+  - {name: ground_mm, unit: mm, default: 80, range: [50, 110], description: Distance between the fixed pivots; sets the size of the whole linkage.}
+  - {name: rocker_ratio, unit: ratio, default: 1.25, range: [1.22, 1.28], description: Length of each rocker divided by the pivot distance; 1.25 is the classic proportion.}
+  - {name: coupler_ratio, unit: ratio, default: 0.5, range: [0.47, 0.53], description: Length of the coupler divided by the pivot distance; 0.5 is the classic proportion.}
+hero_params: [ground_mm, rocker_ratio]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.pen_x_mm.min
+    formula: -ground_mm / 2 + coupler_mm / 2 * cosd(atand(rocker_mm / ground_mm) + acosd((coupler_mm**2 + ground_mm**2) / (2 * coupler_mm * hypot(ground_mm, rocker_mm))))
+    note: Position of the coupler midpoint when the driven rocker stands square to the frame (law of cosines on coupler, second rocker and diagonal). With the classic 4, 5, 5, 2 proportions the coupler is then upright and the point is exactly above the pivot.
+review_status: unreviewed
+updated_at: 2026-12-09

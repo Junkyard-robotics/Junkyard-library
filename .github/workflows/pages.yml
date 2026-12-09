@@ -1,0 +1,61 @@
+# Preview deployment of the website to GitHub Pages.
+# Runs on main only when the repository variable JUNKYARD_PAGES is "on"
+# (Settings → Pages → Source: GitHub Actions must be enabled first), or by hand.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || vars.JUNKYARD_PAGES == 'on'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - id: pages
+        uses: actions/configure-pages@v5
+      - name: Build the library
+        run: |
+          uv sync --locked
+          uv run junkyard build --strict
+      - name: Build the site
+        working-directory: web
+        env:
+          JUNKYARD_SITE_URL: ${{ steps.pages.outputs.origin }}
+          JUNKYARD_BASE: ${{ steps.pages.outputs.base_path }}/
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+      - run: uv run python web/scripts/check_site.py web/dist
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

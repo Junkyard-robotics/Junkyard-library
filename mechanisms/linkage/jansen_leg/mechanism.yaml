@@ -1,0 +1,47 @@
+id: linkage.jansen_leg
+schema_version: 1.0.0
+canonical_name: Jansen walking leg
+aliases:
+  en: [Jansen linkage, Theo Jansen mechanism, Strandbeest leg, Jansen leg]
+  fr: [mécanisme de Jansen]
+  de: [Jansen-Mechanismus]
+family: linkage
+subfamily: walking
+functions: [walking_leg, path_generation]
+input_motion: rotary_continuous
+output_motion: path_closed
+dof: 1
+compliant: none
+solver: planar
+summary: An eight-bar leg whose foot glides along a flat stride and then lifts in a smooth arc while a central crank turns.
+params:
+  - {name: scale_ratio, unit: ratio, default: 1, range: [0.5, 2], description: Overall size factor applied to every length of the leg including the crank.}
+  - {name: crank_mm, unit: mm, default: 15, range: [12, 15.5], description: Length of the crank at scale 1; the eleven other lengths keep their fixed proportions.}
+hero_params: [crank_mm, scale_ratio]
+traits:
+  backlash: false
+  backdrivable: false
+  self_locking: false
+  actuator_count: 1
+  part_count: 8
+  monolithic: false
+alternatives:
+  - target: linkage.klann_leg
+    prefer_when: Fewer bars and a higher foot lift matter more than a smooth stride.
+    trade_off: Six bars instead of eight but a less even foot speed.
+  - target: linkage.four_bar_crank_rocker
+    prefer_when: A simple coupler curve is good enough for the foot.
+    trade_off: Far fewer parts but a shorter and rounder stride.
+scale_classes: [desktop, mid]
+checks:
+  - quantity: outputs.upper_triangle_angle_deg.min
+    formula: atan2d(7.8, 38) + acosd((38**2 + 7.8**2 + 41.5**2 - (50 - crank_mm)**2) / (2 * hypot(38, 7.8) * 41.5))
+    note: Upper triangle limit when crank and upper rod are folded in line (law of cosines in the upper crank-rocker loop).
+  - quantity: outputs.upper_triangle_angle_deg.max
+    formula: atan2d(7.8, 38) + acosd((38**2 + 7.8**2 + 41.5**2 - (50 + crank_mm)**2) / (2 * hypot(38, 7.8) * 41.5))
+    note: Upper triangle limit when crank and upper rod are stretched in line.
+  - quantity: outputs.lower_rocker_angle_deg.max
+    formula: atan2d(7.8, 38) - acosd((38**2 + 7.8**2 + 39.3**2 - (61.9 - crank_mm)**2) / (2 * hypot(38, 7.8) * 39.3))
+    note: Lower rocker limit when crank and lower rod are folded in line.
+review_status: unreviewed
+updated_at: 2026-12-09

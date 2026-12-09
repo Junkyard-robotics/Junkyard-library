@@ -1,0 +1,88 @@
+---
+import Base from "../layouts/Base.astro";
+import { catalog, mechanism, url, fmt } from "../lib/data.js";
+const yn = (v) => (v == null ? "unknown" : v ? "yes" : "no");
+const rows = Object.fromEntries(catalog.mechanisms.map((c) => {
+  const m = mechanism(c.id);
+  const o = m.computed.outputs?.[m.computed.primary_output];
+  return [c.id, {
+    name: m.canonical_name, summary: m.summary, motion: url(m.assets.motion), plate: url(m.assets.plate_svg), page: url(`mechanisms/${m.id}/`),
+    facts: {
+      "Input → output": `${m.input_motion} → ${m.output_motion}`,
+      "Primary output": m.computed.primary_output ?? "unknown",
+      "Stroke": o ? `${fmt(o.stroke)} ${o.unit}` : "unknown",
+      "Net per cycle": o ? `${fmt(o.net_per_cycle)} ${o.unit}` : "unknown",
+      "Degrees of freedom": String(m.computed.mobility),
+      "Parts": String(m.traits.part_count ?? "unknown"),
+      "Backlash": yn(m.traits.backlash),
+      "Backdrivable": yn(m.traits.backdrivable),
+      "Self-locking": yn(m.traits.self_locking),
+      "Compliance": m.compliant,
+      "Strengths": m.readme["Strengths"],
+      "Watch out for": m.readme["Watch out for"],
+    },
+  }];
+}));
+---
+<Base title="Compare" description="Two mechanisms side by side, moving in step.">
+  <div class="wrap">
+    <div class="mech-head"><h1>Compare</h1><p class="soft">Two mechanisms side by side, moving in step over one input cycle.</p></div>
+    <div class="toolbar">
+      {["a", "b"].map((k) => (
+        <label>{k === "a" ? "First" : "Second"}
+          <select id={`pick-${k}`}>{catalog.mechanisms.map((m) => <option value={m.id}>{m.canonical_name}</option>)}</select>
+        </label>
+      ))}
+      <span class="spacer"></span>
+      <button class="chip" type="button" id="play" aria-pressed="true">Playing</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px">
+      {["a", "b"].map((k) => (<div><div class="plate-box" id={`plate-${k}`}></div><h3 style="margin-top:10px"><a id={`name-${k}`} href="#"></a></h3><p class="small soft" id={`sum-${k}`}></p></div>))}
+    </div>
+    <div style="overflow-x:auto"><table style="margin-top:16px;table-layout:fixed" id="facts"></table></div>
+    <p class="disclaimer">{catalog.disclaimer}</p>
+  </div>
+  <script type="application/json" id="compare-data" set:html={JSON.stringify(rows)} />
+  <script>
+    import { Plate, Clock } from "../scripts/plate.js";
+    const yn = (v) => (v == null ? "unknown" : v ? "yes" : "no");
+const rows = JSON.parse(document.getElementById("compare-data").textContent);
+    const ids = Object.keys(rows);
+    const clock = new Clock();
+    const plates = {};
+    const q = new URLSearchParams(location.search);
+    const pick = { a: document.getElementById("pick-a"), b: document.getElementById("pick-b") };
+    pick.a.value = rows[q.get("a")] ? q.get("a") : ids[0];
+    pick.b.value = rows[q.get("b")] ? q.get("b") : ids.find((i) => i !== pick.a.value) || ids[0];
+    async function load(k) {
+      const r = rows[pick[k].value];
+      document.getElementById(`name-${k}`).textContent = r.name;
+      document.getElementById(`name-${k}`).href = r.page;
+      document.getElementById(`sum-${k}`).textContent = r.summary;
+      const doc = await (await fetch(r.motion)).json();
+      if (plates[k]) clock.remove(plates[k]);
+      plates[k] = new Plate(document.getElementById(`plate-${k}`), doc);
+      clock.add(plates[k]);
+      clock.visible.add(plates[k]);
+      clock.kick();
+    }
+    function table() {
+      const a = rows[pick.a.value], b = rows[pick.b.value];
+      const t = document.getElementById("facts");
+      t.replaceChildren();
+      for (const key of Object.keys(a.facts)) {
+        const tr = t.insertRow();
+        for (const text of [key, a.facts[key], b.facts[key]]) tr.insertCell().textContent = text ?? "";
+        tr.cells[0].className = "soft small";
+        tr.cells[0].style.width = "9.5rem";
+      }
+      history.replaceState(null, "", `?a=${pick.a.value}&b=${pick.b.value}`);
+    }
+    for (const k of ["a", "b"]) pick[k].addEventListener("change", () => { load(k); table(); });
+    load("a"); load("b"); table();
+    const play = document.getElementById("play");
+    const sync = () => { play.setAttribute("aria-pressed", clock.playing); play.textContent = clock.playing ? "Playing" : "Paused"; };
+    play.addEventListener("click", () => { clock.play(!clock.playing); sync(); });
+    sync();
+  </script>
+</Base>

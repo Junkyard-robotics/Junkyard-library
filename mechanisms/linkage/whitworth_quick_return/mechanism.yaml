@@ -1,0 +1,46 @@
+id: linkage.whitworth_quick_return
+schema_version: 1.0.0
+canonical_name: Whitworth quick return
+aliases:
+  en: [Whitworth quick-return mechanism, Whitworth mechanism, rotating slotted link quick return]
+  fr: [mécanisme à coulisse tournante]
+  de: [umlaufende Kurbelschleife]
+family: linkage
+subfamily: quick_return
+functions: [rotary_to_reciprocating]
+input_motion: rotary_continuous
+output_motion: linear_reciprocating
+dof: 1
+compliant: none
+solver: planar
+summary: A crank pin drives a slotted link that turns fully but unevenly, and that link works a ram with a slow stroke and a quick return.
+params:
+  - {name: crank_mm, unit: mm, default: 50, range: [40, 60], description: Radius of the crank pin circle; it must exceed the pivot distance.}
+  - {name: pivot_mm, unit: mm, default: 25, range: [15, 30], description: Distance between the crank centre and the pivot of the slotted link.}
+  - {name: arm_mm, unit: mm, default: 30, range: [20, 40], description: Length of the short arm of the slotted link that carries the connecting rod; the stroke is twice this.}
+  - {name: rod_mm, unit: mm, default: 110, range: [90, 140], description: Length of the connecting rod to the ram.}
+hero_params: [crank_mm, pivot_mm]
+traits:
+  backlash: null
+  backdrivable: false
+  self_locking: false
+  actuator_count: 1
+  part_count: 6
+  monolithic: false
+alternatives:
+  - target: linkage.slider_crank_offset
+    prefer_when: A mild quick return is enough and sliding pins should be avoided.
+    trade_off: Fewer parts, but time ratios stay close to one.
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.ram_travel_mm.stroke
+    formula: 2 * arm_mm
+    note: The ram line passes through the link pivot, so the ram reverses when arm and rod are in line, stretched and folded.
+  - quantity: quick_return_ratio
+    formula: (180 - acosd(pivot_mm / crank_mm)) / acosd(pivot_mm / crank_mm)
+    note: The link lies along the ram line when the crank pin is level with the link pivot; those two crank positions are 2 acos(pivot / crank) apart.
+  - quantity: outputs.link_turn_deg.net_per_cycle
+    formula: 360
+    note: The slotted link makes one full turn per crank turn because the crank is longer than the pivot distance.
+review_status: unreviewed
+updated_at: 2026-12-09

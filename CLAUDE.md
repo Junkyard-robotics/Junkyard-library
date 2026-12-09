@@ -70,8 +70,22 @@ uv run junkyard leak-check
 3. `junkyard build --only <id>` until every gate passes.
 4. Commit in batches; one pull request per batch, with the contact sheet.
 
+## Website
+
+`web/` is an Astro site generated from `dist/`. `cd web && pnpm install &&
+pnpm build` (run `uv run junkyard build` first). `pnpm preview`, then
+`node scripts/screenshots.mjs http://127.0.0.1:4321/ screenshots` checks the
+pages at 375 and 1440 px. `web/src/scripts/plate.js` must draw exactly what
+`src/junkyard/render/svg.py` draws: change them together.
+
+## Working with several authors
+
+Write a mechanism folder completely before it appears under `mechanisms/`
+(stage it elsewhere and copy it in), and build with `--only <id>`.
+
 ## Status
 
-Step 0 (setup), step 1 (inventory, in `research`) and the Python part of step
-2A (core, five reference mechanisms) are done. Next: step 2B (website), then
-step 3A (first 50 of the build order).
+Steps 0, 1, 2A, 2B (website) and 3A (first 50 mechanisms) are done. Next:
+step 2C (full cam, beam and spatial solvers), 2D (agent access), 3B (to 200),
+step 4 (review pack). The preview deployment waits for the owner to enable
+GitHub Pages (see `docs/human-tasks.md`).

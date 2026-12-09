@@ -1,0 +1,26 @@
+points:
+  A: [-ground_mm, 0]
+  D: [0, 0]
+  B: polar(A, crank_mm, 120)
+  M: intersect(B, bar_mm, D, bar_mm, -1)
+  P: lerp(B, M, 2)
+bodies:
+  - {id: ground, fixed: true}
+  - {id: crank, role: input, shape: {bar: [A, B]}}
+  - {id: rocker, role: moving, shape: {bar: [D, M]}}
+  - {id: coupler, role: output, shape: {bar: [B, P]}, layer: 1}
+joints:
+  - {type: revolute, between: [ground, crank], at: A}
+  - {type: revolute, between: [crank, coupler], at: B}
+  - {type: revolute, between: [coupler, rocker], at: M}
+  - {type: revolute, between: [rocker, ground], at: D}
+drivers:
+  - {joint: 0, range_deg: [0, 360], name: crank_angle_deg}
+trace:
+  - {point: P, body: coupler, name: foot}
+outputs:
+  - {name: foot_x_mm, kind: x, body: coupler, point: P, primary: true}
+  - {name: foot_y_mm, kind: y, body: coupler, point: P}
+  - {name: pivot_to_foot_mm, kind: distance, body: coupler, points: [P, D], other: ground}
+analysis:
+  four_bar: {input_pivot: A, input_pin: B, output_pin: M, output_pivot: D}

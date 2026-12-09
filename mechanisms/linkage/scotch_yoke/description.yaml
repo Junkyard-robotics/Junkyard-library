@@ -1,0 +1,27 @@
+derived:
+  half_mm: crank_mm / cosd(slot_tilt_deg) + 12
+points:
+  A: [0, 0]
+  B: polar(A, crank_mm, 60)
+  # Where the slot line through the pin crosses the slide line.
+  Y: [x(B) - y(B) * tand(slot_tilt_deg), 0]
+  T: polar(Y, half_mm, 90 - slot_tilt_deg)
+  U: polar(Y, half_mm, 270 - slot_tilt_deg)
+  R: [x(Y) + crank_mm + 20, 0]
+  E: [x(Y) + crank_mm + 80, 0]
+  G1: [2 * crank_mm + 35, 0]
+  G2: [3 * crank_mm + 115, 0]
+bodies:
+  - {id: ground, fixed: true, shape: {slot: {line: [G1, G2], width_mm: 14}}}
+  - {id: crank, role: input, layer: 2, shapes: [{disc: {center: A, radius_mm: 8}}, {bar: [A, B]}]}
+  - {id: yoke, role: output, shapes: [{slot: {line: [U, T], width_mm: 12}}, {bar: [Y, E]}]}
+joints:
+  - {type: revolute, between: [ground, crank], at: A}
+  - {type: pin_in_slot, between: [yoke, crank], at: B, axis: [U, T]}
+  - {type: prismatic, between: [ground, yoke], at: Y, axis: [A, E]}
+drivers:
+  - {joint: 0, range_deg: [0, 360], name: crank_angle_deg}
+trace:
+  - {point: B, body: crank, name: crank_pin}
+outputs:
+  - {name: yoke_travel_mm, kind: travel, body: yoke, point: Y, axis: [A, E], primary: true}

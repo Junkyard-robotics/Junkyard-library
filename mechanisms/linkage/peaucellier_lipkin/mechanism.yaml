@@ -1,0 +1,46 @@
+id: linkage.peaucellier_lipkin
+schema_version: 1.0.0
+canonical_name: Peaucellier-Lipkin straight-line linkage
+aliases:
+  en: [Peaucellier linkage, Peaucellier cell, Peaucellier-Lipkin inversor, exact straight-line linkage]
+  fr: [inverseur de Peaucellier, dispositif de Peaucellier-Lipkin]
+  de: [Inversor von Peaucellier, Peaucellier-Inversor]
+family: linkage
+subfamily: straight_line
+functions: [path_generation, linear_guidance]
+input_motion: rotary_oscillating
+output_motion: path_straight
+dof: 1
+compliant: none
+solver: planar
+summary: Eight bars joined only by pins turn the swing of a rocker into an exactly straight path of one point.
+params:
+  - {name: long_mm, unit: mm, default: 100, range: [95, 105], description: Length of the two long bars from the fixed pivot to the cell.}
+  - {name: side_mm, unit: mm, default: 45, range: [42, 48], description: Side length of the four-bar rhombus cell.}
+  - {name: rocker_mm, unit: mm, default: 36, range: [35, 38], description: Length of the input rocker; the frame bar between the fixed pivots has the same length.}
+  - {name: swing_deg, unit: deg, default: 30, range: [15, 35], description: Swing of the rocker to each side of the centre pose.}
+hero_params: [rocker_mm, swing_deg]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 8
+  monolithic: false
+alternatives:
+  - target: linkage.slider_crank
+    prefer_when: A sliding guide is acceptable and a long stroke from a full crank turn is wanted.
+    trade_off: Two moving bars instead of seven but the straightness comes from a machined guide.
+scale_classes: [micro, desktop, mid]
+checks:
+  - quantity: outputs.pen_x_mm.max
+    formula: (long_mm**2 - side_mm**2) / (2 * rocker_mm)
+    note: Inversion. The cell keeps OA * OP equal to long^2 - side^2 and A runs on a circle through O of diameter 2 * rocker, so P stays on the line at this distance from O.
+  - quantity: outputs.pen_x_mm.min
+    formula: (long_mm**2 - side_mm**2) / (2 * rocker_mm)
+    note: The same distance at the other end of the stroke; the path does not bow.
+  - quantity: outputs.pen_y_mm.max
+    formula: (long_mm**2 - side_mm**2) / (2 * rocker_mm) * tand(swing_deg / 2)
+    note: The ray from O through A and P turns by half the rocker angle (inscribed angle), which gives the half stroke.
+review_status: unreviewed
+updated_at: 2026-12-09

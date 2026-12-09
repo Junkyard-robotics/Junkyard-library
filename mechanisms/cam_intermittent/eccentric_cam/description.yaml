@@ -1,0 +1,44 @@
+derived:
+  base_mm: disc_radius_mm - eccentricity_mm
+  lift_mm: 2 * eccentricity_mm
+  half_face_mm: eccentricity_mm + 10
+points:
+  O: [0, 0]
+  C: [0, -eccentricity_mm]
+  T: [0, base_mm]
+  FL: [-half_face_mm, base_mm]
+  FR: [half_face_mm, base_mm]
+  FRT: [half_face_mm, base_mm + 5]
+  FLT: [-half_face_mm, base_mm + 5]
+  S: [0, base_mm + 5]
+  E: [0, base_mm + lift_mm + 40]
+  G0: [0, base_mm + lift_mm + 14]
+  G1: [0, base_mm + 2 * lift_mm + 48]
+bodies:
+  - {id: ground, fixed: true, shape: {slot: {line: [G0, G1], width_mm: 12}}}
+  - id: cam
+    role: input
+    shapes:
+      - {cam: {joint: contact}}
+      - {disc: {center: C, radius_mm: 2}}
+  - {id: follower, role: output, layer: 3, shapes: [{plate: [FL, FR, FRT, FLT]}, {bar: [S, E], width_mm: 7}]}
+joints:
+  - {type: revolute, between: [ground, cam], at: O}
+  - {type: prismatic, between: [ground, follower], at: T, axis: [O, G1]}
+  - id: contact
+    type: cam_contact
+    between: [cam, follower]
+    at: O
+    follower: flat
+    tip: T
+    base_radius_mm: base_mm
+    segments:
+      - {until_deg: 180, law: harmonic, lift_mm: lift_mm}
+      - {until_deg: 360, law: harmonic, lift_mm: 0}
+drivers:
+  - {joint: 0, range_deg: [0, 360], name: cam_angle_deg}
+trace:
+  - {point: C, body: cam, name: disc_centre}
+outputs:
+  - {name: follower_lift_mm, kind: travel, body: follower, point: T, axis: [O, G1], primary: true}
+  - {name: centre_height_mm, kind: y, body: cam, point: C}

@@ -1,0 +1,51 @@
+id: flexible_drive.chain_drive
+schema_version: 1.0.0
+canonical_name: "Roller chain drive"
+aliases:
+  en: ["chain drive", "chain and sprocket", "roller chain transmission", "sprocket drive"]
+  fr: ["transmission par chaîne", "chaîne à rouleaux et pignons"]
+  de: ["Kettentrieb", "Rollenkettentrieb"]
+family: flexible_drive
+subfamily: chain
+functions: [reduce_speed_increase_torque, transmit_parallel_shafts]
+input_motion: rotary_continuous
+output_motion: rotary_continuous
+dof: 1
+compliant: none
+solver: ratio
+summary: "A roller chain wraps two toothed sprockets and carries rotation between parallel shafts without slip, at the ratio of the tooth counts."
+params:
+  - {name: driver_teeth, unit: count, default: 17, range: [11, 25], description: "Number of teeth on the driving sprocket."}
+  - {name: driven_teeth, unit: count, default: 38, range: [26, 57], description: "Number of teeth on the driven sprocket."}
+  - {name: pitch_mm, unit: mm, default: 12.7, range: [6.35, 19.05], description: "Chain pitch, the distance between neighbouring pin centres."}
+hero_params: [driver_teeth, driven_teeth]
+traits:
+  backlash: true
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 3
+  monolithic: false
+alternatives:
+  - target: flexible_drive.belt_drive_open
+    prefer_when: Quiet running matters more than an exact ratio.
+    trade_off: Quiet and clean with no lubrication, but it slips and carries less load.
+  - target: gear.spur_pair
+    prefer_when: The shafts are close together.
+    trade_off: Compact and smooth, but it reverses direction and needs an accurate centre distance.
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: ratios.driven.value
+    formula: "driver_teeth / driven_teeth"
+    note: "Each sprocket takes up one link per tooth, so the mean speed ratio is the inverse tooth ratio."
+  - quantity: outputs.driven_turn_deg.net_per_cycle
+    formula: "360 * driver_teeth"
+    note: "Signed turn of the driven sprocket over driven_teeth turns of the driver; same direction."
+  - quantity: outputs.driver_pitch_radius_mm.max
+    formula: "pitch_mm / (2 * sind(180 / driver_teeth))"
+    note: "Sprocket pitch radius: the chain pins sit at the corners of a polygon with one side per tooth."
+  - quantity: outputs.driven_pitch_radius_mm.max
+    formula: "pitch_mm / (2 * sind(180 / driven_teeth))"
+    note: "Same polygon relation for the driven sprocket."
+review_status: unreviewed
+updated_at: 2026-12-09

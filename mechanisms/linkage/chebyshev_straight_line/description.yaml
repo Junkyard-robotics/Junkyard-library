@@ -1,0 +1,32 @@
+derived:
+  rocker_mm: rocker_ratio * ground_mm
+  coupler_mm: coupler_ratio * ground_mm
+  # Rocker direction in the symmetric middle pose.
+  middle_deg: acosd((ground_mm + coupler_mm) / (2 * rocker_mm))
+  # Limit of the driven rocker: coupler folded back along the second rocker.
+  limit_deg: acosd((rocker_mm**2 + ground_mm**2 - (rocker_mm - coupler_mm)**2) / (2 * rocker_mm * ground_mm))
+points:
+  A: [-ground_mm / 2, 0]
+  D: [ground_mm / 2, 0]
+  B: polar(A, rocker_mm, middle_deg)
+  C: intersect(B, coupler_mm, D, rocker_mm, -1)
+  P: mid(B, C)
+bodies:
+  - {id: ground, fixed: true}
+  - {id: rocker, role: input, shape: {bar: [A, B]}}
+  - {id: follower, role: moving, shape: {bar: [D, C]}}
+  - {id: coupler, role: output, shape: {bar: [B, C]}, layer: 1}
+joints:
+  - {type: revolute, between: [ground, rocker], at: A}
+  - {type: revolute, between: [rocker, coupler], at: B}
+  - {type: revolute, between: [coupler, follower], at: C}
+  - {type: revolute, between: [follower, ground], at: D}
+drivers:
+  - {joint: 0, range_deg: [limit_deg + 0.5 - middle_deg, 90 - middle_deg], name: rocker_angle_deg}
+trace:
+  - {point: P, body: coupler, name: pen}
+outputs:
+  - {name: pen_x_mm, kind: x, body: coupler, point: P, primary: true}
+  - {name: pen_y_mm, kind: y, body: coupler, point: P}
+analysis:
+  four_bar: {input_pivot: A, input_pin: B, output_pin: C, output_pivot: D}

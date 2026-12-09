@@ -1,0 +1,53 @@
+id: cam_intermittent.eccentric_cam
+schema_version: 1.0.0
+canonical_name: "Eccentric cam with flat follower"
+aliases:
+  en: ["eccentric", "eccentric cam", "circular cam", "eccentric disc cam", "offset circular cam"]
+  fr: ["excentrique", "came excentrique"]
+  de: ["Exzenter", "Exzenterscheibe", "Kreisexzenter"]
+family: cam_intermittent
+subfamily: disc_cam
+functions: [cam_profile_motion, rotary_to_reciprocating]
+input_motion: rotary_continuous
+output_motion: linear_reciprocating
+dof: 1
+compliant: none
+solver: cam
+summary: "A round disc turning about an off-centre shaft lifts a flat-faced follower in pure sine motion, with a stroke of twice the offset."
+params:
+  - {name: eccentricity_mm, unit: mm, default: 10, range: [4, 16], description: "Distance from the shaft to the centre of the disc."}
+  - {name: disc_radius_mm, unit: mm, default: 30, range: [24, 40], description: "Radius of the round disc."}
+hero_params: [eccentricity_mm, disc_radius_mm]
+traits:
+  backlash: false
+  backdrivable: false
+  self_locking: false
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: cam_intermittent.disc_cam_roller_follower
+    prefer_when: The follower must rest, or follow a chosen motion law.
+    trade_off: Any motion with dwells, but the profile is harder to make than a round disc.
+  - target: linkage.slider_crank
+    prefer_when: A long stroke or a positive return without a spring is needed.
+    trade_off: Pin joints carry more load and need no spring, but the motion is not a pure sine.
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.follower_lift_mm.stroke
+    formula: "2 * eccentricity_mm"
+    note: "The disc centre moves on a circle of radius equal to the eccentricity, so the stroke is twice that."
+  - quantity: outputs.follower_lift_mm.at_max
+    formula: "180"
+    note: "Top of stroke is half a turn after the bottom."
+  - quantity: outputs.follower_lift_mm.velocity_ratio.max
+    formula: "eccentricity_mm * pi / 180"
+    note: "Simple harmonic motion: peak follower travel per degree of shaft turn equals the eccentricity per radian."
+  - quantity: outputs.centre_height_mm.stroke
+    formula: "2 * eccentricity_mm"
+    note: "The height of the disc centre varies by the same amount as the follower, so the face stays one disc radius above it."
+  - quantity: cams.0.max_lift_mm
+    formula: "2 * eccentricity_mm"
+    note: "The generated profile carries the full lift."
+review_status: unreviewed
+updated_at: 2026-12-09

@@ -40,3 +40,29 @@ jobs:
         run: uv run pytest
       - name: Build; every mechanism passes every gate
         run: uv run junkyard build --strict --no-cache
+
+  web:
+    name: Website
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - name: Build the library
+        run: |
+          uv sync --locked
+          uv run junkyard build --strict
+      - name: Build the site
+        working-directory: web
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+      - name: Site checks (pages exist, banned words, disclaimer, links)
+        run: uv run python web/scripts/check_site.py web/dist

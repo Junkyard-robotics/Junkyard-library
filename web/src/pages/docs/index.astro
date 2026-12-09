@@ -1,0 +1,32 @@
+---
+import Base from "../../layouts/Base.astro";
+import { catalog, url } from "../../lib/data.js";
+const gates = [
+  ["mobility", "The mechanism has the declared number of degrees of freedom on every frame."],
+  ["closure", "Every joint stays assembled: the largest joint error over the cycle is negligible."],
+  ["continuity", "No part jumps between consecutive frames."],
+  ["cycle", "After one input cycle every part is back where it started (gears by a whole number of teeth)."],
+  ["closed_form", "Declared textbook formulas are reproduced by the computed motion within 0.5 %."],
+  ["frame", "The whole swept motion fits inside the plate."],
+  ["contact", "Cams, slots and pawls stay in contact where they should and do not pass through each other."],
+  ["text", "The description has the seven sections, the right length, and none of the banned claim words."],
+];
+---
+<Base title="Docs" current="docs/" description="How the library is built and how to read a plate.">
+  <div class="wrap prose" style="max-width:820px">
+    <div class="mech-head"><h1>How it works</h1></div>
+    <p>Each mechanism is three small text files: a record (names, parameters, expected formulas), a description of its geometry in one reference pose, and a short explanation. The library's kinematics core solves that description over one full input cycle. Everything you see or download comes from that one solution.</p>
+    <h2>Reading a plate</h2>
+    <p>Colour shows what a part does, never what it is made of: orange is the part you drive, blue is the part that does the job, grey moves along, hatched parts are fixed, green parts flex (belts, cables, flexures), and the dotted magenta line is the path of a traced point.</p>
+    <h2>The gates</h2>
+    <p>A mechanism is only published if every gate passes for the default parameters and for every solved variant.</p>
+    <table><tbody>{gates.map(([g, t]) => <tr><td class="mono">{g}</td><td>{t}</td></tr>)}</tbody></table>
+    <h2>What the numbers mean</h2>
+    <p class="disclaimer">{catalog.disclaimer}</p>
+    <p>The values are ideal kinematics: rigid parts, perfect joints, no friction, no clearance. For flexures, small-strain beam theory with a pseudo-rigid-body model. Nothing here says a part is strong enough, will fit, or can be made. Unknown values are written <code>null</code>, never zero. Every number carries its unit in its name.</p>
+    <h2>Files</h2>
+    <p>See <a href={url("docs/agents/")}>For agents</a> for the addresses and formats. The source, the schemas and the authoring guide are in the <a href={catalog.repository}>repository</a>.</p>
+    <h2>Licence</h2>
+    <p>Code: Apache-2.0. Data, text and pictures: CC BY 4.0.</p>
+  </div>
+</Base>

@@ -1,0 +1,47 @@
+id: linkage.parallelogram
+schema_version: 1.0.0
+canonical_name: Parallelogram linkage
+aliases:
+  en: [parallelogram four-bar, parallel-crank mechanism, parallel linkage]
+  fr: [parallélogramme articulé]
+  de: [Parallelkurbelgetriebe, Parallelkurbel]
+family: linkage
+subfamily: four_bar
+functions: [transmit, arm_parallel_linkage]
+input_motion: rotary_oscillating
+output_motion: rotary_oscillating
+dof: 1
+compliant: none
+solver: planar
+summary: Two equal cranks and a coupler as long as the frame; the coupler moves without turning and both cranks keep the same angle.
+params:
+  - {name: ground_mm, unit: mm, default: 100, range: [70, 130], description: Distance between the fixed pivots; the coupler has the same length.}
+  - {name: crank_mm, unit: mm, default: 40, range: [25, 55], description: Length of each of the two cranks.}
+hero_params: [ground_mm, crank_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: linkage.four_bar_crank_rocker
+    prefer_when: The output should swing while the input turns fully.
+    trade_off: The coupler tilts as it moves.
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.follower_angle_deg.velocity_ratio.min
+    formula: 1
+    note: The driven crank stays parallel to the driving crank, so it turns at the same speed at every instant.
+  - quantity: traces.coupler_point.width_mm
+    formula: 2 * crank_mm * cosd(20)
+    note: The coupler does not turn, so every point of it moves on a circle of the crank radius; chord of the arc from 20 to 160 degrees.
+  - quantity: traces.coupler_point.height_mm
+    formula: crank_mm * (1 - sind(20))
+    note: Rise of that arc between its ends and its top.
+  - quantity: traces.coupler_point.length_mm
+    formula: 2 * crank_mm * 140 * pi / 180
+    note: Length of the 140 degree arc, travelled out and back.
+review_status: unreviewed
+updated_at: 2026-12-09

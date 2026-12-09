@@ -1,0 +1,20 @@
+points:
+  A: [0, 0]
+  B: [module_mm * (driver_teeth + idler_teeth) / 2, 0]
+  C: [module_mm * (driver_teeth + 2 * idler_teeth + driven_teeth) / 2, 0]
+bodies:
+  - {id: ground, fixed: true}
+  - {id: driver, role: input, shape: {gear: {center: A, teeth: driver_teeth, module_mm: module_mm}}}
+  - {id: idler, role: moving, shape: {gear: {center: B, teeth: idler_teeth, module_mm: module_mm}}}
+  - {id: driven, role: output, shape: {gear: {center: C, teeth: driven_teeth, module_mm: module_mm}}}
+joints:
+  - {type: revolute, between: [ground, driver], at: A}
+  - {type: revolute, between: [ground, idler], at: B}
+  - {type: revolute, between: [ground, driven], at: C}
+  - {type: gear_mesh, between: [driver, idler], at: [A, B], teeth: [driver_teeth, idler_teeth]}
+  - {type: gear_mesh, between: [idler, driven], at: [B, C], teeth: [idler_teeth, driven_teeth]}
+drivers:
+  - {joint: 0, range_deg: [0, 360 * driven_teeth], name: driver_turn_deg}
+outputs:
+  - {name: driven_turn_deg, kind: rotation, body: driven, primary: true}
+  - {name: idler_turn_deg, kind: rotation, body: idler}

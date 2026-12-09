@@ -1,0 +1,91 @@
+---
+import Base from "../../layouts/Base.astro";
+import Card from "../../components/Card.astro";
+import Legend from "../../components/Legend.astro";
+import { catalog, families, functions, motions } from "../../lib/data.js";
+const ms = catalog.mechanisms;
+const used = (key) => [...new Set(ms.flatMap((m) => (Array.isArray(m[key]) ? m[key] : [m[key]])))].sort();
+---
+<Base title="Mechanisms" current="mechanisms/" description="A wall of animated mechanism plates, with filters by family, function and motion.">
+  <div class="wrap">
+    <div class="mech-head">
+      <h1>Mechanisms</h1>
+      <p class="soft"><span id="count">{ms.length}</span> of {ms.length} shown. Every plate is drawn from computed motion.</p>
+    </div>
+    <form class="toolbar" id="filters" onsubmit="return false">
+      <label>Search <input type="search" name="q" placeholder="name or need" autocomplete="off" /></label>
+      <label>Family
+        <select name="family"><option value="">All</option>{used("family").map((id) => <option value={id}>{families[id].label}</option>)}</select>
+      </label>
+      <label>Function
+        <select name="function"><option value="">All</option>{used("functions").map((id) => <option value={id}>{functions[id].label}</option>)}</select>
+      </label>
+      <label>Input
+        <select name="input"><option value="">All</option>{used("input_motion").map((id) => <option value={id}>{motions[id].label}</option>)}</select>
+      </label>
+      <label>Output
+        <select name="output"><option value="">All</option>{used("output_motion").map((id) => <option value={id}>{motions[id].label}</option>)}</select>
+      </label>
+      <label>Compliant
+        <select name="compliant"><option value="">All</option><option value="yes">Compliant</option><option value="no">Rigid</option></select>
+      </label>
+      <span class="spacer"></span>
+      <div class="group">
+        <button class="chip" type="button" id="play" aria-pressed="true">Playing</button>
+        <label>Speed
+          <select id="speed"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+        </label>
+        <button class="chip" type="button" id="paths" aria-pressed="true">Paths</button>
+        <button class="chip" type="button" id="labels" aria-pressed="false">Labels</button>
+      </div>
+    </form>
+    <div style="margin-top:12px"><Legend /></div>
+    <div class="wall" id="wall">{ms.map((m, i) => <Card m={m} eager={i < 8} />)}</div>
+    <p id="empty" class="soft" hidden>No mechanism matches these filters.</p>
+  </div>
+  <script>
+    import { startWall } from "../../scripts/wall.js";
+    const wall = startWall(document.getElementById("wall"));
+    const form = document.getElementById("filters");
+    const cards = [...document.querySelectorAll("#wall .card")];
+    const params = new URLSearchParams(location.search);
+    for (const [k, v] of params) if (form.elements[k]) form.elements[k].value = v;
+    function filter() {
+      const v = Object.fromEntries(new FormData(form));
+      const words = (v.q || "").toLowerCase().split(/\s+/).filter(Boolean);
+      let shown = 0;
+      for (const c of cards) {
+        const d = c.dataset;
+        const ok =
+          (!v.family || d.family === v.family) &&
+          (!v.function || d.functions.split(" ").includes(v.function)) &&
+          (!v.input || d.input === v.input) &&
+          (!v.output || d.output === v.output) &&
+          (!v.compliant || d.compliant === v.compliant) &&
+          words.every((w) => d.text.includes(w));
+        c.hidden = !ok;
+        if (ok) shown++;
+      }
+      document.getElementById("count").textContent = shown;
+      document.getElementById("empty").hidden = shown > 0;
+      const q = new URLSearchParams(Object.entries(v).filter(([, x]) => x));
+      history.replaceState(null, "", q.size ? `?${q}` : location.pathname);
+    }
+    form.addEventListener("input", filter);
+    filter();
+    const toggle = (id, fn) => {
+      const b = document.getElementById(id);
+      b.addEventListener("click", () => {
+        const on = b.getAttribute("aria-pressed") !== "true";
+        b.setAttribute("aria-pressed", on);
+        fn(on, b);
+      });
+      return b;
+    };
+    const play = toggle("play", (on, b) => { wall.clock.play(on); b.textContent = on ? "Playing" : "Paused"; });
+    if (!wall.clock.playing) { play.setAttribute("aria-pressed", "false"); play.textContent = "Paused"; }
+    toggle("paths", (on) => wall.setOption("paths", on));
+    toggle("labels", (on) => wall.setOption("labels", on));
+    document.getElementById("speed").addEventListener("change", (e) => (wall.clock.speed = +e.target.value));
+  </script>
+</Base>

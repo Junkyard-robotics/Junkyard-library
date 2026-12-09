@@ -143,6 +143,15 @@ def compute(
     outputs: dict = {}
     primary = None
     half = frames // 2 if not cyclic else frames
+    # A plain there-and-back input retraces its outward half, so that half says
+    # everything. A sine input, several strokes per cycle or a second input do
+    # not: their extremes can fall anywhere in the cycle.
+    mirrored = (
+        not cyclic
+        and program.wave == "linear"
+        and program.cycles == 1
+        and len(system.programs) == 1
+    )
     for n, (spec, _) in enumerate(system.outputs):
         y = series[spec.name]
         unit = "deg" if spec.name.endswith("_deg") else "mm"
@@ -154,11 +163,16 @@ def compute(
             xs, ys = inputs[:frames], y[:frames]
         elif cyclic:
             xs, ys = inputs[: frames + 1], y[: frames + 1]
-        else:
+        elif mirrored:
             xs, ys = inputs[: half + 1], y[: half + 1]
+        else:
+            xs, ys = inputs[: frames + 1], y[: frames + 1]
         kmin, kmax = int(np.argmin(ys)), int(np.argmax(ys))
-        at_min, vmin = _refine_extreme(xs, ys, kmin, periodic)
-        at_max, vmax = _refine_extreme(xs, ys, kmax, periodic)
+        if cyclic or mirrored:
+            at_min, vmin = _refine_extreme(xs, ys, kmin, periodic)
+            at_max, vmax = _refine_extreme(xs, ys, kmax, periodic)
+        else:
+            at_min, vmin, at_max, vmax = xs[kmin], ys[kmin], xs[kmax], ys[kmax]
         entry: dict = {
             "unit": unit,
             "min": _round(vmin),
@@ -172,14 +186,16 @@ def compute(
         }
         vel = output_velocity(system, solution, n)
         if vel is not None:
-            v = vel[:frames] if cyclic else vel[: half + 1]
+            v = vel[:frames] if cyclic or not mirrored else vel[: half + 1]
             entry["velocity_ratio"] = {
                 "unit": f"{unit}/{program.unit}",
                 "min": _round(float(v.min())),
                 "max": _round(float(v.max())),
-                "mean": _round(float((ys[-1] - ys[0]) / (xs[-1] - xs[0])))
-                if not cyclic
-                else _round(float((y[frames] - y[0]) / (inputs[frames] - inputs[0]))),
+                "mean": _round(float((y[frames] - y[0]) / (inputs[frames] - inputs[0])))
+                if cyclic
+                else _round(float((ys[-1] - ys[0]) / (xs[-1] - xs[0])))
+                if abs(xs[-1] - xs[0]) > 1e-12
+                else None,
             }
             peak = float(np.max(np.abs(v)))
             entry["dwell_fraction"] = (

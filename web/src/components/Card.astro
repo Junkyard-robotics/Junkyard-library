@@ -1,0 +1,21 @@
+---
+import { url, families } from "../lib/data.js";
+const { m, eager = false } = Astro.props;
+---
+<a
+  class="card"
+  href={url(`mechanisms/${m.id}/`)}
+  data-id={m.id}
+  data-family={m.family}
+  data-functions={m.functions.join(" ")}
+  data-input={m.input_motion}
+  data-output={m.output_motion}
+  data-compliant={m.compliant !== "none" ? "yes" : "no"}
+  data-text={[m.canonical_name, m.id, ...Object.values(m.aliases).flat(), m.summary].join(" ").toLowerCase()}
+>
+  <div class="plate-box" data-motion={url(m.assets.motion)}>
+    <img src={url(m.assets.plate_svg)} alt="" width="320" height="320" loading={eager ? "eager" : "lazy"} decoding="async" />
+  </div>
+  <div class="name">{m.canonical_name}</div>
+  <div class="meta">{families[m.family].label}</div>
+</a>

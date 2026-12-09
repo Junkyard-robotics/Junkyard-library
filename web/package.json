@@ -1,0 +1,25 @@
+{
+  "name": "junkyard-web",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "scripts": {
+    "sync": "node scripts/sync-data.mjs",
+    "dev": "node scripts/sync-data.mjs && astro dev",
+    "build": "node scripts/sync-data.mjs && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "^5.0.0",
+    "three": "^0.170.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  },
+  "devDependencies": {
+    "lighthouse": "^13.7.0",
+    "puppeteer-core": "^26.0.0"
+  }
+}

@@ -1,0 +1,40 @@
+derived:
+  w0: bar_mm * cosd(low_angle_deg)
+  h0: bar_mm * sind(low_angle_deg)
+  travel: bar_mm * (cosd(low_angle_deg) - cosd(high_angle_deg))
+points:
+  A: [0, 0]
+  S: [w0, 0]
+  U1: [0, h0]
+  V1: [w0, h0]
+  U2: [0, 2 * h0]
+  V2: [w0, 2 * h0]
+  M1: mid(A, V1)
+  M2: mid(U1, V2)
+  G0: [-20, 0]
+  G1: [w0 + 25, 0]
+  W0: [-20, 2 * h0]
+  W1: [w0 + 25, 2 * h0]
+bodies:
+  - {id: ground, fixed: true, shape: {slot: {line: [G0, G1], width_mm: 12}}}
+  - {id: slider, role: input, layer: 3, shape: {block: [S, A], length_mm: 22, width_mm: 12}}
+  - {id: bar_a1, role: moving, layer: 1, shape: {bar: [A, V1]}}
+  - {id: bar_b1, role: moving, layer: 2, shape: {bar: [S, U1]}}
+  - {id: bar_a2, role: moving, layer: 1, shape: {bar: [U1, V2]}}
+  - {id: bar_b2, role: moving, layer: 2, shape: {bar: [V1, U2]}}
+  - {id: platform, role: output, layer: 0, shape: {slot: {line: [W0, W1], width_mm: 12}}}
+joints:
+  - {id: base_slide, type: prismatic, between: [ground, slider], at: S, axis: [S, A]}
+  - {type: revolute, between: [ground, bar_a1], at: A}
+  - {type: revolute, between: [slider, bar_b1], at: S}
+  - {type: revolute, between: [bar_a1, bar_b1], at: M1}
+  - {type: revolute, between: [bar_b1, bar_a2], at: U1}
+  - {type: revolute, between: [bar_a1, bar_b2], at: V1}
+  - {type: revolute, between: [bar_a2, bar_b2], at: M2}
+  - {type: revolute, between: [bar_b2, platform], at: U2}
+  - {type: pin_in_slot, between: [platform, bar_a2], at: V2, axis: [W0, W1]}
+drivers:
+  - {joint: base_slide, range_mm: [0, travel], name: slider_travel_mm}
+outputs:
+  - {name: platform_height_mm, kind: y, body: platform, point: U2, primary: true}
+  - {name: bar_angle_deg, kind: direction, body: bar_a1, points: [A, V1]}

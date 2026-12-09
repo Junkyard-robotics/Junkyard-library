@@ -1,0 +1,44 @@
+id: linkage.sliding_joint
+schema_version: 1.0.0
+canonical_name: Sliding joint
+aliases:
+  en: [prismatic joint, slider, sliding pair, linear slide]
+  fr: [liaison glissière, glissière]
+  de: [Schubgelenk]
+family: linkage
+subfamily: basic_joint
+functions: [linear_guidance]
+input_motion: linear_stroke
+output_motion: linear_stroke
+dof: 1
+compliant: none
+solver: planar
+summary: A block held in a straight guide can only slide along it, so every point of the block moves on the same straight line direction.
+params:
+  - {name: travel_mm, unit: mm, default: 80, range: [20, 150], description: Distance the block slides from one end of its travel to the other.}
+  - {name: incline_deg, unit: deg, default: 0, range: [0, 60], description: Angle of the guide above the horizontal.}
+hero_params: [travel_mm, incline_deg]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 2
+  monolithic: false
+alternatives:
+  - target: linkage.pin_joint
+    prefer_when: The part should turn about an axis instead of travelling in a straight line.
+    trade_off: Much easier to make and seal, but points move on arcs.
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.slide_travel_mm.stroke
+    formula: travel_mm
+    note: The block moves exactly as far as the input.
+  - quantity: traces.block_centre.width_mm
+    formula: travel_mm * cosd(incline_deg)
+    note: Horizontal reach of an inclined slide is the travel times the cosine of the incline.
+  - quantity: traces.block_centre.length_mm
+    formula: 2 * travel_mm
+    note: The block runs its travel out and back in one cycle.
+review_status: unreviewed
+updated_at: 2026-12-09

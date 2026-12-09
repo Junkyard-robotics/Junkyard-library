@@ -5,6 +5,25 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (Phase 1: steps 2B and 3A)
+
+- 50 mechanisms pass every gate: 27 linkages, 7 gear trains, 4 flexible
+  drives, 5 cams and intermittent drives, 1 coupling and 6 compliant joints.
+- Website in `web/` (Astro): animated wall with filters, mechanism pages with
+  parameter sliders, a motion graph tied to the animation and a 3D view,
+  compare, coverage and documentation pages, light and dark themes.
+- `web/scripts/check_site.py` (pages, disclaimer, banned words, links) and
+  `web/scripts/screenshots.mjs` (375 and 1440 px, no sideways scroll).
+- Preview deployment workflow for GitHub Pages (off until the owner enables it).
+- `docs/authoring-a-mechanism.md`.
+
+### Fixed
+
+- Output statistics covered only the first half of the cycle for sine inputs,
+  several strokes per cycle and two-input mechanisms.
+- Stroke of an output that keeps turning.
+- Records that refer to a renamed mechanism by its former id now load (J8).
+
 ### Added (Phase 1: steps 0 and 2A)
 
 - Mechanism records (`mechanism.yaml`), kinematic descriptions (`description.yaml`)

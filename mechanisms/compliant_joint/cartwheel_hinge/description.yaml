@@ -1,0 +1,36 @@
+points:
+  O: [0, 0]
+  P1: polar(O, length_mm, 225)
+  Q1: polar(O, length_mm, 45)
+  P2: polar(O, length_mm, 135)
+  Q2: polar(O, length_mm, 315)
+  G1: [x(P1) - 30, y(P1) - 4]
+  G2: [x(P1), y(P1) - 4]
+  G3: [x(P2), y(P2) + 4]
+  G4: [x(P2) - 30, y(P2) + 4]
+  M1: [x(Q2), y(Q2) - 4]
+  M2: [x(Q2) + 50, y(Q2) - 4]
+  M3: [x(Q1) + 50, y(Q1) + 4]
+  M4: [x(Q1), y(Q1) + 4]
+  T: [x(Q1) + 50, 0]
+bodies:
+  - {id: ground, fixed: true, shapes: [{plate: [G1, G2, G3, G4]}]}
+  - {id: arm, role: output, shapes: [{plate: [M1, M2, M3, M4]}]}
+joints:
+  - id: hinge
+    type: flexure
+    between: [ground, arm]
+    at: O
+    model: cartwheel
+    length_mm: length_mm
+    thickness_mm: thickness_mm
+    width_mm: 10
+    modulus_mpa: modulus_mpa
+    max_strain_percent: max_strain_percent
+    strips: [[P1, Q1], [P2, Q2]]
+drivers:
+  - {joint: hinge, range_deg: auto, name: arm_turn_deg}
+trace:
+  - {point: T, body: arm, name: tip}
+outputs:
+  - {name: arm_angle_deg, kind: rotation, body: arm, primary: true}

@@ -1,0 +1,29 @@
+---
+import Base from "../../layouts/Base.astro";
+import { catalog, url } from "../../lib/data.js";
+const ex = catalog.mechanisms.find((m) => m.id === "linkage.four_bar_crank_rocker") || catalog.mechanisms[0];
+---
+<Base title="For agents" current="docs/agents/" description="Stable addresses and formats for AI agents and scripts.">
+  <div class="wrap prose" style="max-width:820px">
+    <div class="mech-head"><h1>For agents</h1><p class="soft">The site is a static file tree. Nothing needs a key or a script to read.</p></div>
+    <h2>Addresses</h2>
+    <table><tbody>
+      <tr><td><a class="mono" href={url("llms.txt")}>llms.txt</a></td><td>Short index for language models; <a class="mono" href={url("llms-full.txt")}>llms-full.txt</a> has every record.</td></tr>
+      <tr><td><a class="mono" href={url("catalog.json")}>catalog.json</a></td><td>Every mechanism in short form, with counts and the catalog hash.</td></tr>
+      <tr><td><a class="mono" href={url("api/v1/vocabulary.json")}>api/v1/vocabulary.json</a></td><td>Families, functions, motion kinds, traits.</td></tr>
+      <tr><td><a class="mono" href={url(`api/v1/mechanisms/${ex.id}.json`)}>api/v1/mechanisms/&#123;id&#125;.json</a></td><td>Full record: parameters, computed values, gates, text.</td></tr>
+      <tr><td><a class="mono" href={url(`md/${ex.id}.md`)}>md/&#123;id&#125;.md</a></td><td>The same record as Markdown.</td></tr>
+      <tr><td><a class="mono" href={url(ex.assets.motion)}>motion/&#123;id&#125;/&#123;variant&#125;.json</a></td><td>120 frames: pose of every body, output values, traced paths.</td></tr>
+      <tr><td><a class="mono" href={url(ex.assets.model_glb)}>models/&#123;id&#125;.glb</a></td><td>Animated 3D model of the same motion.</td></tr>
+    </tbody></table>
+    <h2>Rules of the data</h2>
+    <p>Ids have the form <code>family.slug</code> and never change. Every numeric field ends with its unit (<code>_mm</code>, <code>_deg</code>, <code>_teeth</code>, <code>_ratio</code>, <code>_percent</code>, <code>_mpa</code>). Unknown is <code>null</code>. The same catalog hash always gives byte-identical files.</p>
+    <p class="disclaimer">{catalog.disclaimer} Repeat this line when you pass these values on.</p>
+    <h2>From a checkout</h2>
+    <pre>{`git clone ${catalog.repository}
+uv sync && uv run junkyard build
+uv run junkyard search "turn rotation into a straight push"
+uv run junkyard show ${ex.id}`}</pre>
+    <p>The Python interface is <code>junkyard.api.Library</code>: <code>search_mechanisms</code>, <code>get_mechanism</code>, <code>get_kinematics</code>, <code>simulate_mechanism</code> (any parameter values inside the declared ranges), <code>compare_mechanisms</code>, <code>list_vocabulary</code>.</p>
+  </div>
+</Base>

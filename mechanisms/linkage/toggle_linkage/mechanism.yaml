@@ -1,0 +1,45 @@
+id: linkage.toggle_linkage
+schema_version: 1.0.0
+canonical_name: Toggle linkage
+aliases:
+  en: [toggle mechanism, toggle joint, knee joint mechanism, knuckle joint press mechanism]
+  fr: [genouillère, mécanisme à genouillère]
+  de: [Kniehebel, Kniehebelmechanismus]
+family: linkage
+subfamily: toggle
+functions: [lock_over_center, linear_actuation]
+input_motion: linear_stroke
+output_motion: force
+dof: 1
+compliant: none
+solver: planar
+summary: Pushing the knee of two nearly in-line links straightens them and presses a slider with a force that grows very large near the straight position.
+params:
+  - {name: link_mm, unit: mm, default: 60, range: [40, 80], description: Length of each of the two equal links.}
+  - {name: start_deg, unit: deg, default: 30, range: [15, 45], description: Angle of each link to the slide line at the start of the stroke.}
+  - {name: end_deg, unit: deg, default: 3, range: [1, 8], description: Angle of each link to the slide line at the end of the stroke; zero would be fully straight.}
+hero_params: [link_mm, start_deg]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 5
+  monolithic: false
+alternatives:
+  - target: linkage.slider_crank
+    prefer_when: A motor should turn continuously and the force peak at the end of the stroke is enough.
+    trade_off: Simple rotary drive, but the high-force zone is reached only at dead centre.
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.slider_travel_mm.stroke
+    formula: 2 * link_mm * (cosd(end_deg) - cosd(start_deg))
+    note: With equal links the slider sits at twice the link length times the cosine of the link angle.
+  - quantity: outputs.slider_travel_mm.mechanical_advantage.min
+    formula: 1 / (2 * tand(start_deg))
+    note: Output force over knee force is one over twice the tangent of the link angle; lowest at the start.
+  - quantity: outputs.slider_travel_mm.mechanical_advantage.max
+    formula: 1 / (2 * tand(end_deg))
+    note: The same relation at the end of the stroke, where the links are nearly straight.
+review_status: unreviewed
+updated_at: 2026-12-09

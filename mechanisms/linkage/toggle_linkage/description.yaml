@@ -1,0 +1,41 @@
+derived:
+  push_mm: link_mm * (sind(start_deg) - sind(end_deg))
+points:
+  O: [0, 0]
+  K: polar(O, link_mm, start_deg)
+  S: [2 * link_mm * cosd(start_deg), 0]
+  X: [2 * link_mm + 32, 0]
+  G: [2 * link_mm * cosd(start_deg) - 26, 0]
+  H1: [x(K) - 12, y(K)]
+  H2: [link_mm + 12, y(K)]
+  Tp: [x(K), y(K) + 100]
+  V1: [x(K), y(K) + 28]
+  V2: [x(K), y(K) + 60]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {slot: {line: [G, X], width_mm: 16}}
+      - {slot: {line: [V1, V2], width_mm: 14}}
+  - {id: link_a, role: moving, layer: 2, shape: {bar: [O, K]}}
+  - {id: link_b, role: moving, layer: 2, shape: {bar: [K, S]}}
+  - {id: slider, role: output, layer: 1, shape: {block: [S, X], length_mm: 28, width_mm: 16}}
+  - id: pusher
+    role: input
+    layer: 1
+    shapes:
+      - {bar: [K, Tp]}
+      - {slot: {line: [H1, H2], width_mm: 10}}
+joints:
+  - {type: revolute, between: [ground, link_a], at: O}
+  - {type: revolute, between: [link_a, link_b], at: K}
+  - {type: revolute, between: [link_b, slider], at: S}
+  - {type: prismatic, between: [ground, slider], at: S, axis: [O, X]}
+  - {id: push, type: prismatic, between: [ground, pusher], at: K, axis: [Tp, K]}
+  - {type: pin_in_slot, between: [pusher, link_a], at: K, axis: [H1, H2]}
+drivers:
+  - {joint: push, range_mm: [0, push_mm], name: knee_push_mm}
+trace:
+  - {point: K, body: link_a, name: knee}
+outputs:
+  - {name: slider_travel_mm, kind: travel, body: slider, point: S, axis: [O, X], primary: true}

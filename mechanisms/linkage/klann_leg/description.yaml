@@ -1,0 +1,34 @@
+derived:
+  s: scale_ratio
+points:
+  O: [0, 0]
+  Q1: polar(O, 21.36 * s, 175)
+  Q2: polar(O, 30.04 * s, 106)
+  A: polar(O, crank_mm * s, 60)
+  B: intersect(A, 28.3 * s, Q1, 21.5 * s, -1)
+  C: perp(A, B, 1 + 16.7 * cosd(6.2) / 28.3, 16.7 * sind(6.2) * s)
+  E: intersect(C, 25.3 * s, Q2, 25.7 * s, 1)
+  F: perp(E, C, 1 + 56 * cosd(22.6) / 25.3, 56 * sind(22.6) * s)
+bodies:
+  - {id: ground, fixed: true, shape: {plate: [O, Q1, Q2]}}
+  - {id: crank, role: input, layer: 3, shape: {bar: [O, A]}}
+  - {id: connecting_link, role: moving, layer: 2, shapes: [{bar: [A, B]}, {bar: [B, C]}]}
+  - {id: lower_rocker, role: moving, shape: {bar: [Q1, B]}}
+  - {id: upper_rocker, role: moving, shape: {bar: [Q2, E]}}
+  - {id: leg, role: output, layer: 1, shapes: [{bar: [E, C]}, {bar: [C, F]}]}
+joints:
+  - {type: revolute, between: [ground, crank], at: O}
+  - {type: revolute, between: [crank, connecting_link], at: A}
+  - {type: revolute, between: [connecting_link, lower_rocker], at: B}
+  - {type: revolute, between: [lower_rocker, ground], at: Q1}
+  - {type: revolute, between: [connecting_link, leg], at: C}
+  - {type: revolute, between: [leg, upper_rocker], at: E}
+  - {type: revolute, between: [upper_rocker, ground], at: Q2}
+drivers:
+  - {joint: 0, range_deg: [0, 360], name: crank_angle_deg}
+trace:
+  - {point: F, body: leg, name: foot}
+outputs:
+  - {name: foot_x_mm, kind: x, body: leg, point: F, primary: true}
+  - {name: foot_y_mm, kind: y, body: leg, point: F}
+  - {name: lower_rocker_angle_deg, kind: direction, body: lower_rocker, points: [Q1, B]}

@@ -165,6 +165,9 @@ def load_catalog(root: Path | str = REPO_ROOT, only: list[str] | None = None) ->
             issues.add(directory.relative_to(root).as_posix(), "id", f"duplicate id {entry.id!r}")
         entries[entry.id] = entry
     former: dict[str, str] = {}
+    # References to a former id stay valid after a rename (invariant J8): they
+    # are pointed at the current id as the records load.
+    renamed = {old: e.id for e in entries.values() for old in e.record.former_ids}
     for entry in entries.values():
         rel = f"{entry.path.relative_to(root).as_posix()}/mechanism.yaml"
         r = entry.record
@@ -187,6 +190,10 @@ def load_catalog(root: Path | str = REPO_ROOT, only: list[str] | None = None) ->
         for n, sc in enumerate(r.scale_classes):
             if sc not in vocab.scale_classes:
                 issues.add(rel, f"scale_classes[{n}]", f"{sc!r} is not in vocab/traits.yaml")
+        for alternative in r.alternatives:
+            alternative.target = renamed.get(alternative.target, alternative.target)
+        r.composed_of = [renamed.get(t, t) for t in r.composed_of]
+        r.variant_of = renamed.get(r.variant_of, r.variant_of)
         targets = (
             [a.target for a in r.alternatives]
             + r.composed_of
@@ -205,6 +212,11 @@ def load_catalog(root: Path | str = REPO_ROOT, only: list[str] | None = None) ->
             former[old] = r.id
         if len(r.params) != len(set(r.defaults())):
             issues.add(rel, "params", "duplicate parameter names")
+    if only:
+        # An author building one mechanism is not stopped by someone else's
+        # half-written folder: only problems in the requested records count.
+        mine = tuple(f"{MECHANISMS_DIR}/{i.replace('.', '/', 1)}/" for i in only)
+        issues.items = [i for i in issues.items if i.path.startswith((*mine, f"{VOCAB_DIR}/"))]
     if issues:
         raise RegistryError(issues.items)
     if only:

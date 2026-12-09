@@ -1,0 +1,41 @@
+id: linkage.chebyshev_lambda
+schema_version: 1.0.0
+canonical_name: Chebyshev lambda linkage
+aliases:
+  en: [Chebyshev lambda mechanism, lambda linkage, Chebyshev's lambda]
+  fr: []
+  de: []
+family: linkage
+subfamily: straight_line
+functions: [path_generation, rotary_to_reciprocating, walking_leg]
+input_motion: rotary_continuous
+output_motion: path_straight
+dof: 1
+compliant: none
+solver: planar
+summary: A crank and a rocker carry a coupler shaped like the letter lambda; its free end runs level and nearly straight for half of each crank turn.
+params:
+  - {name: crank_mm, unit: mm, default: 20, range: [17, 24], description: Length of the crank.}
+  - {name: ground_mm, unit: mm, default: 40, range: [34, 48], description: Distance between the crank pivot and the rocker pivot. The rocker and both halves of the coupler take the length that keeps three points of the path level.}
+hero_params: [crank_mm, ground_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: linkage.slider_crank
+    prefer_when: An exact straight stroke is needed and a sliding guide is acceptable.
+    trade_off: Needs a guide, and has no fast return.
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.pivot_to_pen_mm.min
+    formula: sqrt(4 * bar_mm**2 - (ground_mm + crank_mm)**2)
+    note: The rocker pivot, the crank pin and the pen lie on a circle centred on the coupler middle, so the angle at the pivot is a right angle. With the crank pointing away from the rocker pivot, Pythagoras gives the height of the straight line.
+  - quantity: outputs.pen_y_mm.max
+    formula: sqrt(4 * bar_mm**2 - (ground_mm - crank_mm)**2)
+    note: Same right triangle with the crank pointing at the rocker pivot; the top of the path.
+review_status: unreviewed
+updated_at: 2026-12-09

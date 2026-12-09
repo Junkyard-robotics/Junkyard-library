@@ -1,0 +1,41 @@
+id: linkage.antiparallelogram
+schema_version: 1.0.0
+canonical_name: Antiparallelogram linkage
+aliases:
+  en: [crossed parallelogram, contraparallelogram, antiparallelogram four-bar]
+  fr: [antiparallélogramme articulé]
+  de: [Antiparallelkurbel]
+family: linkage
+subfamily: four_bar
+functions: [transmit, path_generation]
+input_motion: rotary_oscillating
+output_motion: rotary_oscillating
+dof: 1
+compliant: none
+solver: planar
+summary: A parallelogram linkage assembled crossed; the two equal cranks turn in opposite directions at an uneven ratio.
+params:
+  - {name: ground_mm, unit: mm, default: 70, range: [60, 90], description: Distance between the fixed pivots; the coupler has the same length.}
+  - {name: crank_mm, unit: mm, default: 50, range: [35, 55], description: Length of each of the two cranks; shorter than the frame.}
+hero_params: [ground_mm, crank_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: linkage.four_bar_crank_rocker
+    prefer_when: A motor must turn continuously without help through change points.
+    trade_off: The output only swings.
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.follower_angle_deg.max
+    formula: -2 * atand((ground_mm + crank_mm) / (ground_mm - crank_mm) * tand(25 / 2))
+    note: Half-angle tangents of the two cranks keep the fixed ratio (ground + crank) / (ground - crank); input crank at 25 degrees.
+  - quantity: outputs.follower_angle_deg.min
+    formula: -2 * atand((ground_mm + crank_mm) / (ground_mm - crank_mm) * tand(155 / 2))
+    note: Same relation with the input crank at 155 degrees.
+review_status: unreviewed
+updated_at: 2026-12-09

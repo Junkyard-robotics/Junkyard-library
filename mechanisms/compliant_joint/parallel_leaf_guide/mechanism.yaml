@@ -1,0 +1,45 @@
+id: compliant_joint.parallel_leaf_guide
+schema_version: 1.0.0
+canonical_name: "Parallel leaf-spring guide"
+aliases:
+  en: ["parallel flexure guide", "parallelogram flexure", "parallel-blade stage", "leaf-spring linear guide"]
+  fr: ["guidage à lames parallèles", "table à deux lames parallèles"]
+  de: ["Parallelfederführung", "Blattfederparallelführung"]
+family: compliant_joint
+subfamily: flexure_guide
+functions: [linear_guidance, precision_positioning]
+input_motion: linear_reciprocating
+output_motion: linear_reciprocating
+dof: 1
+compliant: lumped
+solver: flexure
+summary: "Two equal parallel leaf springs carry a stage that moves sideways without turning."
+params:
+  - {name: length_mm, unit: mm, default: 30, range: [20, 40], description: "Free length of each leaf."}
+  - {name: thickness_mm, unit: mm, default: 0.5, range: [0.4, 0.8], description: "Thickness of each leaf."}
+  - {name: spacing_mm, unit: mm, default: 40, range: [30, 50], description: "Distance between the two leaves."}
+  - {name: max_strain_percent, unit: percent, default: 1.0, range: [0.5, 1.5], description: "Largest surface strain the material may see in service."}
+hero_params: [length_mm, thickness_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 1
+  monolithic: true
+scale_classes: [micro, desktop, mid]
+checks:
+  - quantity: flexures.hinges.0.stiffness_nmm_per_rad
+    formula: "2 * 0.8517 * 2.65 * 2000 * 10 * thickness_mm**3 / 12 / length_mm"
+    note: "Pseudo-rigid-body torsion spring of a fixed-guided beam."
+  - quantity: flexures.hinges.0.max_angle_deg
+    formula: "asind((max_strain_percent / 100) * length_mm / (3 * thickness_mm * 0.8517))"
+    note: "Pivot angle at which the surface strain at the leaf roots reaches the limit."
+  - quantity: outputs.stage_travel_mm.stroke
+    formula: "2 * 0.8517 * length_mm * sind(floor(asind((max_strain_percent / 100) * length_mm / (3 * thickness_mm * 0.8517)) * 100) / 100)"
+    note: "Sideways travel of the stage: the pseudo-rigid link length times the sine of the pivot angle, both ways."
+  - quantity: outputs.stage_drop_mm.stroke
+    formula: "0.8517 * length_mm * (1 - cosd(floor(asind((max_strain_percent / 100) * length_mm / (3 * thickness_mm * 0.8517)) * 100) / 100))"
+    note: "The stage moves on an arc, so it also comes closer to the base."
+review_status: unreviewed
+updated_at: 2026-12-09

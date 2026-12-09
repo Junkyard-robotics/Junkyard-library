@@ -1,0 +1,35 @@
+points:
+  O: [0, 0]
+  A: [0, -pivot_mm]
+  B: polar(A, crank_mm, 20)
+  D: along(O, B, -arm_mm)
+  Q1: along(O, B, crank_mm - pivot_mm - 8)
+  Q2: along(O, B, crank_mm + pivot_mm + 8)
+  R: line_circle(O, 0, D, rod_mm, 1)
+  S: [rod_mm - arm_mm - 30, 0]
+  X: [rod_mm + arm_mm + 30, 0]
+bodies:
+  - {id: ground, fixed: true, shape: {slot: {line: [S, X], width_mm: 16}}}
+  - {id: crank, role: input, layer: 2, shape: {bar: [A, B]}}
+  - id: link
+    role: moving
+    layer: 1
+    shapes:
+      - {slot: {line: [Q1, Q2], width_mm: 10}}
+      - {bar: [D, Q1]}
+  - {id: rod, role: moving, layer: 3, shape: {bar: [D, R]}}
+  - {id: ram, role: output, shape: {block: [R, X], length_mm: 28, width_mm: 16}}
+joints:
+  - {type: revolute, between: [ground, crank], at: A}
+  - {type: revolute, between: [ground, link], at: O}
+  - {type: pin_in_slot, between: [link, crank], at: B, axis: [O, B]}
+  - {type: revolute, between: [link, rod], at: D}
+  - {type: revolute, between: [rod, ram], at: R}
+  - {type: prismatic, between: [ground, ram], at: R, axis: [O, X]}
+drivers:
+  - {joint: 0, range_deg: [0, 360], name: crank_angle_deg}
+trace:
+  - {point: D, body: link, name: arm_pin}
+outputs:
+  - {name: ram_travel_mm, kind: travel, body: ram, point: R, axis: [O, X], primary: true}
+  - {name: link_turn_deg, kind: rotation, body: link}

@@ -1,0 +1,27 @@
+derived:
+  module_mm: 2
+points:
+  A: [0, 0]
+  B: [module_mm * (first_pinion_teeth + first_gear_teeth) / 2, 0]
+  C: polar(B, module_mm * (second_pinion_teeth + second_gear_teeth) / 2, -35)
+bodies:
+  - {id: ground, fixed: true}
+  - {id: pinion, role: input, layer: 1, shape: {gear: {center: A, teeth: first_pinion_teeth, module_mm: module_mm}}}
+  - id: cluster
+    role: moving
+    layer: 1
+    shapes:
+      - {gear: {center: B, teeth: first_gear_teeth, module_mm: module_mm}}
+      - {gear: {center: B, teeth: second_pinion_teeth, module_mm: module_mm}}
+  - {id: output_gear, role: output, layer: 2, shape: {gear: {center: C, teeth: second_gear_teeth, module_mm: module_mm}}}
+joints:
+  - {type: revolute, between: [ground, pinion], at: A}
+  - {type: revolute, between: [ground, cluster], at: B}
+  - {type: revolute, between: [ground, output_gear], at: C}
+  - {type: gear_mesh, between: [pinion, cluster], at: [A, B], teeth: [first_pinion_teeth, first_gear_teeth]}
+  - {type: gear_mesh, between: [cluster, output_gear], at: [B, C], teeth: [second_pinion_teeth, second_gear_teeth]}
+drivers:
+  - {joint: 0, range_deg: [0, 360 * first_gear_teeth], name: pinion_turn_deg}
+outputs:
+  - {name: output_turn_deg, kind: rotation, body: output_gear, primary: true}
+  - {name: cluster_turn_deg, kind: rotation, body: cluster}
