@@ -1,0 +1,43 @@
+id: arm.planar_3rrr
+schema_version: 1.0.0
+canonical_name: "3-RRR planar parallel robot"
+aliases:
+  en: ["3-RRR manipulator", "planar parallel manipulator", "three-legged planar parallel robot", "3-RRR parallel mechanism"]
+  fr: []
+  de: []
+family: arm
+subfamily: parallel
+functions: [position, precision_positioning]
+input_motion: rotary_oscillating
+output_motion: planar_general
+dof: 3
+compliant: none
+solver: planar
+summary: "Three two-link legs with their motors on the frame hold a small platform and move it in a plane with two freedoms of position and one of rotation."
+params:
+  - {name: base_mm, unit: mm, default: 100, range: [90, 110], description: "Radius of the circle through the three motor pivots; the platform pins lie on a circle of 0.35 times this radius."}
+  - {name: crank_mm, unit: mm, default: 45, range: [40, 50], description: "Length of each motor-driven crank."}
+  - {name: link_mm, unit: mm, default: 60, range: [55, 65], description: "Length of each link from crank end to platform pin."}
+  - {name: swing_deg, unit: deg, default: 10, range: [5, 14], description: "Amplitude of the swing of each motor about the reference pose."}
+hero_params: [crank_mm, swing_deg]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 3
+  part_count: 7
+  monolithic: false
+alternatives:
+  - target: linkage.five_bar
+    prefer_when: "Only the position of a point is needed."
+    trade_off: "No control of rotation, with two motors instead of three."
+scale_classes: [micro, desktop, mid]
+checks:
+  - quantity: outputs.platform_angle_deg.min
+    formula: "atan2d((crank_mm * sind(th0 + swing_deg)), (base_mm + crank_mm * cosd(th0 + swing_deg))) - acosd(((base_mm + crank_mm * cosd(th0 + swing_deg))**2 + (crank_mm * sind(th0 + swing_deg))**2 + rp**2 - link_mm**2) / (2 * rp * hypot((base_mm + crank_mm * cosd(th0 + swing_deg)), (crank_mm * sind(th0 + swing_deg))))) - twist"
+    note: "Pose with all three cranks turned forward by the full swing: by symmetry the platform only rotates about the centre, here backwards. In one leg, the crank end is at (base + crank cos, crank sin); the platform pin is where the circle of the link about it meets the platform circle of radius rp = 0.35 base (law of cosines). th0 is the crank direction and twist the platform pin direction in the reference pose, where the link is square to the platform radius for the default sizes."
+  - quantity: outputs.platform_angle_deg.max
+    formula: "atan2d((crank_mm * sind(th0 - swing_deg)), (base_mm + crank_mm * cosd(th0 - swing_deg))) - acosd(((base_mm + crank_mm * cosd(th0 - swing_deg))**2 + (crank_mm * sind(th0 - swing_deg))**2 + rp**2 - link_mm**2) / (2 * rp * hypot((base_mm + crank_mm * cosd(th0 - swing_deg)), (crank_mm * sind(th0 - swing_deg))))) - twist"
+    note: "The same relation with all three cranks turned back by the full swing."
+review_status: unreviewed
+updated_at: 2026-12-09

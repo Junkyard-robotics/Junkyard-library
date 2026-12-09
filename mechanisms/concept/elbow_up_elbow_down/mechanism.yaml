@@ -1,0 +1,44 @@
+id: concept.elbow_up_elbow_down
+schema_version: 1.0.0
+canonical_name: Elbow up and elbow down
+aliases:
+  en: [elbow-up and elbow-down, two inverse kinematics solutions, arm configurations, lefty and righty arm]
+  fr: [coude haut et coude bas]
+  de: [Ellbogen oben und Ellbogen unten]
+family: concept
+functions: [position]
+input_motion: linear_stroke
+output_motion: rotary_oscillating
+dof: 1
+compliant: none
+solver: planar
+summary: Two copies of one two-link arm hold the same tip point, one with the elbow above the line from shoulder to tip and one below.
+params:
+  - {name: upper_mm, unit: mm, default: 90, range: [80, 100], description: Length of the upper arm from shoulder to elbow.}
+  - {name: forearm_mm, unit: mm, default: 80, range: [70, 100], description: Length of the forearm from elbow to tip.}
+  - {name: reach_percent, unit: percent, default: 92, range: [75, 96], description: Farthest tip distance as a share of the full stretch; the nearest is half the full stretch.}
+hero_params: [reach_percent, forearm_mm]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 6
+  monolithic: false
+alternatives:
+  - target: linkage.five_bar
+    prefer_when: The two branches should work together as one closed arm with both motors on the frame.
+    trade_off: Smaller working area, and the closed chain has its own working modes.
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.shoulder_up_deg.max
+    formula: acosd((upper_mm**2 + (0.5 * (upper_mm + forearm_mm))**2 - forearm_mm**2) / (2 * upper_mm * 0.5 * (upper_mm + forearm_mm)))
+    note: Law of cosines in the triangle shoulder, elbow, tip at the nearest tip distance; the upper arm stands this far above the line to the tip.
+  - quantity: outputs.shoulder_up_deg.min
+    formula: acosd((upper_mm**2 + (reach_percent / 100 * (upper_mm + forearm_mm))**2 - forearm_mm**2) / (2 * upper_mm * reach_percent / 100 * (upper_mm + forearm_mm)))
+    note: The same relation at the farthest tip distance, where the two solutions have almost merged.
+  - quantity: outputs.shoulder_down_deg.min
+    formula: -acosd((upper_mm**2 + (0.5 * (upper_mm + forearm_mm))**2 - forearm_mm**2) / (2 * upper_mm * 0.5 * (upper_mm + forearm_mm)))
+    note: The second solution is the mirror image of the first in the line from shoulder to tip.
+review_status: unreviewed
+updated_at: 2026-12-09

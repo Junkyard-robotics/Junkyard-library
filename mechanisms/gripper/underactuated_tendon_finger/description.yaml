@@ -1,0 +1,58 @@
+derived:
+  r1: base_radius_mm
+  r2: distal_radius_mm
+points:
+  J1: [0, 0]
+  J2: [0, 60]
+  TIP: [0, 105]
+  # The tendon runs down the palm side of the finger (left) to the actuator.
+  T1: [-r1, 0]
+  S: [-r1, -50]
+  # The tendon bar runs on under the first segment by the length still to be pulled.
+  TE: [-r1, pull_mm]
+  R0: [-r1, -82]
+  RG: [-r1, -36]
+  A0: [-r1, -100]
+  A1: [-r1, 100]
+  G1: [-32, -92]
+  G2: [32, -92]
+  G3: [32, -8]
+  G4: [-32, -8]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {plate: [G1, G2, G3, G4]}
+      - {slot: {line: [R0, RG], width_mm: 12}}
+  - id: actuator
+    role: input
+    layer: 1
+    shapes:
+      - {bar: [S, TE], width_mm: 2.5}
+      - {block: [S, R0], length_mm: 16, width_mm: 12}
+  - {id: proximal, role: moving, layer: 2, shape: {bar: [J1, J2], width_mm: 28}}
+  - id: distal
+    role: output
+    layer: 3
+    shapes:
+      - {bar: [J2, TIP], width_mm: 22}
+      - {pulley: {center: J2, radius_mm: r2}}
+  - {id: base_pulley, role: moving, layer: 4, shape: {pulley: {center: J1, radius_mm: r1}}}
+joints:
+  - {id: pull, type: prismatic, between: [ground, actuator], at: S, axis: [A1, A0]}
+  - {id: first_joint, type: revolute, between: [ground, proximal], at: J1}
+  - {type: revolute, between: [proximal, distal], at: J2}
+  - {type: revolute, between: [ground, base_pulley], at: J1}
+  # A taut tendon wrapped on a round pulley obeys the same law as a rack on a pinion:
+  # travel = radius x angle. The tooth count only sets the radius (module x teeth / 2 = r1).
+  - {type: rack_mesh, between: [base_pulley, actuator], at: J1, teeth: 20, module_mm: r1 / 10, axis: [A0, A1]}
+  # The tendon between the two joints, carried by the first segment.
+  - {type: belt, between: [base_pulley, distal], at: [J1, J2], radii_mm: [r1, r2], style: cable, carrier: proximal}
+drivers:
+  - {joint: pull, range_mm: [0, pull_mm], name: tendon_pull_mm}
+  - {joint: first_joint, range_deg: [0, proximal_close_deg], name: proximal_angle_deg}
+trace:
+  - {point: TIP, body: distal, name: fingertip}
+outputs:
+  - {name: distal_curl_deg, kind: rotation, body: distal, relative_to: proximal, primary: true}
+  - {name: base_pulley_deg, kind: rotation, body: base_pulley}

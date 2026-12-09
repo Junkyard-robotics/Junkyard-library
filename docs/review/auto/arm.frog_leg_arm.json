@@ -1,0 +1,27 @@
+{
+  "id": "arm.frog_leg_arm",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Two arms on the hub axis swing by equal and opposite angles, the carrier centre moves on a straight radial line (trace height 0, straight fraction 0.9998) and the carrier angle stays constant at 90 deg. That is the radial stroke of a frog-leg arm. Mobility 2 agrees with my count: 5 moving bodies, 6 pins, 1 gear constraint at the wrist, 15 - 12 - 1 = 2; the second freedom is the common rotation about the hub, which the text names."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Inputs are two shaft angles swinging there and back (rotary_oscillating). Output planar_general is acceptable for the two-freedom arm (radial stroke plus swing about the hub), although the motion actually computed on the plate is a pure straight stroke. dof 2 and actuator_count 2 agree with 'two drive shafts on the hub axis'."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Symmetric half-linkage with L=80, wrist half-spacing 15, blade 50: reach = L*cos(phi) + sqrt(L^2 - (L*sin(phi) - 15)^2) + 50. At phi=25 deg mine is 200.262 mm against computed 200.262; at phi=95 deg mine is 90.086 mm against computed 90.0858; stroke 110.176 against 110.176; trace length 2*110.176 = 220.35 against 220.352. Declared formulas are the right ones for this layout; straight fraction 1 is the correct expectation for a symmetric linkage."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements are correct: wrist gears force equal and opposite forearm angles relative to the carrier and so keep it square to the radial line; opposite shaft turns extend, common turns swing the arm; speed ratio varies strongly along the stroke; wrist gear backlash lets the carrier skew; stiffness is lost and extension ends as forearms line up with arms. The text says the plate shows the straight stroke only. Wording reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "output_motion could arguably be a straight-line type since the computed cycle shows only the radial stroke; planar_general describes the full two-freedom arm.",
+    "Many frog-leg arms use crossed bands instead of gears at the wrist; the text mentions gears only.",
+    "In the default cycle the arms pass through 90 deg from the radial line (arms in line with each other, phi up to 95 deg); the wrist gears carry the linkage through this pose, which real designs treat with care. Not mentioned, not wrong."
+  ]
+}

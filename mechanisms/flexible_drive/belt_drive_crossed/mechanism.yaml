@@ -1,0 +1,45 @@
+id: flexible_drive.belt_drive_crossed
+schema_version: 1.0.0
+canonical_name: "Crossed belt drive"
+aliases:
+  en: ["crossed belt", "cross belt drive", "figure-eight belt drive", "reversing belt drive"]
+  fr: ["transmission par courroie croisée", "courroie croisée"]
+  de: ["gekreuzter Riementrieb"]
+family: flexible_drive
+subfamily: belt
+functions: [transmit_belt, reduce_speed_increase_torque, transmit_parallel_shafts]
+input_motion: rotary_continuous
+output_motion: rotary_continuous
+dof: 1
+compliant: none
+solver: ratio
+summary: "A belt crossed into a figure of eight between two pulleys carries rotation between parallel shafts and reverses its direction."
+params:
+  - {name: driver_radius_mm, unit: mm, default: 15, range: [10, 25], description: "Radius of the driving pulley."}
+  - {name: driven_radius_mm, unit: mm, default: 30, range: [25, 45], description: "Radius of the driven pulley."}
+  - {name: centre_mm, unit: mm, default: 110, range: [90, 140], description: "Distance between the two shafts."}
+hero_params: [driver_radius_mm, driven_radius_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 3
+  monolithic: false
+alternatives:
+  - target: flexible_drive.belt_drive_open
+    prefer_when: "Both shafts should turn the same way, or the belt speed is high."
+    trade_off: "No rubbing at a crossing and longer belt life, but less wrap on the small pulley."
+  - target: gear.spur_pair
+    prefer_when: "The shafts are close together and the ratio must be exact."
+    trade_off: "No slip and compact, but it needs accurate centre distance and makes more noise."
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: ratios.driven.value
+    formula: "driver_radius_mm / driven_radius_mm"
+    note: "Belt speed is the same on both rims, so the speeds are inverse to the radii."
+  - quantity: outputs.driven_turn_deg.net_per_cycle
+    formula: "-360 * 4 * driver_radius_mm / driven_radius_mm"
+    note: "Signed turn of the driven pulley over four turns of the driver; negative because the crossing reverses the rotation."
+review_status: unreviewed
+updated_at: 2026-12-09

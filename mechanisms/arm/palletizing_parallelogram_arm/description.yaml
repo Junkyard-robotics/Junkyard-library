@@ -1,0 +1,56 @@
+derived:
+  e: 45
+  k: 30
+points:
+  A: [0, 0]
+  B: polar(A, lower_arm_mm, 100)
+  W: polar(B, forearm_mm, -15)
+  E: polar(B, e, 165)
+  CR: polar(A, e, 165)
+  A2: offset(A, k, 0)
+  T1: offset(B, k, 0)
+  T2: offset(B, 0, k)
+  W2: offset(W, 0, k)
+  TCP: offset(W, 0, -24)
+  F1: offset(W, -18, -24)
+  F2: offset(W, 18, -24)
+  P1: [-40, -30]
+  P2: [k + 25, -30]
+  P3: [k + 25, 0]
+  P4: [-40, 0]
+bodies:
+  - {id: ground, fixed: true, shape: {plate: [P1, P2, P3, P4]}}
+  - {id: lower_arm, role: input, layer: 3, shape: {bar: [A, B]}}
+  - {id: crank, role: input, layer: 2, shape: {bar: [A, CR]}}
+  - {id: drive_rod, role: moving, layer: 2, shape: {bar: [CR, E]}}
+  - {id: forearm, role: moving, layer: 4, shape: {bar: [E, W]}}
+  - {id: level_rod_low, role: moving, layer: 1, shape: {bar: [A2, T1]}}
+  - {id: elbow_plate, role: moving, layer: 1, shape: {plate: [B, T1, T2]}}
+  - {id: level_rod_high, role: moving, layer: 2, shape: {bar: [T2, W2]}}
+  - id: wrist
+    role: output
+    layer: 5
+    shapes:
+      - {bar: [W2, TCP]}
+      - {bar: [F1, F2]}
+joints:
+  - {id: shoulder, type: revolute, between: [ground, lower_arm], at: A}
+  - {id: crank_motor, type: revolute, between: [ground, crank], at: A}
+  - {type: revolute, between: [lower_arm, forearm], at: B}
+  - {type: revolute, between: [crank, drive_rod], at: CR}
+  - {type: revolute, between: [drive_rod, forearm], at: E}
+  - {type: revolute, between: [ground, level_rod_low], at: A2}
+  - {type: revolute, between: [level_rod_low, elbow_plate], at: T1}
+  - {type: revolute, between: [lower_arm, elbow_plate], at: B}
+  - {type: revolute, between: [elbow_plate, level_rod_high], at: T2}
+  - {type: revolute, between: [level_rod_high, wrist], at: W2}
+  - {type: revolute, between: [forearm, wrist], at: W}
+drivers:
+  - {joint: shoulder, range_deg: [-swing_deg, swing_deg], wave: sine, phase_deg: 135, name: lower_arm_angle_deg}
+  - {joint: crank_motor, range_deg: [-swing_deg, swing_deg], wave: sine, phase_deg: 225, name: crank_angle_deg}
+trace:
+  - {point: TCP, body: wrist, name: flange}
+outputs:
+  - {name: wrist_reach_mm, kind: distance, body: ground, points: [A, W], other: forearm, primary: true}
+  - {name: tool_angle_deg, kind: direction, body: wrist, points: [W, TCP]}
+  - {name: forearm_angle_deg, kind: rotation, body: forearm}

@@ -1,0 +1,25 @@
+derived:
+  drop_mm: lift_mm + 40
+points:
+  A: [0, 0]
+  T: [drum_radius_mm, 0]
+  K: [drum_radius_mm, -lift_mm]
+  H: [drum_radius_mm, -drop_mm]
+  W: [drum_radius_mm, -drop_mm - 12]
+bodies:
+  - {id: ground, fixed: true}
+  - {id: rope_upper, role: flexible, layer: 1, shape: {bar: [T, K], width_mm: 2.5}}
+  - {id: rope_lower, role: flexible, layer: 1, shape: {bar: [K, H], width_mm: 2.5}}
+  - {id: load, role: output, layer: 2, shape: {block: [W, T], length_mm: 24, width_mm: 34}}
+  - {id: drum, role: input, layer: 3, shape: {pulley: {center: A, radius_mm: drum_radius_mm}}}
+joints:
+  - {id: crank, type: revolute, between: [ground, drum], at: A}
+  - {type: prismatic, between: [ground, load], at: H, axis: [H, T]}
+  - {type: fixed, between: [ground, rope_upper]}
+  - {type: fixed, between: [load, rope_lower]}
+  - {id: rope_wrap, type: rack_mesh, between: [drum, load], at: A, teeth: 20, module_mm: drum_radius_mm / 10, axis: [H, T]}
+drivers:
+  - {joint: crank, range_deg: [0, lift_mm / drum_radius_mm * 180 / pi], name: drum_turn_deg}
+outputs:
+  - {name: load_lift_mm, kind: travel, body: load, point: H, axis: [H, T], primary: true}
+  - {name: drum_turn_deg, kind: rotation, body: drum}

@@ -1,0 +1,28 @@
+{
+  "id": "linkage.whiffletree",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Four independent load travels, two lower beams and a top beam; hanger and drawbar travels are means of the beam ends; mobility 4. That is a two-level whiffletree read as an averaging linkage."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Linear reciprocating load travels in, linear reciprocating drawbar travel out."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Left hanger = mean of -s*cos(t) and s*cos(2t) = s*(2c^2-c-1)/2 with c = cos t: minimum at c = 1/4 gives -0.5625*s = -5.625 mm against -5.62422; maximum at c = -1 gives +10 against 10.0; stroke 15.625 against 15.6242 (difference is frame sampling, 0.005 percent). Drawbar max = 10 when all four loads are at +10, against 10.0. Declared checks are correct for a centre-pivoted beam."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Moment balance, mean-of-ends kinematics, doubling per level, the slack-branch warning and the uses (draught harness, wiper blades, mirror cells, test rigs, adding linkages) are all correct. The model set-up (guided load points, pins in slots, drawbar follows the average) is stated plainly. Reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "Equal sharing 'whatever the tilt' holds when the three pins of a beam are in one line and the pulls stay parallel; a short qualifier would make the sentence exact.",
+    "Alias 'doubletree' strictly names the beam that joins two singletrees, i.e. one level of the tree; acceptable but loose.",
+    "Alternative target flexible_drive.belt_drive_open is a weak stand-in for 'a cable over a pulley' used as an equaliser.",
+    "part_count 10: frame, three beams, four load sliders, two hangers and a drawbar would be 11 by my count; depends on how hangers and drawbar are modelled."
+  ]
+}

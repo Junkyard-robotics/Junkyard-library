@@ -1,0 +1,27 @@
+{
+  "id": "arm.gravity_balanced_arm",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "An arm swinging +/-45 deg with a spring line from a point straight above the pivot to a point on the arm; spring length squared is affine in the sine of the arm angle, which is the zero-free-length balancer geometry."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_oscillating in (arm moved by hand or motor). 'force' as output is acceptable for a balancer, whose product is a balancing moment and not a motion; the computed outputs are spring length and load height."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My value: spring length by law of cosines with included angle 90 +/- 45 deg: max 101.699 mm, min 43.0971 mm, against computed 101.699 and 43.0971. Load height stroke 2*160*sin45 = 226.274 against 226.274. Load arc out and back 2*160*pi/2 = 502.655 against 502.631. Height rate 160*pi/180 = 2.7925 mm/deg at horizontal against 2.79253. Energy check of the stated condition: V = 0.5*k*(a^2+b^2-2ab*sin(theta)) + m*g*L*sin(theta) is constant when k*a*b = m*g*L, as the README says."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Balance condition, need for a zero-free-length spring and ways to obtain one, retuning by moving the anchor, and one-load limitation are correct. The README says plainly that the spring is drawn as a rod sliding through a swivel. actuator_count 0 agrees with the text. Freshly worded."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "'A counterweight balances exactly but doubles the mass' holds only for a counterweight at equal radius; 'at least doubles the mass unless set far out' would be safer.",
+    "Alias 'counterbalanced arm' is commonly used for counterweight arms as well.",
+    "'the square of that length changes in proportion to the height of the load' is an affine relation (constant plus proportional term); acceptable as worded."
+  ]
+}

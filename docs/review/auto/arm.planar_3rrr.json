@@ -1,0 +1,27 @@
+{
+  "id": "arm.planar_3rrr",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Three crank-and-link legs on fixed motors carry a platform with x, y and rotation outputs, mobility 3. This is the 3-RRR planar parallel robot."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_oscillating in, planar_general out is right."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My value, one leg with motor at (100,0), platform pin circle 35 mm: reference pose with link square to the platform radius gives crank direction th0 = 143.130 deg and pin direction -36.870 deg (3-4-5 geometry, crank end at (64,27)). All cranks +10 deg: platform turns -12.8665 deg; all cranks -10 deg: 12.9353 deg; against computed -12.8665 and 12.9353. Gruebler: 7 moving links and 9 pins give 21-18 = 3. The declared formulas are the correct circle-intersection relation, though th0, rp and twist are not parameters and have to be derived by the reader."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Fixed motors, small working area, loss of constraint when the three link lines meet in a point, stretched-leg poses and multiple forward-kinematic solutions are all correct. Freshly worded."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "part_count 7 leaves out the frame, whereas other arm records count it.",
+    "The extreme platform angles rely on all three cranks reaching full swing together at some instant of the multi-rate cycle; the computed extremes at crank_a = -/+10 deg agree with that.",
+    "th0 and twist in the check formulas are undeclared symbols."
+  ]
+}

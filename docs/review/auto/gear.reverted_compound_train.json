@@ -1,0 +1,26 @@
+{
+  "id": "gear.reverted_compound_train",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Side shaft at 1/3 in the opposite sense, output at 1/6 in the same sense as the input and on the input axis by construction (18 + 54 = 24 + 48): a reverted compound train."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Continuous rotation in and out."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Output teeth 18 + 54 - 24 = 48; ratio (18/54)*(24/48) = 1/6 = 0.16667 against computed 0.16667; side shaft 1/3 against 0.33333; 54 input turns (19440 deg) give 9 output turns = 3240 deg against 3240.0, side shaft -6480 against -6480.0. Declared formulas, including the shared centre distance condition at equal module, are correct."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Correct: equal centre distance forces N1 + N2 = N3 + N4 at one module, two reversals cancel, 18:54 and 24:48 give 6:1; clock motion work, lathe back gear and gearbox layshaft pairs are genuine examples. The README says the two gear planes are drawn on top of each other. Reads as original."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "French alias 'train d'engrenages à retour' is not a term I recognise as established; worth a check by a French-speaking engineer.",
+    "No German alias is given ('rückkehrendes Rädergetriebe' is the textbook term)."
+  ]
+}

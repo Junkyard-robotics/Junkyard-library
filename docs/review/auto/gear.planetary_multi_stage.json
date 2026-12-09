@@ -1,0 +1,26 @@
+{
+  "id": "gear.planetary_multi_stage",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Two fixed-ring planetary stages in series: first carrier at 1/4, output carrier at 1/16 of sun speed, both in the sun's sense; planets counter-rotate; mobility 1 with 4 redundant constraints from the extra planets."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Continuous rotation in and out, same axis and sense."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Sun 18, planet 18, ring 18 + 2*18 = 54: stage ratio 1 + 54/18 = 4, two stages 16, so 1/16 = 0.0625 against computed 0.0625 and first carrier 0.25 against 0.25. Absolute planet spin 0.25 - 0.75*(18/18) = -0.5 against 1/2 opposite; second-stage planets 0.0625 - 0.1875 = -0.125 against 1/8 opposite. 16 input turns = 5760 deg give 360 deg out. Gruebler: 10 bodies, 9 pins, 12 meshes gives 27 - 18 - 12 = -3 against -3, plus 4 redundant = 1. Assembly condition (18+54)/3 = 24, whole. Declared formulas are the Willis relation with ring fixed, correct."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Correct: ring = sun + 2*planet, each stage divides by 1 + ring/sun, stages multiply, equal spacing needs (sun + ring) divisible by the planet count, backlash and losses add per stage. The README says the planet is forced to a multiple of the sun for the plate and that the view is along the axis with the second stage behind the first. Reads as original."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "traits.part_count is 12; my count is sun, 3 planets, first carrier with second sun, 3 planets, output carrier, ring = 10 (11 if the second sun is a separate part, 12 with a housing apart from the ring). Worth stating the basis.",
+    "'Below 17 teeth a standard sun is undercut' is the rack-generation limit; in mesh with a finite planet the practical limit is somewhat lower, so the statement is on the safe side."
+  ]
+}

@@ -1,0 +1,51 @@
+id: gear.planetary_multi_stage
+schema_version: 1.0.0
+canonical_name: "Multi-stage planetary gearhead"
+aliases:
+  en: ["two-stage planetary gearbox", "stacked planetary reducer", "multi-stage epicyclic gearbox", "planetary gearhead"]
+  fr: ["réducteur planétaire à plusieurs étages"]
+  de: ["mehrstufiges Planetengetriebe"]
+family: gear
+subfamily: planetary
+functions: [reduce_speed_increase_torque, high_ratio_reduction]
+input_motion: rotary_continuous
+output_motion: rotary_continuous
+dof: 1
+compliant: none
+solver: ratio
+summary: "Planetary stages stacked on one axis inside a shared fixed ring: the carrier of each stage holds the sun of the next, and the stage ratios multiply."
+params:
+  - {name: sun_teeth, unit: count, default: 18, range: [12, 24], description: "Number of teeth on the sun gear of each stage."}
+  - {name: planet_multiple_count, unit: count, default: 1, range: [1, 2], description: "Planet teeth as a whole multiple of the sun teeth; 1 gives 4 to 1 per stage, 2 gives 6 to 1."}
+  - {name: module_mm, unit: mm, default: 2, range: [1.5, 3], description: "Tooth size; pitch diameter is module times tooth count."}
+hero_params: [sun_teeth, planet_multiple_count]
+traits:
+  backlash: true
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 12
+  monolithic: false
+alternatives:
+  - target: gear.planetary_set
+    prefer_when: "One stage gives enough reduction."
+    trade_off: "Fewer parts and less backlash, but the ratio is limited to roughly 3 to 10."
+  - target: gear.compound_train
+    prefer_when: "The output shaft may be offset from the motor."
+    trade_off: "Plain external gears that are easy to make, but a wider box and no load sharing."
+  - target: gear.worm_drive
+    prefer_when: "The load must stay put without power and a right-angle output suits."
+    trade_off: "High ratio in one mesh and self-locking, but much lower efficiency."
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: ratios.output_carrier.value
+    formula: "(sun_teeth / (2 * sun_teeth + 2 * sun_teeth * planet_multiple_count))**2"
+    note: "Willis equation with the ring fixed, applied twice: each stage turns its carrier at sun / (sun + ring) of its sun speed, and the stages multiply."
+  - quantity: ratios.first_carrier.value
+    formula: "sun_teeth / (2 * sun_teeth + 2 * sun_teeth * planet_multiple_count)"
+    note: "Speed of the first carrier, which is also the second sun, per turn of the input sun."
+  - quantity: outputs.output_turn_deg.net_per_cycle
+    formula: "360"
+    note: "The input range is the square of the stage reduction in turns, which brings the output carrier round once, in the direction of the input."
+review_status: unreviewed
+updated_at: 2026-12-09

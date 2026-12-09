@@ -1,0 +1,29 @@
+points:
+  H: [0, 0]
+  K1: polar(H, upper_mm, -90 - spread_deg)
+  K2: polar(H, upper_mm, -90 + spread_deg)
+  F: intersect(K1, lower_mm, K2, lower_mm, -1)
+  T1: [-45, 0]
+  T2: [45, 0]
+  T3: [45, 22]
+  T4: [-45, 22]
+bodies:
+  - {id: ground, fixed: true, shape: {plate: [T1, T2, T3, T4]}}
+  - {id: upper_a, role: input, layer: 3, shape: {bar: [H, K1]}}
+  - {id: upper_b, role: input, layer: 2, shape: {bar: [H, K2]}}
+  - {id: lower_a, role: output, layer: 1, shape: {bar: [K1, F]}}
+  - {id: lower_b, role: moving, layer: 1, shape: {bar: [K2, F]}}
+joints:
+  - {id: motor_a, type: revolute, between: [ground, upper_a], at: H}
+  - {id: motor_b, type: revolute, between: [ground, upper_b], at: H}
+  - {type: revolute, between: [upper_a, lower_a], at: K1}
+  - {type: revolute, between: [upper_b, lower_b], at: K2}
+  - {type: revolute, between: [lower_a, lower_b], at: F}
+drivers:
+  - {joint: motor_a, range_deg: [-swing_deg, swing_deg], wave: sine, phase_deg: 135, name: motor_a_angle_deg}
+  - {joint: motor_b, range_deg: [-swing_deg, swing_deg], wave: sine, phase_deg: 225, name: motor_b_angle_deg}
+trace:
+  - {point: F, body: lower_a, name: foot}
+outputs:
+  - {name: leg_length_mm, kind: distance, body: ground, points: [H, F], other: lower_a, primary: true}
+  - {name: foot_height_mm, kind: y, body: lower_a, point: F}

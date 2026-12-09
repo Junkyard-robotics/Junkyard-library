@@ -1,0 +1,26 @@
+{
+  "id": "linkage.bell_crank",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Two-armed lever on a fixed pivot turning a push through a right angle, travel scaled by the arm ratio; mobility 1 (4 links, 1 pin, 2 sliders, 2 pin-in-slot pairs: 9 - 6 - 2 = 1)."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Rod push-pull in and out: linear_reciprocating both sides."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Lever angle asin(12/40) = 17.458 deg each way, 34.915 total against 34.9152; output travel 60*sin(17.458) = 18.0 mm, stroke 36 against 36.0; ratio 1.5 against 1.5; lever rate at the end of stroke 1/(40*cos 17.458) rad/mm = 1.5016 deg/mm against 1.50156. Declared formulas are correct for the cross-slot model."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements are correct and read as original. The cross-slot stand-in for pinned rods is stated, and so is the small ratio variation of the real pinned version."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "French alias 'renvoi d'angle' more often means a right-angle gearbox; 'levier coudé' (or 'guignol' in aircraft controls) is the lever. English alias 'elbow lever' is rare and can be confused with a toggle lever.",
+    "The alternatives entry flexible_drive.belt_drive_open is a loose match for 'cable over a pulley'."
+  ]
+}

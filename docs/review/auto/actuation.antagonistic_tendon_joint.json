@@ -1,0 +1,26 @@
+{
+  "id": "actuation.antagonistic_tendon_joint",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "A link on a pulley swings +/-25.07 deg while the upper tendon is pulled +/-7 mm and the lower tendon moves by the same length in the opposite sense (ratio -1). That is the pull-pull antagonistic pair. Mobility 1 with stiff tendons is right: the two actuator travels are tied together through the pulley."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Input is tendon travel (linear_stroke), output is a joint angle that swings both ways and returns (rotary_oscillating). dof 1 with actuator_count 2 agrees with the text ('Two actuators for one joint'; 'the second actuator simply follows')."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Arc relation s = r*theta with r=16 mm, s=7 mm: my angle is 0.4375 rad = 25.0669 deg against computed 25.0669; stroke 50.134 deg against 50.1338; rate 180/(pi*16) = 3.58099 deg/mm against 3.58099. Lower tendon stroke 14 mm against 14.0, ratio -1. Link tip (arm 80 mm): arc 80*0.875 = 70 mm, there and back 140.0 against 139.998; chord height 160*sin(25.067 deg) = 67.788 against 67.788; sagitta 80*(1-cos) = 7.535 against 7.535. Declared formulas are the right ones."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements are correct: angle equals travel over radius; net torque is the tension difference times the radius; co-contraction raises tension without moving the joint; stiffness changes with co-contraction only when the tendons or series springs stiffen as they stretch; a tendon only pulls. The model's simplification (stiff tendons, one driven pull, second actuator following) is stated plainly. backlash false is qualified in the text by 'while both tendons are taut'. Wording reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "'If the moment arms are not equal and constant, one tendon goes slack or over-tight as the joint turns.' holds when the two actuators are commanded equal and opposite travel; with two independently controlled actuators unequal or varying moment arms can be compensated. A qualifier would make it exact.",
+    "backdrivable true describes the tendon stage itself; the actuators behind it may not back-drive."
+  ]
+}

@@ -1,0 +1,40 @@
+derived:
+  full_mm: upper_mm + forearm_mm
+  near_mm: 0.5 * full_mm
+  far_mm: reach_percent / 100 * full_mm
+points:
+  O: [0, 0]
+  T: [near_mm, 0]
+  X: [full_mm + 18, 0]
+  R0: [near_mm - 18, 0]
+  E1: intersect(O, upper_mm, T, forearm_mm, 1)
+  E2: intersect(O, upper_mm, T, forearm_mm, -1)
+  G1: [-18, -12]
+  G2: [-18, 12]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {plate: [O, G1, G2]}
+      - {slot: {line: [R0, X], width_mm: 12}}
+  - {id: tip, role: input, layer: 5, shape: {block: [T, X], length_mm: 18, width_mm: 12}}
+  - {id: upper_up, role: output, layer: 3, shape: {bar: [O, E1]}}
+  - {id: forearm_up, role: output, layer: 4, shape: {bar: [E1, T]}}
+  - {id: upper_down, role: moving, layer: 1, shape: {bar: [O, E2]}}
+  - {id: forearm_down, role: moving, layer: 2, shape: {bar: [E2, T]}}
+joints:
+  - {id: tip_slide, type: prismatic, between: [ground, tip], at: T, axis: [O, X]}
+  - {type: revolute, between: [ground, upper_up], at: O}
+  - {type: revolute, between: [upper_up, forearm_up], at: E1}
+  - {type: revolute, between: [forearm_up, tip], at: T}
+  - {type: revolute, between: [ground, upper_down], at: O}
+  - {type: revolute, between: [upper_down, forearm_down], at: E2}
+  - {type: revolute, between: [forearm_down, tip], at: T}
+drivers:
+  - {joint: tip_slide, range_mm: [0, far_mm - near_mm], name: tip_distance_mm}
+trace:
+  - {point: E1, body: upper_up, name: elbow_up}
+  - {point: E2, body: upper_down, name: elbow_down}
+outputs:
+  - {name: shoulder_up_deg, kind: direction, body: upper_up, points: [O, E1], primary: true}
+  - {name: shoulder_down_deg, kind: direction, body: upper_down, points: [O, E2]}

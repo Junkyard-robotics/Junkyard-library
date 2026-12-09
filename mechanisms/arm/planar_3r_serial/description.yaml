@@ -1,0 +1,34 @@
+points:
+  O: [0, 0]
+  E: polar(O, upper_mm, 65)
+  W: polar(E, fore_mm, -25)
+  T: polar(W, tool_mm, -90)
+  J1: offset(T, -11, 0)
+  J2: offset(T, 11, 0)
+  S1: [-28, 0]
+  S2: [28, 0]
+  S3: [28, -18]
+  S4: [-28, -18]
+bodies:
+  - {id: ground, fixed: true, shape: {plate: [S1, S2, S3, S4]}}
+  - {id: upper_link, role: input, layer: 1, shape: {bar: [O, E]}}
+  - {id: fore_link, role: moving, layer: 2, shape: {bar: [E, W]}}
+  - id: tool
+    role: output
+    layer: 3
+    shapes:
+      - {bar: [W, T]}
+      - {bar: [J1, J2]}
+joints:
+  - {id: shoulder, type: revolute, between: [ground, upper_link], at: O}
+  - {id: elbow, type: revolute, between: [upper_link, fore_link], at: E}
+  - {id: wrist, type: revolute, between: [fore_link, tool], at: W}
+drivers:
+  - {joint: shoulder, range_deg: [-swing_deg, swing_deg], wave: sine, name: shoulder_angle_deg}
+  - {joint: elbow, range_deg: [-swing_deg, swing_deg], wave: sine, phase_deg: 90, name: elbow_angle_deg}
+  - {joint: wrist, range_deg: [-swing_deg * sqrt(2), swing_deg * sqrt(2)], wave: sine, phase_deg: 225, name: wrist_angle_deg}
+trace:
+  - {point: T, body: tool, name: tool_tip}
+outputs:
+  - {name: wrist_reach_mm, kind: distance, body: ground, points: [O, W], other: fore_link, primary: true}
+  - {name: tool_angle_deg, kind: direction, body: tool, points: [W, T]}

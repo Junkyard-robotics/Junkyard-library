@@ -5,6 +5,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (Phase 1: step 3B, second wave)
+
+- 45 mechanisms (95 in total): grippers, arms, mobility, actuation, concepts,
+  a lock, and more linkages, gear trains and flexible drives. Six new families
+  have their first records.
+
+### Changed
+
+- Search weighs words by rarity and by where they occur.
+- No turning direction is reported across a worm mesh.
+
 ### Added (Phase 1: steps 2D and 4)
 
 - MCP server (`junkyard mcp`) with seven read-only tools; `search_by_motion`

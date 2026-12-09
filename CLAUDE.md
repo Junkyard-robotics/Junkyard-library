@@ -89,9 +89,11 @@ Write a mechanism folder completely before it appears under `mechanisms/`
 
 ## Status
 
-Steps 0, 1, 2A, 2B, 3A, 2D (agent access) and the tooling of step 4 (review
-pack) are done for the first 50 mechanisms. Next: step 3B (to 200, next ids
-in the private build order) with step 2C (full cam and event solvers, then
-beam, then spatial) interleaved. After each batch: independent check
-(`docs/review/auto/`), `junkyard benchmark`, `junkyard review-pack`.
+Steps 0, 1, 2A, 2B, 3A, 2D and the tooling of step 4 are done. 95 mechanisms
+are ready (first 50, then a second wave of 45), each with an accepted
+independent check. Next: more of step 3B (to 200, next ids in the private
+build order) with step 2C (full cam and event solvers, a belt over several
+pulleys, then beam, then spatial) interleaved. After each batch: independent
+check (`docs/review/auto/`), `junkyard benchmark`, `junkyard review-pack`,
+and the similarity check in `research`.
 The preview deployment waits for the owner (see `docs/human-tasks.md`).

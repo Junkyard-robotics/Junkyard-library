@@ -1,0 +1,27 @@
+{
+  "id": "actuation.rotary_vane_actuator",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "A single rigid vane and shaft swing through 270 deg and back with ratio 1 and no net rotation; this is what a single-vane actuator does."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "fluid_pressure in, rotary_oscillating out (limited swing, there and back) is right."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My value: tip path 2*40*270*pi/180 = 376.991 mm against computed 376.894 (polyline, 0.03 percent short). Bounding box of a 270 deg arc placed symmetrically: width 80, height 40*(1+sin45) = 68.284, against 80.0 and 68.284. Stroke 270 deg equals swing_deg. Formulas are right."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Torque = pressure difference times vane area times mean radius, constant with angle; about 280 deg for one vane and about 100 deg with doubled torque for two vanes; three-edge seal with corners leaking more than a piston: all agree with standard fluid power practice. Freshly worded."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "Alias 'pneumatic rotary actuator' also covers rack-and-pinion units, so it is not specific to this record.",
+    "hub_mm does not enter any computed number.",
+    "The model is one rotating body; chamber, barrier and fluid are only drawn, which the kinematics-only disclaimer covers."
+  ]
+}

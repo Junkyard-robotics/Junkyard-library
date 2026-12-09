@@ -1,0 +1,26 @@
+{
+  "id": "flexible_drive.winch",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Load rises 120 mm in proportion to drum angle (constant 0.2618 mm/deg) and returns, mobility 1: a drum winding a rope."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Multi-turn rotation in, straight lift out."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Arc length: 120/15 = 8 rad = 458.37 deg against computed 458.366; 15*pi/180 = 0.2618 mm/deg against 0.2618; 15 mm per radian against 15.0. Declared formulas are correct."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Correct: pull = torque / wrap radius, rope only pulls, wrap radius grows with layers so speed rises and pull falls, a bare drum is back-driven so a ratchet, brake or worm stage is added. The no-stretch, no-slip, single-layer assumptions are stated. Backdrivable true / self_locking false agree with the text. Reads as original."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "traits.backlash false ignores that a slack rope gives lost motion on reversal; the text covers this with 'A rope only pulls'.",
+    "input_motion is rotary_continuous although the cycle is there-and-back over 1.27 turns; acceptable for a multi-turn drum."
+  ]
+}

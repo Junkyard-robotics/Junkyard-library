@@ -1,0 +1,48 @@
+id: linkage.bell_crank
+schema_version: 1.0.0
+canonical_name: Bell crank
+aliases:
+  en: [bellcrank, angle lever, L-shaped lever, elbow lever]
+  fr: [renvoi d'angle, levier coudé]
+  de: [Winkelhebel, Umlenkhebel]
+family: linkage
+subfamily: basic_joint
+functions: [transmit, motion_amplification]
+input_motion: linear_reciprocating
+output_motion: linear_reciprocating
+dof: 1
+compliant: none
+solver: planar
+summary: An L-shaped lever on a fixed pivot turns a push along one line into a push along a line at right angles, scaled by the ratio of its two arms.
+params:
+  - {name: input_arm_mm, unit: mm, default: 40, range: [30, 50], description: "Length of the arm the input rod acts on."}
+  - {name: output_arm_mm, unit: mm, default: 60, range: [40, 80], description: "Length of the arm that moves the output rod."}
+  - {name: stroke_mm, unit: mm, default: 12, range: [6, 18], description: "Travel of the input rod to each side of the middle position."}
+hero_params: [output_arm_mm, stroke_mm]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: flexible_drive.belt_drive_open
+    prefer_when: The motion must turn a corner over a long distance or more than once.
+    trade_off: A loop over pulleys goes anywhere, but it stretches and only pulls.
+  - target: linkage.four_bar_double_rocker
+    prefer_when: The two swinging arms sit on separate pivots some distance apart.
+    trade_off: One more link and pin, and the ratio changes through the stroke.
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.output_travel_mm.stroke
+    formula: 2 * stroke_mm * output_arm_mm / input_arm_mm
+    note: Lever rule. Each rod follows its arm pin across a slot, so both travels are arm length times the sine of the same angle and their ratio is the arm ratio.
+  - quantity: outputs.output_travel_mm.velocity_ratio.max
+    formula: output_arm_mm / input_arm_mm
+    note: The speed ratio equals the arm ratio at every position, so its largest value does too.
+  - quantity: outputs.crank_turn_deg.stroke
+    formula: 2 * asind(stroke_mm / input_arm_mm)
+    note: The input pin sits at arm length times the sine of the lever angle from the middle.
+review_status: unreviewed
+updated_at: 2026-12-09

@@ -1,0 +1,27 @@
+{
+  "id": "concept.dead_point_toggle",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Crank-rocker (30/90/70/100, Grashof margin 30) with the rocker reversing at two crank angles, zero net rocker turn, mobility 1, and the two reversal angles listed as dead points: this is the stretched and folded in-line pose the name refers to."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Continuous crank rotation in, oscillating rocker out, consistent with the 51.8 deg rocker swing and zero net per cycle."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Law of cosines by hand: stretched pose acos(19500/24000) = 35.66 deg against computed 35.676; folded pose 180 + acos(0.725) = 223.53 against 223.532; rocker swing 87.95 - 36.18 = 51.77 deg against 51.7709; time ratio (180+7.87)/(180-7.87) = 1.0914 against 1.09127; minimum transmission angle at crank 0 deg acos(8100/12600) = 50.0 deg against 49.9948. The four declared formulas are the right triangle relations for a crank-rocker."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "All statements hold: the same in-line pose is a toggle seen from the crank and a dead point seen from the rocker; a drag-link (double crank) has no such pose; the two poses are not 180 deg apart so the strokes take unequal time. The plate is stated to be a crank and rocker. Wording reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "functions lists lock_over_center while traits.self_locking is false; consistent for the plate (a freely turning crank-rocker does not lock), but the over-centre lock is only described in the text, not shown.",
+    "Computed stretched dead point 35.676 deg is 0.017 deg off the closed form 35.659 deg, well inside the 0.5 percent tolerance.",
+    "German 'Decklage' (folded pose) could join 'Strecklage' in the aliases."
+  ]
+}

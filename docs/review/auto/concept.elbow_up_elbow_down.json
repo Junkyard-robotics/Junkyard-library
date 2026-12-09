@@ -1,0 +1,27 @@
+{
+  "id": "concept.elbow_up_elbow_down",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Two mirror-image two-link dyads share shoulder and tip; the two shoulder angles are equal and opposite (54.31 to 21.68 deg and -54.31 to -21.68 deg) and close up as the tip moves out, which is the elbow-up / elbow-down pair of inverse solutions. Mobility 1 agrees with my count: 5 moving bodies (2 upper arms, 2 forearms, tip slider), 6 pins and 1 slide, 3*5 - 2*7 = 1. Elbow traces are mirror arcs of equal size."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Input is the tip sliding along a line (linear_stroke, 85 to 156.4 mm from the shoulder, travel 71.4 mm); outputs are shoulder angles that swing and return (rotary_oscillating). dof 1 and actuator_count 1 agree with the text, which says the plate has one input while a real arm has two motors and two freedoms."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Law of cosines with a=90, b=80: at d=85 mm my shoulder angle is 54.3147 deg against computed max 54.3147; at d=0.92*170=156.4 mm mine is 21.6779 deg against computed min 21.6779. Stroke 32.637 deg agrees. My numerical d(theta)/dd is -0.29968 deg/mm at d=85 and -0.80183 deg/mm at d=156.4 against computed -0.299684 and -0.801834. Elbow arc: 90 mm * 32.637 deg = 51.27 mm, there and back 102.53 mm against computed 102.531; width 90*(cos21.68-cos54.31)=31.13 against 31.135; height 90*(sin54.31-sin21.68)=39.86 against 39.856. The three declared formulas are the correct triangle relations, and the mirror sign on the second solution is right."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements are correct: three known sides, mirror solutions, shoulder angles differing by twice the angle between upper arm and the shoulder-tip line, merging at full stretch, singular at the stretched pose. The stand-in (two arm copies drawn at once, one sliding input in place of two joint motors) is stated plainly in 'What it does'. Wording reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "'Changing branch means passing through the stretched pose, which is singular.' is correct for the usual case; an arm whose elbow can fold fully back can also change branch through the folded pose, which is singular as well. Could be added.",
+    "Alias 'lefty and righty arm' is the SCARA usage for these two postures; on six-axis arms the same words name the shoulder configuration, not the elbow one. Alias 'arm configurations' is broad.",
+    "'A sliding axis in place of the elbow has a single solution' holds when the slide extends one way only."
+  ]
+}

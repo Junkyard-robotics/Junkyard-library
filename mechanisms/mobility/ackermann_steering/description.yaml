@@ -1,0 +1,65 @@
+derived:
+  beta: atand(track_mm / 2 / wheelbase_mm)
+  rod: track_mm - 2 * arm_mm * sind(beta)
+points:
+  A: [-track_mm / 2, 0]
+  D: [track_mm / 2, 0]
+  M: [0, 0]
+  R: [0, -wheelbase_mm]
+  B: along(A, R, arm_mm)
+  C: along(D, R, arm_mm)
+  LH: offset(A, -20, 0)
+  L1: offset(A, -28, 24)
+  L2: offset(A, -12, 24)
+  L3: offset(A, -12, -24)
+  L4: offset(A, -28, -24)
+  RH: offset(D, 20, 0)
+  R1: offset(D, 28, 24)
+  R2: offset(D, 12, 24)
+  R3: offset(D, 12, -24)
+  R4: offset(D, 28, -24)
+  BL: [-track_mm / 2 - 20, -wheelbase_mm]
+  BR: [track_mm / 2 + 20, -wheelbase_mm]
+  BL1: offset(BL, -8, 24)
+  BL2: offset(BL, 8, 24)
+  BL3: offset(BL, 8, -24)
+  BL4: offset(BL, -8, -24)
+  BR1: offset(BR, -8, 24)
+  BR2: offset(BR, 8, 24)
+  BR3: offset(BR, 8, -24)
+  BR4: offset(BR, -8, -24)
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {bar: [A, D]}
+      - {bar: [M, R]}
+      - {bar: [BL, BR]}
+      - {plate: [BL1, BL2, BL3, BL4]}
+      - {plate: [BR1, BR2, BR3, BR4]}
+  - id: left_knuckle
+    role: input
+    layer: 2
+    shapes:
+      - {bar: [A, B]}
+      - {bar: [A, LH]}
+      - {plate: [L1, L2, L3, L4]}
+  - id: right_knuckle
+    role: output
+    layer: 2
+    shapes:
+      - {bar: [D, C]}
+      - {bar: [D, RH]}
+      - {plate: [R1, R2, R3, R4]}
+  - {id: tie_rod, role: moving, layer: 3, shape: {bar: [B, C]}}
+joints:
+  - {id: left_kingpin, type: revolute, between: [ground, left_knuckle], at: A}
+  - {type: revolute, between: [left_knuckle, tie_rod], at: B}
+  - {type: revolute, between: [tie_rod, right_knuckle], at: C}
+  - {type: revolute, between: [right_knuckle, ground], at: D}
+drivers:
+  - {joint: left_kingpin, range_deg: [-steer_deg, steer_deg], name: left_wheel_deg}
+outputs:
+  - {name: right_wheel_deg, kind: rotation, body: right_knuckle, primary: true}
+analysis:
+  four_bar: {input_pivot: A, input_pin: B, output_pin: C, output_pivot: D}

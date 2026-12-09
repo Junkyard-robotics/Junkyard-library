@@ -1,0 +1,63 @@
+derived:
+  p: 45
+  q: boom_mm / 2
+  u: 0.45 * boom_mm
+  tail: 35
+  w: 0.7 * stick_mm
+  horn: 25
+points:
+  O: [0, 0]
+  G1: polar(O, p, -20)
+  S: polar(O, boom_mm, 40)
+  BP: polar(O, q, 40)
+  BH: perp(O, S, 0.5, 20)
+  BS: along(S, O, u)
+  T: polar(S, tail, 130)
+  K: polar(S, stick_mm, -50)
+  SC: along(K, S, w)
+  HN: polar(K, horn, 55)
+  TP: polar(K, 44, -125)
+  BK: polar(K, 36, -40)
+  M1: lerp(G1, BP, 0.62)
+  N1: lerp(G1, BP, 0.25)
+  M2: lerp(BS, T, 0.62)
+  N2: lerp(BS, T, 0.25)
+  M3: lerp(SC, HN, 0.62)
+  N3: lerp(SC, HN, 0.25)
+  H1: [-70, -45]
+  H2: [30, -45]
+  H3: [-70, 12]
+bodies:
+  - {id: ground, fixed: true, shape: {plate: [O, G1, H2, H1, H3]}}
+  - {id: boom, role: moving, layer: 1, shape: {plate: [O, BH, S]}}
+  - {id: stick, role: moving, layer: 2, shape: {bar: [T, K]}}
+  - {id: bucket, role: output, layer: 3, shape: {plate: [K, HN, BK, TP]}}
+  - {id: boom_cylinder, role: moving, layer: 4, shape: {bar: [G1, M1], width_mm: 11}}
+  - {id: boom_rod, role: input, layer: 3, shape: {bar: [N1, BP], width_mm: 5}}
+  - {id: stick_cylinder, role: moving, layer: 5, shape: {bar: [BS, M2], width_mm: 11}}
+  - {id: stick_rod, role: input, layer: 4, shape: {bar: [N2, T], width_mm: 5}}
+  - {id: bucket_cylinder, role: moving, layer: 6, shape: {bar: [SC, M3], width_mm: 11}}
+  - {id: bucket_rod, role: input, layer: 5, shape: {bar: [N3, HN], width_mm: 5}}
+joints:
+  - {type: revolute, between: [ground, boom], at: O}
+  - {type: revolute, between: [boom, stick], at: S}
+  - {type: revolute, between: [stick, bucket], at: K}
+  - {type: revolute, between: [ground, boom_cylinder], at: G1}
+  - {type: revolute, between: [boom_rod, boom], at: BP}
+  - {id: boom_stroke, type: prismatic, between: [boom_cylinder, boom_rod], at: G1, axis: [G1, BP]}
+  - {type: revolute, between: [boom, stick_cylinder], at: BS}
+  - {type: revolute, between: [stick_rod, stick], at: T}
+  - {id: stick_stroke, type: prismatic, between: [stick_cylinder, stick_rod], at: BS, axis: [BS, T]}
+  - {type: revolute, between: [stick, bucket_cylinder], at: SC}
+  - {type: revolute, between: [bucket_rod, bucket], at: HN}
+  - {id: bucket_stroke, type: prismatic, between: [bucket_cylinder, bucket_rod], at: SC, axis: [SC, HN]}
+drivers:
+  - {joint: boom_stroke, range_mm: [-stroke_mm, stroke_mm], wave: sine, name: boom_cylinder_mm}
+  - {joint: stick_stroke, range_mm: [-stroke_mm, stroke_mm], wave: sine, phase_deg: 90, name: stick_cylinder_mm}
+  - {joint: bucket_stroke, range_mm: [-stroke_mm / 2, stroke_mm / 2], wave: sine, phase_deg: 180, name: bucket_cylinder_mm}
+trace:
+  - {point: TP, body: bucket, name: bucket_teeth}
+outputs:
+  - {name: boom_angle_deg, kind: rotation, body: boom, primary: true}
+  - {name: stick_angle_deg, kind: rotation, body: stick, relative_to: boom}
+  - {name: bucket_angle_deg, kind: rotation, body: bucket, relative_to: stick}

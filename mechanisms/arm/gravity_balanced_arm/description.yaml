@@ -1,0 +1,39 @@
+derived:
+  longest_mm: sqrt(anchor_mm**2 + attach_mm**2 + 2 * anchor_mm * attach_mm * sind(swing_deg))
+points:
+  O: [0, 0]
+  A: [0, anchor_mm]
+  B: [attach_mm, 0]
+  T: [arm_mm, 0]
+  # The spring is drawn as a thin rod through a swivel at the anchor;
+  # the rod length between A and B is the spring length.
+  E: along(B, A, longest_mm + 12)
+  G1: [-18, -60]
+  G2: [18, -60]
+  P1: [0, -60]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {bar: [P1, A], width_mm: 10}
+      - {plate: [P1, G1, G2]}
+  - id: arm
+    role: input
+    layer: 1
+    shapes:
+      - {bar: [O, T]}
+      - {disc: {center: T, radius_mm: 14}}
+  - {id: swivel, role: moving, layer: 3, shape: {block: [A, B], length_mm: 16, width_mm: 12}}
+  - {id: spring, role: output, layer: 2, shape: {bar: [B, E], width_mm: 4}}
+joints:
+  - {id: pivot, type: revolute, between: [ground, arm], at: O}
+  - {type: revolute, between: [ground, swivel], at: A}
+  - {type: revolute, between: [arm, spring], at: B}
+  - {type: prismatic, between: [swivel, spring], at: B, axis: [A, B]}
+drivers:
+  - {joint: pivot, range_deg: [-swing_deg, swing_deg], wave: sine, name: arm_angle_deg}
+trace:
+  - {point: T, body: arm, name: load}
+outputs:
+  - {name: spring_length_mm, kind: distance, body: ground, points: [A, B], other: arm, primary: true}
+  - {name: load_height_mm, kind: y, body: arm, point: T}

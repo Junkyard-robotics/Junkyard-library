@@ -1,0 +1,25 @@
+derived:
+  # Shoulder swing that cancels half of the sideways tip motion of the largest
+  # elbow bend, so the tip runs in and out along an arch whose top touches the boundary.
+  swing_deg: 0.5 * atan2d(forearm_mm * sind(bend_deg), upper_mm + forearm_mm * cosd(bend_deg))
+points:
+  O: [0, 0]
+  # Reference pose: the arm fully stretched, the singular pose itself.
+  E: polar(O, upper_mm, 50)
+  T: polar(O, upper_mm + forearm_mm, 50)
+  G1: [-16, -16]
+  G2: [16, -16]
+bodies:
+  - {id: ground, fixed: true, shape: {plate: [O, G1, G2]}}
+  - {id: upper_arm, role: input, layer: 1, shape: {bar: [O, E]}}
+  - {id: forearm, role: output, layer: 2, shape: {bar: [E, T]}}
+joints:
+  - {id: shoulder, type: revolute, between: [ground, upper_arm], at: O}
+  - {id: elbow, type: revolute, between: [upper_arm, forearm], at: E}
+drivers:
+  - {joint: elbow, range_deg: [-bend_deg, bend_deg], wave: sine, name: elbow_angle_deg}
+  - {joint: shoulder, range_deg: [-swing_deg, swing_deg], wave: sine, phase_deg: 180, name: shoulder_angle_deg}
+trace:
+  - {point: T, body: forearm, name: tip}
+outputs:
+  - {name: reach_mm, kind: distance, body: ground, points: [O, T], other: forearm, primary: true}

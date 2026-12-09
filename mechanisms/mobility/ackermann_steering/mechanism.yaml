@@ -1,0 +1,43 @@
+id: mobility.ackermann_steering
+schema_version: 1.0.0
+canonical_name: "Ackermann steering"
+aliases:
+  en: ["Ackermann steering linkage", "steering trapezoid", "Ackermann geometry", "car steering linkage"]
+  fr: ["épure de Jeantaud", "direction Ackermann"]
+  de: ["Lenktrapez", "Achsschenkellenkung"]
+family: mobility
+subfamily: wheeled_base
+functions: [locomote]
+input_motion: rotary_oscillating
+output_motion: rotary_oscillating
+dof: 1
+compliant: none
+solver: planar
+summary: "Two angled steering arms joined by a tie rod turn the inner front wheel more than the outer one, so both roll round nearly the same centre."
+params:
+  - {name: track_mm, unit: mm, default: 120, range: [100, 150], description: "Distance between the two kingpins."}
+  - {name: wheelbase_mm, unit: mm, default: 200, range: [160, 260], description: "Distance from the front axle to the rear axle; the steering arms point at the middle of the rear axle."}
+  - {name: arm_mm, unit: mm, default: 25, range: [18, 35], description: "Length of each steering arm from kingpin to tie-rod pin."}
+  - {name: steer_deg, unit: deg, default: 30, range: [15, 35], description: "Largest steering angle of the left wheel, where the input enters, to each side."}
+hero_params: [wheelbase_mm, steer_deg]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: linkage.parallelogram
+    prefer_when: "Equal wheel angles are acceptable, as on slow or lightly loaded carts."
+    trade_off: "Both wheels turn alike, so the tyres scrub in every turn."
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.right_wheel_deg.max
+    formula: "180 + atand(arm_mm * sind(beta - 90 + steer_deg) / (arm_mm * cosd(beta - 90 + steer_deg) - track_mm)) + acosd((arm_mm**2 + (track_mm**2 + arm_mm**2 - 2 * track_mm * arm_mm * cosd(beta - 90 + steer_deg)) - rod**2) / (2 * arm_mm * sqrt(track_mm**2 + arm_mm**2 - 2 * track_mm * arm_mm * cosd(beta - 90 + steer_deg)))) - 270 + beta"
+    note: "Four-bar position of the steering trapezoid with the left wheel on the inside of the turn: direction of the diagonal from the right kingpin to the left arm pin, plus the angle from the law of cosines in the triangle of diagonal, tie rod and right arm; beta = atan(track / 2 / wheelbase), rod = track - 2 * arm * sin(beta)."
+  - quantity: outputs.right_wheel_deg.min
+    formula: "180 + atand(arm_mm * sind(beta - 90 - steer_deg) / (arm_mm * cosd(beta - 90 - steer_deg) - track_mm)) + acosd((arm_mm**2 + (track_mm**2 + arm_mm**2 - 2 * track_mm * arm_mm * cosd(beta - 90 - steer_deg)) - rod**2) / (2 * arm_mm * sqrt(track_mm**2 + arm_mm**2 - 2 * track_mm * arm_mm * cosd(beta - 90 - steer_deg)))) - 270 + beta"
+    note: "The same four-bar position with the left wheel on the outside of the turn; the right wheel then turns further than the left."
+review_status: unreviewed
+updated_at: 2026-12-09

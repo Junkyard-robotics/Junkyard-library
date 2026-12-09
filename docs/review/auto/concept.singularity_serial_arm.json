@@ -1,0 +1,26 @@
+{
+  "id": "concept.singularity_serial_arm",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Two-joint arm, mobility 2, reach peaks at exactly upper + forearm = 160 mm at elbow angle 0 and falls symmetrically either side; the tip touches the workspace boundary and turns back, which is the stretched-arm singularity."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Oscillating joint angles in, a general planar tip path out; consistent with elbow -75..+75 deg and shoulder -16..+16 deg there and back."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Reach max 90 + 70 = 160 mm against computed 160.0; reach at 75 deg bend sqrt(8100 + 4900 + 12600*cos 75) = sqrt(16261.1) = 127.52 mm against 127.519; stroke 32.48 against 32.4809. Declared formulas (sum of lengths, law of cosines in the elbow angle) are correct."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements are correct: reach depends on elbow angle only, both joint velocities move the tip square to the arm at full stretch, radial tip speed needs unbounded elbow speed, folded pose is singular too, equal lengths make the shoulder point singular. dof 2 and actuator_count 2 agree with the text. Reads as original."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "computed.singular_inputs.at is empty although the plate's subject is the pose at elbow angle 0; the field evidently means solver singularities of the forward motion, but a reader may expect 0 deg to be listed. Consider adding the singular elbow angle to computed or saying so in the text.",
+    "'there the tip cannot move along the arm, whatever the joints do' is true instantaneously (first order); 'cannot be given a speed along the arm' would be exact."
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "flexible_drive.ball_screw",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Nut moves 60 mm for 12 screw turns at a constant 5 mm per turn, mobility 1, zero net over out-and-back: a screw-and-nut drive."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Multi-turn rotation in, straight stroke out."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Lead 5 mm: 5/(2*pi) = 0.79577 mm/rad against computed 0.795775; screw angle 360*60/5 = 4320 deg against 4320.0; 5/360 = 0.013889 mm/deg against 0.01389. Declared formulas are correct."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Correct throughout: thrust = 2*pi*torque/lead less losses, back-drives so a vertical axis needs a brake, no side loads, buckling and whip set by diameter and end support. The README says plainly that the balls only mark their place and their rolling is not modelled. traits backdrivable true / self_locking false are right. Reads as original."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "traits.backlash false holds for a preloaded nut only, as the text itself says ('when preloaded').",
+    "A ball screw sits in family flexible_drive, which is a taxonomy choice rather than an error.",
+    "diameter_mm does not enter any computed value."
+  ]
+}

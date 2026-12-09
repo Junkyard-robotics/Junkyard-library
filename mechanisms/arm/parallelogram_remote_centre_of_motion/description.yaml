@@ -1,0 +1,43 @@
+derived:
+  low: 0.6 * link_mm
+  xr: base_mm + reach_mm
+points:
+  GB: [0, 0]
+  GA: [base_mm, 0]
+  R: [xr, 0]
+  B1: [0, low]
+  B2: [0, link_mm]
+  A1: [base_mm, low]
+  C1: [xr, low]
+  C2: [xr, link_mm]
+  TIP: [xr, -30]
+  S1: [-18, -14]
+  S2: [base_mm + 18, -14]
+  S3: [base_mm + 18, 0]
+  S4: [-18, 0]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {plate: [S1, S2, S3, S4]}
+      - {disc: {center: R, radius_mm: 8}}
+  - {id: link_b, role: input, layer: 2, shape: {bar: [GB, B2]}}
+  - {id: link_a, role: moving, layer: 2, shape: {bar: [GA, A1]}}
+  - {id: bar_low, role: moving, layer: 1, shape: {bar: [B1, C1]}}
+  - {id: bar_top, role: moving, layer: 1, shape: {bar: [B2, C2]}}
+  - {id: tool, role: output, layer: 3, shape: {bar: [C2, TIP], width_mm: 6}}
+joints:
+  - {id: base_motor, type: revolute, between: [ground, link_b], at: GB}
+  - {type: revolute, between: [ground, link_a], at: GA}
+  - {type: revolute, between: [link_a, bar_low], at: A1}
+  - {type: revolute, between: [link_b, bar_low], at: B1}
+  - {type: revolute, between: [link_b, bar_top], at: B2}
+  - {type: revolute, between: [bar_low, tool], at: C1}
+  - {type: revolute, between: [bar_top, tool], at: C2}
+drivers:
+  - {joint: base_motor, range_deg: [-swing_deg, swing_deg], name: link_angle_deg}
+trace:
+  - {point: TIP, body: tool, name: tool_tip}
+outputs:
+  - {name: tool_angle_deg, kind: rotation, body: tool, primary: true}
+  - {name: centre_distance_mm, kind: distance, body: ground, points: [GB, R], other: tool}

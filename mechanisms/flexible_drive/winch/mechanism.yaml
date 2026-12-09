@@ -1,0 +1,50 @@
+id: flexible_drive.winch
+schema_version: 1.0.0
+canonical_name: "Winch"
+aliases:
+  en: ["cable winch", "hoist drum", "windlass", "rope drum", "cable drum hoist"]
+  fr: ["treuil"]
+  de: ["Seilwinde", "Winde"]
+family: flexible_drive
+subfamily: cable
+functions: [linear_actuation_vertical, transmit_cable_tendon, rotary_to_linear]
+input_motion: rotary_continuous
+output_motion: linear_stroke
+dof: 1
+compliant: none
+solver: ratio
+summary: "A turning drum winds a rope on or off, raising or lowering a load by the drum radius times the angle turned."
+params:
+  - {name: drum_radius_mm, unit: mm, default: 15, range: [10, 25], description: "Radius at which the rope wraps on the drum."}
+  - {name: lift_mm, unit: mm, default: 120, range: [60, 180], description: "Height the load is raised."}
+hero_params: [drum_radius_mm, lift_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 3
+  monolithic: false
+alternatives:
+  - target: flexible_drive.lead_screw
+    prefer_when: "The travel is short and the load must be pushed as well as pulled, or held without a brake."
+    trade_off: "Rigid in both directions and can be self-locking, but slow and limited in length."
+  - target: gear.rack_and_pinion
+    prefer_when: "A rigid two-way drive along a straight guide is needed."
+    trade_off: "Pushes and pulls with an exact ratio, but the rack must be as long as the travel."
+  - target: cam_intermittent.ratchet_and_pawl
+    prefer_when: "The drum has to be kept from running back under load."
+    trade_off: "It is an addition to the winch, not a replacement: it holds, and must be lifted to lower the load."
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: ratios.load.slide.value
+    formula: "drum_radius_mm"
+    note: "Rope wound per radian of drum turn equals the wrap radius."
+  - quantity: outputs.load_lift_mm.stroke
+    formula: "lift_mm"
+    note: "The drum turns through lift / radius radians, which winds in the declared lift."
+  - quantity: outputs.drum_turn_deg.stroke
+    formula: "lift_mm / drum_radius_mm * 180 / pi"
+    note: "Drum angle for the lift: rope length over wrap radius."
+review_status: unreviewed
+updated_at: 2026-12-09

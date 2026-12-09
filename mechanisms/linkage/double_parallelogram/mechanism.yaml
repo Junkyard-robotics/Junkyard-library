@@ -1,0 +1,51 @@
+id: linkage.double_parallelogram
+schema_version: 1.0.0
+canonical_name: Double parallelogram linkage
+aliases:
+  en: [double parallelogram arm, series parallelogram linkage, two-stage parallelogram, level-keeping arm linkage]
+  fr: [double parallélogramme]
+  de: [Doppelparallelogramm]
+family: linkage
+subfamily: multi_dof
+functions: [arm_parallel_linkage, position]
+input_motion: rotary_oscillating
+output_motion: planar_general
+dof: 2
+compliant: none
+solver: planar
+summary: Two parallelograms in a row share an elbow plate; the end plate can be placed anywhere in a plane region and never tilts.
+params:
+  - {name: upper_mm, unit: mm, default: 90, range: [70, 110], description: "Length of the upper arm and of the link beside it."}
+  - {name: fore_mm, unit: mm, default: 80, range: [60, 100], description: "Length of the forearm and of the link beside it."}
+  - {name: swing_deg, unit: deg, default: 20, range: [10, 25], description: "Amplitude of the swing of shoulder and elbow about the reference pose."}
+hero_params: [upper_mm, swing_deg]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 2
+  part_count: 7
+  monolithic: false
+alternatives:
+  - target: linkage.parallelogram
+    prefer_when: Movement along one arc is enough.
+    trade_off: Four bars and one freedom; the carried part cannot be placed in two directions.
+  - target: linkage.pantograph
+    prefer_when: The end must copy the path of a guided point at a fixed scale.
+    trade_off: Scales motion but lets the end link turn.
+  - target: linkage.five_bar
+    prefer_when: Both motors must stay on the frame and the direction of the end link is free.
+    trade_off: Lighter moving parts, but the tip link tilts as it moves.
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.end_plate_angle_deg.max
+    formula: "90"
+    note: Each parallelogram carries its far side without turning it, so the edge of the end plate that starts upright stays upright; largest direction over the cycle.
+  - quantity: outputs.end_plate_angle_deg.min
+    formula: "90"
+    note: Smallest direction of the same edge over the cycle.
+  - quantity: outputs.tool_x_mm.max
+    formula: upper_mm * cosd(70 - swing_deg) + fore_mm * cosd(25 - swing_deg) + 25
+    note: Reach is the sum of the two arm projections plus the 25 mm tool offset; farthest with the upper arm lowest and the forearm nearest to level, which occur together.
+review_status: unreviewed
+updated_at: 2026-12-09

@@ -1,0 +1,26 @@
+{
+  "id": "mobility.coaxial_five_bar_leg",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Two coaxial motor links and two lower links form a symmetric diamond; common rotation swings the leg, differential rotation changes hip-to-foot length (111.1 to 136.1 mm); mobility 2; foot trace is a closed loop. Matches the coaxial five-bar (diamond) leg."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Two oscillating motor angles in, foot moving in the plane out: rotary_oscillating / planar_general is right. dof 2 and actuator_count 2 agree with the text."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Leg length L = u*cos(h) + sqrt(l^2 - u^2*sin(h)^2) with half-angle h = 50 -/+ 20/sqrt(2): h = 35.858 deg gives 40.52 + 95.61 = 136.14 mm against 136.138; h = 64.142 deg gives 21.81 + 89.31 = 111.11 against 111.113. Trace width estimate 2*L(50 deg)*sin(14.14 deg) = 2*124.5*0.2443 = 60.8 mm against 61.16 (the widest points are not exactly at mid length). Declared checks are the right formula; the sqrt(2) factor is right for two equal swings a quarter cycle apart."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Bisector property, length depending only on the included angle, lower > upper to avoid collapse, loss of push near full stretch, nested-shaft caveat and uses are all correct. Reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The README does not state that the two motors swing a quarter cycle apart in the plate (the serial-leg record does); adding it would explain the swing/sqrt(2) in the checks.",
+    "Ground contact and foot loads are not modelled; the README makes no claim about them."
+  ]
+}

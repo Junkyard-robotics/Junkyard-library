@@ -1,0 +1,48 @@
+id: gripper.parallel_belt
+schema_version: 1.0.0
+canonical_name: "Belt-driven parallel gripper"
+aliases:
+  en: ["belt gripper", "timing belt parallel gripper", "long-stroke belt gripper", "belt-synchronised gripper"]
+  fr: ["pince parallèle à courroie"]
+  de: []
+family: gripper
+subfamily: parallel_jaw
+functions: [grip_parallel, grip, transmit_belt, rotary_to_linear]
+input_motion: rotary_oscillating
+output_motion: linear_stroke
+dof: 1
+compliant: none
+solver: ratio
+summary: "Two jaws clamped to the opposite straight runs of one belt loop move by equal amounts in opposite directions when the drive pulley turns."
+params:
+  - {name: pulley_radius_mm, unit: mm, default: 10, range: [8, 14], description: "Pitch radius of the two equal pulleys."}
+  - {name: turn_deg, unit: deg, default: 180, range: [90, 270], description: "Angle the drive pulley turns from closed to fully open."}
+  - {name: closed_gap_mm, unit: mm, default: 10, range: [4, 30], description: "Distance between the jaw faces when closed."}
+hero_params: [pulley_radius_mm, turn_deg]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 5
+  monolithic: false
+alternatives:
+  - target: gear.rack_and_pinion
+    prefer_when: "The stroke is short and stiffness matters."
+    trade_off: "Stiffer and more compact, but the stroke is limited by rack length and there is tooth backlash."
+  - target: flexible_drive.lead_screw
+    prefer_when: "High grip force or holding without power is needed."
+    trade_off: "Much more force and self-locking with a fine lead, but far slower."
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.jaw_gap_mm.stroke
+    formula: "2 * pulley_radius_mm * turn_deg * pi / 180"
+    note: "A belt run moves the pulley radius times the angle; the two runs go opposite ways, so the opening changes by twice that."
+  - quantity: outputs.jaw_gap_mm.max
+    formula: "closed_gap_mm + 2 * pulley_radius_mm * turn_deg * pi / 180"
+    note: "Fully open: closed gap plus the stroke."
+  - quantity: ratios.left_jaw.slide.value
+    formula: "pulley_radius_mm"
+    note: "Jaw travel per radian of pulley turn equals the pulley radius."
+review_status: unreviewed
+updated_at: 2026-12-09

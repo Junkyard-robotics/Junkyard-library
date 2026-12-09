@@ -1,0 +1,45 @@
+id: flexible_drive.capstan_drive
+schema_version: 1.0.0
+canonical_name: Capstan (cable) drive
+aliases:
+  en: [capstan drive, cable capstan reducer, cable drive, capstan cable transmission, cable reducer]
+  fr: [réducteur à cabestan, transmission à câble]
+  de: [Seilgetriebe]
+family: flexible_drive
+subfamily: cable
+functions: [transmit_backlash_free, transmit_cable_tendon, reduce_speed_increase_torque]
+input_motion: rotary_oscillating
+output_motion: rotary_oscillating
+dof: 1
+compliant: none
+solver: ratio
+summary: A cable wound round a small motor capstan and anchored on a large drum turns the drum slowly through a limited angle, with no teeth and no backlash.
+params:
+  - {name: capstan_radius_mm, unit: mm, default: 6, range: [4, 8], description: Radius of the small driving capstan at the cable centre line.}
+  - {name: drum_radius_mm, unit: mm, default: 60, range: [50, 80], description: Radius of the large driven drum at the cable centre line.}
+  - {name: motor_turn_deg, unit: deg, default: 720, range: [360, 900], description: Angle the capstan turns from one end of the travel to the other.}
+hero_params: [capstan_radius_mm, drum_radius_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: gear.spur_pair
+    prefer_when: The output must turn without limit or the load is too high for a thin cable.
+    trade_off: Tooth backlash and more friction and noise.
+  - target: flexible_drive.timing_belt_reduction
+    prefer_when: Continuous rotation is needed and a little compliance is acceptable.
+    trade_off: The ratio per stage is limited by the smallest pulley, and the belt is softer than a steel cable.
+scale_classes: [desktop, mid]
+checks:
+  - quantity: ratios.drum.value
+    formula: capstan_radius_mm / drum_radius_mm
+    note: The cable neither slips nor stretches, so both rims move at the same speed and the turning speeds are inverse to the radii.
+  - quantity: outputs.drum_angle_deg.stroke
+    formula: motor_turn_deg * capstan_radius_mm / drum_radius_mm
+    note: Drum travel for the whole travel of the capstan.
+review_status: unreviewed
+updated_at: 2026-12-09

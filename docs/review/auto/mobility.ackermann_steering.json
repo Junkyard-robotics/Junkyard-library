@@ -1,0 +1,27 @@
+{
+  "id": "mobility.ackermann_steering",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Steering trapezoid as a four-bar (ground 120, arms 25, tie rod 105.63), non-Grashof triple rocker, mobility 1. Right wheel angle is 24.87 deg when the left (inner) wheel is at +30 and -38.83 deg when the left (outer) wheel is at -30: inner wheel turns more than outer on both sides, which is the defining behaviour."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_oscillating in (left knuckle) and rotary_oscillating out (right knuckle) match. dof 1 and actuator_count 1 agree with 'One input steers both wheels'."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My own circle-intersection solve with arms aimed at the rear axle centre (beta = atan(60/200) = 16.699 deg, rod = 120 - 2*25*sin(beta) = 105.633 mm): right wheel 24.8696 deg and -38.8311 deg against computed 24.8696 and -38.8311. Ideal condition cot(outer) - cot(inner) = track/wheelbase = 0.6 gives 23.21 deg and 41.46 deg, so the trapezoid error is 1.7 to 2.6 deg at 30 deg, consistent with 'only approximates'. Grashof margin 130.63 - 145 = -14.37 mm matches. Mechanical advantage limits are the reciprocals of the velocity-ratio limits (1/0.6465 = 1.547, 1/1.956 = 0.511) and mean ratio 63.70/60 = 1.0617 matches. The declared formulas are a correct four-bar position solution for both sides."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements correct: kingpins, arms rearwards and inwards, trapezoid is a four-bar, inner knuckle turns more, arms aimed at the rear axle centre, error grows with angle, longer arms lower rod force and need more rod travel, cannot turn on the spot. Aliases are right (steering trapezoid, Lenktrapez, Achsschenkellenkung, epure de Jeantaud). The text says the plate is a view from above. Wording reads as freshly written. backdrivable true and self_locking false are right for the bare linkage."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The record models only the trapezoid; the steering box or rack that moves the tie rod or one knuckle, and kingpin inclination, caster and camber, are left out. The parameter description says the input enters at the left wheel, but the README could say in one clause that the steering gear is not shown.",
+    "Minimum transmission angle is 28.9 deg at the default 30 deg lock, below the record's own 'poorly below about 40' remark; the README warns only in general terms about the rod lining up with an arm.",
+    "At the default sizes the trapezoid gives less angle difference than the ideal condition (24.9 against 23.2 deg outer for 30 deg inner)."
+  ]
+}

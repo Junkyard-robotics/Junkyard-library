@@ -1,0 +1,43 @@
+id: arm.scara
+schema_version: 1.0.0
+canonical_name: "SCARA arm"
+aliases:
+  en: ["SCARA robot", "SCARA", "selective compliance arm", "horizontal articulated arm"]
+  fr: ["robot SCARA"]
+  de: ["SCARA-Roboter"]
+family: arm
+subfamily: serial
+functions: [position]
+input_motion: rotary_oscillating
+output_motion: planar_general
+dof: 2
+compliant: none
+solver: planar
+summary: "Two links on vertical-axis joints sweep a tool over a flat area; seen from above, shoulder and elbow angles place the tool in the plane."
+params:
+  - {name: inner_mm, unit: mm, default: 100, range: [80, 120], description: "Length of the inner link from shoulder to elbow."}
+  - {name: outer_mm, unit: mm, default: 80, range: [60, 100], description: "Length of the outer link from elbow to tool axis."}
+  - {name: shoulder_swing_deg, unit: deg, default: 40, range: [20, 50], description: "Amplitude of the shoulder swing about the reference pose."}
+  - {name: elbow_swing_deg, unit: deg, default: 40, range: [20, 50], description: "Amplitude of the elbow swing about a right-angle elbow."}
+hero_params: [outer_mm, elbow_swing_deg]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 2
+  part_count: 3
+  monolithic: false
+alternatives:
+  - target: linkage.five_bar
+    prefer_when: "Both motors should stay on the frame for the highest accelerations."
+    trade_off: "The working area is smaller for the same link lengths."
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.reach_mm.max
+    formula: "sqrt(inner_mm**2 + outer_mm**2 + 2 * inner_mm * outer_mm * cosd(90 - elbow_swing_deg))"
+    note: "Law of cosines in the triangle shoulder, elbow, tool with the elbow at its straightest; the shoulder angle does not enter."
+  - quantity: outputs.reach_mm.min
+    formula: "sqrt(inner_mm**2 + outer_mm**2 + 2 * inner_mm * outer_mm * cosd(90 + elbow_swing_deg))"
+    note: "The same relation with the elbow at its most folded."
+review_status: unreviewed
+updated_at: 2026-12-09

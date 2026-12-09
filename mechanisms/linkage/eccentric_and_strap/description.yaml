@@ -1,0 +1,32 @@
+points:
+  O: [0, 0]
+  C: polar(O, eccentricity_mm, 60)
+  P: line_circle(O, 0, C, rod_mm, 1)
+  X: [eccentricity_mm + rod_mm + 25, 0]
+  S: [rod_mm - eccentricity_mm - 25, 0]
+bodies:
+  - {id: ground, fixed: true, shape: {slot: {line: [S, X], width_mm: 16}}}
+  - id: strap
+    role: moving
+    layer: 1
+    shapes:
+      - {disc: {center: C, radius_mm: sheave_radius_mm + 6}}
+      - {bar: [C, P]}
+  - id: eccentric
+    role: input
+    layer: 2
+    shapes:
+      - {disc: {center: C, radius_mm: sheave_radius_mm}}
+      - {disc: {center: O, radius_mm: 5}}
+  - {id: slider, role: output, layer: 3, shape: {block: [P, X], length_mm: 28, width_mm: 16}}
+joints:
+  - {type: revolute, between: [ground, eccentric], at: O}
+  - {type: revolute, between: [eccentric, strap], at: C}
+  - {type: revolute, between: [strap, slider], at: P}
+  - {type: prismatic, between: [ground, slider], at: P, axis: [O, X]}
+drivers:
+  - {joint: 0, range_deg: [0, 360], name: shaft_angle_deg}
+trace:
+  - {point: C, body: eccentric, name: sheave_centre}
+outputs:
+  - {name: slider_travel_mm, kind: travel, body: slider, point: P, axis: [O, X], primary: true}

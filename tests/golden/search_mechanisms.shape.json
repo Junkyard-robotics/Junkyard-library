@@ -18,7 +18,9 @@
    "family": "string",
    "id": "string",
    "input_motion": "string",
-   "matched": [],
+   "matched": [
+    "string"
+   ],
    "output_motion": "string",
    "score": "number",
    "summary": "string"

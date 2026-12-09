@@ -1,0 +1,51 @@
+derived:
+  c_mm: 1.5 * diameter_mm + 4
+  f_mm: 0.5 * diameter_mm + 4
+  h_mm: c_mm + travel_mm + diameter_mm + 10
+  low_mm: 1.1 * diameter_mm + 50
+points:
+  S0: [-h_mm, 0]
+  MID: [0, 0]
+  S1: [h_mm, 0]
+  NL: [-c_mm, 0]
+  NR: [c_mm, 0]
+  L1: [-f_mm - 10, 0]
+  L2: [-f_mm, 0]
+  L3: [-f_mm, -low_mm]
+  L4: [-f_mm - 10, -low_mm]
+  R1: [f_mm + 10, 0]
+  R2: [f_mm, 0]
+  R3: [f_mm, -low_mm]
+  R4: [f_mm + 10, -low_mm]
+  GL: [-f_mm, -low_mm + 15]
+  GR: [f_mm, -low_mm + 15]
+bodies:
+  - {id: ground, fixed: true}
+  - id: screw
+    role: input
+    shapes:
+      - {screw: {line: [S0, MID], diameter_mm: diameter_mm, lead_mm: lead_mm}}
+      - {screw: {line: [S1, MID], diameter_mm: diameter_mm, lead_mm: lead_mm}}
+  - id: left_jaw
+    role: output
+    layer: 3
+    shapes:
+      - {plate: [L1, L2, L3, L4]}
+      - {block: [NL, S0], length_mm: 2 * diameter_mm, width_mm: 2.2 * diameter_mm}
+  - id: right_jaw
+    role: output
+    layer: 3
+    shapes:
+      - {plate: [R1, R2, R3, R4]}
+      - {block: [NR, S1], length_mm: 2 * diameter_mm, width_mm: 2.2 * diameter_mm}
+joints:
+  - {id: bearing, type: spin, between: [ground, screw], axis: [S0, S1]}
+  - {type: prismatic, between: [ground, left_jaw], at: NL, axis: [S0, S1]}
+  - {type: prismatic, between: [ground, right_jaw], at: NR, axis: [S0, S1]}
+  - {type: screw, between: [screw, left_jaw], lead_mm: lead_mm, hand: left}
+  - {type: screw, between: [screw, right_jaw], lead_mm: lead_mm, hand: right}
+drivers:
+  - {joint: bearing, range_deg: [0, 360 * travel_mm / lead_mm], wave: sine, phase_deg: -90, name: screw_turn_deg}
+outputs:
+  - {name: jaw_gap_mm, kind: distance, body: left_jaw, other: right_jaw, points: [GL, GR], primary: true}
+  - {name: right_jaw_travel_mm, kind: travel, body: right_jaw, point: NR, axis: [S0, S1]}

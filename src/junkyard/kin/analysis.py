@@ -335,9 +335,15 @@ def compute(
     if ratios:
         # Magnitudes, with the sense of turning given separately for bodies that
         # turn in the plate (not for screw spin or slides, which have no common sense).
+        # A worm and its wheel turn about crossing axes: "same way" has no meaning there.
+        crossed_axes = any(j.type == "worm_mesh" for j in system.description.joints)
         computed["ratios"] = {
             name: {"exact": ratiolib.as_text(abs(value)), "value": _round(abs(float(value)))}
-            | ({} if "." in name else {"direction": "same" if value > 0 else "opposite"})
+            | (
+                {}
+                if "." in name or crossed_axes
+                else {"direction": "same" if value > 0 else "opposite"}
+            )
             for name, value in sorted(ratios.items())
             if value != 0
         }

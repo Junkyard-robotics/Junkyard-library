@@ -1,0 +1,27 @@
+{
+  "id": "arm.excavator_arm",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Three serial pin joints, each swung by a pinned cylinder closing a triangle; mobility 3; bucket teeth run a closed loop in the vertical plane. This is the boom, stick and bucket chain."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "linear_stroke in (three cylinders), planar_general out (bucket position and curl in the plane) is right."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values by law of cosines: boom triangle 45/80 mm with 60 deg at mid stroke, cylinder 69.462 +/- 14 mm, swing 36.2880 deg against computed 36.288; stick triangle 35/72 mm right-angled, cylinder 80.056 +/- 14, swing 52.8693 deg against 52.8693; bucket triangle 25/63 mm at 75 deg, cylinder 61.471 +/- 7, swing 32.8115 deg against 32.8115. Declared formulas are the right ones."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements on non-proportional angle, falling lever arm near alignment and the trade between pin distance, torque and angle are correct. The README says plainly that the usual bucket four-bar is left out and that the motion is in a vertical plane. Freshly worded."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The slew of the upper structure is not part of the model; the README limits itself to 'a vertical plane', which is adequate for an arm record but a short sentence saying the swing axis is not shown would help.",
+    "'out of step': the stick is a quarter cycle from the boom, the bucket extremes coincide with the boom extremes (at_max 14, at_min -14), so the bucket is in phase or antiphase with the boom rather than out of step with it.",
+    "stick_angle at_max and at_min are both reported as 0 of the boom input, which is unhelpful for a multi-input cycle."
+  ]
+}

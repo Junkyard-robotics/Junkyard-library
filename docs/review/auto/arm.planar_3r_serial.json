@@ -1,0 +1,26 @@
+{
+  "id": "arm.planar_3r_serial",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Three driven pins in an open chain, mobility 3; the wrist point runs a loop while the tool angle is held at -90 deg by the third joint. This shows position plus independent orientation, the essence of a planar 3R arm."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_oscillating in, planar_general out is right."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My value with elbow joint angle 90 -/+ 20 deg: wrist reach max 131.565 mm, min 93.2231 mm, against computed 131.565 and 93.2231. Wrist amplitude needed to cancel two 20 deg swings a quarter cycle apart: 20*sqrt(2) = 28.2843 deg, equal to the computed wrist input range. Formulas are right."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Sum-of-angles rule, decoupling of wrist point from wrist joint, elbow-straight singularity, two elbow solutions and error build-up along the chain are correct. dof 3 and actuator_count 3 agree with the text. Freshly worded."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "'Upper link and forelink of similar length give the largest working area' is true for a given total length (no unreachable inner disc); the qualifier could be added.",
+    "Robot fingers with three phalanges are often under-actuated; as a kinematic example it is still fair."
+  ]
+}

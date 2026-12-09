@@ -1,0 +1,43 @@
+id: gripper.underactuated_tendon_finger
+schema_version: 1.0.0
+canonical_name: Tendon-driven underactuated finger
+aliases:
+  en: [underactuated finger, tendon-driven finger, adaptive finger, self-adaptive finger, cable-driven finger]
+  fr: [doigt sous-actionné à tendon]
+  de: [unteraktuierter Finger mit Seilzug]
+family: gripper
+subfamily: underactuated
+functions: [grip_adaptive_underactuated, transmit_cable_tendon]
+input_motion: linear_stroke
+output_motion: rotary_oscillating
+dof: 2
+compliant: none
+solver: planar
+summary: One tendon runs over a free pulley at the first joint to a pulley on the fingertip segment, so a single pull closes two joints and shares itself between them.
+params:
+  - {name: pull_mm, unit: mm, default: 18, range: [16, 19], description: Total length of tendon pulled in to close the finger.}
+  - {name: base_radius_mm, unit: mm, default: 10, range: [8, 12], description: Radius of the free pulley on the axis of the first joint.}
+  - {name: distal_radius_mm, unit: mm, default: 7, range: [7, 9], description: Radius of the pulley fixed to the fingertip segment at the second joint.}
+  - {name: proximal_close_deg, unit: deg, default: 50, range: [40, 60], description: Angle the first segment has turned when an object or its spring stops it.}
+hero_params: [proximal_close_deg, pull_mm]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 6
+  monolithic: false
+alternatives:
+  - target: linkage.four_bar_crank_rocker
+    prefer_when: Both segments should follow one fixed closing path that does not depend on the object.
+    trade_off: The finger no longer adapts its shape to what it holds.
+scale_classes: [micro, desktop, mid]
+checks:
+  - quantity: outputs.distal_curl_deg.max
+    formula: (pull_mm - base_radius_mm * proximal_close_deg * pi / 180) / distal_radius_mm * 180 / pi
+    note: Tendon pulled in equals the sum of radius times angle over the two joints, so the second joint takes whatever travel the first has not used.
+  - quantity: outputs.base_pulley_deg.max
+    formula: pull_mm / base_radius_mm * 180 / pi
+    note: The free pulley turns by the tendon travel over its radius.
+review_status: unreviewed
+updated_at: 2026-12-09

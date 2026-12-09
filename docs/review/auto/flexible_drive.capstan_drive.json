@@ -1,0 +1,27 @@
+{
+  "id": "flexible_drive.capstan_drive",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Drum turns one tenth of the capstan angle in the opposite sense through a limited +/-36 deg, there and back, mobility 1: a capstan cable reducer with a sector output."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Oscillating rotation in and out, right for a drive whose travel is limited by the cable."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Equal rim speed with external tangency: 6/60 = 0.1, opposite sense; 720 deg * 0.1 = 72 deg against computed stroke 72.0; torque gain 10 against 10.0. The arm_tip trace is self-consistent with a 107 mm arm swinging 72 deg (chord 2*107*sin 36 = 125.8 mm against height 125.786, sagitta 20.4 against 20.435). Declared formulas are correct."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Correct: anchored cable cannot slip, ratio = drum radius / capstan radius, output opposite to the motor, cable walks along the capstan, stretch and creep cost stiffness, travel is limited. Backdrivable true and backlash false are right for this drive. Reads as original."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "Borderline on the stand-in rule: the solver treats the cable as a fixed ratio (an equivalent rolling pair). The README says the speeds are 'like two friction wheels, but the anchored cable cannot slip' and names stretch, creep and the axial walk of the cable under Watch out for, so the idealisation is disclosed in substance, but there is no explicit sentence that the plate models the cable as an ideal rolling constraint and leaves out the helical wraps and the tensioner. Adding one would remove the doubt.",
+    "'roughly twenty cable diameters or more' is a reasonable rule of thumb; cable makers quote anything from about 16 to 40 depending on construction.",
+    "Alias 'cable drive' is broader than this mechanism."
+  ]
+}

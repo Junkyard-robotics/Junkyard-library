@@ -1,0 +1,27 @@
+{
+  "id": "gripper.underactuated_tendon_finger",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "One tendon pull of 18 mm is shared between a first joint (driven to 50 deg as a second input) and a second joint that takes the remaining travel (75.9 deg). Two freedoms with one actuator is the defining feature of an underactuated tendon finger, and the constraint pull = r1*theta1 + r2*theta2 is the right one for a free pulley on the first axis and a fixed pulley on the fingertip segment. Mobility 2 is right."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Actuator input is tendon travel (linear_stroke); outputs are joint angles that close and reopen (rotary_oscillating). dof 2 with actuator_count 1 agrees with the text ('one tendon and one actuator', 'leaves two joint angles open')."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Tendon length balance: theta2 = (18 - 10*50*pi/180)/7 = (18 - 8.7266)/7 = 1.32477 rad = 75.9034 deg against computed 75.9034. Free pulley angle 18/10 rad = 103.132 deg against computed 103.132. By virtual work the joint torques are T*r1 and T*r2, consistent with the README's remarks on radius ratio. Over the parameter ranges the leftover travel stays positive (worst case 16 - 12*60*pi/180 = 3.43 mm). Declared formulas are the right ones."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements are correct: travel equals the sum of radius times angle over the joints; springs and contact decide the split; the usual sequence is whole-finger swing, then fingertip curl after the first segment is stopped; poor radius ratios can eject the object; a tendon only pulls; path friction weakens the far joint. The README says plainly that the model has no contact and no springs and that the first joint angle is imposed as a second input, so the drawing does not show the adaptive sequence. Wording reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "Aliases 'underactuated finger', 'adaptive finger' and 'self-adaptive finger' are wider than this record: linkage-driven fingers carry the same names.",
+    "The alternative target linkage.four_bar_crank_rocker is a loose stand-in for a coupled linkage finger.",
+    "Fingertip trace extents could not be recomputed because segment lengths are not in the record."
+  ]
+}

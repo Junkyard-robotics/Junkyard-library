@@ -1,0 +1,28 @@
+{
+  "id": "lock.toggle_clamp",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Handle crank, link and clamp arm on two fixed pivots form a four-bar; arm reaches its extreme where crank and link are in line (reach 55 mm), then the handle goes 3 deg further and the arm backs off slightly (velocity ratio changes sign). Mobility 1. This is the over-centre action of a toggle clamp."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Hand lever swings, clamp arm swings: rotary_oscillating both sides."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Own circle-intersection solution with pivots 45 mm apart: arm angle at the straight position 180 - 87.877 = 92.123 deg against 92.1225; at handle 80 deg open 180 - 139.833 = 40.167 against 40.1667; reach at 80 deg 29.355 mm against 29.3554; at 3 deg over centre the arm has lifted back by 0.10 deg, consistent with the positive velocity-ratio end value. Law-of-cosines check and crank+link reach check are the right formulas."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Unlimited leverage at the straight position in theory, holding by the stop beyond the line, sensitivity to work thickness and elastic give, and the pre-toggle warning are all correct. self_locking true / backdrivable false is right for the closed, over-centre state on its stop, and the README says the work can push it open before the line is passed. Reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The default dimensions make a change-point four-bar (20 + 45 = 35 + 30); the fully collinear pose lies far outside the handle range shown, so it has no effect here, but changing one default by a millimetre would avoid it.",
+    "Many vertical hold-down clamps pin the handle to the clamp arm and the link to the base (handle as coupler); the arrangement described here (handle on a base pivot) is the other common layout. A phrase such as 'in this layout' would be exact.",
+    "arm_angle 'max' corresponds to the arm at its lowest; the sign convention is only explained in the check note.",
+    "Alias 'Schnellspanner' is a broader trade term that also covers cam-type quick clamps."
+  ]
+}

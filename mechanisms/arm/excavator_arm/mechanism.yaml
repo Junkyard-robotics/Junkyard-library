@@ -1,0 +1,41 @@
+id: arm.excavator_arm
+schema_version: 1.0.0
+canonical_name: "Hydraulic excavator arm"
+aliases:
+  en: ["excavator arm", "backhoe arm", "boom, stick and bucket linkage", "digger arm"]
+  fr: ["bras de pelle hydraulique"]
+  de: ["Baggerarm"]
+family: arm
+subfamily: serial
+functions: [position]
+input_motion: linear_stroke
+output_motion: planar_general
+dof: 3
+compliant: none
+solver: planar
+summary: "Boom, stick and bucket in a chain, each swung by a hydraulic cylinder that forms a triangle with the link it moves."
+params:
+  - {name: boom_mm, unit: mm, default: 160, range: [140, 190], description: "Length of the boom from its pivot on the machine to the stick pivot."}
+  - {name: stick_mm, unit: mm, default: 90, range: [75, 110], description: "Length of the stick from the boom to the bucket pivot."}
+  - {name: stroke_mm, unit: mm, default: 14, range: [8, 18], description: "Amplitude of the boom and stick cylinder strokes about mid position; the bucket cylinder moves half as far."}
+hero_params: [boom_mm, stroke_mm]
+traits:
+  backlash: null
+  backdrivable: null
+  self_locking: null
+  actuator_count: 3
+  part_count: 9
+  monolithic: false
+scale_classes: [mid, industrial]
+checks:
+  - quantity: outputs.boom_angle_deg.stroke
+    formula: "acosd(((45)**2 + (boom_mm / 2)**2 - (sqrt(45**2 + (boom_mm / 2)**2 - 45 * boom_mm / 2) + stroke_mm)**2) / (2 * (45) * (boom_mm / 2))) - acosd(((45)**2 + (boom_mm / 2)**2 - (sqrt(45**2 + (boom_mm / 2)**2 - 45 * boom_mm / 2) - stroke_mm)**2) / (2 * (45) * (boom_mm / 2)))"
+    note: "Law of cosines in the boom cylinder triangle: 45 mm from boom pivot to cylinder base, half the boom length from pivot to rod pin, 60 degrees between them at mid stroke. The boom angle is the angle opposite the cylinder."
+  - quantity: outputs.stick_angle_deg.stroke
+    formula: "acosd(((35)**2 + (0.45 * boom_mm)**2 - (sqrt(35**2 + (0.45 * boom_mm)**2) + stroke_mm)**2) / (2 * (35) * (0.45 * boom_mm))) - acosd(((35)**2 + (0.45 * boom_mm)**2 - (sqrt(35**2 + (0.45 * boom_mm)**2) - stroke_mm)**2) / (2 * (35) * (0.45 * boom_mm)))"
+    note: "Stick cylinder triangle: 35 mm tail lever on the stick, base on the boom at 0.45 of its length from the stick pivot, a right angle between them at mid stroke."
+  - quantity: outputs.bucket_angle_deg.stroke
+    formula: "acosd(((25)**2 + (0.7 * stick_mm)**2 - (sqrt(25**2 + (0.7 * stick_mm)**2 - 2 * 25 * 0.7 * stick_mm * cosd(75)) + stroke_mm / 2)**2) / (2 * (25) * (0.7 * stick_mm))) - acosd(((25)**2 + (0.7 * stick_mm)**2 - (sqrt(25**2 + (0.7 * stick_mm)**2 - 2 * 25 * 0.7 * stick_mm * cosd(75)) - stroke_mm / 2)**2) / (2 * (25) * (0.7 * stick_mm)))"
+    note: "Bucket cylinder triangle: 25 mm horn on the bucket, base on the stick at 0.7 of its length from the bucket pivot, 75 degrees between them at mid stroke."
+review_status: unreviewed
+updated_at: 2026-12-09

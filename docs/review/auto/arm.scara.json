@@ -1,0 +1,27 @@
+{
+  "id": "arm.scara",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Top view of two links on parallel vertical axes, mobility 2; the elbow angle alone sets the radial distance and the shoulder swings it round. This is the planar essence of a SCARA."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_oscillating in, planar_general out (tool point over an area) is right."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My value with elbow joint angle 90 -/+ 40 deg: reach max 163.354 mm, min 78.2010 mm, against computed 163.354 and 78.201. Both extremes occur at shoulder = 40*sin45 = 28.284 deg, as computed, which agrees with the elbow swinging at twice the shoulder rate. Formulas are right."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Selective compliance (soft sideways, stiff vertically), gravity not loading the two main drives, sum and difference limits of the area and the straight-elbow singularity are correct. The README says plainly that the plate is a top view and that the vertical slide is not drawn. Freshly worded."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The tool rotation axis of a four-axis SCARA is not mentioned next to the omitted vertical slide; one more clause would complete the picture.",
+    "'changing side means passing through the straight pose': the fully folded pose is the other way to change side where the links can overlap.",
+    "'Gravity does not load the two main joints' is true of the motors; the bearings still carry the overhung moment."
+  ]
+}

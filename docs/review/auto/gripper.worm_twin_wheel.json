@@ -1,0 +1,27 @@
+{
+  "id": "gripper.worm_twin_wheel",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "One worm with a wheel on each side: wheels turn 1/24 of the worm angle in opposite senses, fingers swing as mirror images, mobility 1."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Multi-turn worm input (rotary_continuous, 960 deg each way) to swinging fingers (rotary_oscillating)."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Worm turn 24*40 = 960 deg against cycle 960; pivot spacing 48 + 16 = 64 mm; closed lean asin(58/160) = 21.25 deg; open gap 64 + 160*sin(18.75) = 115.42 mm against 115.42; trace height 80*(1 - cos 21.25) = 5.44 against 5.441; ideal torque gain 24 against 24.0. Declared formulas are correct."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements are correct and read as original; the self-locking claim is hedged with 'normally'. Opposite rotation of the two wheels and two-way thrust on the worm are right."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The drawn worm (16 mm pitch diameter, module 2, one start) has a lead angle of atan(2*pi/(16*pi)) = 7.1 deg, above the 5 deg often quoted for dependable self-locking; it holds statically for a friction coefficient above about 0.13 but may creep under vibration. traits.self_locking=true is the common claim for a single-start worm; a slimmer lead angle in the drawing or a word on vibration would be safer.",
+    "Module 2 mm, worm pitch diameter 16 mm and the 6 mm closed gap are constants in the checks, not parameters.",
+    "velocity_ratio.mean is null; cosmetic."
+  ]
+}

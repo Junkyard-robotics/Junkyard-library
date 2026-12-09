@@ -1,0 +1,48 @@
+id: gripper.parallel_rack_pinion
+schema_version: 1.0.0
+canonical_name: "Rack-and-pinion parallel gripper"
+aliases:
+  en: ["rack and pinion gripper", "double rack gripper", "servo parallel gripper", "synchronised two-jaw gripper"]
+  fr: ["pince parallèle à pignon et crémaillères"]
+  de: ["Zahnstangengreifer"]
+family: gripper
+subfamily: parallel_jaw
+functions: [grip_parallel, grip, rotary_to_linear]
+input_motion: rotary_oscillating
+output_motion: linear_stroke
+dof: 1
+compliant: none
+solver: ratio
+summary: "One pinion between two facing racks moves two jaws by equal amounts in opposite directions, so they stay parallel and centred."
+params:
+  - {name: pinion_teeth, unit: count, default: 18, range: [12, 24], description: "Number of teeth on the pinion."}
+  - {name: module_mm, unit: mm, default: 2, range: [1.5, 3], description: "Tooth size; the pinion pitch diameter is module times tooth count."}
+  - {name: turn_deg, unit: deg, default: 90, range: [45, 135], description: "Angle the pinion turns from closed to fully open."}
+hero_params: [pinion_teeth, turn_deg]
+traits:
+  backlash: true
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: flexible_drive.lead_screw
+    prefer_when: "The grip must hold without power and speed does not matter."
+    trade_off: "High force and self-locking with a fine lead, but slow and less efficient."
+  - target: linkage.parallelogram
+    prefer_when: "Sliding guides are unwanted and a small arc of the jaw is acceptable."
+    trade_off: "Only pin joints, but the jaw moves on a circle and force varies with opening."
+scale_classes: [micro, desktop, mid]
+checks:
+  - quantity: outputs.jaw_gap_mm.stroke
+    formula: "module_mm * pinion_teeth * turn_deg * pi / 180"
+    note: "Each jaw moves the pitch radius times the angle; the two jaws move apart, so the opening changes by twice that."
+  - quantity: ratios.left_jaw.slide.value
+    formula: "module_mm * pinion_teeth / 2"
+    note: "Travel of one jaw per radian equals the pitch radius."
+  - quantity: outputs.jaw_gap_mm.max
+    formula: "10 + module_mm * pinion_teeth * turn_deg * pi / 180"
+    note: "Fully open: the 10 mm closed gap of the drawing plus the stroke."
+review_status: unreviewed
+updated_at: 2026-12-09

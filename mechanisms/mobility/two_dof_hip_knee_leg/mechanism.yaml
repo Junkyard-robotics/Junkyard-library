@@ -1,0 +1,46 @@
+id: mobility.two_dof_hip_knee_leg
+schema_version: 1.0.0
+canonical_name: "Two-DOF serial leg (hip and knee)"
+aliases:
+  en: ["hip-knee leg", "two-link leg", "serial leg", "2R leg", "two-degree-of-freedom leg"]
+  fr: []
+  de: []
+family: mobility
+subfamily: leg
+functions: [walking_leg, position]
+input_motion: rotary_oscillating
+output_motion: planar_general
+dof: 2
+compliant: none
+solver: planar
+summary: "A thigh on a hip joint and a shank on a knee joint, each with its own motor, place the foot anywhere in a region of the leg plane."
+params:
+  - {name: thigh_mm, unit: mm, default: 80, range: [60, 100], description: "Length of the thigh from hip to knee."}
+  - {name: shank_mm, unit: mm, default: 80, range: [60, 100], description: "Length of the shank from knee to foot."}
+  - {name: hip_swing_deg, unit: deg, default: 20, range: [10, 30], description: "Amplitude of the hip swing about the reference pose."}
+  - {name: knee_swing_deg, unit: deg, default: 20, range: [10, 30], description: "Amplitude of the knee swing about a knee bent 70 degrees from straight."}
+hero_params: [thigh_mm, knee_swing_deg]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 2
+  part_count: 3
+  monolithic: false
+alternatives:
+  - target: linkage.five_bar
+    prefer_when: "Both motors should stay on the body to keep the leg light."
+    trade_off: "More links and pins, and a smaller working area."
+  - target: linkage.klann_leg
+    prefer_when: "One motor per leg is enough and a fixed stepping path will do."
+    trade_off: "The foot path cannot be changed in software."
+scale_classes: [micro, desktop, mid]
+checks:
+  - quantity: outputs.leg_length_mm.max
+    formula: "sqrt(thigh_mm**2 + shank_mm**2 + 2 * thigh_mm * shank_mm * cosd(70 - knee_swing_deg))"
+    note: "Law of cosines in the triangle hip, knee, foot with the knee at its straightest; the hip angle does not enter."
+  - quantity: outputs.leg_length_mm.min
+    formula: "sqrt(thigh_mm**2 + shank_mm**2 + 2 * thigh_mm * shank_mm * cosd(70 + knee_swing_deg))"
+    note: "The same relation with the knee at its most bent."
+review_status: unreviewed
+updated_at: 2026-12-09

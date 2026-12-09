@@ -1,0 +1,48 @@
+id: gripper.worm_twin_wheel
+schema_version: 1.0.0
+canonical_name: "Worm twin-wheel gripper"
+aliases:
+  en: ["worm gear gripper", "worm-driven claw", "double worm wheel gripper", "self-locking claw gripper"]
+  fr: ["pince à vis sans fin et deux roues"]
+  de: ["Schneckengreifer"]
+family: gripper
+subfamily: angular_jaw
+functions: [grip_angular, grip, self_locking_drive, hold_position]
+input_motion: rotary_continuous
+output_motion: rotary_oscillating
+dof: 1
+compliant: none
+solver: ratio
+summary: "One worm meshes with a wheel on each side; the wheels turn in opposite directions and swing two fingers together or apart."
+params:
+  - {name: wheel_teeth, unit: count, default: 24, range: [18, 36], description: "Number of teeth on each worm wheel, counted on the full circle."}
+  - {name: finger_mm, unit: mm, default: 80, range: [70, 120], description: "Length of each finger from its pivot to its tip."}
+  - {name: swing_deg, unit: deg, default: 40, range: [20, 60], description: "Angle each finger swings from closed to open."}
+hero_params: [finger_mm, swing_deg]
+traits:
+  backlash: true
+  backdrivable: false
+  self_locking: true
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: gear.worm_drive
+    prefer_when: "Only one arm or shaft has to be turned and held."
+    trade_off: "The same self-locking mesh with one wheel."
+  - target: flexible_drive.lead_screw
+    prefer_when: "Parallel jaws with holding force are preferred to swinging fingers."
+    trade_off: "Straight jaw motion that can also hold, but it needs linear guides."
+scale_classes: [desktop, mid]
+checks:
+  - quantity: ratios.left_claw.value
+    formula: "1 / wheel_teeth"
+    note: "A single-start worm advances each wheel by one tooth per turn."
+  - quantity: outputs.tip_gap_mm.max
+    formula: "2 * wheel_teeth + 16 + 2 * finger_mm * sind(swing_deg - asind((2 * wheel_teeth + 10) / (2 * finger_mm)))"
+    note: "Tip gap is the pivot spacing (two wheel pitch radii plus the worm pitch diameter, at module 2 mm) plus twice the finger length times the sine of its outward lean; closed, the gap is 6 mm."
+  - quantity: outputs.right_claw_angle_deg.stroke
+    formula: "swing_deg"
+    note: "The worm turns wheel_teeth times the swing, which moves each wheel through the swing angle."
+review_status: unreviewed
+updated_at: 2026-12-09

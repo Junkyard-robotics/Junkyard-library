@@ -1,0 +1,50 @@
+id: gripper.parallel_jaw
+schema_version: 1.0.0
+canonical_name: Parallel-jaw gripper
+aliases:
+  en: [parallel gripper, two-jaw parallel gripper, wedge-driven parallel gripper, linear-jaw gripper]
+  fr: [pince parallèle]
+  de: [Parallelgreifer]
+family: gripper
+subfamily: parallel_jaw
+functions: [grip_parallel, grip]
+input_motion: linear_stroke
+output_motion: linear_stroke
+dof: 1
+compliant: none
+solver: planar
+summary: Two jaws slide on one straight guide and stay parallel; a piston between them carries pins in slanted slots of the jaws, so its stroke closes both jaws by equal amounts.
+params:
+  - {name: wedge_deg, unit: deg, default: 30, range: [20, 45], description: "Slant of each jaw slot, measured from the direction of the piston stroke."}
+  - {name: stroke_mm, unit: mm, default: 12, range: [6, 16], description: "Travel of the piston from jaws open to jaws closed."}
+hero_params: [wedge_deg, stroke_mm]
+traits:
+  backlash: null
+  backdrivable: null
+  self_locking: null
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: gripper.parallel_rack_pinion
+    prefer_when: A rotary motor drives the gripper and a long jaw travel is needed.
+    trade_off: Constant ratio and long stroke, but tooth backlash and no force gain from a wedge.
+  - target: gripper.parallel_twin_thread_screw
+    prefer_when: The grip must hold with the power off, or the travel is long.
+    trade_off: High force and holding, but slow.
+  - target: gripper.parallelogram_link
+    prefer_when: Pin joints are preferred to sliding guides.
+    trade_off: The faces stay parallel but move on arcs, so the grip point shifts with the part width.
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.jaw_gap_mm.stroke
+    formula: 2 * stroke_mm * tand(wedge_deg)
+    note: Wedge relation. The pin rises along a slot slanted by the wedge angle from the stroke direction, so each jaw moves sideways by the stroke times the tangent of that angle; two jaws.
+  - quantity: outputs.right_jaw_travel_mm.velocity_ratio.max
+    formula: tand(wedge_deg)
+    note: The ratio of jaw travel to piston travel is the tangent of the wedge angle at every position.
+  - quantity: outputs.right_jaw_travel_mm.mechanical_advantage.min
+    formula: 1 / tand(wedge_deg)
+    note: Without friction the force on each jaw per unit of the piston force that drives it is the inverse of the travel ratio.
+review_status: unreviewed
+updated_at: 2026-12-09

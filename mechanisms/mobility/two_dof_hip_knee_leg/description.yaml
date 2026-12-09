@@ -1,0 +1,23 @@
+points:
+  H: [0, 0]
+  K: polar(H, thigh_mm, -55)
+  F: polar(K, shank_mm, -125)
+  T1: [-45, 0]
+  T2: [45, 0]
+  T3: [45, 22]
+  T4: [-45, 22]
+bodies:
+  - {id: ground, fixed: true, shape: {plate: [T1, T2, T3, T4]}}
+  - {id: thigh, role: input, layer: 2, shape: {bar: [H, K]}}
+  - {id: shank, role: output, layer: 1, shape: {bar: [K, F]}}
+joints:
+  - {id: hip, type: revolute, between: [ground, thigh], at: H}
+  - {id: knee, type: revolute, between: [thigh, shank], at: K}
+drivers:
+  - {joint: hip, range_deg: [-hip_swing_deg, hip_swing_deg], wave: sine, name: hip_angle_deg}
+  - {joint: knee, range_deg: [-knee_swing_deg, knee_swing_deg], wave: sine, phase_deg: 90, name: knee_angle_deg}
+trace:
+  - {point: F, body: shank, name: foot}
+outputs:
+  - {name: leg_length_mm, kind: distance, body: ground, points: [H, F], other: shank, primary: true}
+  - {name: foot_height_mm, kind: y, body: shank, point: F}

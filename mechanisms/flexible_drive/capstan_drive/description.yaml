@@ -1,0 +1,26 @@
+points:
+  A: [0, 0]
+  B: [capstan_radius_mm + drum_radius_mm + 3, 0]
+  T: [capstan_radius_mm + 2 * drum_radius_mm + 50, 0]
+  G1: [-14, -capstan_radius_mm - 16]
+  G2: [14, -capstan_radius_mm - 16]
+bodies:
+  - {id: ground, fixed: true, shape: {plate: [A, G1, G2]}}
+  - {id: capstan, role: input, layer: 3, shape: {pulley: {center: A, radius_mm: capstan_radius_mm}}}
+  - id: drum
+    role: output
+    layer: 1
+    shapes:
+      - {pulley: {center: B, radius_mm: drum_radius_mm}}
+      - {bar: [B, T], width_mm: 10}
+joints:
+  - {id: motor, type: revolute, between: [ground, capstan], at: A}
+  - {type: revolute, between: [ground, drum], at: B}
+  # The cable leaves each side of the capstan for the opposite side of the drum, so the two turn in opposite senses.
+  - {type: belt, between: [capstan, drum], at: [A, B], radii_mm: [capstan_radius_mm, drum_radius_mm], crossed: true, style: cable}
+drivers:
+  - {joint: motor, range_deg: [-motor_turn_deg / 2, motor_turn_deg / 2], wave: sine, name: capstan_angle_deg}
+trace:
+  - {point: T, body: drum, name: arm_tip}
+outputs:
+  - {name: drum_angle_deg, kind: rotation, body: drum, primary: true}

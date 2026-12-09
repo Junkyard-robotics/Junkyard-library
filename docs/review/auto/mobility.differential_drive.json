@@ -1,0 +1,27 @@
+{
+  "id": "mobility.differential_drive",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Top view of a base turning 90 deg about a fixed centre on the axle line, outer, inner and axle-centre points on concentric arcs of radius 320, 160 and 240 mm, there and back with zero net heading. This is the essence of a differential drive arc at constant wheel-speed ratio. Mobility 1 for the plate is explained in the text."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous input (wheel rotation) and planar_general output (base moving in the plane) fit the named thing; the plate itself is driven by heading there and back, which is a display choice."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values from the instantaneous-centre construction (R_outer = T/(1-r) = 320 mm, R_inner = 160 mm, R_centre = T/2*(1+r)/(1-r) = 240 mm, arc = R*pi/2, doubled for there and back): outer 1005.31 mm, inner 502.65 mm, centre 753.98 mm against computed 1005.281, 502.64, 753.961 (differences about 0.003 %, polyline sampling). Trace extents 320/160/240 mm equal the radii, as expected for a quarter circle. The three declared formulas are the right ones."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "All statements correct: turning centre on the axle line, radius = half track times sum over difference of speeds, yaw rate = speed difference over track, odometry, caster disturbance, drift from unequal wheel diameters. The stand-in is stated plainly (pin at the turning centre replaces the rolling contacts, wheels fixed to the base, one arc at constant ratio leaves one freedom of the real two). dof 1 and actuator_count 2 agree with that text. Wording reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "traces report straight_fraction 0.1 and aspect_ratio 0.2103 for a pure circular arc with width = height; these are artefacts of the metric definitions, not errors of motion, but may confuse readers.",
+    "'A real base has two freedoms, one per wheel' is the usual simplification; strictly the base has three planar coordinates reached through two controllable freedoms under a no-side-slip constraint.",
+    "The parameter range (ratio 0.2 to 0.7) cannot show the straight line or the turn on the spot named in the text; that is acceptable because the text says the plate shows one arc."
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "gripper.parallel_jaw",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Piston with pins in mirror-image slanted slots moves two guided jaws equally at constant ratio; mobility 1. This is the wedge type of parallel gripper, and the README and an alias say so."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Piston stroke in, straight jaw travel out: linear_stroke to linear_stroke."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Jaw travel 12*tan(30) = 6.9282 mm against 6.9282; gap stroke 13.856 against 13.8564; ideal force gain per jaw 1/tan(30) = 1.7321 against 1.73205; gap rate -2*tan(30) = -1.1547 against -1.1547. Declared formulas are correct for a slot slanted from the stroke direction."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements are correct and read as original. Leaving backdrivable and self_locking open agrees with 'depends on angle and friction' (by my estimate it back-drives when tan(wedge) exceeds the friction coefficient, so the 30 deg default normally does)."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The canonical name is the generic 'Parallel-jaw gripper' while the model is specifically the wedge (pin-in-slot) drive; the summary makes this clear.",
+    "Industrial wedge-hook grippers use an inclined T-slot wedge rather than pins in slots; the planar pin-in-slot picture has the same kinematics."
+  ]
+}

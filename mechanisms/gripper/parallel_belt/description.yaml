@@ -1,0 +1,53 @@
+derived:
+  s_mm: pulley_radius_mm * turn_deg * pi / 180
+  h_mm: closed_gap_mm / 2
+  hc_mm: h_mm + s_mm + pulley_radius_mm + 22
+  low_mm: pulley_radius_mm + 50
+points:
+  A: [-hc_mm, 0]
+  B: [hc_mm, 0]
+  U0: [-hc_mm, pulley_radius_mm]
+  U1: [hc_mm, pulley_radius_mm]
+  D0: [-hc_mm, -pulley_radius_mm]
+  D1: [hc_mm, -pulley_radius_mm]
+  CL: [-h_mm - 5, pulley_radius_mm]
+  CR: [h_mm + 5, -pulley_radius_mm]
+  L1: [-h_mm - 10, pulley_radius_mm]
+  L2: [-h_mm, pulley_radius_mm]
+  L3: [-h_mm, -low_mm]
+  L4: [-h_mm - 10, -low_mm]
+  R1: [h_mm + 10, -pulley_radius_mm]
+  R2: [h_mm, -pulley_radius_mm]
+  R3: [h_mm, -low_mm]
+  R4: [h_mm + 10, -low_mm]
+  GL: [-h_mm, -low_mm + 15]
+  GR: [h_mm, -low_mm + 15]
+bodies:
+  - {id: ground, fixed: true}
+  - {id: drive_pulley, role: input, layer: 1, shape: {pulley: {center: A, radius_mm: pulley_radius_mm}}}
+  - {id: idler_pulley, role: moving, layer: 1, shape: {pulley: {center: B, radius_mm: pulley_radius_mm}}}
+  - id: left_jaw
+    role: output
+    layer: 3
+    shapes:
+      - {plate: [L1, L2, L3, L4]}
+      - {block: [CL, U0], length_mm: 16, width_mm: 10}
+  - id: right_jaw
+    role: output
+    layer: 3
+    shapes:
+      - {plate: [R1, R2, R3, R4]}
+      - {block: [CR, D1], length_mm: 16, width_mm: 10}
+joints:
+  - {id: motor, type: revolute, between: [ground, drive_pulley], at: A}
+  - {type: revolute, between: [ground, idler_pulley], at: B}
+  - {type: belt, between: [drive_pulley, idler_pulley], at: [A, B], radii_mm: [pulley_radius_mm, pulley_radius_mm]}
+  - {type: prismatic, between: [ground, left_jaw], at: CL, axis: [U0, U1]}
+  - {type: prismatic, between: [ground, right_jaw], at: CR, axis: [D0, D1]}
+  - {id: upper_clamp, type: rack_mesh, between: [drive_pulley, left_jaw], at: A, teeth: 20, module_mm: pulley_radius_mm / 10, axis: [U0, U1]}
+  - {id: lower_clamp, type: rack_mesh, between: [drive_pulley, right_jaw], at: A, teeth: 20, module_mm: pulley_radius_mm / 10, axis: [D0, D1]}
+drivers:
+  - {joint: motor, range_deg: [0, turn_deg], name: pulley_turn_deg}
+outputs:
+  - {name: jaw_gap_mm, kind: distance, body: left_jaw, other: right_jaw, points: [GL, GR], primary: true}
+  - {name: right_jaw_travel_mm, kind: travel, body: right_jaw, point: CR, axis: [D0, D1]}

@@ -1,0 +1,49 @@
+id: gripper.gear_sector_claw
+schema_version: 1.0.0
+canonical_name: "Gear-sector claw"
+aliases:
+  en: ["geared claw gripper", "two-finger gear gripper", "servo claw", "meshed-sector angular gripper"]
+  fr: ["pince à secteurs dentés"]
+  de: []
+family: gripper
+subfamily: angular_jaw
+functions: [grip_angular, grip]
+input_motion: rotary_oscillating
+output_motion: rotary_oscillating
+dof: 1
+compliant: none
+solver: ratio
+summary: "Two fingers pivot on meshing gear sectors of equal size, so driving one finger swings the other by the same angle the opposite way."
+params:
+  - {name: gear_teeth, unit: count, default: 20, range: [16, 28], description: "Teeth of each gear, counted on the full circle the sector is cut from."}
+  - {name: module_mm, unit: mm, default: 2, range: [1.5, 3], description: "Tooth size; the pivots are module times tooth count apart."}
+  - {name: finger_mm, unit: mm, default: 80, range: [60, 110], description: "Length of each finger from its pivot to its tip."}
+  - {name: swing_deg, unit: deg, default: 40, range: [20, 60], description: "Angle each finger swings from closed to open."}
+hero_params: [finger_mm, swing_deg]
+traits:
+  backlash: true
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 3
+  monolithic: false
+alternatives:
+  - target: gear.spur_pair
+    prefer_when: "Only the counter-rotation is needed, not a gripper."
+    trade_off: "The same mesh as a plain transmission stage."
+  - target: linkage.parallelogram
+    prefer_when: "The pads must stay parallel to each other while they close."
+    trade_off: "Parallel pads from pin joints, at the cost of more links per finger."
+scale_classes: [micro, desktop, mid]
+checks:
+  - quantity: outputs.tip_gap_mm.max
+    formula: "module_mm * gear_teeth + 2 * finger_mm * sind(swing_deg - asind((module_mm * gear_teeth - 4) / (2 * finger_mm)))"
+    note: "Tip gap is the pivot spacing plus twice the finger length times the sine of its outward lean; closed, the fingers lean in far enough to leave 4 mm."
+  - quantity: ratios.right_claw.value
+    formula: "1"
+    note: "Equal gears turn at equal speeds, in opposite directions."
+  - quantity: outputs.right_claw_angle_deg.stroke
+    formula: "swing_deg"
+    note: "The driven finger swings through the same angle as the driving one."
+review_status: unreviewed
+updated_at: 2026-12-09

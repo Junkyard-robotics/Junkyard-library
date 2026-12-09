@@ -1,0 +1,52 @@
+id: linkage.eccentric_and_strap
+schema_version: 1.0.0
+canonical_name: Eccentric and strap
+aliases:
+  en: [eccentric and rod, eccentric sheave and strap, eccentric drive, valve eccentric]
+  fr: [excentrique à collier]
+  de: [Exzenter mit Exzenterbügel]
+family: linkage
+subfamily: slider_crank
+functions: [rotary_to_reciprocating]
+input_motion: rotary_continuous
+output_motion: linear_reciprocating
+dof: 1
+compliant: none
+solver: planar
+summary: A round disc fixed off-centre on a shaft turns inside a ring; the ring's rod moves a slider to and fro by twice the offset, like a very short crank.
+params:
+  - {name: eccentricity_mm, unit: mm, default: 12, range: [5, 20], description: "Distance from the shaft axis to the centre of the disc; the stroke is twice this."}
+  - {name: rod_mm, unit: mm, default: 110, range: [80, 140], description: "Length from the centre of the strap to the slider pin."}
+  - {name: sheave_radius_mm, unit: mm, default: 32, range: [28, 42], description: "Radius of the eccentric disc; it must exceed the eccentricity plus the shaft radius."}
+hero_params: [eccentricity_mm, rod_mm]
+traits:
+  backlash: null
+  backdrivable: null
+  self_locking: null
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: linkage.slider_crank
+    prefer_when: The stroke is long or the drive must also work from the slider side.
+    trade_off: A small crank pin has far less friction, but the shaft must be cranked or end at the crank.
+  - target: cam_intermittent.eccentric_cam
+    prefer_when: A spring-loaded follower is acceptable and pure sine motion is wanted.
+    trade_off: No strap or rod, but the follower is held only by its spring.
+  - target: linkage.scotch_yoke
+    prefer_when: Exact sine motion with a positive drive both ways is needed.
+    trade_off: A sliding yoke replaces the rod and wears faster.
+variant_of: linkage.slider_crank
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.slider_travel_mm.stroke
+    formula: 2 * eccentricity_mm
+    note: The disc centre goes round the shaft on a circle of radius equal to the eccentricity, so the in-line stroke is twice that.
+  - quantity: outputs.slider_travel_mm.max
+    formula: eccentricity_mm + rod_mm - (eccentricity_mm * cosd(60) + sqrt(rod_mm**2 - (eccentricity_mm * sind(60))**2))
+    note: Slider position at the outer dead centre, measured from the reference pose with the disc centre at 60 degrees.
+  - quantity: traces.sheave_centre.length_mm
+    formula: 2 * pi * eccentricity_mm
+    note: Path of the disc centre in one turn of the shaft, a full circle of radius equal to the eccentricity.
+review_status: unreviewed
+updated_at: 2026-12-09

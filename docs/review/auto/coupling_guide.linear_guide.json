@@ -1,0 +1,27 @@
+{
+  "id": "coupling_guide.linear_guide",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "A single prismatic pair: carriage on a rail, travel 0 to 150 mm there and back, straight trace of zero height, mobility 1. That is what a linear guide does."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "linear_stroke in and out with ratio 1 is right for a passive guide. dof 1 and actuator_count 0 agree with 'It guides; something else ... does the driving'."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My value: carriage centre can run from 25 mm to 175 mm along a 200 mm rail with a 50 mm carriage, travel 150 mm, path there and back 300 mm, against computed 150.0 and 300.0. The declared formulas (rail minus carriage, and twice that) are correct."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements correct: five blocked freedoms, recirculating balls or rollers or plain pads, travel = rail minus carriage, longer or paired carriages resist moments at the cost of travel, one of two rails should float, rail follows its mounting surface, low damping and no holding force for rolling guides. The text says plainly that the plate shows only the sliding pair and leaves the rolling elements out. Aliases acceptable. backdrivable true, self_locking false are right. Wording reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "Aliases 'profile rail guide' and 'Profilschienenführung' name one type (profiled rail with recirculating elements), narrower than the record, which also covers plain pads and round shafts.",
+    "'sliding doors and drawers' normally use roller tracks or telescopic slides rather than rail-and-carriage guides; acceptable as a loose example.",
+    "With two carriages on one rail the travel formula becomes rail minus the overall carriage span; the text says this only as 'costs travel'."
+  ]
+}

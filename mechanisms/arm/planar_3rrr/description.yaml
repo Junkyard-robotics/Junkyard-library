@@ -1,0 +1,50 @@
+derived:
+  rp: 0.35 * base_mm
+  twist: -atand(link_mm / (rp + crank_mm))
+  gap: sqrt(base_mm**2 + rp**2 - 2 * base_mm * rp * cosd(twist))
+  th0: atan2d(rp * sind(twist), rp * cosd(twist) - base_mm) - acosd((crank_mm**2 + gap**2 - link_mm**2) / (2 * crank_mm * gap))
+points:
+  O: [0, 0]
+  A1: polar(O, base_mm, 90)
+  A2: polar(O, base_mm, 210)
+  A3: polar(O, base_mm, 330)
+  C1: polar(O, rp, 90 + twist)
+  C2: polar(O, rp, 210 + twist)
+  C3: polar(O, rp, 330 + twist)
+  B1: intersect(A1, crank_mm, C1, link_mm, -1)
+  B2: intersect(A2, crank_mm, C2, link_mm, -1)
+  B3: intersect(A3, crank_mm, C3, link_mm, -1)
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {disc: {center: A1, radius_mm: 9}}
+      - {disc: {center: A2, radius_mm: 9}}
+      - {disc: {center: A3, radius_mm: 9}}
+  - {id: crank_a, role: input, layer: 1, shape: {bar: [A1, B1]}}
+  - {id: crank_b, role: input, layer: 1, shape: {bar: [A2, B2]}}
+  - {id: crank_c, role: input, layer: 1, shape: {bar: [A3, B3]}}
+  - {id: link_a, role: moving, layer: 2, shape: {bar: [B1, C1]}}
+  - {id: link_b, role: moving, layer: 2, shape: {bar: [B2, C2]}}
+  - {id: link_c, role: moving, layer: 2, shape: {bar: [B3, C3]}}
+  - {id: platform, role: output, layer: 3, shape: {plate: [C1, C2, C3]}}
+joints:
+  - {id: motor_a, type: revolute, between: [ground, crank_a], at: A1}
+  - {id: motor_b, type: revolute, between: [ground, crank_b], at: A2}
+  - {id: motor_c, type: revolute, between: [ground, crank_c], at: A3}
+  - {type: revolute, between: [crank_a, link_a], at: B1}
+  - {type: revolute, between: [crank_b, link_b], at: B2}
+  - {type: revolute, between: [crank_c, link_c], at: B3}
+  - {type: revolute, between: [link_a, platform], at: C1}
+  - {type: revolute, between: [link_b, platform], at: C2}
+  - {type: revolute, between: [link_c, platform], at: C3}
+drivers:
+  - {joint: motor_a, range_deg: [-swing_deg, swing_deg], wave: sine, name: crank_a_angle_deg}
+  - {joint: motor_b, range_deg: [-swing_deg, swing_deg], wave: sine, cycles: 3, phase_deg: 180, name: crank_b_angle_deg}
+  - {joint: motor_c, range_deg: [-swing_deg, swing_deg], wave: sine, cycles: 5, name: crank_c_angle_deg}
+trace:
+  - {point: O, body: platform, name: platform_centre}
+outputs:
+  - {name: platform_angle_deg, kind: rotation, body: platform, primary: true}
+  - {name: centre_x_mm, kind: x, body: platform, point: O}
+  - {name: centre_y_mm, kind: y, body: platform, point: O}

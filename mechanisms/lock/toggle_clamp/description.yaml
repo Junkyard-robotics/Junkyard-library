@@ -1,0 +1,44 @@
+derived:
+  reach_mm: crank_mm + link_mm
+points:
+  A: [0, 0]
+  D: [45, 0]
+  B: intersect(A, arm_mm, D, reach_mm, 1)
+  C: along(D, B, crank_mm)
+  P: [-55, 0]
+  PD: [-55, -14]
+  H: [135, 0]
+  W0: [-75, -18]
+  W1: [-35, -18]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {bar: [A, D]}
+      - {slot: {line: [W0, W1], width_mm: 8}}
+  - id: arm
+    role: output
+    layer: 1
+    shapes:
+      - {bar: [A, B]}
+      - {bar: [A, P]}
+      - {bar: [P, PD], width_mm: 6}
+  - {id: link, role: moving, layer: 2, shape: {bar: [C, B]}}
+  - id: handle
+    role: input
+    layer: 3
+    shapes:
+      - {bar: [D, C]}
+      - {bar: [D, H]}
+joints:
+  - {id: handle_pivot, type: revolute, between: [ground, handle], at: D}
+  - {type: revolute, between: [handle, link], at: C}
+  - {type: revolute, between: [link, arm], at: B}
+  - {type: revolute, between: [ground, arm], at: A}
+drivers:
+  - {joint: handle_pivot, range_deg: [-over_centre_deg, 80], name: handle_angle_deg}
+trace:
+  - {point: PD, body: arm, name: pad}
+outputs:
+  - {name: arm_angle_deg, kind: direction, body: arm, points: [A, B], primary: true}
+  - {name: toggle_reach_mm, kind: distance, body: arm, points: [B, D], other: ground}

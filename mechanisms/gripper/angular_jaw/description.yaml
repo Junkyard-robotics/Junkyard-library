@@ -1,0 +1,52 @@
+points:
+  O: [0, 0]
+  OU: [0, 10]
+  OD: [0, -50]
+  G0: [0, -52]
+  G1: [0, -20]
+  PR: [12, 0]
+  PL: [-12, 0]
+  AR: [12 + lever_mm, 0]
+  AL: [-12 - lever_mm, 0]
+  TR: [12 + lever_mm, finger_mm]
+  TL: [-12 - lever_mm, finger_mm]
+  SR0: lerp(AR, PR, 0.5)
+  SR1: lerp(AR, PR, 1.3)
+  SL0: lerp(AL, PL, 0.5)
+  SL1: lerp(AL, PL, 1.3)
+bodies:
+  - {id: ground, fixed: true, shape: {slot: {line: [G0, G1], width_mm: 13}}}
+  - id: piston
+    role: input
+    layer: 3
+    shapes:
+      - {bar: [O, OD], width_mm: 7}
+      - {bar: [PL, PR], width_mm: 5}
+  - id: right_jaw
+    role: output
+    layer: 1
+    shapes:
+      - {bar: [AR, TR]}
+      - {bar: [AR, SR1], width_mm: 11}
+      - {slot: {line: [SR0, SR1], width_mm: 5}}
+  - id: left_jaw
+    role: output
+    layer: 2
+    shapes:
+      - {bar: [AL, TL]}
+      - {bar: [AL, SL1], width_mm: 11}
+      - {slot: {line: [SL0, SL1], width_mm: 5}}
+joints:
+  - {id: stroke, type: prismatic, between: [ground, piston], at: O, axis: [O, OU]}
+  - {type: revolute, between: [ground, right_jaw], at: AR}
+  - {type: revolute, between: [ground, left_jaw], at: AL}
+  - {type: pin_in_slot, between: [right_jaw, piston], at: PR, axis: [AR, PR]}
+  - {type: pin_in_slot, between: [left_jaw, piston], at: PL, axis: [AL, PL]}
+drivers:
+  - {joint: stroke, range_mm: [0, stroke_mm], name: piston_travel_mm}
+trace:
+  - {point: TR, body: right_jaw, name: right_tip}
+  - {point: TL, body: left_jaw, name: left_tip}
+outputs:
+  - {name: jaw_angle_deg, kind: direction, body: left_jaw, points: [AL, TL], primary: true}
+  - {name: tip_gap_mm, kind: distance, body: right_jaw, points: [TR, TL], other: left_jaw}

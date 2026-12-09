@@ -1,0 +1,41 @@
+id: concept.singularity_serial_arm
+schema_version: 1.0.0
+canonical_name: Kinematic singularity
+aliases:
+  en: [singularity, singular configuration, arm singularity, workspace boundary singularity, stretched-arm singularity]
+  fr: [singularité, configuration singulière]
+  de: [Singularität, singuläre Stellung]
+family: concept
+functions: [position]
+input_motion: rotary_oscillating
+output_motion: planar_general
+dof: 2
+compliant: none
+solver: planar
+summary: A two-joint arm moves its tip outwards until the elbow is straight; there the tip cannot move along the arm, whatever the joints do.
+params:
+  - {name: upper_mm, unit: mm, default: 90, range: [70, 110], description: Length of the upper arm from shoulder to elbow.}
+  - {name: forearm_mm, unit: mm, default: 70, range: [50, 90], description: Length of the forearm from elbow to tip.}
+  - {name: bend_deg, unit: deg, default: 75, range: [40, 100], description: Largest elbow bend to either side of straight.}
+hero_params: [bend_deg, forearm_mm]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 2
+  part_count: 3
+  monolithic: false
+alternatives:
+  - target: linkage.five_bar
+    prefer_when: Both motors should stay on the frame and the task fits inside a smaller working area.
+    trade_off: It has singular poses of its own inside the area, where the tip loses stiffness.
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.reach_mm.max
+    formula: upper_mm + forearm_mm
+    note: With the elbow straight the tip is on the outer boundary of the working area, at the sum of the two lengths.
+  - quantity: outputs.reach_mm.min
+    formula: sqrt(upper_mm**2 + forearm_mm**2 + 2 * upper_mm * forearm_mm * cosd(bend_deg))
+    note: Law of cosines for the shoulder-to-tip distance at the largest elbow bend; the reach depends on the elbow angle only.
+review_status: unreviewed
+updated_at: 2026-12-09

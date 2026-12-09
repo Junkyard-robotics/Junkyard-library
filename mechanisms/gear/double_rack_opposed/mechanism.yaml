@@ -1,0 +1,45 @@
+id: gear.double_rack_opposed
+schema_version: 1.0.0
+canonical_name: "Pinion between two opposed racks"
+aliases:
+  en: ["double rack and pinion", "stroke-doubling rack and pinion", "travel multiplier with two racks", "rolling pinion between racks"]
+  fr: []
+  de: []
+family: gear
+subfamily: rack
+functions: [motion_amplification, linear_actuation]
+input_motion: linear_stroke
+output_motion: linear_stroke
+dof: 1
+compliant: none
+solver: planar
+summary: "A pinion pushed along a fixed rack rolls on it and drives a second, facing rack twice as far as the pinion itself moves."
+params:
+  - {name: pinion_teeth, unit: count, default: 18, range: [12, 24], description: "Number of teeth on the pinion."}
+  - {name: module_mm, unit: mm, default: 2, range: [1.5, 3], description: "Tooth size; the pinion pitch diameter is module times tooth count."}
+  - {name: stroke_mm, unit: mm, default: 40, range: [20, 60], description: "Travel of the pinion axle, the input."}
+hero_params: [pinion_teeth, stroke_mm]
+traits:
+  backlash: true
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: gear.rack_and_pinion
+    prefer_when: "The input is a rotating motor rather than a linear stroke."
+    trade_off: "One mesh and fewer parts, but no travel gain from a linear actuator."
+  - target: linkage.pantograph
+    prefer_when: "A ratio other than two is needed and pin joints are preferred to teeth."
+    trade_off: "Any fixed scale from bars alone, but it takes more room and guides nothing by itself."
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.rack_travel_mm.stroke
+    formula: "2 * stroke_mm"
+    note: "The pinion rolls on the fixed rack, so its far side, and the rack meshing there, moves at twice the speed of its centre."
+  - quantity: outputs.pinion_turn_deg.stroke
+    formula: "stroke_mm / (module_mm * pinion_teeth / 2) * 180 / pi"
+    note: "Rolling without slip: the pinion turns by its centre travel divided by its pitch radius."
+review_status: unreviewed
+updated_at: 2026-12-09

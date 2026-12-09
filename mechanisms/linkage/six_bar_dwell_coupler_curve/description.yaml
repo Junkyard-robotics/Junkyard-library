@@ -1,0 +1,41 @@
+derived:
+  ground_mm: 2 * crank_mm
+  bar_mm: 2.5 * crank_mm
+  line_mm: 4 * crank_mm
+points:
+  A: [0, 0]
+  D: [ground_mm, 0]
+  B: polar(A, crank_mm, 120)
+  M: intersect(B, bar_mm, D, bar_mm, 1)
+  P: lerp(B, M, 2)
+  Q: [-pivot_offset_mm, line_mm]
+  S1: along(Q, P, pivot_offset_mm + 4.8 * crank_mm)
+  S0: along(Q, P, pivot_offset_mm - 6)
+bodies:
+  - {id: ground, fixed: true}
+  - {id: crank, role: input, layer: 3, shape: {bar: [A, B]}}
+  - {id: rocker, role: moving, layer: 1, shape: {bar: [D, M]}}
+  - {id: coupler, role: moving, layer: 2, shape: {bar: [B, P]}}
+  - id: lever
+    role: output
+    layer: 4
+    shapes:
+      - {bar: [Q, S1], width_mm: 15}
+      - {slot: {line: [S0, S1], width_mm: 6}}
+joints:
+  - {type: revolute, between: [ground, crank], at: A}
+  - {type: revolute, between: [crank, coupler], at: B}
+  - {type: revolute, between: [coupler, rocker], at: M}
+  - {type: revolute, between: [rocker, ground], at: D}
+  - {type: revolute, between: [ground, lever], at: Q}
+  - {type: pin_in_slot, between: [lever, coupler], at: P, axis: [Q, S1]}
+drivers:
+  - {joint: 0, range_deg: [0, 360], name: crank_angle_deg}
+trace:
+  - {point: P, body: coupler, name: coupler_point}
+outputs:
+  - {name: lever_angle_deg, kind: direction, body: lever, points: [Q, S1], primary: true}
+  - {name: coupler_point_y_mm, kind: y, body: coupler, point: P}
+  - {name: rocker_angle_deg, kind: direction, body: rocker, points: [D, M]}
+analysis:
+  four_bar: {input_pivot: A, input_pin: B, output_pin: M, output_pivot: D}

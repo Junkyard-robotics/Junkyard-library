@@ -1,0 +1,51 @@
+id: gripper.angular_jaw
+schema_version: 1.0.0
+canonical_name: Angular gripper
+aliases:
+  en: [angular-jaw gripper, pivoting-jaw gripper, scissor gripper, radial gripper]
+  fr: [pince angulaire]
+  de: [Winkelgreifer]
+family: gripper
+subfamily: angular_jaw
+functions: [grip_angular, grip]
+input_motion: linear_stroke
+output_motion: rotary_oscillating
+dof: 1
+compliant: none
+solver: planar
+summary: Two jaws swing about fixed pins; a piston between them carries pins that ride in slots of the jaw levers, so one straight stroke opens both jaws by equal angles.
+params:
+  - {name: lever_mm, unit: mm, default: 18, range: [14, 25], description: "Sideways distance from each jaw pivot to the piston pin that drives it."}
+  - {name: finger_mm, unit: mm, default: 55, range: [40, 70], description: "Length of each jaw from its pivot to its tip."}
+  - {name: stroke_mm, unit: mm, default: 8, range: [4, 10], description: "Travel of the piston from jaws parallel to jaws fully open."}
+hero_params: [lever_mm, stroke_mm]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: gripper.parallel_jaw
+    prefer_when: The jaws must stay parallel so that parts of different widths are held the same way.
+    trade_off: Straight guides take more room and care than two pivots.
+  - target: gripper.gear_sector_claw
+    prefer_when: A rotary motor drives the jaws directly.
+    trade_off: Gear backlash appears at the tips.
+  - target: linkage.toggle_linkage
+    prefer_when: A very high holding force at one fixed part size matters most.
+    trade_off: The force peaks over a tiny travel, so the part size must be exact.
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.jaw_angle_deg.stroke
+    formula: atand(stroke_mm / lever_mm)
+    note: The piston pin moves at right angles to the lever, so the tangent of the jaw angle is the piston travel over the lever distance.
+  - quantity: outputs.jaw_angle_deg.velocity_ratio.max
+    formula: 180 / (pi * lever_mm)
+    note: At the parallel position the jaw turns one radian per lever length of piston travel; the ratio falls as the jaws open.
+  - quantity: outputs.tip_gap_mm.max
+    formula: 2 * (12 + lever_mm) + 2 * finger_mm * stroke_mm / hypot(stroke_mm, lever_mm)
+    note: Pivot spacing (twice 12 mm plus the lever distance) plus, for each jaw, the finger length times the sine of the jaw angle.
+review_status: unreviewed
+updated_at: 2026-12-09
