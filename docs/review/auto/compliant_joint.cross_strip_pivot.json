@@ -1,0 +1,26 @@
+{
+  "id": "compliant_joint.cross_strip_pivot",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Arm swings +/-42.97 deg about the crossing line, there and back, velocity ratio 1, tip trace an arc (width 16.26 = r(1-cos 42.97), height 82.62 = 2 r sin 42.97, both giving r = 60.6 mm). Matches a cross-strip pivot modelled as a pin with a spring."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_oscillating in and out; agrees with a limited-angle swing with zero net rotation."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "K = 2 E b t^3 / (12 L) with b = 10 mm: 2*2000*10*0.512/12/30 = 56.889 N mm/rad against 56.8889. Strain limit theta = 2 L eps / t = 2*30*0.01/0.8 = 0.75 rad = 42.972 deg against 42.9718. Energy K theta^2/2 = 16.00 N mm against 15.9986; torque K theta = 42.67 N mm against 42.6648. Formulas are the standard unloaded cross-strip results (two leaves in pure bending)."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements are correct: each strip blocks the shift the other allows, constant curvature, stiffness twice one leaf, limit 2 L eps / t, axis drift at large angle, stiffness change under load. Reads as original."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "Strip width (10 mm) is fixed inside the stiffness formula and is not a listed parameter; stating it in a description would help.",
+    "The computed tip path is a perfect arc, so the centre drift mentioned in the README is not modelled; the flexures note says so indirectly."
+  ]
+}

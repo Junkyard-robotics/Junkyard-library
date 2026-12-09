@@ -1,0 +1,29 @@
+{
+  "id": "linkage.scott_russell",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Pen trace has width 0.0 and height 76.604 mm, square to the slide; slider moves 64.28 mm; mobility 1 with crank, link, slider and frame. Matches the exact Scott Russell straight-line linkage."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Crank swings between 10 and 70 deg (rotary_oscillating); output path_straight. Correct. A slider input would also be natural for this linkage, but the crank input is consistent with the computed cycle."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values from the Thales construction, link = 2 * crank = 100 mm: pen height 100*sin(70) = 93.969 and 100*sin(10) = 17.365 mm (computed 93.9693 and 17.3648); pen stroke 76.604 (computed 76.6044); slider stroke 100*(cos 10 - cos 70) = 64.279 (computed 64.2788); pen speed 100*cos(theta) per rad = 1.7188 mm/deg at 10 deg and 0.5969 at 70 deg (computed 1.71881 and 0.596938); trace length 2*76.604 = 153.209 (computed 153.209). Declared formulas are correct."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "The circle argument, the right angle at the pivot, the sine and cosine positions and the loss of control at 90 deg are all correct. Reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "'A small slide travel becomes a long straight travel' holds only near small crank angles; over the default 10 to 70 deg swing the slider moves 64.3 mm for 76.6 mm at the point. The 'Choosing parameters' section states the dependence correctly.",
+    "cycle input runs -20 to 40 deg while the parameter text says the crank swings between 10 and top_angle (70) deg; the 30 deg offset is not explained in the record.",
+    "The lower limit of 10 deg is a literal in the checks, not a parameter.",
+    "No German alias is given (aliases.de is empty); the alias 'Russell exact straight-line motion' is unusual.",
+    "'beam engines' is fair only for the grasshopper type, which uses an approximate form with a swinging link in place of the slide."
+  ]
+}

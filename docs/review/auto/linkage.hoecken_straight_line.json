@@ -1,0 +1,27 @@
+{
+  "id": "linkage.hoecken_straight_line",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Crank-rocker (Grashof, margin 20 mm) with coupler point tracing a D-shaped closed path: a nearly straight 80 mm stroke over half a crank turn, then an arched return; quick-return ratio 2.21. This is the Hoecken straight-line linkage in its 1 : 2 : 2.5 : 2.5 (coupler 5) proportions."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous in, path_straight out; the traced path has a straight portion at near-constant speed, as the name requires."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "I solved the four-bar independently (crank 20, ground 40, rocker 50, coupler 50 + 50) at 0.01 deg steps: foot x extremes +/-47.036 mm against computed +/-47.0354; x reversals at crank 56.0 and 304.0 deg from the frame line, 112 deg apart, giving a time ratio 2.214 against 2.21262; pivot-to-foot 80.000 and 97.980 mm against 80.0 and 97.9796; peak dx/dtheta 0.4663 and -1.7101 mm/deg against 0.466308 and -1.71007; path length 198.19 against 198.173; transmission angle 23.07 to 73.74 deg against 23.0739 and 73.7398. Straight portion: x from -40 to +40 mm with y between 80.000 and 80.195 mm (0.24 % of the stroke). The declared right-triangle formulas sqrt(4b^2 - (g +/- r)^2) are correct (the foot, crank pin and rocker pivot lie on a circle centred on the coupler midpoint)."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements are correct: coupler extended by its own length, right angle at the rocker pivot, straight stroke of four crank lengths over the half turn on the far side of the rocker pivot, same proportions as the Chebyshev lambda linkage. Wording reads as freshly written; no passage recognised from a textbook or encyclopaedia."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "Aliases de and fr are empty; 'Chebyshev lambda linkage' (named in the README as the same arrangement) could be listed as an alias.",
+    "The transmission angle falls to 23 deg, below the record's own 'poorly below about 40' guide; the README could mention it under 'Watch out for'.",
+    "foot_y dwell_fraction 0.533 reflects the straight stroke, as expected."
+  ]
+}

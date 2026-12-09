@@ -270,6 +270,113 @@ def vocab(kind: Annotated[str, typer.Argument(help="functions, families, motions
         typer.echo(f"  {item['id']:<32} {item['label']}")
 
 
+@app.command("search-motion")
+def search_motion(
+    path: Annotated[
+        str | None, typer.Option(help="Closed curve as JSON: '[[x, y], ...]', or @file.json.")
+    ] = None,
+    profile: Annotated[
+        str | None,
+        typer.Option(help="Output values over one cycle as JSON: '[v0, v1, ...]', or @file.json."),
+    ] = None,
+    input_motion: Annotated[str | None, typer.Option(help="Motion id of the input.")] = None,
+    output_motion: Annotated[str | None, typer.Option(help="Motion id of the output.")] = None,
+    limit: Annotated[int, typer.Option(help="Number of results.")] = 10,
+    root: RootOption = REPO_ROOT,
+    as_json: JsonOption = False,
+) -> None:
+    """Find mechanisms whose traced path or output curve has a given shape."""
+    import json
+
+    from junkyard import api
+
+    def read(value: str | None):
+        if value is None:
+            return None
+        try:
+            return json.loads(Path(value[1:]).read_text() if value.startswith("@") else value)
+        except (OSError, ValueError) as exc:
+            _fail(f"cannot read {value[:40]!r} as JSON: {exc}")
+
+    result = api.Library(root).search_by_motion(
+        read(path), read(profile), input_motion, output_motion, limit
+    )
+    if as_json or "error" in result:
+        _print_json(result)
+        if "error" in result:
+            raise typer.Exit(1)
+        return
+    for hit in result["results"]:
+        typer.echo(f"  {hit['distance']:<9g} {hit['id']:<44} {hit['canonical_name']}")
+    typer.echo(DISCLAIMER)
+
+
+@app.command()
+def mcp(root: RootOption = REPO_ROOT) -> None:
+    """Serve the library to an AI agent over the Model Context Protocol (stdio)."""
+    from junkyard.mcp_server import create_server
+
+    create_server(root).run("stdio")
+
+
+@app.command()
+def benchmark(
+    questions: Annotated[
+        Path | None,
+        typer.Option(help="Question file (default: benchmarks/need_to_mechanism.yaml)."),
+    ] = None,
+    out: Annotated[
+        Path | None, typer.Option(help="Folder for the report (default: dist/).")
+    ] = None,
+    minimum: Annotated[
+        float, typer.Option(help="Exit 1 if the share of answers in the first three is below this.")
+    ] = 0.0,
+    root: RootOption = REPO_ROOT,
+) -> None:
+    """Ask the need-to-mechanism questions and write the benchmark report."""
+    from junkyard import api
+    from junkyard.benchmark import run, write_report
+
+    report = run(api.Library(root), questions or root / "benchmarks" / "need_to_mechanism.yaml")
+    folder = out or root / "dist"
+    write_report(report, folder)
+    s = report["summary"]
+    typer.echo(
+        f"{s['asked_count']} questions ({s['skipped_count']} skipped: expected mechanism not built yet): "
+        f"first answer right {s['top1_percent']} %, in the first three {s['top3_percent']} %, "
+        f"in the first ten {s['top10_percent']} %; report in {folder}"
+    )
+    if s["top3_percent"] < 100 * minimum:
+        _fail(f"below the required {100 * minimum:g} % in the first three")
+
+
+@app.command("review-pack")
+def review_pack(root: RootOption = REPO_ROOT) -> None:
+    """Write docs/REVIEW_PACK.md and keep docs/review/human.csv in step with the catalog."""
+    from junkyard import api
+    from junkyard.review import write_pack
+
+    typer.echo(f"wrote {write_pack(root, api.Library(root))} and docs/review/human.csv")
+
+
+@app.command("apply-review")
+def apply_review(root: RootOption = REPO_ROOT) -> None:
+    """Apply the marks of docs/review/human.csv to the records (reviewed, rejected)."""
+    from junkyard.review import apply_marks
+
+    result = apply_marks(root)
+    for problem in result["problems"]:
+        typer.echo(problem, err=True)
+    if result["problems"]:
+        _fail(
+            f"{len(result['problems'])} problem(s); nothing was changed, fix the file and run again"
+        )
+    for status, ids in result["changed"].items():
+        if ids:
+            typer.echo(f"{status}: {len(ids)}")
+    typer.echo("done; run `junkyard build` to rebuild dist/ without the rejected mechanisms")
+
+
 @app.command("leak-check")
 def leak_check(root: RootOption = REPO_ROOT) -> None:
     """Fail if any file carries source information or a web address outside the allow-list (J3)."""

@@ -1,0 +1,27 @@
+{
+  "id": "linkage.scissor_lift",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Two-stage scissor: platform rises 62.1 to 207.8 mm straight up as the slider moves 55.9 mm and the bars go from 15 to 60 deg; fast rise at first, slow near the top; mobility 1."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "linear_stroke in (slider) and linear_stroke out (platform height)."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Height 2*120*sin(60) = 207.846 against 207.846; 2*120*sin(15) = 62.117 against 62.1166; slider travel 120*(cos15 - cos60) = 55.911 against 55.9111. Independent check by differentiation: dh/dx = 2*cot(theta) = 7.464 at 15 deg and 1.1547 at 60 deg against 7.4641 and 1.1547; force ratio is the inverse, 0.134 and 0.866 against 0.133975 and 0.866025; d(theta)/dx = 1/(L sin theta) = 1.8448 and 0.5513 deg/mm against 1.84478 and 0.551329. Gruebler with 7 links and one pin-in-slot gives 1. Declared formulas are correct."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Height formula, behaviour of speed and force along the stroke, flat-start warning and accumulation of pin play are correct. All sections read as freshly written; no passage recognisable from a textbook or encyclopaedia."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "'vehicle jacks' usually means the rhombus screw jack, a relative rather than a crossed-bar scissor; acceptable as common usage.",
+    "traits.backdrivable = true holds for the bare linkage; with the screw drive the README mentions it would normally be self-locking.",
+    "The third declared check (bar_angle max = high_angle_deg) only confirms the cycle end point."
+  ]
+}

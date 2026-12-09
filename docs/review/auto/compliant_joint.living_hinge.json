@@ -1,0 +1,27 @@
+{
+  "id": "compliant_joint.living_hinge",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Single rotary output equal to the input (ratio 1), swinging +/-34.37 deg, zero net, mobility 1, monolithic part count 1, lumped compliance: a thin-web hinge modelled as a short leaf flexure."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_oscillating in and out; the fold is a limited swing about the web, so both agree."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Stiffness k = E b t^3 / (12 L) with b = 10 mm: mine 1300 x 10 x 0.4^3 / 12 / 2 = 34.667 N mm/rad against computed 34.6667. Strain limit from eps = t theta / (2 L): theta = 2 L eps / t = 0.6 rad = 34.377 deg against computed 34.3775. Stroke 2 x 34.37 = 68.74 against 68.74. Energy k theta^2 / 2 = 6.237 N mm against 6.23729; holding torque k theta = 20.796 N mm against 20.7955. Tip trace: radius 31.0 mm gives height 35.00 and width 5.41 mm against 35.001 and 5.412. Declared formulas are the correct beam-theory ones."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Correct, and candid that the elastic model does not describe the drawn, oriented moulded hinge that folds flat. Filament direction advice (strands crossing the web) is right. Wording is its own."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The web width of 10 mm is a constant inside the stiffness check formula and is not a declared parameter; it should be stated in the record.",
+    "6 percent surface strain is treated as elastic; for polypropylene that is beyond the linear range, so the stiffness and torque near the limit are optimistic. The README does say the range is an elastic-model figure.",
+    "Unit string for the modulus is 'mpa'; 'MPa' is the correct symbol."
+  ]
+}

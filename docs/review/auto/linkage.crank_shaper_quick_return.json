@@ -1,0 +1,26 @@
+{
+  "id": "linkage.crank_shaper_quick_return",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Lever rocks 64.62-115.38 deg, ram reciprocates 137.14 mm with zero net travel, slow stroke over about 230.7 deg of crank and return over 129.3 deg. Matches the crank and slotted lever quick return."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous in, linear_reciprocating out (ram); the lever output is oscillating and is listed as a secondary output."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "alpha = asin(30/70) = 25.377 deg. Stroke 2 L r/d = 137.143 mm against 137.143; lever swing 2 alpha = 50.754 deg against 50.7539; time ratio (180+2 alpha)/(180-2 alpha) = 1.7854 against 1.78392 (0.08 % low, dead points located to about 0.03 deg); lever speed ratio r/(d-r) = 0.75 and r/(d+r) = 0.30 against 0.7495 and 0.299987; ram speed 160*0.75*pi/180 = 2.094 mm/deg against 2.09282; tip arc height L(1-cos alpha) = 15.44 against 15.436. Declared formulas are correct."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements are correct: reversal where the lever is tangent to the pin circle, time ratio from r/d only with r/d = 1/2 giving 2, stroke 2 L r/d, Whitworth as the fully rotating relative. Reads as original."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "'Changing the crank radius adjusts stroke without stopping to rebuild' is ambiguous: on real machines the radius is set with the machine at rest, and it also changes the time ratio. 'without rebuilding the linkage' would be clearer.",
+    "dwell_fraction 0.0167 on outputs that only reverse is two frames near the turning points, a sampling effect."
+  ]
+}

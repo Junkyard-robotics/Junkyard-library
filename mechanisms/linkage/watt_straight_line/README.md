@@ -1,6 +1,6 @@
 ## What it does
 
-Guides a point along a nearly straight line using only pin joints. The point is the middle of the coupler; over a moderate stroke its sideways error stays well under one percent of the travel.
+Guides a point along a nearly straight line using only pin joints. The point is the middle of the coupler; over a moderate stroke its sideways error stays under one percent of the travel.
 
 ## How it works
 

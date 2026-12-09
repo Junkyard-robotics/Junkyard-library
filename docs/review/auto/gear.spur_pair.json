@@ -1,0 +1,25 @@
+{
+  "id": "gear.spur_pair",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Gear turns at 0.4 of pinion speed in the opposite sense; over 30 pinion turns it makes 12 turns (-4320 deg). Matches an external spur pair."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous in and out; direction 'opposite' is right for external mesh."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Ratio 12/30 = 0.4 against 0.4 (exact 2/5), direction opposite; gear turn over the cycle 10800*0.4 = 4320 deg against stroke 4320.0 and net -4320.0; torque gain 30/12 = 2.5 against 2.5. Centre distance m (z1+z2)/2 = 63 mm (not in computed, README formula is right). Declared formulas are correct."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements are correct: inverse ratio of tooth counts, involute flanks keep the ratio constant, no axial thrust, 17 teeth limit for 20 degree full-depth teeth and the remark that the 12-tooth default needs profile shift, backlash as lost motion. Reads as original."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The last sentence of Choosing parameters runs two topics together ('...need profile-shifted teeth, and stay under about 6 to 1 in one stage'); splitting it would read better."
+  ]
+}

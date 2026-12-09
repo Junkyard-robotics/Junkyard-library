@@ -1,0 +1,25 @@
+{
+  "id": "gear.internal_pair",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Ring turns 1/3 of the pinion speed in the same sense; over 48 pinion turns the ring makes 16 turns (5760 deg); centre distance constant. Matches an internal gear pair."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous in and out; direction 'same' is right for internal mesh."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Ratio 16/48 = 0.3333 against 0.333333, direction same; centre distance m (z2 - z1)/2 = 2*(48-16)/2 = 32 mm against 32.0; ring turn over the cycle 17280/3 = 5760 deg against 5760.0; torque gain 3 against 3.0. Declared formulas are correct."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements are correct: same sense of rotation, centre distance as difference of pitch radii, higher contact ratio than an external pair, internal teeth not hobbed, tip interference when tooth counts are close, overhung pinion. Reads as original."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "German alias 'Innenverzahnung' names the toothing, not the pair; 'Innenradpaar' or the listed 'Hohlradpaar' is closer."
+  ]
+}

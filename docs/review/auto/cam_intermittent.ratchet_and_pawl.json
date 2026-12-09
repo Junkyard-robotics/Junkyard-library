@@ -1,0 +1,27 @@
+{
+  "id": "cam_intermittent.ratchet_and_pawl",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Arm swings 50.625 deg there and back with zero net; wheel advances 45 deg per cycle, never reverses (stroke equals net) and rests for 0.55 of the cycle. That is a ratchet feed with a driving pawl and a holding pawl."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_oscillating in (rocking arm), rotary_intermittent out (wheel steps one way and rests); both agree."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Pitch 360/16 = 22.5 deg; step 2 teeth: mine 45 deg against computed net_per_cycle 45.0 and stroke 45.0. Arm swing with a quarter pitch of overtravel: mine 22.5 x 2.25 = 50.625 deg against computed 50.625 (cycle -5.625 to 45). Wheel rest share: mine (5.625 + 50.625)/101.25 = 0.556 against computed 0.55 (120 frames). Pawl tip trace diagonal 30.7 mm equals a 50.6 deg chord at about 36 mm radius, sensible for a root circle inside a 40 mm tip radius. The three declared formulas are the right ones."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Description of driving pawl, holding pawl, overtravel, impact at engagement, fall-back of up to one pitch and tooth face angle is correct. Uses listed are real ratchet uses. Wording is its own."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "wheel_turn_deg runs from min 45.0 to max 90.0 rather than 0 to 45; stroke and net are right, but the 45 deg starting value is unexplained in the record.",
+    "traits.self_locking is null while the text says it 'holds a load with no power'; backdrivable false is correct. If null means not applicable that is fine, otherwise true (one direction) would fit.",
+    "aspect_ratio 0.3659 is not height/width (0.657); it appears to be a principal-axis measure, which the record does not say."
+  ]
+}

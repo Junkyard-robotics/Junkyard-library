@@ -1,0 +1,32 @@
+# Things the authors were not sure of. `junkyard review-pack` lists them under
+# "needs a human look". One list of reasons per mechanism id.
+linkage.klann_leg:
+  - The proportions were found by numerical search for a flat stride; they are not the historical Klann proportions (decision A14).
+linkage.jansen_leg:
+  - The crank range is narrow (12 to 15.5 around the nominal 15) because the lower loop nearly folds beyond it.
+linkage.chebyshev_lambda:
+  - Same linkage as the Hoecken record in another use (decision A15). French and German names are missing.
+linkage.hoecken_straight_line:
+  - Same linkage as the Chebyshev lambda record (decision A15). French and German names are missing.
+linkage.chebyshev_straight_line:
+  - German name missing. The driven rocker stops half a degree short of one end of the stroke.
+linkage.roberts_straight_line:
+  - German name missing. The model stops one degree short at one end of the stroke.
+linkage.scott_russell:
+  - German name missing.
+linkage.parallelogram:
+  - Driven over a swing of 20 to 160 degrees, not a full turn, because the flat position is a change point (decision A13).
+linkage.antiparallelogram:
+  - Driven over a swing of 25 to 155 degrees for the same reason (decision A13).
+linkage.pantograph:
+  - Two inputs: the tracer rides an invisible two-axis stage and follows a figure of eight (decision A16).
+cam_intermittent.ratchet_and_pawl:
+  - The drawn pawl tip cuts the tooth corner slightly just before each click (decision A17).
+compliant_joint.living_hinge:
+  - Elastic bending only, with a 6 percent strain limit; real moulded hinges fold further by drawing the plastic (decision A17).
+coupling_guide.oldham_coupling:
+  - The middle piece is drawn as a cross on top of both hubs, which is not the physical stacking order.
+gear.worm_drive:
+  - Marked self-locking; that holds for the single-start default and depends on friction. The worm is drawn as a plain threaded block.
+flexible_drive.chain_drive:
+  - The chain is drawn like a belt, and the motion uses the mean radius, so the polygon ripple is described in the text but not computed.

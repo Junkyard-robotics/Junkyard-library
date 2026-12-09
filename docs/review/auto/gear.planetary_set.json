@@ -1,0 +1,26 @@
+{
+  "id": "gear.planetary_set",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Sun input, ring fixed, carrier output turning the same way at 1/4 speed; planets turn opposite at 1/2 (absolute). Four sun turns give one carrier turn. Mobility 1 with Gruebler count -1 and 2 redundant constraints, as expected with three planets."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous in and out, coaxial; both agree."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Ring teeth 18 + 2 x 18 = 54. Reduction 1 + 54/18 = 4, carrier ratio mine 0.25 against computed 0.25 (exact 1/4), direction same. Planet absolute speed = carrier speed x (1 - Zr/Zp) = 0.25 x (1 - 3) = -0.5 against computed 0.5 opposite. Count: 6 links, 5 revolutes, 6 meshes: 3 x 5 - 2 x 5 - 6 = -1 against computed -1; two extra planets account for the 2 redundant constraints. Assembly: (18 + 54)/3 = 24, whole, so three equally spaced planets fit. Mechanical advantage 4 against 4.0. The declared formula S/(2S + 2P) equals S/(S + R) and is the Willis result for a fixed ring."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Correct: tooth-count condition, assembly condition, ratio derivation, 3:1 to 10:1 per stage, load sharing caveat. Wording is its own."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The function tag high_ratio_reduction sits oddly with a 4:1 default and with the README's own statement that cycloidal or strain wave reducers give much higher ratios per stage.",
+    "'A worm drive holds position without power' is true only for low lead angles; 'usually' would be safer."
+  ]
+}

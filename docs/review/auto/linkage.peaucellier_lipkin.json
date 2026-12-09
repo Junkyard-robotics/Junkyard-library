@@ -1,0 +1,29 @@
+{
+  "id": "linkage.peaucellier_lipkin",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Pen x constant at 110.764 mm (stroke 2.7e-11), pen y +/-29.68 mm, trace width 0.0, mobility 1 with 8 links and 10 joints: an exact straight line square to the line of the fixed pivots, as the Peaucellier-Lipkin cell gives."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Rocker swings +/-30 deg (rotary_oscillating); output is path_straight. Correct."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values: inversion constant L^2 - s^2 = 10000 - 2025 = 7975 mm^2; line distance 7975/(2*36) = 110.764 mm (computed 110.764); with A on a circle through O the ray turns by half the rocker angle, so half stroke 110.764*tan(15 deg) = 29.679 mm (computed 29.6791); pen speed at centre 55.38 mm/rad = 0.9666 mm/deg and 1.036 mm/deg at 30 deg (computed 0.966597 and 1.036); OA at centre 72 mm lies inside the cell limits 55 to 145 mm. The declared formulas are the right inversion relations."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "The inversion argument, the collinearity of the pivot with the two free corners, the equal rocker and frame bar condition and the Hart inversor comparison (six links) are correct. Reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "'The stroke can be long compared with the size of the cell' in Strengths sits uneasily beside 'It is bulky for its stroke' in Watch out for; both can be defended (cell against whole linkage) but a reader may see a contradiction.",
+    "'Eight bars and ten pins': eight links including the frame and ten joints in the mobility count; there are six physical pin axes.",
+    "'early engine rod guides' is thin historically; the best known industrial use was on blowing engines. Not wrong.",
+    "pen_x_mm dwell_fraction 0.57377 and at_min 1.04545 are numerical noise on a constant output.",
+    "traits.backlash is null here but false on comparable pin linkages in this set."
+  ]
+}

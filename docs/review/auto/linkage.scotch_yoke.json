@@ -1,0 +1,26 @@
+{
+  "id": "linkage.scotch_yoke",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Yoke reciprocates 60 mm with reversals 180 deg apart, symmetric velocity extremes, quick-return ratio 1.0, mobility 1. Matches a Scotch yoke with pure harmonic output."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous in, linear_reciprocating out."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Stroke 2r = 60 mm against 60.0; peak speed r*pi/180 = 0.5236 mm/deg against +/-0.523599; from the reference pose (crank at 60 deg) to the far end r(1-cos 60) = 15 mm against max 15.0, and to the other end -45 against -45.0; reversals at 120 and 300 deg of input agree with the 60 deg reference. For a leaning slot x = r cos(theta + tau)/cos tau, so the declared 1/cos(tilt) factors are right."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements are correct: yoke copies one coordinate of the pin circle, exact sine, symmetric ends unlike a slider-crank, sliding wear at the pin, knock from slot clearance, moment on the guide, leaning slot lengthens the stroke and shifts the phase. Reads as original."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "English alias 'slotted link mechanism' is also used for the shaper quick return ('slotted lever'); it is an accepted name for the Scotch yoke but may confuse search.",
+    "dwell_fraction 0.0167 is two frames at the reversals, a sampling effect."
+  ]
+}

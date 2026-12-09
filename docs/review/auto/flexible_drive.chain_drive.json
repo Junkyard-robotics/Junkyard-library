@@ -1,0 +1,28 @@
+{
+  "id": "flexible_drive.chain_drive",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Constant mean ratio 17/38, same direction of rotation (positive net), mobility 1, continuous rotation; matches a roller chain drive computed at its mean ratio."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous in and out; correct."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values: ratio 17/38 = 0.447368 (computed 0.447368); driven turn over 38 driver turns = 360*17 = 6120 deg (computed 6120.0); pitch radius p/(2 sin(180/N)): 12.7/(2 sin(10.588 deg)) = 34.5579 mm and 12.7/(2 sin(4.737 deg)) = 76.8957 mm (computed 34.5579 and 76.8957); torque ratio 38/17 = 2.2353 (computed 2.23529). The declared formulas are the correct tooth-ratio and pitch-polygon relations."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Ratio, polygon effect, the 17-tooth guidance, the 7 to 1 limit, 30 to 50 pitches centre distance and the odd-teeth/even-links advice are all standard and correct. Reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "'using radii in proportion to the tooth counts' is not quite what the outputs show: the reported pitch radii are the polygon radii, whose ratio is 76.8957/34.5579 = 2.2251, not 38/17 = 2.2353. The motion itself uses the tooth ratio, so no number is wrong.",
+    "'tolerant of ... modest misalignment' is generous; roller chains want well-aligned sprockets and are less forgiving than belts. Consider dropping misalignment from the strengths.",
+    "The README states the ratio as driven/driver teeth (2.235, a reduction ratio) while ratios.driven.value is the speed ratio 0.447; both correct but opposite conventions.",
+    "driven_pitch_radius_mm shows stroke 2.8e-14 and dwell_fraction 0.9667, which is floating-point noise on a constant."
+  ]
+}

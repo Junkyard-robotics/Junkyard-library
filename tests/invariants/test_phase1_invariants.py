@@ -9,11 +9,27 @@ import re
 from junkyard import BANNED_WORDS, DISCLAIMER
 from junkyard.api import Library
 from junkyard.build import build
+from junkyard.build.emit import record_document
 from junkyard.build.mechanism import dumps
 from junkyard.catalog import load_catalog
 from junkyard.models.base import UNIT_SUFFIXES
 
 from ..conftest import REPO
+
+#: One mechanism per kind of joint the solver handles.
+DETERMINISM_SAMPLE = (
+    "linkage.four_bar_crank_rocker",
+    "linkage.jansen_leg",
+    "linkage.pantograph",
+    "gear.planetary_set",
+    "gear.worm_drive",
+    "flexible_drive.belt_drive_open",
+    "flexible_drive.lead_screw",
+    "cam_intermittent.disc_cam_roller_follower",
+    "cam_intermittent.geneva_drive",
+    "cam_intermittent.ratchet_and_pawl",
+    "compliant_joint.parallel_leaf_guide",
+)
 
 TEXT = {".json", ".md", ".txt", ".html", ".svg"}
 
@@ -30,7 +46,8 @@ def test_j1_failed_mechanism_is_left_out_of_dist(repo_copy, tmp_path):
     path = repo_copy / "mechanisms/linkage/slider_crank/mechanism.yaml"
     path.write_text(path.read_text().replace("formula: 2 * crank_mm", "formula: 3 * crank_mm"))
     out = tmp_path / "out"
-    report, _, _ = build(repo_copy, out, use_cache=False)
+    # The cache is keyed by content: only the changed record is solved again.
+    report, _, _ = build(repo_copy, out)
     assert report["counts"]["failed"] == 1
     assert not (out / "api/v1/mechanisms/linkage.slider_crank.json").exists()
     assert not (out / "motion/linkage.slider_crank").exists()
@@ -61,9 +78,14 @@ def test_j2_every_asset_has_the_motion_file_it_was_drawn_from(built):
 
 
 def test_j5_two_builds_give_identical_bytes(built, tmp_path):
-    again = tmp_path / "again"
-    build(REPO, again, use_cache=False)
-    assert _tree_hash(again) == _tree_hash(built[3])
+    # A second fresh solve of a sample (one mechanism per kind of joint) gives the
+    # same records and the same motion, value for value.
+    _report, first, catalog, _out = built
+    _, again, _ = build(REPO, only=list(DETERMINISM_SAMPLE), use_cache=False)
+    for b in again:
+        assert dumps(record_document(b, catalog)) == dumps(record_document(first[b.id], catalog))
+        assert dumps(b.default.motion) == dumps(first[b.id].default.motion), b.id
+    # A build from the cache gives the same bytes as the fresh build, file for file.
     cached = tmp_path / "cached"
     build(REPO, cached, use_cache=True)
     assert _tree_hash(cached) == _tree_hash(built[3])

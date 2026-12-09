@@ -1,0 +1,26 @@
+{
+  "id": "linkage.parallelogram",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Follower crank stays parallel to the driver (velocity ratio 1 throughout), coupler angle stays 0 within 1e-13 deg, coupler point moves on a 40 mm radius arc; four-bar classed as change-point. Correct for a parallelogram linkage."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_oscillating in and out agrees with the modelled 140 deg there-and-back swing; note that the mechanism can also turn fully, which the README covers."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values from crank = 40, ground = 100, swing 20 to 160 deg: chord 2*40*cos 20 = 75.175 mm against computed 75.175; arc rise 40*(1 - sin 20) = 26.319 against 26.319; out-and-back arc 2*40*140*pi/180 = 195.477 against 195.463 (polygon); transmission angle equals the crank angle to the frame, 20 to 90 deg, against 20.0 and 90.0; Grashof margin 0 (s + l = p + q). Declared formulas are right."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements are correct: parallelogram condition, circular translation of the coupler, collinear change points twice per turn with possible flip to the antiparallelogram form, quartered second coupler on locomotives. Wording reads as freshly written; no passage recognised from a textbook or encyclopaedia."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "Input crank_angle_deg runs -40 to 100 while the follower angle is reported as 20 to 160; the 60 deg offset between input zero and the frame line is not stated in the README.",
+    "coupler_angle_deg at_min 98.197 and stroke 6e-14 are numerical noise on a constant output."
+  ]
+}

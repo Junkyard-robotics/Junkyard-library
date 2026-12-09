@@ -1,0 +1,26 @@
+{
+  "id": "gear.compound_train",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Middle shaft turns at 1/3 in the opposite sense, output at 1/9 in the same sense as the input; over 36 input turns the output makes exactly 4 turns (1440 deg) and the cluster 12 turns backwards (-4320 deg). Mobility 1. This is a two-stage compound train."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous in and out."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Mine: (12/36)*(14/42) = 1/9 = 0.11111; cluster 12/36 = 1/3; output over 12960 deg input = 1440 deg; torque gain 3 and 9; against computed 0.111111, 0.333333, 1440.0, 3.0 and 9.0. Declared formulas are correct, including the sign reasoning (two external meshes cancel)."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Product of stage ratios, same direction after two reversals, backlash adding up, separate planes, coarser teeth on the slow stage: all correct. Reads as original."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The README advises 17 teeth or more on every pinion while the defaults are 12 and 14 and the whole first-pinion range (10 to 16) lies below 17; the 'or use profile-shifted teeth' clause covers it, but the plate will show undercut-size pinions.",
+    "'even back on the input axis' holds only when both stages have the same centre distance; a short qualifier would help."
+  ]
+}

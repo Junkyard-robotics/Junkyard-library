@@ -163,7 +163,8 @@
     "ReviewStatus": {
       "enum": [
         "unreviewed",
-        "reviewed"
+        "reviewed",
+        "rejected"
       ],
       "title": "ReviewStatus",
       "type": "string"

@@ -1,0 +1,27 @@
+{
+  "id": "linkage.antiparallelogram",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Two equal cranks (50) with coupler equal to ground (70), change-point class with zero Grashof margin, follower turning opposite to the input at a varying ratio (-0.17 to -2.27), coupler midpoint on part of a figure-eight. That is the crossed parallelogram with the long sides crossing."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_oscillating in and out: correct for this model, which swings the input 25 to 155 deg from the frame line to stay clear of the change points."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "I solved the crossed branch by circle intersection, independent of the half-angle formula: follower -106.129 deg at input 25 and -175.768 at 155, against computed max -106.129 and min -175.768; stroke 69.638 against 69.6384. End velocity ratios -2.27 and -0.175 against -2.27306 and -0.17462. Transmission angle 25.0 to 90.0 deg against 25.0 and 90.0. Midpoint trace box 63.30 x 31.31 mm against 63.302 x 31.307. The half-angle relation with factor (g + c)/(g - c) = 6 reproduces the same values, so the declared formulas are right. I also confirmed numerically that with frame = sqrt(2) x crank the midpoint satisfies (x^2 + y^2)^2 = k (x^2 - y^2) exactly, so the lemniscate sentence is correct."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Correct: crossed assembly, symmetric (isosceles trapezoid) pin figure, change points on the frame line, need for separate planes. Wording is its own."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "'Full rotation needs stops, guiding teeth or a second linkage to carry it through': stops do not carry a linkage through a change point; guiding teeth (pin and notch) or a duplicated linkage do. Suggest dropping 'stops'.",
+    "Minimum transmission angle of 25 deg at the end of the modelled swing is below the 40 deg the record's own note calls poor; the README could say so.",
+    "The input coordinate runs -65 to 65 while the README speaks of 25 to 155 from the frame line; the 90 deg offset is stated only implicitly."
+  ]
+}

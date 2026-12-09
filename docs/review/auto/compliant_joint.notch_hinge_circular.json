@@ -1,0 +1,26 @@
+{
+  "id": "compliant_joint.notch_hinge_circular",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Arm swings +/-4.52 deg there and back about the neck, zero net, mobility 1, tip arc of radius about 55 mm (8.67 mm chord, 0.17 mm sag). Matches a small-angle notch hinge."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_oscillating in and out, consistent with a few degrees of elastic rotation."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Mine, from the thin-neck (Paros-Weisbord) approximation: K = 2*E*b*t^2.5/(9*pi*sqrt(R)) = 2*2000*10*1/(9*pi*sqrt(5)) = 632.7 Nmm/rad; strain = 6M/(E*b*t^2) = (4/(3*pi))*sqrt(t/R)*theta, so theta_max = 0.015/0.18981 = 0.07903 rad = 4.528 deg; energy 1.969 Nmm; torque 49.91 Nmm; against computed 632.678, 4.52804, 1.96872, 49.9112. Declared formulas are the right ones for this hinge."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Power 2.5 law, thinner neck and larger radius both raising the range (theta_max proportional to sqrt(R/t)), small range and thickness sensitivity are all correct. Reads as original."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The thin-neck formula assumes t much smaller than R; at the edge of the parameter range (t/R up to 0.5) it is off by some tens of percent, and no stress concentration factor is applied. A one-line caveat would help.",
+    "The 10 mm width used in the stiffness check is not a listed parameter."
+  ]
+}

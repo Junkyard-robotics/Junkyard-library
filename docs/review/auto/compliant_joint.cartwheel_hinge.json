@@ -1,0 +1,27 @@
+{
+  "id": "compliant_joint.cartwheel_hinge",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Arm swings +/-10.74 deg there and back about the hub, zero net, mobility 1, tip trace an arc of radius about 60.6 mm (22.59 mm chord, 1.06 mm sag). Matches a limited-angle flexure pivot."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_oscillating in and out; the arm angle follows the input one to one within the strain limit."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Mine, derived independently: each spoke is fixed at the rim and turned without sideways shift at the hub, 4EI/L per spoke, two in parallel per half and two halves in series give K = 4EI/L = 4*2000*(10*0.8^3/12)/15 = 227.56 Nmm/rad; largest curvature 2*theta/L gives theta_max = strain*L/t = 0.1875 rad = 10.743 deg; energy 0.5*K*theta^2 = 3.998 Nmm; torque 42.65 Nmm; against computed 227.556, 10.743, 3.9978, 42.6549. Declared formulas are correct (a 10 mm strip width is built into the stiffness formula)."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Stiffness and angle rules, 'a quarter of the angle and four times the stiffness of a cross-strip pivot of the same size' (cross-strip: K = EI/L and theta = 4*strain*L/t with strips 2L long) and the S-shaped spoke (inflection at one third of the length) all check out. Reads as original."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The 10 mm width used in the stiffness check is not a listed parameter; the README could state it.",
+    "French alias 'pivot à quatre cols en croix' literally names a version with four notch necks rather than leaf spokes; I could not confirm it as a standard name for the leaf-spoke cartwheel, worth a second look.",
+    "'It carries side loads well' is relative; true compared with a leaf hinge."
+  ]
+}

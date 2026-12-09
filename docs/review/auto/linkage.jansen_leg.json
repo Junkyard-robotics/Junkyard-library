@@ -1,0 +1,26 @@
+{
+  "id": "linkage.jansen_leg",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Foot traces a closed loop 67.9 mm long and 22.4 mm high with a flat lower run; upper triangle and lower rocker oscillate; mobility 1 with seven moving links and ten pins. Matches the Jansen leg."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous in, path_closed out; agrees with a closed foot trace and zero net travel."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Own loop-closure simulation with the usual proportions (a 38, b 41.5, c 39.3, d 40.1, e 55.8, f 39.4, g 36.7, h 65.7, i 49, j 50, k 61.9, l 7.8, m 15), 7200 steps: foot x from -71.52 to -3.61 (stride 67.908) against -71.5219 to -3.6128 (67.9091); foot y from -91.834 to -69.377 (22.457) against -91.834 to -69.3799 (22.454); path length 148.98 against 148.934; upper triangle 63.151 to 119.655 deg against 63.1509 to 119.655; lower rocker -148.350 to -62.219 deg against -148.349 to -62.219; crank angle between the x extremes 139.8 deg, giving 220.2/139.8 = 1.575 against 1.5746. The law-of-cosines checks are the right limits for the two crank-rocker loops."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements are correct: two rods from the crank pin, triangle and rocker on the same fixed pivot, eleven dependent lengths, seven moving links and ten pins, low foot lift, sensitivity to length errors. The limit on a longer crank is consistent: the lower loop folds at 61.9 + m = 39.3 + 38.79, m = 16.2 mm, about 8 % over nominal. Reads as original."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "traits.backlash is false while the README says 'play adds up'; null (as on other pin linkages in this set) would be more consistent.",
+    "'Chebyshev lambda leg' is usually called the Chebyshev lambda linkage or Chebyshev walking mechanism."
+  ]
+}

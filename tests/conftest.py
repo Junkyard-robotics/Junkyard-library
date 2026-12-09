@@ -31,4 +31,8 @@ def repo_copy(tmp_path: Path) -> Path:
     """A private copy of the vocabularies and mechanisms, free to be broken by a test."""
     for name in ("vocab", "mechanisms"):
         shutil.copytree(REPO / name, tmp_path / name)
+    # The build cache is keyed by content, so carrying it over is safe and
+    # saves solving every untouched mechanism again in each test.
+    if (REPO / ".cache").is_dir():
+        shutil.copytree(REPO / ".cache", tmp_path / ".cache")
     return tmp_path

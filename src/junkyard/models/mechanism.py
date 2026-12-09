@@ -45,6 +45,7 @@ class Solver(StrEnum):
 class ReviewStatus(StrEnum):
     unreviewed = "unreviewed"
     reviewed = "reviewed"
+    rejected = "rejected"  # set by the human review; kept in the repository, left out of dist/
 
 
 class Aliases(Record):

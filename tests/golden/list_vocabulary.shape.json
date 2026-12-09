@@ -1,0 +1,17 @@
+{
+ "catalog_hash": "string",
+ "disclaimer": "string",
+ "items": [
+  {
+   "aliases": [
+    "string"
+   ],
+   "definition": "string",
+   "id": "string",
+   "label": "string"
+  }
+ ],
+ "kind": "string",
+ "library_version": "string",
+ "schema_version": "string"
+}

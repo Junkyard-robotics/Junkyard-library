@@ -1,0 +1,26 @@
+{
+  "id": "linkage.sliding_joint",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Block travel equals the input 1:1 over 80 mm and back, straight trace (height 0), mobility 1. Matches a prismatic joint."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "linear_stroke in and out."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Stroke = travel = 80 mm against 80.0; horizontal width 80*cos(0) = 80 against 80.0; path out and back 2*80 = 160 against 160.0; height 80*sin(0) = 0 against 0.0. Gruebler 3*1 - 2*1 = 1. Declared formulas are correct."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements on the single remaining freedom, cosine reach on an incline, binding of short off-centre-loaded blocks and the 2:1 length rule are correct. All sections read as freshly written; no passage recognisable from a textbook or encyclopaedia."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "Summary wording 'moves on the same straight line direction' is awkward; 'moves along the same straight direction' would read better.",
+    "At the default incline of 0 deg the cosine check is trivial; the inclined variants carry the real check."
+  ]
+}

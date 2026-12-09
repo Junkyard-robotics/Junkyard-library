@@ -236,7 +236,9 @@ def vocabulary_document(catalog: Catalog) -> dict:
     }
 
 
-def emit(builds: list[MechanismBuild], catalog: Catalog, out: Path) -> dict:
+def emit(
+    builds: list[MechanismBuild], catalog: Catalog, out: Path, rejected: list[str] | None = None
+) -> dict:
     """Write dist/ and return the build report."""
     ready = sorted((b for b in builds if b.ready), key=lambda b: b.id)
     documents = [record_document(b, catalog) for b in ready]
@@ -307,6 +309,8 @@ def emit(builds: list[MechanismBuild], catalog: Catalog, out: Path) -> dict:
             for b in sorted(builds, key=lambda b: b.id)
         ],
     }
+    if rejected:
+        report["rejected_by_review"] = sorted(rejected)
     _write(out / "build-report.json", dumps(report))
     for name, page in contact_sheets(catalog_doc, report).items():
         _write(out / "contact-sheets" / name, page)

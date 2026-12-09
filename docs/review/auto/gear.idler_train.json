@@ -1,0 +1,27 @@
+{
+  "id": "gear.idler_train",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Driven gear turns the same way as the driver at 0.5, idler turns the opposite way at 0.7; both continuous. Matches a three-gear simple train with one idler."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous in and out, consistent with constant ratios and non-zero net per cycle."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values from 14/20/28 teeth: driven ratio (-14/20)*(-20/28) = +0.5 against computed 0.5; idler ratio -14/20 = -0.7 against velocity_ratio -0.7; over 28 driver turns (10080 deg) driven = 5040 deg against 5040.0 and idler = -7056 deg against -7056.0; torque ratios 2 and 1.4286 against 2.0 and 1.42857. In-line shaft spacing m*((z1+z3)/2 + z2) = 2.5*41 = 102.5 mm agrees with the README rule. Declared formulas are right."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements are correct: idler tooth count cancels, two reversals restore direction, idler teeth see reversed bending each turn, extra mesh adds backlash. Wording reads as freshly written; no passage recognised from a textbook or encyclopaedia."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "README spacing rule 'the module times half the sum of the driver and driven teeth plus the full idler tooth count' holds only with the idler on the line of centres and reads ambiguously; m*((z1+z3)/2 + z2) written out would be clearer.",
+    "README calls z_driven/z_driver the 'speed ratio' while computed ratios.driven.value is its inverse (0.5); state the convention.",
+    "Alias 'simple gear train' is a broader term (also covers a plain two-gear pair)."
+  ]
+}

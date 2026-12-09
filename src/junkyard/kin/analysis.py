@@ -89,6 +89,27 @@ def _rest_start(y: np.ndarray, k: int, span: float, periodic: bool) -> int | Non
     return start if count >= 3 else None
 
 
+def _rest_share(moving: np.ndarray, wraps: bool) -> float:
+    """Share of frames spent in rests of three frames or more.
+
+    A plain reversal is slow for a frame or two; that is not a dwell.
+    """
+    still = ~np.asarray(moving, dtype=bool)
+    n = len(still)
+    if still.all():
+        return 1.0
+    if wraps:  # start counting just after a moving frame, so no rest is cut in two
+        still = np.roll(still, -int(np.argmin(still)))
+    total = run = 0
+    for flag in [*still, False]:
+        if flag:
+            run += 1
+        else:
+            total += run if run >= 3 else 0
+            run = 0
+    return total / n
+
+
 def output_series(system: System, solution: Solution) -> dict[str, np.ndarray]:
     """Value of every output on every frame. Directions are unwrapped so they never jump by 360."""
     series = {}
@@ -255,7 +276,7 @@ def compute(
                 change = np.abs(np.diff(y[: frames + 1]))
                 moving = change >= DWELL_THRESHOLD * float(change.max(initial=0.0))
                 moving = moving if change.max(initial=0.0) > 1e-12 else np.zeros(1, dtype=bool)
-            entry["dwell_fraction"] = _round(float(1.0 - np.mean(moving))) if peak > 1e-12 else 1.0
+            entry["dwell_fraction"] = _round(_rest_share(moving, cyclic)) if peak > 1e-12 else 1.0
             if unit == program.unit:
                 slowest = float(np.min(np.abs(v)))
                 # Where the output reverses or rests, the ideal advantage has no upper bound.

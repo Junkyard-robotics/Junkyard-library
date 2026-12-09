@@ -1,0 +1,28 @@
+{
+  "id": "linkage.toggle_linkage",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Knee push of 26.86 mm straightens two 60 mm links from 30 to 3 deg; slider advances 15.91 mm with velocity ratio falling from 1.155 to 0.105 and force ratio rising from 0.87 to 9.54. This is toggle action."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "linear_stroke in agrees with knee_push_mm. output_motion 'force' is a category rather than a motion, but it fits the purpose of a toggle (force multiplication on a short linear slider stroke); accepted, see notes."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values from L = 60, 30 to 3 deg: slider stroke 2L*(cos 3 - cos 30) = 15.9125 mm against computed 15.9125; knee push L*(sin 30 - sin 3) = 26.8598 against 26.8598; force ratio 1/(2*tan 30) = 0.8660 and 1/(2*tan 3) = 9.5406 against 0.866025 and 9.54057; dx/dh = 2*tan(a) = 1.1547 and 0.1048 against 1.1547 and 0.104816; knee arc 2*60*27*pi/180 = 56.549 against 56.549. Declared formulas are right for a knee force square to the slide line and equal links."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements are correct: slider moves 2*tan(a) per unit knee travel, force ratio 1/(2*tan(a)), unbounded ideal gain near straight limited by friction and elasticity, holding past centre against a stop. Wording reads as freshly written; no passage recognised from a textbook or encyclopaedia."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "output_motion 'force' while the computed primary output is slider_travel_mm (a linear stroke); if the schema has a linear type with a force-multiplying function tag, that would describe the motion more directly.",
+    "functions includes lock_over_center and the README says 'Past centre it holds with no input force', but the default model stops 3 deg short of straight and traits.self_locking is false; consistent for the default, yet the locking use is not what the numbers show.",
+    "The force ratio assumes the knee force acts square to the slide line; README says 'push on the knee' without stating the direction.",
+    "net_per_cycle 3e-08 is numerical noise."
+  ]
+}

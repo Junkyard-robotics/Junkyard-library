@@ -1,4 +1,4 @@
-"""The Python interface to the library, shared by the CLI and (later) the MCP server.
+"""The Python interface to the library, shared by the CLI and the MCP server.
 
 Every answer is a plain dictionary carrying ``library_version``, ``catalog_hash``
 and the disclaimer. Answers are deterministic: the same call on the same
@@ -17,6 +17,7 @@ from junkyard.build import emit as emitter
 from junkyard.build.mechanism import MechanismBuild, build_variant
 from junkyard.build.pipeline import build
 from junkyard.issues import RegistryError
+from junkyard.kin import signature as sig
 from junkyard.kin.system import CompileError
 from junkyard.project import REPO_ROOT
 from junkyard.vocab import normalize_phrase
@@ -277,6 +278,94 @@ class Library:
                     "output_motion": self.documents[mid]["output_motion"],
                 }
                 for score, mid, matched in results[: max(limit, 0)]
+            ],
+        }
+
+    def search_by_motion(
+        self,
+        path: list[list[float]] | None = None,
+        profile: list[float] | None = None,
+        input_motion: str | None = None,
+        output_motion: str | None = None,
+        limit: int = 10,
+    ) -> dict:
+        """Find mechanisms by what their motion looks like.
+
+        ``path``: points [[x, y], ...] of a closed curve a point should follow, in
+        any position, size and orientation. ``profile``: output values sampled at
+        equal steps of the input over one cycle. Either can be combined with the
+        motion types. The distance is 0 for the same shape and grows with the
+        difference; it is not a physical quantity.
+        """
+        import numpy as np
+
+        if path is None and profile is None and not (input_motion or output_motion):
+            return self._error(
+                "bad_request", "give a path, a profile, or at least one motion type to search by"
+            )
+        if path is not None and profile is not None:
+            return self._error("bad_request", "give a path or a profile, not both")
+        motions = self.catalog.vocab.motions
+        for name, value in (("input_motion", input_motion), ("output_motion", output_motion)):
+            if value is not None and value not in motions:
+                return self._error(
+                    "bad_request",
+                    f"{name} {value!r} is unknown; choose one of {', '.join(motions)}",
+                )
+        target = None
+        kind = "types"
+        try:
+            if path is not None:
+                pts = np.asarray(path, dtype=float)
+                if pts.ndim != 2 or pts.shape[1] != 2 or len(pts) < 3 or not np.isfinite(pts).all():
+                    raise ValueError("a path needs at least three [x, y] points")
+                target, kind = np.array(sig.path_descriptor(pts)), "paths"
+            elif profile is not None:
+                values = np.asarray(profile, dtype=float)
+                if values.ndim != 1 or len(values) < 4 or not np.isfinite(values).all():
+                    raise ValueError("a profile needs at least four numbers")
+                target, kind = np.array(sig.profile_descriptor(values)), "profiles"
+        except (ValueError, TypeError) as exc:
+            return self._error("bad_request", str(exc))
+        results = []
+        for mid, doc in self.documents.items():
+            if input_motion and doc["input_motion"] != input_motion:
+                continue
+            if output_motion and doc["output_motion"] != output_motion:
+                continue
+            if target is None:
+                results.append((0.0, mid, None))
+                continue
+            best = None
+            for name, descriptor in sorted(doc["motion_signature"][kind].items()):
+                distance = float(np.linalg.norm(np.array(descriptor) - target))
+                if best is None or distance < best[0]:
+                    best = (distance, name)
+            if best is not None:
+                results.append((round(best[0], 5), mid, best[1]))
+        results.sort(key=lambda r: (r[0], r[1]))
+        return self.envelope | {
+            "resolution": {
+                "by": {"paths": "path", "profiles": "profile", "types": "motion types"}[kind],
+                "descriptor": None if target is None else [round(float(v), 5) for v in target],
+                "filters": {
+                    k: v
+                    for k, v in (("input_motion", input_motion), ("output_motion", output_motion))
+                    if v
+                },
+            },
+            "total": len(results),
+            "results": [
+                {
+                    "id": mid,
+                    "distance": distance,
+                    "matched": matched,
+                    "canonical_name": self.documents[mid]["canonical_name"],
+                    "summary": self.documents[mid]["summary"],
+                    "input_motion": self.documents[mid]["input_motion"],
+                    "output_motion": self.documents[mid]["output_motion"],
+                }
+                for distance, mid, matched in results[: max(limit, 0)]
             ],
         }
 

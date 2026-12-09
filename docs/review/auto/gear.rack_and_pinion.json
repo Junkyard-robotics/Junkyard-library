@@ -1,0 +1,27 @@
+{
+  "id": "gear.rack_and_pinion",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Rack travels 0 to 65.97 mm and back for a 270 deg pinion swing at a constant 0.2443 mm/deg, zero net, mobility 1. Matches a rack and pinion."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_oscillating in (there-and-back 270 deg), linear_stroke out; consistent with a finite rack travel."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Mine: pitch radius m*z/2 = 14 mm; travel = 14 * 270*pi/180 = 65.973 mm; rate 14*pi/180 = 0.244346 mm/deg; travel per turn pi*m*z = 87.96 mm; against computed 65.9734, 0.244346 and ratio 14 mm/rad. Declared formulas are correct."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Travel = pitch radius times angle, pi*m*z per turn, small pinion giving more force, not holding position without a brake: all correct. Reads as original."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "Default pinion has 14 teeth while the README recommends at least 17 standard teeth; covered by the profile-shift parenthesis.",
+    "'It can be driven from either side' is ambiguous (pinion or rack as the driver is meant); 'either member can be the driver' would be clearer.",
+    "'A lead screw ... holds position' is true for self-locking leads only."
+  ]
+}

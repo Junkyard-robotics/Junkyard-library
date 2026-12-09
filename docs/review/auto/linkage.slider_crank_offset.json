@@ -1,0 +1,28 @@
+{
+  "id": "linkage.slider_crank_offset",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Crank turns fully, slider reciprocates 62.19 mm (more than twice the 30 mm crank), strokes take unequal crank angles, mobility 1: an offset slider-crank."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous in, linear_reciprocating out; matches."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Stroke sqrt(130^2 - 25^2) - sqrt(70^2 - 25^2) = 127.574 - 65.383 = 62.190 mm against computed 62.19. Dead-centre lines at asin(25/70) = 20.925 and asin(25/130) = 11.087 deg, difference 9.838, time ratio 189.838/170.162 = 1.1156 against computed 1.11547 (dead points 189.825 deg apart). Rotatability 25 < 100 - 30 holds. Both declared check formulas are the right ones."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "README is correct (offset below rod minus crank, stroke slightly above twice the crank and growing with offset, dead points not half a turn apart, modest time ratio, offset used in engines to lower side thrust on the power stroke) and reads as freshly written. Aliases right. traits backdrivable true and self_locking false are right, with the dead points listed under computed."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "crank_angle_deg zero is not on the frame line (the reported dead points sit about 60 deg behind the geometric angles measured from the frame line); the phase convention is not stated in the record.",
+    "Catalog-level inconsistency seen across this batch: traits.backdrivable is true for linkage.chebyshev_lambda and linkage.slider_crank_offset but false for linkage.four_bar_crank_rocker, linkage.klann_leg and linkage.whitworth_quick_return, although all five are pin/slider linkages without friction locking that have two dead points per turn; one rule should be chosen and applied to all.",
+    "quick_return_ratio differs from the closed form by 0.014 percent because the dead points are located numerically (0.013 deg off); inside tolerance.",
+    "traits.backlash is null."
+  ]
+}

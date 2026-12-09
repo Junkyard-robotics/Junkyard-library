@@ -1,0 +1,29 @@
+{
+  "id": "linkage.chebyshev_lambda",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Crank 20, frame 40, rocker and both coupler halves 50 (1 : 2 : 2.5 : 2.5), Grashof crank-rocker, mobility 1. The pen traces a closed curve with a level side at height 80 and an arch up to 97.98; that is the lambda linkage path."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous crank in, path_straight out (closed path with a long near-straight side) matches."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Independent loop solution (rocker pivot at origin, pen = 2B - A): pen height range 80.000 to 97.980 mm against computed 80.0 and 97.9796; pen x extremes +/-47.036 mm against computed +/-47.0354, reached 56.0 deg either side of the crank position pointing at the rocker pivot, giving a 112/248 deg split, ratio 2.213 against computed quick_return_ratio 2.21261. Height over the working half turn stays within 80.000 to 80.195 mm. Peak pen speed 97.98 mm/rad = 1.710 mm/deg against computed 1.71007. Transmission angle acos((5000 - d^2)/5000) for d = 60 and 20 gives 73.74 and 23.07 deg against 73.7398 and 23.0739. Both declared check formulas follow correctly from the right angle at the rocker pivot (Thales). The level-three-points bar length b^2 = (2g + c)(g^2 + c^2)/(4c) gives 50 for the defaults."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "README is correct: equal rocker and coupler halves, right angle at the rocker pivot, height 4 for crank 1 / frame 2 / 2.5 at three crank positions a quarter turn apart, stroke about four cranks, working stroke over half a turn then quick arch. Reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "Minimum transmission angle is 23 deg (well below the 40 deg guide quoted in the record's own note) on the return arch; 'Watch out for' does not mention it.",
+    "Catalog-level inconsistency seen across this batch: traits.backdrivable is true for linkage.chebyshev_lambda and linkage.slider_crank_offset but false for linkage.four_bar_crank_rocker, linkage.klann_leg and linkage.whitworth_quick_return, although all five are pin/slider linkages without friction locking that have two dead points per turn; one rule should be chosen and applied to all.",
+    "crank_angle_deg zero is not on the frame line: the pen-height extremes occur at input 120 and 300 deg, where geometrically the crank points at and away from the rocker pivot; the phase convention is not stated.",
+    "quick_return_ratio 2.21 is measured between the extremes of pen_x (including the rounded ends of the path), while the README speaks of the straight side taking about half a turn; both are right but a reader may find them contradictory without that explanation.",
+    "No de or fr aliases are given."
+  ]
+}

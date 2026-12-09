@@ -1,0 +1,26 @@
+{
+  "id": "flexible_drive.lead_screw",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "One linear output proportional to screw rotation, 60 mm stroke over 2700 deg, constant velocity ratio, mobility 1: a screw and guided nut."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous in (multi-turn screw), linear_stroke out (nut travels a finite stroke and returns when the screw is reversed); both agree."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Turns for the travel: 60/8 = 7.5 turns = 2700 deg against cycle end 2700.0. Travel per degree: 8/360 = 0.022222 mm/deg against computed 0.0222222. Travel per radian: 8/(2 pi) = 1.27324 mm/rad against computed 1.27324. Declared formulas (travel_mm; lead_mm/(2 pi)) are right. For reference, lead angle at about 9 mm mean diameter is atan(8/(pi x 9)) = 15.8 deg, above a typical friction angle of 6 to 9 deg, so leaving backdrivable and self_locking as null (depends on friction) is honest for this default."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Correct: lead = pitch x starts, fine lead holds and coarse lead may back-drive, friction loss, backlash and anti-backlash nuts, whip and buckling. Wording is its own."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "ratios.nut.slide.exact is the decimal string '1.27324'; the exact value is 4/pi.",
+    "The unit of ratios.nut.slide (mm per radian) is only stated in the check note, not beside the value."
+  ]
+}

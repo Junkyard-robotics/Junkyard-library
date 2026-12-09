@@ -1,0 +1,27 @@
+{
+  "id": "linkage.chebyshev_straight_line",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Coupler midpoint runs from x = -40 to +34.5 mm at a height between 80.00 and 80.195 mm (straightness 0.26 percent), there and back; four-bar 80/100/40/100 is Grashof with the coupler shortest, so a double rocker; mobility 1. This is the crossed Chebyshev linkage in 4:5:5:2 proportions."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_oscillating in (rocker swing of 52.6 deg), path_straight out."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Mine, from my own circle-intersection solution of the loop over the stated input range: pen x from -40.000 to 34.535 mm, pen y from 80.000 to 80.195 mm, transmission angle minimum 8.32 deg; against computed -40.0, 34.5353, 80.0 to 80.1951, 8.32321. Hand check of the three exact points with 4:5:5:2: midpoint at (2,4), (0,4) and (4,4), so height equals the pivot spacing. The full limit is at -16.26 deg, so the model stopping at -15.76 deg is half a degree short as stated. The declared law-of-cosines formula is correct and reduces to -ground/2 at the classic proportions."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Three exact points, rise of a fraction of a percent (0.195/80 = 0.24 percent), line one pivot spacing above the frame, stroke equal to the pivot spacing, end of stroke being a limit of one rocker, coupler turning through half a turn: all correct. Reads as original."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "'piston-rod guides in early engines' is doubtful as a typical use: the linkage was devised with engines in mind but I know of no common engine use; consider dropping or softening.",
+    "'A Watt linkage suits a line square to the frame' is loose: the Watt line is square to its two rockers, not to the line between its fixed pivots.",
+    "Transmission angle falls to 8 deg at one end of the modelled stroke; the README mentions the limit position but not how poorly force passes there."
+  ]
+}
