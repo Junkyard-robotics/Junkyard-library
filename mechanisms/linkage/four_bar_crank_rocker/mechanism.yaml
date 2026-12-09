@@ -22,7 +22,7 @@ params:
 hero_params: [crank_mm, rocker_mm]
 traits:
   backlash: false
-  backdrivable: false
+  backdrivable: true
   self_locking: false
   actuator_count: 1
   part_count: 4

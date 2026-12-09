@@ -20,7 +20,7 @@ Exact steps with positive locking at rest and no stops or sensors. Compact, and 
 
 ## Watch out for
 
-Acceleration peaks at the middle of each step and rises sharply with few slots; three-slot wheels are harsh. The dwell time cannot be chosen freely. Wear of the pin and slot adds play at rest.
+Speed peaks at the middle of each step, with an acceleration peak just before and just after it; both rise sharply with few slots, and three-slot wheels are harsh. The dwell time cannot be chosen freely. Wear of the pin and slot adds play at rest.
 
 ## Alternatives
 

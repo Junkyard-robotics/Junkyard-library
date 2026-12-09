@@ -20,7 +20,7 @@ Symmetric, so the error is small and even on both sides. All pivots are on one s
 
 ## Watch out for
 
-The path ends at the fixed pivots, where one rocker reaches its limit; the model stops one degree short at one end. The coupler triangle is large and must be stiff.
+The useful path ends at the fixed pivots; beyond them the point leaves the line. The model stops one degree short at one end. The coupler triangle is large and must be stiff.
 
 ## Alternatives
 

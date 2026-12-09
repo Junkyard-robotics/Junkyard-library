@@ -565,10 +565,9 @@ def _compile_cam(
                 f"{label}: the roller is larger than the tightest curve of the pitch curve (undercut)"
             )
     if joint.follower == "flat":
-        turn = np.cross(
-            np.roll(outline, -1, axis=0) - outline,
-            np.roll(outline, -2, axis=0) - np.roll(outline, -1, axis=0),
-        )
+        e1 = np.roll(outline, -1, axis=0) - outline
+        e2 = np.roll(outline, -2, axis=0) - np.roll(outline, -1, axis=0)
+        turn = e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0]
         if (turn < -1e-9).any() and (turn > 1e-9).any():
             raise CompileError(
                 f"{label}: a flat follower needs a convex cam; increase base_radius_mm"

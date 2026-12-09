@@ -16,7 +16,7 @@ Longer rockers flatten the arcs and give a straighter line for the same stroke. 
 
 ## Strengths
 
-No slides, so little friction, wear or stick-slip. Compact across the line of travel. Symmetric, so loads are shared evenly.
+No slides, so little friction, wear or stick-slip. Compact along the line of travel. Symmetric, so loads are shared evenly.
 
 ## Watch out for
 

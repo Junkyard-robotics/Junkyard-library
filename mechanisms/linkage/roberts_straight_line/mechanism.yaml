@@ -32,6 +32,6 @@ checks:
     note: The traced corner passes exactly through the fixed pivot of the driven rocker; with the middle of the frame and the other pivot that makes three exact points, so the half stroke equals half the pivot distance.
   - quantity: outputs.follower_angle_deg.max
     formula: 180 - acosd(ground_mm / (2 * rocker_mm))
-    note: Limit of the second rocker, reached at that same pose, where it forms an isosceles triangle with the frame and one side of the coupler triangle.
+    note: Angle of the second rocker at that same pose (the end of the modelled stroke, not its limit), where it forms an isosceles triangle with the frame and one side of the coupler triangle.
 review_status: unreviewed
 updated_at: 2026-12-09

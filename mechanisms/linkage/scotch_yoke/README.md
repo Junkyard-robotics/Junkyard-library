@@ -16,7 +16,7 @@ Choose the crank radius as half the stroke wanted. Make the slot longer than twi
 
 ## Strengths
 
-Pure sine motion with no connecting rod, so it is short along the stroke and simple to balance. Few parts. The yoke dwells a little longer at the ends than a slider-crank does.
+Pure sine motion with no connecting rod, so it is short along the stroke and simple to balance. Few parts. Both ends of the stroke are alike, unlike a slider-crank, which lingers at one end and hurries at the other.
 
 ## Watch out for
 

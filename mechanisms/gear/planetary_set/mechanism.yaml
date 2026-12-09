@@ -2,7 +2,7 @@ id: gear.planetary_set
 schema_version: 1.0.0
 canonical_name: Planetary gear set
 aliases:
-  en: [epicyclic gear train, planetary gearbox, sun and planet gears, planetary reducer]
+  en: [epicyclic gear train, planetary gearbox, planetary reducer]
   fr: [train épicycloïdal, réducteur planétaire]
   de: [Planetengetriebe, Umlaufrädergetriebe]
 family: gear

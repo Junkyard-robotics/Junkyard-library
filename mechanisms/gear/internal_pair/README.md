@@ -8,7 +8,7 @@ The larger gear is a ring with teeth cut on its inside. A small pinion sits insi
 
 ## Typical uses
 
-Planetary gearboxes, slewing rings for cranes and turntables, hub drives, internal gear pumps and starter ring drives.
+Planetary gearboxes, slewing rings for cranes and turntables, hub drives and internal gear pumps.
 
 ## Choosing parameters
 

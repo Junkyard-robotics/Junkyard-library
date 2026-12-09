@@ -20,7 +20,7 @@ One piece, no assembly, a steadier centre than a leaf hinge and a larger angle t
 
 ## Watch out for
 
-About half the angle of a cross-strip pivot with the same strips. The hub and the spoke roots concentrate stress. All four spokes must have the same thickness for the centre to stay put.
+About a quarter of the angle of a cross-strip pivot of the same overall size, and four times its stiffness. The hub and the spoke roots concentrate stress. All four spokes must have the same thickness for the centre to stay put.
 
 ## Alternatives
 

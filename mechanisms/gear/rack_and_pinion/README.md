@@ -12,7 +12,7 @@ Steering gear, gantry and router axes, sliding gates, camera sliders, dial indic
 
 ## Choosing parameters
 
-Travel per turn is pi times module times tooth count. A small pinion gives fine motion and more force from the same motor torque; a large one gives speed. Rack and pinion must share one module. Keep at least about 12 teeth on the pinion.
+Travel per turn is pi times module times tooth count. A small pinion gives fine motion and more force from the same motor torque; a large one gives speed. Rack and pinion must share one module. Keep at least 17 standard teeth (fewer need profile shift) on the pinion.
 
 ## Strengths
 

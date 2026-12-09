@@ -147,3 +147,10 @@ mechanism was found, and none of the words "tested", "proven", "validated",
 - `junkyard simulate` answers only for mechanisms that have built; use
   `junkyard build --only <id>` to see why one fails.
 - The 150 to 300 words count the section bodies, not the headings.
+- **`backdrivable`** is `true` when pushing the output moves the input over
+  most of the cycle; dead points are a caveat for the README, not a reason
+  for `false`. Use `false` only where the mechanism locks (worm, ratchet,
+  Geneva wheel at rest, cams with dwells) and `null` where it depends on
+  friction or lead (screws).
+- **Tooth counts.** A standard 20 degree pinion undercuts below 17 teeth; say
+  so when a default is smaller.

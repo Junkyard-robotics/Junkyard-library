@@ -7,7 +7,7 @@ aliases:
   de: ["Gewindespindel", "Gewindetrieb", "Spindeltrieb"]
 family: flexible_drive
 subfamily: screw
-functions: [rotary_to_linear, linear_actuation, self_locking_drive]
+functions: [rotary_to_linear, linear_actuation]
 input_motion: rotary_continuous
 output_motion: linear_stroke
 dof: 1

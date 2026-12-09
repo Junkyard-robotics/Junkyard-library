@@ -55,6 +55,40 @@ def _refine_extreme(x: np.ndarray, y: np.ndarray, k: int, cyclic: bool) -> tuple
     return float(xv), float(a * xv * xv + b * xv + c)
 
 
+def _rest_start(y: np.ndarray, k: int, span: float, periodic: bool) -> int | None:
+    """Index where the run of samples equal to ``y[k]`` begins, if that run is a rest.
+
+    A rest is three or more consecutive samples within a millionth of the
+    stroke of the extreme. Returns ``None`` for an ordinary turning point.
+    """
+    n = len(y)
+    tol = 1e-6 * span if span > 0 else 0.0
+    if span <= 0:
+        return None
+    start = k
+    count = 1
+    while count < n:
+        prev = start - 1
+        if prev < 0:
+            if not periodic:
+                break
+            prev %= n
+        if abs(y[prev] - y[k]) > tol:
+            break
+        start, count = prev, count + 1
+    end = k
+    while count < n:
+        nxt = end + 1
+        if nxt >= n:
+            if not periodic:
+                break
+            nxt %= n
+        if abs(y[nxt] - y[k]) > tol:
+            break
+        end, count = nxt, count + 1
+    return start if count >= 3 else None
+
+
 def output_series(system: System, solution: Solution) -> dict[str, np.ndarray]:
     """Value of every output on every frame. Directions are unwrapped so they never jump by 360."""
     series = {}
@@ -141,6 +175,7 @@ def compute(
         ]
 
     outputs: dict = {}
+    rests: dict[str, bool] = {}
     primary = None
     half = frames // 2 if not cyclic else frames
     # A plain there-and-back input retraces its outward half, so that half says
@@ -151,6 +186,7 @@ def compute(
         and program.wave == "linear"
         and program.cycles == 1
         and len(system.programs) == 1
+        and not any(j.type in ("ratchet", "pawl") for j in system.description.joints)
     )
     for n, (spec, _) in enumerate(system.outputs):
         y = series[spec.name]
@@ -168,11 +204,24 @@ def compute(
         else:
             xs, ys = inputs[: frames + 1], y[: frames + 1]
         kmin, kmax = int(np.argmin(ys)), int(np.argmax(ys))
-        if cyclic or mirrored:
+        # An output that rests at an extreme (a cam dwell, a Geneva wheel between
+        # steps) has no turning point there: report where the rest begins.
+        span = float(ys[kmax] - ys[kmin])
+        rest_min = _rest_start(ys, kmin, span, periodic)
+        rest_max = _rest_start(ys, kmax, span, periodic)
+        if rest_min is not None:
+            at_min, vmin = float(xs[rest_min]), float(ys[kmin])
+        elif cyclic or mirrored:
             at_min, vmin = _refine_extreme(xs, ys, kmin, periodic)
+        else:
+            at_min, vmin = float(xs[kmin]), float(ys[kmin])
+        if rest_max is not None:
+            at_max, vmax = float(xs[rest_max]), float(ys[kmax])
+        elif cyclic or mirrored:
             at_max, vmax = _refine_extreme(xs, ys, kmax, periodic)
         else:
-            at_min, vmin, at_max, vmax = xs[kmin], ys[kmin], xs[kmax], ys[kmax]
+            at_max, vmax = float(xs[kmax]), float(ys[kmax])
+        rests[spec.name] = rest_min is not None or rest_max is not None
         entry: dict = {
             "unit": unit,
             "min": _round(vmin),
@@ -181,7 +230,7 @@ def compute(
             "at_min": _round(at_min % 360.0 if periodic else at_min),
             "at_max": _round(at_max % 360.0 if periodic else at_max),
             "net_per_cycle": _round(float(y[frames] - y[0]))
-            if abs(y[frames] - y[0]) > 1e-9
+            if abs(y[frames] - y[0]) > 1e-6
             else 0.0,
         }
         vel = output_velocity(system, solution, n)
@@ -198,15 +247,23 @@ def compute(
                 else None,
             }
             peak = float(np.max(np.abs(v)))
-            entry["dwell_fraction"] = (
-                _round(float(np.mean(np.abs(v) < DWELL_THRESHOLD * peak))) if peak > 1e-12 else 1.0
-            )
+            if mirrored or cyclic:
+                moving = np.abs(v) >= DWELL_THRESHOLD * peak
+            else:
+                # Steps and one-way drives are not a function of the input:
+                # count the frames in which the output actually changes.
+                change = np.abs(np.diff(y[: frames + 1]))
+                moving = change >= DWELL_THRESHOLD * float(change.max(initial=0.0))
+                moving = moving if change.max(initial=0.0) > 1e-12 else np.zeros(1, dtype=bool)
+            entry["dwell_fraction"] = _round(float(1.0 - np.mean(moving))) if peak > 1e-12 else 1.0
             if unit == program.unit:
                 slowest = float(np.min(np.abs(v)))
+                # Where the output reverses or rests, the ideal advantage has no upper bound.
+                stops = slowest <= 1e-9 * max(peak, 1e-12) or (v.min() < 0 < v.max())
                 entry["mechanical_advantage"] = {
                     "unit": "ratio",
                     "min": _round(1.0 / peak) if peak > 1e-12 else None,
-                    "max": _round(1.0 / slowest) if slowest > 1e-9 * max(peak, 1e-12) else None,
+                    "max": None if stops else _round(1.0 / slowest),
                     "note": "ideal, without friction; max is null where the output stops while the input moves",
                 }
         outputs[spec.name] = entry
@@ -218,7 +275,9 @@ def compute(
         computed["primary_output"] = primary
         entry = outputs[primary]
         reciprocates = cyclic and abs(entry["net_per_cycle"]) < 1e-6 and entry["stroke"] > 1e-9
-        if reciprocates:
+        # With a rest at either end there is no single reversal position, so no
+        # forward-to-return time ratio and no dead point are reported.
+        if reciprocates and not rests[primary]:
             forward = (entry["at_max"] - entry["at_min"]) % 360.0
             back = 360.0 - forward
             if min(forward, back) > 1e-9:
@@ -253,8 +312,11 @@ def compute(
 
     ratios = ratiolib.speed_ratios(system)
     if ratios:
+        # Magnitudes, with the sense of turning given separately for bodies that
+        # turn in the plate (not for screw spin or slides, which have no common sense).
         computed["ratios"] = {
             name: {"exact": ratiolib.as_text(abs(value)), "value": _round(abs(float(value)))}
+            | ({} if "." in name else {"direction": "same" if value > 0 else "opposite"})
             for name, value in sorted(ratios.items())
             if value != 0
         }
@@ -349,7 +411,9 @@ def _flexures(system: System, solution: Solution, frames: int, program) -> dict:
     half = frames // 2
     x = program.to_internal(solution.inputs[: half + 1, 0])
     effort = (
-        np.gradient(energy[: half + 1], x) if len(set(np.round(x, 12))) > 2 else np.zeros(half + 1)
+        np.gradient(energy[: half + 1], x, edge_order=2)
+        if len(set(np.round(x, 12))) > 2
+        else np.zeros(half + 1)
     )
     unit = "nmm" if program.unit == "deg" else "n"
     return {

@@ -12,7 +12,7 @@ Gearmotor heads, hobby servos, clocks and timers, winches, machine tool feed box
 
 ## Choosing parameters
 
-Split the total ratio about evenly between the stages; this gives the smallest gears. Each stage has its own centre distance, set by the sum of its tooth counts. Keep every pinion above about 12 teeth and put the stronger, coarser teeth on the slow stage, where the torque is highest.
+Split the total ratio about evenly between the stages; this gives the smallest gears. Each stage has its own centre distance, set by the sum of its tooth counts. Keep every pinion at 17 teeth or more, or use profile-shifted teeth, and put the stronger, coarser teeth on the slow stage, where the torque is highest.
 
 ## Strengths
 

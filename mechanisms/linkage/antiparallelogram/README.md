@@ -1,6 +1,6 @@
 ## What it does
 
-Links two equal cranks so that they turn in opposite directions with a ratio that changes along the stroke. The middle of the coupler draws half of a figure-eight curve.
+Links two equal cranks so that they turn in opposite directions with a ratio that changes along the stroke. The middle of the coupler draws part of a figure-eight curve.
 
 ## How it works
 

@@ -12,7 +12,7 @@ Steering linkages, level-luffing crane jibs, folding hoods and lids, aircraft co
 
 ## Choosing parameters
 
-The output rocker reaches a limit when the input rocker and the coupler line up; the law of cosines on that stretched triangle gives the angle. A longer coupler narrows both swings. Stay a few degrees inside the input limits, where the linkage cannot be driven from the input side.
+The output rocker reaches a limit when the input rocker and the coupler line up; the law of cosines on that stretched triangle gives the angle. A longer coupler widens both swings. Stay a few degrees inside the input limits, where the linkage cannot be driven from the input side.
 
 ## Strengths
 

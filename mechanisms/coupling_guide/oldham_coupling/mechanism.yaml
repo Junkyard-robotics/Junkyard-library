@@ -16,7 +16,7 @@ solver: planar
 summary: A middle disc with two crossed tongues slides in grooves of two hubs and carries rotation between parallel shafts that are out of line, at exactly equal speed.
 params:
   - {name: offset_mm, unit: mm, default: 12, range: [4, 25], description: Distance between the two parallel shaft axes.}
-  - {name: disc_mm, unit: mm, default: 40, range: [30, 50], description: Radius of the hubs; it sets the size of the drawing and of the tongues.}
+  - {name: disc_mm, unit: mm, default: 40, range: [30, 50], description: Outer radius of the hubs (not a diameter); it sets the size of the drawing and of the tongues.}
 hero_params: [offset_mm, disc_mm]
 traits:
   backlash: null

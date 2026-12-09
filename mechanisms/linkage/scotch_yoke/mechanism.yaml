@@ -4,7 +4,7 @@ canonical_name: Scotch yoke
 aliases:
   en: [slotted link mechanism, slotted yoke, crank and slotted crosshead]
   fr: [joug écossais]
-  de: [Kreuzschleife, Kurbelschleife]
+  de: [Kreuzschleife, Kreuzschubkurbel]
 family: linkage
 subfamily: double_slider
 functions: [rotary_to_reciprocating, rotary_to_linear]

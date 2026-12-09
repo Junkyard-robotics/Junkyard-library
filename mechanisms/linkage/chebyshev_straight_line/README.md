@@ -20,7 +20,7 @@ The line is parallel to the frame, which is easy to align. Both fixed pivots sit
 
 ## Watch out for
 
-Each end of the stroke is a limit position of one rocker, so a rocker cannot be driven right up to the end on its own side; the model stops half a degree short. The rockers cross and need separate planes. The coupler turns a great deal as it travels.
+Each end of the stroke is a limit position of one rocker, so the driven rocker cannot reach the end above the other rocker's pivot; the model stops half a degree short. The rockers cross and need separate planes. The coupler turns a great deal as it travels.
 
 ## Alternatives
 
