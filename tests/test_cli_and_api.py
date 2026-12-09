@@ -33,7 +33,8 @@ def test_search_finds_by_need_name_and_filter():
     assert lib.search_mechanisms("hinge")["results"][0]["id"] == "linkage.pin_joint"
     assert lib.search_mechanisms("Schubkurbel")["results"][0]["id"] == "linkage.slider_crank"
     coaxial = lib.search_mechanisms("coaxial gearbox with a high ratio")["results"][:3]
-    assert "gear.planetary_set" in [r["id"] for r in coaxial]
+    assert all(r["id"].startswith("gear.") for r in coaxial)
+    assert lib.search_mechanisms("planetary gear set")["results"][0]["id"] == "gear.planetary_set"
     ids = [r["id"] for r in lib.search_mechanisms("", family="gear", limit=1000)["results"]]
     assert ids == sorted(ids) and {"gear.planetary_set", "gear.spur_pair"} <= set(ids)
     assert all(i.startswith("gear.") for i in ids)

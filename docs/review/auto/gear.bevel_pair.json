@@ -1,0 +1,25 @@
+{
+  "id": "gear.bevel_pair",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Constant ratio 1/2 between two shafts, pitch cone angle and cone distance constant, mobility 1; matches a straight bevel pair at 90 degrees."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous in and out, as computed (0.5 deg/deg). dof 1 and one actuator agree."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My ratio 18/36 = 0.5 against 0.5; pinion pitch angle atan(18/36) = 26.5651 deg against 26.5651; cone distance = sqrt(18^2+36^2) mm = 40.2492 mm (hypotenuse of pitch radii 18 and 36 mm) against 40.2492; 36 pinion turns give 6480 deg against 6480. Formulas are the standard ones for a 90 degree shaft angle."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Correct: common apex, rolling pitch cones, tan(pinion cone angle) = tooth ratio at 90 degrees, face width up to about a third of cone distance, axial mounting position and shimming, thrust away from the apex on both gears of a straight bevel pair. The text says the slanted marks on the pinion are a drawing device and that tooth contact and thrust are left out. Traits are right. Reads as original wording."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The record covers the right-angle case only; canonical name does not say so but summary and text do."
+  ]
+}

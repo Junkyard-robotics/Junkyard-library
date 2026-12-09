@@ -1,0 +1,25 @@
+{
+  "id": "gear.anti_backlash_split_gear",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Both halves turn at the same tooth ratio against one pinion, opposite sense, constant ratio, mobility 1; springs and posts turn with the gear. That is the kinematics of a split spring-loaded gear; the preload itself is not shown and the text says so."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous in and out; computed output is a steady rotation at -0.375 deg/deg. dof 1, actuator_count 1 agree with the text."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My ratio 18/48 = 0.375 against computed 0.375 for both halves; over 48 pinion turns (17280 deg) the gear makes 18 turns = 6480 deg against computed 6480; ideal torque gain 48/18 = 2.6667 against 2.66667. Check formulas are the right ones (inverse tooth ratio, same for both halves)."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Correct throughout: fixed half carries torque one way, springs carry it the other; play returns above spring torque; preload adds friction and wear; reduced face width per half. The text states plainly that the tooth offset, spring force and closed gap are left out and that the halves are drawn in line. Traits (backlash false, backdrivable true, not self-locking) are right. Reads as original wording."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "'the torque capacity is low' is true in the spring direction mainly because of the spring limit; the face-width argument applies to the fixed half. Acceptable as written."
+  ]
+}

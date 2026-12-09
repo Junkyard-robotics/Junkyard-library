@@ -1,0 +1,184 @@
+derived:
+  ring_teeth: flex_teeth + 2
+  module_mm: 2 * ring_mm / ring_teeth
+  # Outline of the flexspline tooth tips pressed into an oval: the long axis
+  # reaches into the ring teeth, the short axis clears them.
+  major_mm: ring_mm + 0.5 * module_mm
+  minor_mm: ring_mm - 1.5 * module_mm
+  wall_mm: 0.1 * ring_mm
+points:
+  O: [0, 0]
+  A1: [major_mm - wall_mm - 0.09 * ring_mm, 0]
+  A2: [-(major_mm - wall_mm - 0.09 * ring_mm), 0]
+bodies:
+  - {id: ground, fixed: true, shape: {gear: {center: O, teeth: ring_teeth, module_mm: module_mm, internal: true, rim_mm: 0.14 * ring_mm}}}
+  # The oval outline of the flexspline rim. Its shape travels round with the
+  # wave generator, so it is drawn on a body fixed to the generator.
+  - id: rim_shape
+    role: flexible
+    layer: 1
+    shape:
+      polygon: [
+          ["major_mm*cosd(0)", "minor_mm*sind(0)"],
+          ["major_mm*cosd(5)", "minor_mm*sind(5)"],
+          ["major_mm*cosd(10)", "minor_mm*sind(10)"],
+          ["major_mm*cosd(15)", "minor_mm*sind(15)"],
+          ["major_mm*cosd(20)", "minor_mm*sind(20)"],
+          ["major_mm*cosd(25)", "minor_mm*sind(25)"],
+          ["major_mm*cosd(30)", "minor_mm*sind(30)"],
+          ["major_mm*cosd(35)", "minor_mm*sind(35)"],
+          ["major_mm*cosd(40)", "minor_mm*sind(40)"],
+          ["major_mm*cosd(45)", "minor_mm*sind(45)"],
+          ["major_mm*cosd(50)", "minor_mm*sind(50)"],
+          ["major_mm*cosd(55)", "minor_mm*sind(55)"],
+          ["major_mm*cosd(60)", "minor_mm*sind(60)"],
+          ["major_mm*cosd(65)", "minor_mm*sind(65)"],
+          ["major_mm*cosd(70)", "minor_mm*sind(70)"],
+          ["major_mm*cosd(75)", "minor_mm*sind(75)"],
+          ["major_mm*cosd(80)", "minor_mm*sind(80)"],
+          ["major_mm*cosd(85)", "minor_mm*sind(85)"],
+          ["major_mm*cosd(90)", "minor_mm*sind(90)"],
+          ["major_mm*cosd(95)", "minor_mm*sind(95)"],
+          ["major_mm*cosd(100)", "minor_mm*sind(100)"],
+          ["major_mm*cosd(105)", "minor_mm*sind(105)"],
+          ["major_mm*cosd(110)", "minor_mm*sind(110)"],
+          ["major_mm*cosd(115)", "minor_mm*sind(115)"],
+          ["major_mm*cosd(120)", "minor_mm*sind(120)"],
+          ["major_mm*cosd(125)", "minor_mm*sind(125)"],
+          ["major_mm*cosd(130)", "minor_mm*sind(130)"],
+          ["major_mm*cosd(135)", "minor_mm*sind(135)"],
+          ["major_mm*cosd(140)", "minor_mm*sind(140)"],
+          ["major_mm*cosd(145)", "minor_mm*sind(145)"],
+          ["major_mm*cosd(150)", "minor_mm*sind(150)"],
+          ["major_mm*cosd(155)", "minor_mm*sind(155)"],
+          ["major_mm*cosd(160)", "minor_mm*sind(160)"],
+          ["major_mm*cosd(165)", "minor_mm*sind(165)"],
+          ["major_mm*cosd(170)", "minor_mm*sind(170)"],
+          ["major_mm*cosd(175)", "minor_mm*sind(175)"],
+          ["major_mm*cosd(180)", "minor_mm*sind(180)"],
+          ["major_mm*cosd(185)", "minor_mm*sind(185)"],
+          ["major_mm*cosd(190)", "minor_mm*sind(190)"],
+          ["major_mm*cosd(195)", "minor_mm*sind(195)"],
+          ["major_mm*cosd(200)", "minor_mm*sind(200)"],
+          ["major_mm*cosd(205)", "minor_mm*sind(205)"],
+          ["major_mm*cosd(210)", "minor_mm*sind(210)"],
+          ["major_mm*cosd(215)", "minor_mm*sind(215)"],
+          ["major_mm*cosd(220)", "minor_mm*sind(220)"],
+          ["major_mm*cosd(225)", "minor_mm*sind(225)"],
+          ["major_mm*cosd(230)", "minor_mm*sind(230)"],
+          ["major_mm*cosd(235)", "minor_mm*sind(235)"],
+          ["major_mm*cosd(240)", "minor_mm*sind(240)"],
+          ["major_mm*cosd(245)", "minor_mm*sind(245)"],
+          ["major_mm*cosd(250)", "minor_mm*sind(250)"],
+          ["major_mm*cosd(255)", "minor_mm*sind(255)"],
+          ["major_mm*cosd(260)", "minor_mm*sind(260)"],
+          ["major_mm*cosd(265)", "minor_mm*sind(265)"],
+          ["major_mm*cosd(270)", "minor_mm*sind(270)"],
+          ["major_mm*cosd(275)", "minor_mm*sind(275)"],
+          ["major_mm*cosd(280)", "minor_mm*sind(280)"],
+          ["major_mm*cosd(285)", "minor_mm*sind(285)"],
+          ["major_mm*cosd(290)", "minor_mm*sind(290)"],
+          ["major_mm*cosd(295)", "minor_mm*sind(295)"],
+          ["major_mm*cosd(300)", "minor_mm*sind(300)"],
+          ["major_mm*cosd(305)", "minor_mm*sind(305)"],
+          ["major_mm*cosd(310)", "minor_mm*sind(310)"],
+          ["major_mm*cosd(315)", "minor_mm*sind(315)"],
+          ["major_mm*cosd(320)", "minor_mm*sind(320)"],
+          ["major_mm*cosd(325)", "minor_mm*sind(325)"],
+          ["major_mm*cosd(330)", "minor_mm*sind(330)"],
+          ["major_mm*cosd(335)", "minor_mm*sind(335)"],
+          ["major_mm*cosd(340)", "minor_mm*sind(340)"],
+          ["major_mm*cosd(345)", "minor_mm*sind(345)"],
+          ["major_mm*cosd(350)", "minor_mm*sind(350)"],
+          ["major_mm*cosd(355)", "minor_mm*sind(355)"]
+        ]
+  - id: wave_generator
+    role: input
+    layer: 2
+    shapes:
+      - polygon: [
+          ["(major_mm - wall_mm)*cosd(0)", "(minor_mm - wall_mm)*sind(0)"],
+          ["(major_mm - wall_mm)*cosd(5)", "(minor_mm - wall_mm)*sind(5)"],
+          ["(major_mm - wall_mm)*cosd(10)", "(minor_mm - wall_mm)*sind(10)"],
+          ["(major_mm - wall_mm)*cosd(15)", "(minor_mm - wall_mm)*sind(15)"],
+          ["(major_mm - wall_mm)*cosd(20)", "(minor_mm - wall_mm)*sind(20)"],
+          ["(major_mm - wall_mm)*cosd(25)", "(minor_mm - wall_mm)*sind(25)"],
+          ["(major_mm - wall_mm)*cosd(30)", "(minor_mm - wall_mm)*sind(30)"],
+          ["(major_mm - wall_mm)*cosd(35)", "(minor_mm - wall_mm)*sind(35)"],
+          ["(major_mm - wall_mm)*cosd(40)", "(minor_mm - wall_mm)*sind(40)"],
+          ["(major_mm - wall_mm)*cosd(45)", "(minor_mm - wall_mm)*sind(45)"],
+          ["(major_mm - wall_mm)*cosd(50)", "(minor_mm - wall_mm)*sind(50)"],
+          ["(major_mm - wall_mm)*cosd(55)", "(minor_mm - wall_mm)*sind(55)"],
+          ["(major_mm - wall_mm)*cosd(60)", "(minor_mm - wall_mm)*sind(60)"],
+          ["(major_mm - wall_mm)*cosd(65)", "(minor_mm - wall_mm)*sind(65)"],
+          ["(major_mm - wall_mm)*cosd(70)", "(minor_mm - wall_mm)*sind(70)"],
+          ["(major_mm - wall_mm)*cosd(75)", "(minor_mm - wall_mm)*sind(75)"],
+          ["(major_mm - wall_mm)*cosd(80)", "(minor_mm - wall_mm)*sind(80)"],
+          ["(major_mm - wall_mm)*cosd(85)", "(minor_mm - wall_mm)*sind(85)"],
+          ["(major_mm - wall_mm)*cosd(90)", "(minor_mm - wall_mm)*sind(90)"],
+          ["(major_mm - wall_mm)*cosd(95)", "(minor_mm - wall_mm)*sind(95)"],
+          ["(major_mm - wall_mm)*cosd(100)", "(minor_mm - wall_mm)*sind(100)"],
+          ["(major_mm - wall_mm)*cosd(105)", "(minor_mm - wall_mm)*sind(105)"],
+          ["(major_mm - wall_mm)*cosd(110)", "(minor_mm - wall_mm)*sind(110)"],
+          ["(major_mm - wall_mm)*cosd(115)", "(minor_mm - wall_mm)*sind(115)"],
+          ["(major_mm - wall_mm)*cosd(120)", "(minor_mm - wall_mm)*sind(120)"],
+          ["(major_mm - wall_mm)*cosd(125)", "(minor_mm - wall_mm)*sind(125)"],
+          ["(major_mm - wall_mm)*cosd(130)", "(minor_mm - wall_mm)*sind(130)"],
+          ["(major_mm - wall_mm)*cosd(135)", "(minor_mm - wall_mm)*sind(135)"],
+          ["(major_mm - wall_mm)*cosd(140)", "(minor_mm - wall_mm)*sind(140)"],
+          ["(major_mm - wall_mm)*cosd(145)", "(minor_mm - wall_mm)*sind(145)"],
+          ["(major_mm - wall_mm)*cosd(150)", "(minor_mm - wall_mm)*sind(150)"],
+          ["(major_mm - wall_mm)*cosd(155)", "(minor_mm - wall_mm)*sind(155)"],
+          ["(major_mm - wall_mm)*cosd(160)", "(minor_mm - wall_mm)*sind(160)"],
+          ["(major_mm - wall_mm)*cosd(165)", "(minor_mm - wall_mm)*sind(165)"],
+          ["(major_mm - wall_mm)*cosd(170)", "(minor_mm - wall_mm)*sind(170)"],
+          ["(major_mm - wall_mm)*cosd(175)", "(minor_mm - wall_mm)*sind(175)"],
+          ["(major_mm - wall_mm)*cosd(180)", "(minor_mm - wall_mm)*sind(180)"],
+          ["(major_mm - wall_mm)*cosd(185)", "(minor_mm - wall_mm)*sind(185)"],
+          ["(major_mm - wall_mm)*cosd(190)", "(minor_mm - wall_mm)*sind(190)"],
+          ["(major_mm - wall_mm)*cosd(195)", "(minor_mm - wall_mm)*sind(195)"],
+          ["(major_mm - wall_mm)*cosd(200)", "(minor_mm - wall_mm)*sind(200)"],
+          ["(major_mm - wall_mm)*cosd(205)", "(minor_mm - wall_mm)*sind(205)"],
+          ["(major_mm - wall_mm)*cosd(210)", "(minor_mm - wall_mm)*sind(210)"],
+          ["(major_mm - wall_mm)*cosd(215)", "(minor_mm - wall_mm)*sind(215)"],
+          ["(major_mm - wall_mm)*cosd(220)", "(minor_mm - wall_mm)*sind(220)"],
+          ["(major_mm - wall_mm)*cosd(225)", "(minor_mm - wall_mm)*sind(225)"],
+          ["(major_mm - wall_mm)*cosd(230)", "(minor_mm - wall_mm)*sind(230)"],
+          ["(major_mm - wall_mm)*cosd(235)", "(minor_mm - wall_mm)*sind(235)"],
+          ["(major_mm - wall_mm)*cosd(240)", "(minor_mm - wall_mm)*sind(240)"],
+          ["(major_mm - wall_mm)*cosd(245)", "(minor_mm - wall_mm)*sind(245)"],
+          ["(major_mm - wall_mm)*cosd(250)", "(minor_mm - wall_mm)*sind(250)"],
+          ["(major_mm - wall_mm)*cosd(255)", "(minor_mm - wall_mm)*sind(255)"],
+          ["(major_mm - wall_mm)*cosd(260)", "(minor_mm - wall_mm)*sind(260)"],
+          ["(major_mm - wall_mm)*cosd(265)", "(minor_mm - wall_mm)*sind(265)"],
+          ["(major_mm - wall_mm)*cosd(270)", "(minor_mm - wall_mm)*sind(270)"],
+          ["(major_mm - wall_mm)*cosd(275)", "(minor_mm - wall_mm)*sind(275)"],
+          ["(major_mm - wall_mm)*cosd(280)", "(minor_mm - wall_mm)*sind(280)"],
+          ["(major_mm - wall_mm)*cosd(285)", "(minor_mm - wall_mm)*sind(285)"],
+          ["(major_mm - wall_mm)*cosd(290)", "(minor_mm - wall_mm)*sind(290)"],
+          ["(major_mm - wall_mm)*cosd(295)", "(minor_mm - wall_mm)*sind(295)"],
+          ["(major_mm - wall_mm)*cosd(300)", "(minor_mm - wall_mm)*sind(300)"],
+          ["(major_mm - wall_mm)*cosd(305)", "(minor_mm - wall_mm)*sind(305)"],
+          ["(major_mm - wall_mm)*cosd(310)", "(minor_mm - wall_mm)*sind(310)"],
+          ["(major_mm - wall_mm)*cosd(315)", "(minor_mm - wall_mm)*sind(315)"],
+          ["(major_mm - wall_mm)*cosd(320)", "(minor_mm - wall_mm)*sind(320)"],
+          ["(major_mm - wall_mm)*cosd(325)", "(minor_mm - wall_mm)*sind(325)"],
+          ["(major_mm - wall_mm)*cosd(330)", "(minor_mm - wall_mm)*sind(330)"],
+          ["(major_mm - wall_mm)*cosd(335)", "(minor_mm - wall_mm)*sind(335)"],
+          ["(major_mm - wall_mm)*cosd(340)", "(minor_mm - wall_mm)*sind(340)"],
+          ["(major_mm - wall_mm)*cosd(345)", "(minor_mm - wall_mm)*sind(345)"],
+          ["(major_mm - wall_mm)*cosd(350)", "(minor_mm - wall_mm)*sind(350)"],
+          ["(major_mm - wall_mm)*cosd(355)", "(minor_mm - wall_mm)*sind(355)"]
+        ]
+      - {bar: [A1, A2], width_mm: 0.14 * ring_mm}
+  # The flexspline as a rotating part: its cup bottom and output flange.
+  - {id: flexspline, role: output, layer: 3, shape: {disc: {center: O, radius_mm: 0.34 * ring_mm}}}
+joints:
+  - {id: input_shaft, type: revolute, between: [ground, wave_generator], at: O}
+  - {type: fixed, between: [wave_generator, rim_shape]}
+  - {type: revolute, between: [ground, flexspline], at: O}
+  - {type: gear_mesh, between: [flexspline, ground], at: [O, O], teeth: [flex_teeth, ring_teeth], internal: true, carrier: wave_generator}
+drivers:
+  - {joint: input_shaft, range_deg: [0, 1080], wave: sine, phase_deg: -90, name: generator_turn_deg}
+outputs:
+  - {name: flexspline_turn_deg, kind: rotation, body: flexspline, primary: true}

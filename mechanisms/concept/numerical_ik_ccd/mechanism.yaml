@@ -1,0 +1,50 @@
+id: concept.numerical_ik_ccd
+schema_version: 1.0.0
+canonical_name: Numerical inverse kinematics (CCD)
+aliases:
+  en: [cyclic coordinate descent, CCD inverse kinematics, iterative inverse kinematics by cyclic coordinate descent]
+  fr: []
+  de: []
+family: concept
+functions: [position]
+input_motion: rotary_oscillating
+output_motion: planar_general
+dof: 3
+compliant: none
+solver: planar
+summary: "A three-joint arm reaches for a target by turning one joint at a time, last joint first, each by the angle that swings the tip onto the line from that joint to the target."
+params:
+  - {name: link_mm, unit: mm, default: 60, range: [50, 70], description: "Length of each of the three links."}
+  - {name: target_mm, unit: mm, default: 130, range: [110, 150], description: "Distance of the target from the shoulder."}
+  - {name: target_deg, unit: deg, default: 60, range: [45, 75], description: "Direction of the target from the shoulder, measured from the straight starting pose of the arm."}
+hero_params: [target_deg, target_mm]
+traits:
+  backlash: null
+  backdrivable: null
+  self_locking: null
+  actuator_count: 3
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: concept.elbow_up_elbow_down
+    prefer_when: "The arm has two joints and a formula gives both solutions at once."
+    trade_off: "Exact and immediate, but a closed formula exists only for simple arms."
+  - target: arm.planar_3r_serial
+    prefer_when: "The question is the arm itself and its extra joint, not how to compute its angles."
+    trade_off: "It shows the redundancy, not a way to resolve it."
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.tip_to_target_mm.max
+    formula: hypot(target_mm * cosd(target_deg) - 3 * link_mm, target_mm * sind(target_deg))
+    note: "Distance from the tip of the straight arm to the target, before the sweep."
+  - quantity: outputs.tip_to_target_mm.min
+    formula: abs(target_mm - reach_mm)
+    note: "After the shoulder step the tip lies on the line from shoulder to target, at the shoulder-to-tip distance left by the first two steps: law of cosines with the elbow-to-tip span 2 L cos(wrist angle / 2) set by the wrist step."
+  - quantity: outputs.wrist_turn_deg.max
+    formula: atan2d(target_mm * sind(target_deg), target_mm * cosd(target_deg) - 2 * link_mm)
+    note: "The wrist turns by the angle between its line to the tip and its line to the target."
+  - quantity: outputs.elbow_turn_deg.max
+    formula: atan2d(target_mm * sind(target_deg), target_mm * cosd(target_deg) - link_mm) - atan2d(target_mm * sind(target_deg), target_mm * cosd(target_deg) - 2 * link_mm) / 2
+    note: "After the wrist step the tip is seen from the elbow at half the wrist angle (isosceles triangle); the elbow turns from there to its line to the target."
+review_status: unreviewed
+updated_at: 2026-12-09

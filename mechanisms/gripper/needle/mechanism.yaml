@@ -1,0 +1,47 @@
+id: gripper.needle
+schema_version: 1.0.0
+canonical_name: Needle gripper
+aliases:
+  en: [needle gripper, crossed-needle gripper, pin gripper for fabric, intrusive gripper]
+  fr: [préhenseur à aiguilles]
+  de: [Nadelgreifer]
+family: gripper
+subfamily: special
+functions: [grip]
+input_motion: linear_stroke
+output_motion: linear_stroke
+dof: 1
+compliant: none
+solver: planar
+summary: "A piston pushes two sets of slanted needles out of a flat face in opposite directions, so they cross inside a soft or porous workpiece and hook it to the face."
+params:
+  - {name: stroke_mm, unit: mm, default: 8, range: [4, 12], description: "Travel of the piston, equal to the depth the needle tips reach below the face."}
+  - {name: needle_deg, unit: deg, default: 45, range: [30, 60], description: "Angle between each needle and the gripper face."}
+hero_params: [needle_deg, stroke_mm]
+traits:
+  backlash: null
+  backdrivable: null
+  self_locking: null
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: gripper.parallel_jaw
+    prefer_when: "The part is rigid and has two faces that can be clamped."
+    trade_off: "It leaves no holes, but it needs access to both sides of the part."
+  - target: gripper.angular_jaw
+    prefer_when: "A simple pinch on an edge is enough."
+    trade_off: "Fewer fine parts, but it cannot lift one flat ply off a stack."
+scale_classes: [desktop, mid]
+checks:
+  - quantity: outputs.needle_travel_mm.stroke
+    formula: stroke_mm / sind(needle_deg)
+    note: "The crosshead carries each needle pin straight down, and the needle can only move along its slanted guide, so it travels the stroke divided by the sine of its angle."
+  - quantity: outputs.tip_shift_mm.stroke
+    formula: stroke_mm / tand(needle_deg)
+    note: "Sideways run of a tip under the face: depth divided by the tangent of the needle angle."
+  - quantity: outputs.tip_height_mm.stroke
+    formula: stroke_mm
+    note: "Every point of a needle goes down by exactly the piston stroke."
+review_status: unreviewed
+updated_at: 2026-12-09

@@ -1,0 +1,50 @@
+points:
+  O: [0, 0]
+  M: [-36, 0]
+  P1: polar(O, length_mm, 225)
+  Q1: polar(O, length_mm, 45)
+  P2: polar(O, length_mm, 135)
+  Q2: polar(O, length_mm, 315)
+  H1: [x(P1) - 5, y(P1) - 3]
+  H2: [x(P1), y(P1) - 3]
+  H3: [x(P2), y(P2) + 3]
+  H4: [x(P2) - 5, y(P2) + 3]
+  M1: [x(Q2), y(Q2) - 3]
+  M2: [x(Q2) + 6, y(Q2) - 3]
+  M3: [x(Q1) + 6, y(Q1) + 3]
+  M4: [x(Q1), y(Q1) + 3]
+  A0: [x(Q1) + 3, 0]
+  T: [95, 0]
+  B1: [-50, -42]
+  B2: [14, -42]
+  B3: [14, -34]
+  B4: [-50, -34]
+bodies:
+  - {id: ground, fixed: true, shapes: [{plate: [B1, B2, B3, B4]}, {bar: [M, B1]}, {bar: [O, B2]}]}
+  - {id: pinion, role: input, layer: 1, shape: {gear: {center: M, teeth: 18, module_mm: 1}}}
+  - {id: hub, role: moving, layer: 1, shapes: [{gear: {center: O, teeth: 54, module_mm: 1}}, {plate: [H1, H2, H3, H4]}]}
+  - {id: arm, role: output, layer: 2, shapes: [{plate: [M1, M2, M3, M4]}, {bar: [A0, T], width_mm: 8}]}
+joints:
+  - {id: motor, type: revolute, between: [ground, pinion], at: M}
+  - {id: hub_bearing, type: revolute, between: [ground, hub], at: O}
+  - {id: mesh, type: gear_mesh, between: [pinion, hub], at: [M, O], teeth: [18, 54]}
+  - id: spring
+    type: flexure
+    between: [hub, arm]
+    at: O
+    model: cartwheel
+    length_mm: length_mm
+    thickness_mm: thickness_mm
+    width_mm: 10
+    modulus_mpa: 2000
+    max_strain_percent: max_strain_percent
+    strips: [[P1, Q1], [P2, Q2]]
+drivers:
+  - {joint: motor, range_deg: [-3 * swing_deg, 3 * swing_deg], name: motor_angle_deg}
+  - {joint: spring, range_deg: auto, name: spring_twist_deg}
+trace:
+  - {point: T, body: arm, name: arm_tip}
+outputs:
+  - {name: arm_angle_deg, kind: rotation, body: arm, primary: true}
+  - {name: hub_angle_deg, kind: rotation, body: hub}
+  - {name: spring_twist_deg, kind: rotation, body: arm, relative_to: hub}

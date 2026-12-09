@@ -27,6 +27,7 @@
  "bio_analogues": [],
  "canonical_name": "string",
  "catalog_hash": "string",
+ "check_symbols": {},
  "checks": [
   {
    "formula": "string",

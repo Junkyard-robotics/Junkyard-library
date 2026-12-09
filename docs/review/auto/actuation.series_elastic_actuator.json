@@ -1,0 +1,29 @@
+{
+  "id": "actuation.series_elastic_actuator",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Motor pinion -> hub gear (1/3, opposite sense) -> spring -> arm; arm lags the hub by the spring twist. Mobility 2 (motor angle and spring twist), which is the essence of a series elastic actuator: a compliant element in series whose deflection measures torque."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Rotary oscillating in and out matches the computed swing of motor (+/-120 deg) and arm (+/-29.26 deg)."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values: hub = 120/3 = 40 deg; cartwheel spring K = 4EI/L with EI = 2000 x 10 x 0.8^3/12 = 853.3 N.mm2, K = 227.56 N.mm/rad; strain limit twist = eps x L / t = 0.01 x 15 / 0.8 = 0.1875 rad = 10.743 deg (I derived both from a four-spoke cartwheel with a free centre: each spoke end turns by half the twist, root moment 2EI.theta/L, strain theta.t/L); arm = 40 - 10.74 = 29.26 deg; energy = 0.5 x 227.556 x 0.18745^2 = 3.998 N.mm; arm tip arc radius 95 mm, length 194.06 mm. Computed 40.0, 227.556, 10.743, 29.26, 3.9978, 194.057. Declared formulas agree with the cartwheel derivation."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements on torque = stiffness x twist, lower bandwidth with a softer spring, cushioning and energy storage are correct. The text says plainly that the model has two inputs while a real actuator has one motor and the load sets the twist, that no forces are applied, and that sensors and control are left out. dof 2 and actuator_count 1 agree with that. Freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "computed.flexures.peak_input_effort_nmm = 3.818 is the energy gradient along the arbitrary coupled path (K x twist x 10.74/120 = 42.66 x 0.0895), not a motor torque: holding the spring at full twist against a load needs 42.66 N.mm at the hub, 14.2 N.mm at the motor. The generic note 'effort is the input torque needed to hold the pose' is misleading for this record; consider dropping the value or explaining it.",
+    "Sign convention: spring_twist peaks at motor +120 deg while hub and arm peak at -120 deg, so the reported twist is arm minus hub and arm = hub + twist in signed terms; the check note 'the arm angle is the hub angle less the spring twist' holds for magnitudes only.",
+    "K = 4EI/L and strain = twist x t / L hold for a cartwheel hinge (spokes cross at a free centre, two spokes on each body). If a reader takes 'four-spoke spring, from the hub centre to the rim' as spokes clamped to a central hub and an outer rim, the stiffness would be about 16EI/L. The README should name the cartwheel layout.",
+    "Tooth counts 18 and 54 appear only in a check note, not in params or README.",
+    "The hub stroke check (2 x swing_deg) is a tautology."
+  ]
+}

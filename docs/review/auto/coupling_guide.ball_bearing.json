@@ -1,0 +1,26 @@
+{
+  "id": "coupling_guide.ball_bearing",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Inner ring driven, outer ring at rest; cage follows at 0.4 of the ring speed in the same sense and each ball spins the opposite way (2.0 absolute, 2.4 seen from the cage). That is the rolling kinematics of a ball bearing."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous in and out fits a bearing; the plate swings the ring two turns and back (there_and_back, net zero), which the README states. dof 1 agrees."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Cage ratio from rolling without slip: ball centre moves at half the inner groove speed, so (r_i/2)/(D/2) with r_i = (40 - 8)/2 = 16 gives 0.4 against 0.4; over 720 deg, 288 against 288.0. Absolute ball spin from velocity difference across the ball: w_i*16/(2*4) = 2.0, opposite sense, against ratios ball_n = 2 opposite. Relative to the cage 2.0 + 0.4 = 2.4, and the declared form D/(2d)*(1 - (d/D)^2) = 2.5*0.96 = 2.4; 1728 deg against 1728.0. Ball centre trace 2*20*288*pi/180 = 201.06 mm against 200.965 (chordal). Formulas are the standard ones for zero contact angle."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Correct: half the inner groove surface speed, a little under half shaft speed for the cage, opposite ball spin, radial plus moderate thrust for a deep groove bearing, poor tilt resistance of one bearing, clearance as play unless preloaded, standstill shock damage. Groove shape, clearance, contact angle and loads are stated as left out, and the toothless-mesh stand-in is stated. Reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "mechanical_advantage values for cage and ball spin carry no meaning for a bearing.",
+    "Canonical name is the general 'Ball bearing' while aliases and text are specific to the deep groove type."
+  ]
+}

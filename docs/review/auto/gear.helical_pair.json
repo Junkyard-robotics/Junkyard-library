@@ -1,0 +1,25 @@
+{
+  "id": "gear.helical_pair",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "End view of a parallel-axis pair: constant ratio 1/2, opposite sense, fixed centre distance, mobility 1. Matches the name; the helix is out of plane and the text says so."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous in and out, as computed (-0.5 deg/deg). dof 1, one actuator."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My centre distance from transverse module m_t = 2/cos(20 deg) = 2.1284 mm: a = m_t*(18+36)/2 = 57.4656 mm against computed 57.4656. Ratio 18/36 = 0.5 against 0.5; 36 pinion turns give 6480 deg against 6480. Formulas are right; helix angle does not enter the ratio."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Correct: equal helix angles of opposite hand for an external parallel pair, progressive contact across the face, pitch diameter = m_n*z/cos(beta), axial force = tangential force x tan(beta) reversing with torque, double helical cancels thrust. Left-out items (tooth slant, face width, axial force) are named. Traits are right. Reads as original wording."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "'a steeper helix spreads the shafts apart' means a larger helix angle; 'larger helix angle' would be less ambiguous."
+  ]
+}

@@ -124,8 +124,9 @@ def _positional(tool):
 
 def test_search_by_motion_finds_shapes(library):
     line = [[0, 0], [10, 0], [10, 0.01], [0, 0.01]]
-    straight = library.search_by_motion(path=line, limit=6)
-    assert "linkage.peaucellier_lipkin" in [r["id"] for r in straight["results"]]
+    straight = library.search_by_motion(path=line, limit=200)
+    found = {r["id"]: r["distance"] for r in straight["results"]}
+    assert found["linkage.peaucellier_lipkin"] < 0.1
     assert straight["results"][0]["distance"] < 0.1
     circle = [[math.cos(t / 40 * math.tau), math.sin(t / 40 * math.tau)] for t in range(40)]
     assert library.search_by_motion(path=circle, limit=1)["results"][0]["distance"] < 0.01

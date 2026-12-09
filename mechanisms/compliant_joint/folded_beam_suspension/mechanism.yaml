@@ -1,0 +1,58 @@
+id: compliant_joint.folded_beam_suspension
+schema_version: 1.0.0
+canonical_name: "Folded-beam suspension"
+aliases:
+  en: ["folded-flexure suspension", "folded-beam flexure", "folded flexure"]
+  fr: []
+  de: []
+family: compliant_joint
+subfamily: flexure_guide
+functions: [linear_guidance, store_energy_spring]
+input_motion: linear_reciprocating
+output_motion: linear_reciprocating
+dof: 2
+compliant: lumped
+solver: flexure
+summary: "Beams run from a central anchor out to a free truss and fold back to a shuttle, which then moves on a straight line while the beams stay free to shorten."
+params:
+  - {name: length_mm, unit: mm, default: 30, range: [25, 40], description: "Free length of each of the four beams."}
+  - {name: thickness_mm, unit: mm, default: 0.5, range: [0.4, 0.8], description: "Thickness of each beam in the bending direction."}
+  - {name: modulus_mpa, unit: mpa, default: 2000, range: [1000, 4000], description: "Young's modulus of the material; the default describes a generic stiff plastic."}
+  - {name: max_strain_percent, unit: percent, default: 1.0, range: [0.5, 1.2], description: "Largest surface strain the material may see in service."}
+hero_params: [length_mm, thickness_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 1
+  monolithic: true
+alternatives:
+  - target: compliant_joint.parallel_leaf_guide
+    prefer_when: "Travel is a small fraction of the beam length and the simplest layout is wanted."
+    trade_off: "No loose truss, but the stage dips on an arc, and with anchors on both sides the beams stretch and stiffen."
+  - target: coupling_guide.linear_guide
+    prefer_when: "Travel must be much longer than the beams."
+    trade_off: "Unlimited stroke, but with friction, wear and assembly."
+scale_classes: [micro, desktop, mid]
+checks:
+  - quantity: flexures.hinges.0.stiffness_nmm_per_rad
+    formula: "2 * 0.8517 * 2.65 * modulus_mpa * 10 * thickness_mm**3 / 12 / length_mm"
+    note: "Pseudo-rigid-body torsion spring of a fixed-guided beam (width 10 mm)."
+  - quantity: flexures.hinges.0.max_angle_deg
+    formula: "asind((max_strain_percent / 100) * length_mm / (3 * thickness_mm * 0.8517))"
+    note: "Pivot angle at which the surface strain at the beam roots reaches the limit."
+  - quantity: outputs.shuttle_travel_mm.stroke
+    formula: "4 * 0.8517 * length_mm * sind(floor(asind((max_strain_percent / 100) * length_mm / (3 * thickness_mm * 0.8517)) * 100) / 100)"
+    note: "Inner and outer beams bend equally: each pair adds the pseudo-rigid link length times the sine of the pivot angle, both ways."
+  - quantity: outputs.truss_travel_mm.stroke
+    formula: "2 * 0.8517 * length_mm * sind(floor(asind((max_strain_percent / 100) * length_mm / (3 * thickness_mm * 0.8517)) * 100) / 100)"
+    note: "The truss makes half the travel of the shuttle."
+  - quantity: outputs.truss_drop_mm.stroke
+    formula: "0.8517 * length_mm * (1 - cosd(floor(asind((max_strain_percent / 100) * length_mm / (3 * thickness_mm * 0.8517)) * 100) / 100))"
+    note: "The truss moves towards the anchor as the beams bend, which is what frees them from stretching."
+  - quantity: flexures.peak_energy_nmm
+    formula: "8 * 0.5 * (2 * 0.8517 * 2.65 * modulus_mpa * 10 * thickness_mm**3 / 12 / length_mm) * (floor(asind((max_strain_percent / 100) * length_mm / (3 * thickness_mm * 0.8517)) * 100) / 100 * pi / 180)**2"
+    note: "Eight equal pseudo-rigid pivots at the same angle: eight times half the stiffness times the angle squared."
+review_status: unreviewed
+updated_at: 2026-12-09

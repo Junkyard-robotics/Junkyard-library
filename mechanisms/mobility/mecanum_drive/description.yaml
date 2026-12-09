@@ -1,0 +1,74 @@
+derived:
+  r: wheel_radius_mm
+  half_track_mm: track_mm / 2
+  half_base_mm: 0.55 * track_mm
+  # A wheel with rollers at 45 degrees advances the base by r x sin(45) per radian
+  # along the axis of the roller that touches the floor: the law of a screw of this lead.
+  lead_mm: 2 * pi * wheel_radius_mm * sind(45)
+  wheel_width_mm: 0.9 * wheel_radius_mm
+points:
+  # Top view. x is forward (to the right of the plate), y is to the left of the base.
+  M: [0, 0]
+  MX: [10, 0]
+  MY: [0, 10]
+  FL: [half_base_mm, half_track_mm]
+  FR: [half_base_mm, -half_track_mm]
+  RL: [-half_base_mm, half_track_mm]
+  RR: [-half_base_mm, -half_track_mm]
+  # Axis of the floor roller of each wheel (the rollers seen from above cross these).
+  FLA: offset(FL, 10, -10)
+  FRA: offset(FR, 10, 10)
+  RLA: offset(RL, 10, 10)
+  RRA: offset(RR, 10, -10)
+  # Axle ends, for drawing the wheels.
+  FL0: offset(FL, 0, -wheel_width_mm / 2)
+  FL1: offset(FL, 0, wheel_width_mm / 2)
+  FR0: offset(FR, 0, wheel_width_mm / 2)
+  FR1: offset(FR, 0, -wheel_width_mm / 2)
+  RL0: offset(RL, 0, wheel_width_mm / 2)
+  RL1: offset(RL, 0, -wheel_width_mm / 2)
+  RR0: offset(RR, 0, -wheel_width_mm / 2)
+  RR1: offset(RR, 0, wheel_width_mm / 2)
+  B1: [half_base_mm + 0.5 * r, half_track_mm - wheel_width_mm / 2 - 4]
+  B2: [-half_base_mm - 0.5 * r, half_track_mm - wheel_width_mm / 2 - 4]
+  B3: [-half_base_mm - 0.5 * r, -half_track_mm + wheel_width_mm / 2 + 4]
+  B4: [half_base_mm + 0.5 * r, -half_track_mm + wheel_width_mm / 2 + 4]
+  N0: [half_base_mm + 0.5 * r - 14, 0]
+  N1: [half_base_mm + 0.5 * r + 2 * circle_mm + 6, 0]
+bodies:
+  - {id: ground, fixed: true, shape: {disc: {center: N1, radius_mm: 4}}}
+  - {id: stage, role: moving}
+  - id: base
+    role: output
+    layer: 1
+    shapes:
+      - {plate: [B1, B2, B3, B4]}
+      - {bar: [N0, N1], width_mm: 5}
+  - {id: front_left, role: input, layer: 2, shape: {screw: {line: [FL0, FL1], diameter_mm: 2 * r, lead_mm: wheel_width_mm / 3}}}
+  - {id: front_right, role: input, layer: 2, shape: {screw: {line: [FR0, FR1], diameter_mm: 2 * r, lead_mm: wheel_width_mm / 3}}}
+  - {id: rear_left, role: input, layer: 2, shape: {screw: {line: [RL0, RL1], diameter_mm: 2 * r, lead_mm: wheel_width_mm / 3}}}
+  - {id: rear_right, role: input, layer: 2, shape: {screw: {line: [RR0, RR1], diameter_mm: 2 * r, lead_mm: wheel_width_mm / 3}}}
+joints:
+  # The base may move anywhere without turning.
+  - {id: forward, type: prismatic, between: [ground, stage], at: M, axis: [M, MX]}
+  - {id: sideways, type: prismatic, between: [stage, base], at: M, axis: [M, MY]}
+  - {id: fl_axle, type: spin, between: [base, front_left], axis: [FL, FLA]}
+  - {id: fr_axle, type: spin, between: [base, front_right], axis: [FR, FRA]}
+  - {id: rl_axle, type: spin, between: [base, rear_left], axis: [RL, RLA]}
+  - {id: rr_axle, type: spin, between: [base, rear_right], axis: [RR, RRA]}
+  # Rolling of each wheel on the floor: no slip along the axis of the floor roller.
+  - {type: screw, between: [front_left, ground], lead_mm: lead_mm}
+  - {type: screw, between: [front_right, ground], lead_mm: lead_mm}
+  - {type: screw, between: [rear_left, ground], lead_mm: lead_mm}
+  - {type: screw, between: [rear_right, ground], lead_mm: lead_mm}
+drivers:
+  # The base centre runs round a circle; the base does not turn.
+  - {joint: forward, range_mm: [-circle_mm, circle_mm], wave: sine, phase_deg: 90, name: forward_mm}
+  - {joint: sideways, range_mm: [-circle_mm, circle_mm], wave: sine, name: sideways_mm}
+trace:
+  - {point: N1, body: base, name: base_nose}
+outputs:
+  - {name: front_left_turn_deg, kind: spin, body: front_left, primary: true}
+  - {name: front_right_turn_deg, kind: spin, body: front_right}
+  - {name: rear_left_turn_deg, kind: spin, body: rear_left}
+  - {name: rear_right_turn_deg, kind: spin, body: rear_right}

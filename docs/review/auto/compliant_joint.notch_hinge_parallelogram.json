@@ -1,0 +1,26 @@
+{
+  "id": "compliant_joint.notch_hinge_parallelogram",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Four notch hinges as the pivots of a parallelogram: stage moves +/-3.15 mm sideways, drops 0.124 mm on its arc, tilt at numerical zero, mobility 1."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Linear reciprocating in and out fits; the cycle is driven by the link angle, +/-4.52 deg."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values from the thin-neck (Paros-Weisbord) approximation: K = 2 E b t^2.5 / (9 pi sqrt R) = 40000 / (9 pi x 2.2361) = 632.68 N.mm/rad; neck stress 6M/(b t^2) gives strain = (4/(3 pi)) x angle x sqrt(t/R), so the limit is 0.015 / 0.18980 = 0.07903 rad = 4.528 deg; travel 40 x sin(4.52) = 3.1522 mm each way, stroke 6.3045; drop 40 x (1 - cos 4.52) = 0.1244 mm; energy 4 x 0.5 x 632.68 x 0.078889^2 = 7.875 N.mm; effort 4 K angle = 199.6 N.mm; ratio 40 x pi/180 = 0.698 mm/deg. Computed 632.678, 4.52804, 6.30457, 0.124405, 7.87488, 199.645, 0.698. Declared formulas are right."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Stiffness proportional to t^2.5, a thinner neck or larger radius raising the angle limit, arc path with slight approach to the base, stress concentration in the necks, better buckling resistance than leaves: all correct. The text says each neck is a pin with a torsion spring and that the limit is a computed strain limit. dof 1, one actuator. Freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The strain formula takes no stress concentration factor (close to 1 for t/R = 0.2); acceptable for a first estimate.",
+    "Modulus and width are fixed in the formulas, not params."
+  ]
+}

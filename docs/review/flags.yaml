@@ -52,3 +52,21 @@ flexible_drive.winch:
   - The rope is written as a rolling constraint at the drum radius; single layer only.
 gripper.parallel_belt:
   - The jaw clamps on the belt are written as rolling constraints at the pulley radius.
+concept.numerical_ik_ccd:
+  - The one-joint-at-a-time sequence is produced by three hidden cams that act as timers; they appear in the computed block although they are not part of the idea shown. One sweep only.
+mobility.mecanum_drive:
+  - The base is driven and the wheel angles are computed (the reverse of the real machine); turning of the base and slip are left out.
+mobility.omni_wheel_drive:
+  - The base is driven and the wheel angles are computed (the reverse of the real machine); turning of the base and slip are left out.
+gear.bevel_pair:
+  - Seen along the gear shaft; the mesh is written with the worm relation at 90 degrees, and the drawn tooth marks on the pinion are slanted although straight bevel teeth are not.
+gear.strain_wave_gear:
+  - The flexing of the cup is not modelled; the ratio comes from an internal mesh carried by the wave generator.
+coupling_guide.ball_bearing:
+  - Modelled as a planetary train with rolling written as gear meshes; only one ball meshes with the outer ring.
+compliant_joint.folded_beam_suspension:
+  - One folded set only (the mirrored set is left out); its motion equals the compound parallelogram guide.
+actuation.series_elastic_actuator:
+  - The spring twist is driven as a second input standing in for a load; the reported input effort is not a motor torque.
+compliant.dial_indicator:
+  - A lever-type comparator, not the rack-and-gear instrument usually called a dial indicator.

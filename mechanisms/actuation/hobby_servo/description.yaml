@@ -1,0 +1,38 @@
+derived:
+  module_mm: 0.6
+  centre_mm: 0.6 * (pinion_teeth + gear_teeth) / 2
+  # Motor turn that swings the horn through travel_deg, both stages having the same ratio.
+  motor_deg: travel_deg / 2 * (gear_teeth / pinion_teeth)**2
+points:
+  # Motor shaft A, middle shaft B, output shaft C.
+  A: [0, 0]
+  B: [centre_mm, 0]
+  C: polar(B, centre_mm, 100)
+  H: polar(C, horn_mm, 90)
+bodies:
+  - {id: ground, fixed: true}
+  - {id: motor_pinion, role: input, layer: 1, shape: {gear: {center: A, teeth: pinion_teeth, module_mm: module_mm}}}
+  - id: cluster
+    role: moving
+    layer: 1
+    shapes:
+      - {gear: {center: B, teeth: gear_teeth, module_mm: module_mm}}
+      - {gear: {center: B, teeth: pinion_teeth, module_mm: module_mm}}
+  - id: output_shaft
+    role: output
+    layer: 2
+    shapes:
+      - {gear: {center: C, teeth: gear_teeth, module_mm: module_mm}}
+      - {bar: [C, H], width_mm: 6}
+joints:
+  - {id: motor, type: revolute, between: [ground, motor_pinion], at: A}
+  - {type: revolute, between: [ground, cluster], at: B}
+  - {type: revolute, between: [ground, output_shaft], at: C}
+  - {type: gear_mesh, between: [motor_pinion, cluster], at: [A, B], teeth: [pinion_teeth, gear_teeth]}
+  - {type: gear_mesh, between: [cluster, output_shaft], at: [B, C], teeth: [pinion_teeth, gear_teeth]}
+drivers:
+  - {joint: motor, range_deg: [-motor_deg, motor_deg], wave: sine, name: motor_turn_deg}
+trace:
+  - {point: H, body: output_shaft, name: horn_tip}
+outputs:
+  - {name: horn_angle_deg, kind: rotation, body: output_shaft, primary: true}

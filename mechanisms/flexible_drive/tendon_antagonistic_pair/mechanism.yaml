@@ -1,0 +1,52 @@
+id: flexible_drive.tendon_antagonistic_pair
+schema_version: 1.0.0
+canonical_name: Antagonistic tendon pair
+aliases:
+  en: [2N tendon routing, two tendons per joint, antagonistic tendon routing, pull-pull tendon pairs]
+  fr: []
+  de: []
+family: flexible_drive
+subfamily: cable
+functions: [transmit_cable_tendon, route_tendon]
+input_motion: linear_stroke
+output_motion: rotary_oscillating
+dof: 2
+compliant: none
+solver: planar
+summary: "Two joints in series are each turned by their own opposed pair of tendons; the pair of the far joint passes over an idler on the near joint, so the far tendons must also move when the near joint turns."
+params:
+  - {name: base_radius_mm, unit: mm, default: 22, range: [18, 28], description: "Radius at which the first tendon pair wraps the pulley of the base joint."}
+  - {name: tip_radius_mm, unit: mm, default: 14, range: [10, 18], description: "Radius at which the second tendon pair wraps the pulley of the tip joint."}
+  - {name: pull_mm, unit: mm, default: 6, range: [3, 8], description: "Travel of each driven tendon to either side of its middle position."}
+  - {name: link_mm, unit: mm, default: 70, range: [60, 90], description: "Length of the base link, from the base joint to the tip joint."}
+hero_params: [pull_mm, tip_radius_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 4
+  part_count: 8
+  monolithic: false
+alternatives:
+  - target: actuation.antagonistic_tendon_joint
+    prefer_when: "Only one joint is driven."
+    trade_off: "No coupling to think about, but it is the single-joint case only."
+  - target: gripper.underactuated_tendon_finger
+    prefer_when: "The joints need not be placed one by one, as in a finger that wraps round an object."
+    trade_off: "One tendon and one actuator for several joints, but the pose depends on the contact."
+  - target: flexible_drive.capstan_drive
+    prefer_when: "One motor per joint is wanted and it can sit close to the joint."
+    trade_off: "A closed cable loop needs one actuator, but its tension cannot be changed in use."
+scale_classes: [micro, desktop, mid]
+checks:
+  - quantity: outputs.base_joint_deg.stroke
+    formula: 2 * pull_mm / base_radius_mm * 180 / pi
+    note: "The base joint turns by its tendon travel divided by its pulley radius, to both sides."
+  - quantity: outputs.tip_joint_deg.stroke
+    formula: 2 * pull_mm * sqrt(1 + (idler_mm / base_radius_mm)**2) / tip_radius_mm * 180 / pi
+    note: "Tip tendon travel = idler radius x base angle + tip radius x tip angle. With the two pulls a quarter cycle apart the tip angle swings by the root sum of squares of its own pull and the part taken up at the idler, over the tip radius."
+  - quantity: outputs.tip_lower_mm.stroke
+    formula: 2 * pull_mm
+    note: "With equal radii on both sides, the second tendon of a pair lets out exactly what the first takes in."
+review_status: unreviewed
+updated_at: 2026-12-09

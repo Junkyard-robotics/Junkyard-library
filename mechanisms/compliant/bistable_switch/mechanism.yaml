@@ -1,0 +1,55 @@
+id: compliant.bistable_switch
+schema_version: 1.0.0
+canonical_name: "Bistable compliant switch"
+aliases:
+  en: ["bistable flexure switch", "snap-through switch", "bistable toggle switch", "snap-action flexure switch"]
+  fr: []
+  de: []
+family: compliant
+subfamily: bistable
+functions: [detent_positions, lock_over_center]
+input_motion: rotary_oscillating
+output_motion: rotary_oscillating
+dof: 1
+compliant: lumped
+solver: flexure
+summary: "A lever and a link push a spring arm aside as they pass through a straight line, so the lever rests at either end of its swing and snaps between the two."
+params:
+  - {name: lever_mm, unit: mm, default: 20, range: [16, 24], description: "Length of the lever from its pivot to the pin of the link."}
+  - {name: link_mm, unit: mm, default: 40, range: [36, 46], description: "Length of the link between the lever and the spring arm."}
+  - {name: span_mm, unit: mm, default: 52, range: [48, 54], description: "Distance from the lever pivot to the tip of the relaxed spring arm; shorter than lever plus link."}
+  - {name: thickness_mm, unit: mm, default: 0.6, range: [0.4, 0.8], description: "Thickness of the leaf hinge at the root of the spring arm."}
+hero_params: [lever_mm, span_mm]
+traits:
+  backlash: null
+  backdrivable: null
+  self_locking: null
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: lock.toggle_clamp
+    prefer_when: "One position must hold a large load against a hard stop."
+    trade_off: "Holds far more force, but only one position is locked and the joints are pins."
+  - target: linkage.toggle_linkage
+    prefer_when: "The straight position is used to multiply force, not to store energy."
+    trade_off: "Rigid links give a very large force near the straight line, with no second rest position."
+scale_classes: [micro, desktop, mid]
+checks:
+  - quantity: outputs.lever_angle_deg.stroke
+    formula: "2 * acosd((lever_mm**2 + span_mm**2 - link_mm**2) / (2 * lever_mm * span_mm))"
+    note: "The two rest positions are mirror images about the line from the lever pivot to the relaxed arm tip; the half angle follows from the law of cosines."
+  - quantity: outputs.arm_deflection_deg.stroke
+    formula: "acosd((span_mm**2 + 2 * 50**2 - (lever_mm + link_mm)**2) / (2 * hypot(span_mm, 50) * 50)) - acosd(50 / hypot(span_mm, 50))"
+    note: "Largest spring-arm deflection, where lever and link are in line: law of cosines in the triangle of lever pivot, arm pivot and arm tip (arm length 50 mm)."
+  - quantity: outputs.arm_deflection_deg.at_min
+    formula: "acosd((lever_mm**2 + span_mm**2 - link_mm**2) / (2 * lever_mm * span_mm)) + atan2d(50, span_mm) - acosd(((lever_mm + link_mm)**2 + span_mm**2) / (2 * (lever_mm + link_mm) * hypot(span_mm, 50)))"
+    note: "Lever angle at which the deflection peaks: lever and link are in line and point at the deflected arm tip, which lies a little off the line of symmetry of the two rest positions (law of cosines in the triangle of lever pivot, arm pivot and arm tip)."
+  - quantity: flexures.hinges.0.stiffness_nmm_per_rad
+    formula: "2000 * 10 * thickness_mm**3 / 12 / 12"
+    note: "Rotational stiffness of the leaf hinge, 12 mm long (modulus 2000 MPa, width 10 mm)."
+  - quantity: flexures.peak_energy_nmm
+    formula: "0.5 * (2000 * 10 * thickness_mm**3 / 12 / 12) * ((acosd((span_mm**2 + 2 * 50**2 - (lever_mm + link_mm)**2) / (2 * hypot(span_mm, 50) * 50)) - acosd(50 / hypot(span_mm, 50))) * pi / 180)**2"
+    note: "Height of the energy barrier between the two rest positions: half the stiffness times the largest deflection squared."
+review_status: unreviewed
+updated_at: 2026-12-09

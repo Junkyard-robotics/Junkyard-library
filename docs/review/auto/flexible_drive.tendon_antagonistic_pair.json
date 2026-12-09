@@ -1,0 +1,26 @@
+{
+  "id": "flexible_drive.tendon_antagonistic_pair",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Two tendon-pull inputs turn two joints in series; base joint follows its own pull only, tip joint follows its own pull minus the idler take-up from the base angle; partner tendons let out what the driven ones take in; mobility 2 and zero net per cycle. This is 2N antagonistic routing with idler coupling."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "linear_stroke in (tendon travel in mm) and rotary_oscillating out (joint angles swinging about zero) agree with the computed cycle and the name."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values from defaults, pulls taken as sinusoids a quarter cycle apart: base stroke 2*6/22 rad = 31.2522 deg against computed 31.2522; tip angle = (s_tip - 12.1*theta_base)/14, sampled over 120 frames gives 56.0365 deg, closed form 2*6*sqrt(1+0.55^2)/14 rad = 56.0486 deg, against computed 56.0365 (0.022 % apart, frame sampling); tip_lower stroke 12 mm against 12.0. Tip maximum expected at base pull = -6*sin(atan 0.55) = -2.89 mm, record gives -3.0 (nearest frame). idler_mm = 0.55*22 = 12.1 as in check_symbols. The three declared formulas are the right ones for a free idler on the base axis."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements checked and correct: joint angle = travel / pulley radius; tip tendon travel = idler radius x base angle + tip radius x tip angle; base-only motion needs the tip tendons moved by the idler part; equal radii keep a pair taut; N+1 routing saves actuators and couples all joints. The README says plainly that a real drive has four actuators while the model has two inputs with the partner tendon following, and that stretch, pretension and friction are left out. dof 2 and actuator_count 4 agree with the text. Traits backdrivable true, self_locking false, backlash false (while taut) are right for a tendon drive. Wording reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "Tip trace (63.1 x 2.59 mm) is consistent with a tip link of roughly 56 mm, a length that is not a parameter and not stated in the record; it could be mentioned.",
+    "backlash false holds only while both tendons stay taut, as the Strengths line says; a slack pair does show lost motion."
+  ]
+}

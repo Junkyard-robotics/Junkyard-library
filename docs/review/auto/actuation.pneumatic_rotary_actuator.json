@@ -1,0 +1,27 @@
+{
+  "id": "actuation.pneumatic_rotary_actuator",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Rack on pistons turns a pinion through a set angle and back; constant ratio 3.016 deg/mm, mobility 1, net 0 per cycle. This is the rack-and-pinion form of a pneumatic rotary actuator, as the aliases and text say."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "fluid_pressure in, limited oscillating rotation out; the cycle input is piston travel, which is the kinematic equivalent."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values: pitch radius = 2 x 19 / 2 = 19 mm, angle = 40 / 19 rad = 120.623 deg, ratio = 180/(pi x 19) = 3.01557 deg/mm; flag tip arc gives radius 45 mm (chord 2 x 45 x sin60.31 = 78.19, sagitta 22.71, length 2 x 45 x 2.10526 = 189.47). Computed 120.623, 3.01557, 78.186, 22.712, 189.464. Declared formulas are right."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Torque = pressure x piston area x pitch radius and constant over the swing is correct for the single-rack form; undercut limit of 17 teeth, side load on the pinion, tooth play and end-stop positioning are all correct. backdrivable true / self_locking false are right. Seals, ports, cushioning and stops are declared as left out. Freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The canonical name 'Pneumatic rotary actuator' also covers vane actuators; the record is the rack-and-pinion type only (aliases and text make this clear).",
+    "Alternative gear.double_rack_opposed says 'Two racks and two pairs of pistons'; many double-rack actuators use one piston per rack (two pistons in all), so 'two or four pistons' would be safer.",
+    "Air pressure is not modelled; the plate is driven by piston travel."
+  ]
+}

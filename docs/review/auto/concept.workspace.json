@@ -1,0 +1,27 @@
+{
+  "id": "concept.workspace",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "A two-joint arm with both joints swept over their limits; tip distance from the shoulder runs between the straight-arm and fully-folded radii, the tip trace fills a curved band. Mobility 2. This shows the reachable workspace of a planar 2R arm."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_oscillating in (elbow 0..135 deg, shoulder +/-60 deg, both there and back) and planar_general out (tip path filling an area) agree with the computed motion."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values: outer radius 90+70 = 160 mm against computed 160.0; inner radius by law of cosines with interior elbow angle 180-135 = 45 deg: sqrt(90^2+70^2-2*90*70*cos45) = 63.9567 mm against computed 63.9567; band depth 96.0433 against 96.0433. Own simulation with one elbow fold and six shoulder sweeps over 120 frames gives a path length of 3089.3 mm against the trace length 3089.48, which supports 'the shoulder sweeps six times'. Declared formulas (+2ab cos(fold) with fold measured from the straight arm) are the correct form."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements checked and correct: reach depends only on elbow angle; outer edge is the straight arm; inner edge from the law of cosines; equal lengths and full fold bring the tip to the shoulder; the straight arm on the outer edge loses one direction of tip motion; a one-way elbow gives a single pose per point. The README states that only tip position is shown and that tip direction, torques and link collisions are left out. dof 2 and actuator_count 2 agree with the text. Wording reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "'More shoulder travel widens the band' is ambiguous: shoulder travel lengthens the band along the arcs, the radial depth is unchanged; 'lengthens the band round the shoulder' would be clearer.",
+    "The two ends of the band are not radial lines but arcs drawn by the forearm about the elbow at each shoulder limit; the text speaks only of the two arcs centred on the shoulder, which is a fair short description but leaves the end edges out.",
+    "The third dimension (a real arm has a working volume; alias 'volume de travail') is not mentioned; the plate is clearly described as a two-joint planar arm, so this is taken as a note only."
+  ]
+}

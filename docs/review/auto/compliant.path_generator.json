@@ -1,0 +1,27 @@
+{
+  "id": "compliant.path_generator",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Four-bar with leaf hinges; crank swings +/-8 deg, rocker 15.0 deg, coupler turns 2.9 deg and its point draws a short open curve run there and back. Mobility 1. Matches a compliant coupler-curve path generator."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Oscillating rotary input and an open path as output fit."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values with ground 60 mm (from computed.four_bar) and a rest crank angle of 100 deg, which I had to find by trial: rocker 104.833 deg at crank 92 and 119.810 deg at crank 108, stroke 14.977; coupler turn 2.893 deg; transmission angle 79.21 to 61.34 deg; Grashof 40 + 60 = 100 > 50 + 45 = 95, so triple rocker with margin -5; hinge K = 2000 x 10 x 0.5^3/12/8 = 26.04 N.mm/rad; crank tip hinge 8 + 1.457 = 9.457 deg. Computed 104.833, 119.81, 14.9768, 2.8927, 79.2091, 61.3395, triple_rocker, -5.0, 26.0417, 9.457. Numbers agree."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Coupler point curve set by link lengths and point position, only a short piece of the pinned linkage's curve available, leaves shearing, stretching and drifting centres under load: all correct. The text says each leaf is a pin at its middle with a torsion spring. dof 1, one actuator. Freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The two declared rocker checks use 'rocker_hi_deg' and 'rocker_lo_deg', which are not params and are not defined in the record, so the formulas cannot be evaluated by a reader; the rest crank angle (100 deg) and the ground length (60 mm) are not in params or README either. Publish the closed form or add these as documented constants.",
+    "Hinge limit 22.0 deg corresponds to 1.2 percent strain (2 x 8 x 0.012 / 0.5), while sibling records use 1.5 percent; the value is not stated.",
+    "The non-Grashof (triple rocker) class is reported in computed but not mentioned in the README."
+  ]
+}

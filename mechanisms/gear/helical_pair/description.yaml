@@ -1,0 +1,19 @@
+derived:
+  # Module seen in the plane of rotation (the plane of the plate).
+  transverse_mm: normal_module_mm / cosd(helix_deg)
+points:
+  A: [0, 0]
+  B: [transverse_mm * (pinion_teeth + gear_teeth) / 2, 0]
+bodies:
+  - {id: ground, fixed: true}
+  - {id: pinion, role: input, shape: {gear: {center: A, teeth: pinion_teeth, module_mm: transverse_mm}}}
+  - {id: gear, role: output, shape: {gear: {center: B, teeth: gear_teeth, module_mm: transverse_mm}}}
+joints:
+  - {type: revolute, between: [ground, pinion], at: A}
+  - {type: revolute, between: [ground, gear], at: B}
+  - {type: gear_mesh, between: [pinion, gear], at: [A, B], teeth: [pinion_teeth, gear_teeth]}
+drivers:
+  - {joint: 0, range_deg: [0, 360 * gear_teeth], name: pinion_turn_deg}
+outputs:
+  - {name: gear_turn_deg, kind: rotation, body: gear, primary: true}
+  - {name: centre_distance_mm, kind: distance, body: pinion, points: [A, B]}

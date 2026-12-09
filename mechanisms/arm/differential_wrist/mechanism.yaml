@@ -1,0 +1,42 @@
+id: arm.differential_wrist
+schema_version: 1.0.0
+canonical_name: "Differential wrist"
+aliases:
+  en: ["bevel differential wrist", "differential pitch-roll wrist", "pitch-roll differential joint", "bevel gear differential joint"]
+  fr: ["poignet différentiel"]
+  de: []
+family: arm
+subfamily: wrist
+functions: [pan_tilt, position]
+input_motion: rotary_oscillating
+output_motion: spatial_general
+dof: 2
+compliant: none
+solver: planar
+summary: "Two motors turn two facing bevel gears that share a third; turning them the same way pitches the output, turning them oppositely rolls it."
+params:
+  - {name: side_teeth, unit: count, default: 30, range: [24, 36], description: "Number of teeth on each of the two driven side gears."}
+  - {name: output_teeth, unit: count, default: 24, range: [18, 30], description: "Number of teeth on the output gear carried by the yoke."}
+  - {name: swing_deg, unit: deg, default: 40, range: [20, 60], description: "Each side gear swings this far to either side of its middle position, a quarter cycle apart."}
+hero_params: [swing_deg, output_teeth]
+traits:
+  backlash: true
+  backdrivable: true
+  self_locking: false
+  actuator_count: 2
+  part_count: 5
+  monolithic: false
+alternatives:
+  - target: gear.bevel_pair
+    prefer_when: "Only one of the two rotations is needed."
+    trade_off: "One motor and one mesh, but the second axis then needs its own motor carried on the moving part."
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.pitch_deg.stroke
+    formula: "sqrt(2) * swing_deg"
+    note: "Pitch is the mean of the two side gear angles. Two equal sine swings a quarter cycle apart have a mean of amplitude swing / sqrt(2), so the full stroke is sqrt(2) times the swing."
+  - quantity: outputs.roll_deg.stroke
+    formula: "sqrt(2) * swing_deg * side_teeth / output_teeth"
+    note: "Roll is half the difference of the side gear angles times the tooth ratio of side gear to output gear."
+review_status: unreviewed
+updated_at: 2026-12-09

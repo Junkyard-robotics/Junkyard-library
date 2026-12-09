@@ -1,0 +1,58 @@
+id: compliant_joint.compound_parallelogram_guide
+schema_version: 1.0.0
+canonical_name: "Compound (double) parallelogram flexure guide"
+aliases:
+  en: ["compound parallelogram flexure", "double parallelogram flexure stage", "compound leaf-spring stage", "compound rectilinear spring"]
+  fr: []
+  de: []
+family: compliant_joint
+subfamily: flexure_guide
+functions: [linear_guidance, precision_positioning]
+input_motion: linear_reciprocating
+output_motion: linear_reciprocating
+dof: 2
+compliant: lumped
+solver: flexure
+summary: "Two leaf-spring parallelograms in series, folded back on each other, so the arc error of one cancels that of the other and the stage moves on a straight line."
+params:
+  - {name: length_mm, unit: mm, default: 30, range: [25, 40], description: "Free length of each of the four leaves."}
+  - {name: thickness_mm, unit: mm, default: 0.5, range: [0.4, 0.8], description: "Thickness of each leaf."}
+  - {name: spacing_mm, unit: mm, default: 100, range: [90, 120], description: "Distance between the two outer leaves."}
+  - {name: max_strain_percent, unit: percent, default: 1.0, range: [0.5, 1.2], description: "Largest surface strain the material may see in service."}
+hero_params: [length_mm, thickness_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 1
+  monolithic: true
+alternatives:
+  - target: compliant_joint.parallel_leaf_guide
+    prefer_when: "A small arc error is acceptable and the stage must be stiff and simple."
+    trade_off: "Half the parts and no loose intermediate stage, but the stage dips as it travels and reaches half as far."
+  - target: coupling_guide.linear_guide
+    prefer_when: "Travel must be much longer than the leaves."
+    trade_off: "Unlimited stroke, but with rolling or sliding friction, play or preload, and wear."
+  - target: linkage.double_parallelogram
+    prefer_when: "Large travel with pin joints is acceptable."
+    trade_off: "Much larger motion, but with play and friction in every pin."
+scale_classes: [micro, desktop, mid]
+checks:
+  - quantity: flexures.hinges.0.stiffness_nmm_per_rad
+    formula: "2 * 0.8517 * 2.65 * 2000 * 10 * thickness_mm**3 / 12 / length_mm"
+    note: "Pseudo-rigid-body torsion spring of a fixed-guided beam (modulus 2000 MPa, width 10 mm)."
+  - quantity: flexures.hinges.0.max_angle_deg
+    formula: "asind((max_strain_percent / 100) * length_mm / (3 * thickness_mm * 0.8517))"
+    note: "Pivot angle at which the surface strain at the leaf roots reaches the limit."
+  - quantity: outputs.stage_travel_mm.stroke
+    formula: "4 * 0.8517 * length_mm * sind(floor(asind((max_strain_percent / 100) * length_mm / (3 * thickness_mm * 0.8517)) * 100) / 100)"
+    note: "Two parallelograms in series: each adds the pseudo-rigid link length times the sine of the pivot angle, both ways."
+  - quantity: outputs.mid_travel_mm.stroke
+    formula: "2 * 0.8517 * length_mm * sind(floor(asind((max_strain_percent / 100) * length_mm / (3 * thickness_mm * 0.8517)) * 100) / 100)"
+    note: "The intermediate stage makes half the travel of the stage."
+  - quantity: outputs.mid_drop_mm.stroke
+    formula: "0.8517 * length_mm * (1 - cosd(floor(asind((max_strain_percent / 100) * length_mm / (3 * thickness_mm * 0.8517)) * 100) / 100))"
+    note: "The intermediate stage moves on an arc and takes up the whole height change."
+review_status: unreviewed
+updated_at: 2026-12-09

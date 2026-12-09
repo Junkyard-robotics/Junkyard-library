@@ -1,0 +1,27 @@
+{
+  "id": "coupling_guide.rigid_coupling",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Output turns exactly with the input, 360 deg per cycle, ratio 1 throughout; bolts run round the bolt circle. Matches a flanged rigid coupling."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous in and out; dof 1; actuator_count 1. Agrees."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Ratio 1 and 360 deg net by inspection. Bolt path pi*60 = 188.496 mm; as a 120-sided polygon 120*2*30*sin(1.5 deg) = 188.474, equal to computed 188.474. Torque relation T = sum(F)*bolt circle radius is right."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Correct: friction between clamped faces with bolts in shear on slip, spigot and recess for centring, carries bending and thrust, no tolerance of misalignment (once-per-turn bending, bearing load, fatigue), no backlash conditional on clamped hubs and non-slipping flanges. The README states plainly that the axial arrangement cannot be shown and that keys, clamping and bolt forces are left out. Reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "shaft_mm is a hero parameter but has no effect on any computed quantity.",
+    "Classic flange couplings with fitted bolts are designed with the bolts in shear from the start; the text describes the friction-grip case only.",
+    "traits.backlash is false although the hubs may be keyed; the README gives the condition, the trait does not."
+  ]
+}

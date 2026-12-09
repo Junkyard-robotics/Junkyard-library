@@ -1,0 +1,26 @@
+{
+  "id": "gripper.needle",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Piston stroke drives two needles along guides slanted towards each other; tips go down by the stroke and run sideways in opposite senses, straight-line tip paths, mobility 1. This is the crossed-needle gripper."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "linear_stroke in (piston), linear_stroke out (needle along its guide); agrees. dof 1, one actuator."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "With stroke 8 mm and 45 deg to the face: needle travel 8/sin45 = 11.3137 mm against computed 11.3137; sideways run 8/tan45 = 8.0 against 8.0; depth 8.0 against 8.0; tip path there and back 2*11.3137 = 22.627 against 22.627; force ratio sin45 = 0.7071 against 0.707107. Formulas follow from a pin in a crosshead slot square to the stroke and a slanted guide; they are right."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Correct: needles cross inside the material so it cannot leave one without sliding up the other, face strips the material on retraction, depth equals stroke, flatter angle holds better but needs more travel and sideways room, stroke kept under one ply. The text says the needles are drawn in one plane though real ones pass side by side, and that the material and holding force are not modelled. Reads as original wording."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The record does not say the crosshead slot runs square to the piston stroke; the formulas depend on it, a half sentence would help.",
+    "Alias 'intrusive gripper' names the wider class (needles, pins, hackles) rather than this device only."
+  ]
+}

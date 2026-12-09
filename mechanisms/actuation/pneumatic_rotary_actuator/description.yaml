@@ -1,0 +1,52 @@
+derived:
+  r_mm: module_mm * pinion_teeth / 2
+  bore_mm: 1.3 * module_mm * pinion_teeth / 2 + 6
+  piston_mm: 12
+  # Rack length between the piston faces: the stroke plus enough teeth to stay in mesh.
+  half_rack_mm: stroke_mm / 2 + r_mm + 8
+points:
+  A: [0, 0]
+  # Pitch line of the rack, below the pinion. Reference pose: rack at the left end of its stroke.
+  R0: [-stroke_mm / 2 - half_rack_mm, -r_mm]
+  R1: [-stroke_mm / 2 + half_rack_mm, -r_mm]
+  # Piston centres at the two ends of the rack, on the cylinder axis.
+  PL: [-stroke_mm / 2 - half_rack_mm - piston_mm / 2, -r_mm - bore_mm / 2 + module_mm]
+  PR: [-stroke_mm / 2 + half_rack_mm + piston_mm / 2, -r_mm - bore_mm / 2 + module_mm]
+  BL: [-stroke_mm / 2 - half_rack_mm, -r_mm - bore_mm / 2 + module_mm]
+  BR: [-stroke_mm / 2 + half_rack_mm, -r_mm - bore_mm / 2 + module_mm]
+  # Cylinder tube.
+  T0: [-stroke_mm - half_rack_mm - piston_mm - 6, -r_mm - bore_mm / 2 + module_mm]
+  T1: [stroke_mm + half_rack_mm + piston_mm + 6, -r_mm - bore_mm / 2 + module_mm]
+  # Output flag on the pinion shaft.
+  F: polar(A, r_mm + 26, 90 - stroke_mm / (module_mm * pinion_teeth) * 180 / pi)
+  G1: [-12, r_mm + 4]
+  G2: [12, r_mm + 4]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {slot: {line: [T0, T1], width_mm: bore_mm + 5}}
+  - id: piston_rack
+    role: input
+    layer: 1
+    shapes:
+      - {bar: [BL, BR], width_mm: bore_mm - 2.5 * module_mm - 6}
+      - {rack: {line: [R0, R1], module_mm: module_mm, side: 1}}
+      - {block: [PL, PR], length_mm: piston_mm, width_mm: bore_mm}
+      - {block: [PR, PL], length_mm: piston_mm, width_mm: bore_mm}
+  - id: pinion
+    role: output
+    layer: 2
+    shapes:
+      - {gear: {center: A, teeth: pinion_teeth, module_mm: module_mm}}
+      - {bar: [A, F], width_mm: 6}
+joints:
+  - {type: revolute, between: [ground, pinion], at: A}
+  - {id: pistons, type: prismatic, between: [ground, piston_rack], at: R0, axis: [R0, R1]}
+  - {type: rack_mesh, between: [pinion, piston_rack], at: A, teeth: pinion_teeth, module_mm: module_mm, axis: [R0, R1]}
+drivers:
+  - {joint: pistons, range_mm: [0, stroke_mm], name: piston_travel_mm}
+trace:
+  - {point: F, body: pinion, name: flag_tip}
+outputs:
+  - {name: shaft_angle_deg, kind: rotation, body: pinion, primary: true}

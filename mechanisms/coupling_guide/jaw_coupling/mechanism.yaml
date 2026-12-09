@@ -1,0 +1,47 @@
+id: coupling_guide.jaw_coupling
+schema_version: 1.0.0
+canonical_name: "Jaw coupling"
+aliases:
+  en: ["jaw coupler", "spider coupling", "elastomer jaw coupling", "claw coupling with spider"]
+  fr: ["accouplement à mâchoires"]
+  de: ["elastische Klauenkupplung"]
+family: coupling_guide
+subfamily: coupling
+functions: [couple_shafts_misaligned, couple_shafts]
+input_motion: rotary_continuous
+output_motion: rotary_continuous
+dof: 1
+compliant: none
+solver: planar
+summary: "Two hubs with interleaved jaws drive each other through the lobes of a rubber-like spider that sits between them and cushions the torque."
+params:
+  - {name: outer_mm, unit: mm, default: 40, range: [30, 65], description: "Outer diameter of the hubs and their jaws."}
+  - {name: jaw_deg, unit: deg, default: 34, range: [26, 40], description: "Angle taken up by each of the six jaws; each spider lobe fills the rest of its 60 degree share."}
+hero_params: [outer_mm, jaw_deg]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: coupling_guide.rigid_coupling
+    prefer_when: "The shafts are held accurately in line and no twist between them is allowed."
+    trade_off: "Stiffest and simplest, but any misalignment loads the bearings directly."
+  - target: coupling_guide.oldham_coupling
+    prefer_when: "The shafts are parallel but offset by more than a spider can absorb."
+    trade_off: "Takes a larger sideways offset at exactly equal speed, but slides, wears and damps little."
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.output_turn_deg.net_per_cycle
+    formula: "360"
+    note: "One turn in gives one turn out."
+  - quantity: outputs.output_turn_deg.velocity_ratio.max
+    formula: "1"
+    note: "With aligned shafts and a spider taken as stiff, the hubs turn at the same speed."
+  - quantity: traces.jaw_tip.length_mm
+    formula: "pi * outer_mm"
+    note: "The tip of a jaw runs once round the outer circle per turn."
+review_status: unreviewed
+updated_at: 2026-12-09

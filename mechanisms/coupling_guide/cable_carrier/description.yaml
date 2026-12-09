@@ -1,0 +1,68 @@
+derived:
+  # Thickness of the chain, for drawing.
+  chain_mm: 0.45 * bend_radius_mm
+  half_mm: travel_mm / 2
+  # Position of the bend centre with the moving end directly above the fixed end.
+  bend0_mm: travel_mm / 2 + 20
+  top_mm: 2 * bend_radius_mm
+  rail_mm: 2 * bend_radius_mm + chain_mm / 2 + 16
+points:
+  # Side view. The chain lies on the floor from the fixed end F to the bend, turns back
+  # through half a circle and runs to the moving end ME on the carriage.
+  F: [0, 0]
+  FX: [10, 0]
+  ME: [0, top_mm]
+  MX: [10, top_mm]
+  BC: [bend0_mm, bend_radius_mm]
+  BL: [bend0_mm, 0]
+  BT: [bend0_mm, top_mm]
+  # Straight runs: the part that never bends is drawn on the floor and on the carriage,
+  # the part that comes and goes is drawn on the bend and slides under the other.
+  LB: [bend0_mm - half_mm, 0]
+  TB: [bend0_mm - half_mm, top_mm]
+  UE: [20, top_mm]
+  C: [0, rail_mm]
+  CL: [0, top_mm + chain_mm / 2]
+  R0: [-22, rail_mm]
+  R1: [travel_mm + 22, rail_mm]
+  FL0: [-22, -chain_mm / 2 - 4]
+  FL1: [1.5 * travel_mm + bend_radius_mm + 30, -chain_mm / 2 - 4]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {bar: [FL0, FL1], width_mm: 6}
+      - {slot: {line: [R0, R1], width_mm: 10}}
+  - {id: lower_run, role: flexible, layer: 2, shape: {bar: [F, BL], width_mm: chain_mm}}
+  - id: bend
+    role: flexible
+    layer: 1
+    shapes:
+      - {polygon: ["polar(BC, bend_radius_mm + chain_mm / 2, -90)", "polar(BC, bend_radius_mm + chain_mm / 2, -75)", "polar(BC, bend_radius_mm + chain_mm / 2, -60)", "polar(BC, bend_radius_mm + chain_mm / 2, -45)", "polar(BC, bend_radius_mm + chain_mm / 2, -30)", "polar(BC, bend_radius_mm + chain_mm / 2, -15)", "polar(BC, bend_radius_mm + chain_mm / 2, 0)", "polar(BC, bend_radius_mm + chain_mm / 2, 15)", "polar(BC, bend_radius_mm + chain_mm / 2, 30)", "polar(BC, bend_radius_mm + chain_mm / 2, 45)", "polar(BC, bend_radius_mm + chain_mm / 2, 60)", "polar(BC, bend_radius_mm + chain_mm / 2, 75)", "polar(BC, bend_radius_mm + chain_mm / 2, 90)", "polar(BC, bend_radius_mm - chain_mm / 2, 90)", "polar(BC, bend_radius_mm - chain_mm / 2, 75)", "polar(BC, bend_radius_mm - chain_mm / 2, 60)", "polar(BC, bend_radius_mm - chain_mm / 2, 45)", "polar(BC, bend_radius_mm - chain_mm / 2, 30)", "polar(BC, bend_radius_mm - chain_mm / 2, 15)", "polar(BC, bend_radius_mm - chain_mm / 2, 0)", "polar(BC, bend_radius_mm - chain_mm / 2, -15)", "polar(BC, bend_radius_mm - chain_mm / 2, -30)", "polar(BC, bend_radius_mm - chain_mm / 2, -45)", "polar(BC, bend_radius_mm - chain_mm / 2, -60)", "polar(BC, bend_radius_mm - chain_mm / 2, -75)", "polar(BC, bend_radius_mm - chain_mm / 2, -90)"]}
+      - {bar: [LB, BL], width_mm: chain_mm}
+      - {bar: [TB, BT], width_mm: chain_mm}
+  # Stand-in for the links passing round the bend: it rolls between the two runs.
+  - {id: rolling, role: moving}
+  - id: carriage
+    role: input
+    layer: 3
+    shapes:
+      - {block: [C, R1], length_mm: 34, width_mm: 18}
+      - {bar: [C, CL], width_mm: 8}
+  - {id: upper_run, role: flexible, layer: 2, shape: {bar: [ME, UE], width_mm: chain_mm}}
+joints:
+  - {type: fixed, between: [ground, lower_run]}
+  - {id: axis, type: prismatic, between: [ground, carriage], at: C, axis: [R0, R1]}
+  - {type: fixed, between: [carriage, upper_run]}
+  - {type: prismatic, between: [ground, bend], at: BC, axis: [F, FX]}
+  - {type: revolute, between: [bend, rolling], at: BC}
+  # No slip of the chain on the floor run and on the carriage run (pitch radius = bend radius).
+  - {type: rack_mesh, between: [rolling, lower_run], at: BC, teeth: 20, module_mm: bend_radius_mm / 10, axis: [F, FX], carrier: bend}
+  - {type: rack_mesh, between: [rolling, upper_run], at: BC, teeth: 20, module_mm: bend_radius_mm / 10, axis: [ME, MX], carrier: bend}
+drivers:
+  - {joint: axis, range_mm: [0, travel_mm], name: carriage_travel_mm}
+trace:
+  - {point: BC, body: bend, name: bend_centre}
+outputs:
+  - {name: bend_travel_mm, kind: travel, body: bend, point: BC, axis: [F, FX], primary: true}
+  - {name: links_round_bend_deg, kind: rotation, body: rolling}

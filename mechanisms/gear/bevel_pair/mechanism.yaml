@@ -1,0 +1,48 @@
+id: gear.bevel_pair
+schema_version: 1.0.0
+canonical_name: "Straight bevel gear pair"
+aliases:
+  en: ["bevel gears", "straight bevel gears", "bevel gear set", "right-angle bevel gears"]
+  fr: ["engrenage conique à denture droite", "engrenage conique"]
+  de: ["Kegelradpaar", "Kegelradgetriebe"]
+family: gear
+subfamily: gear_pair
+functions: [transmit_right_angle, reduce_speed_increase_torque]
+input_motion: rotary_continuous
+output_motion: rotary_continuous
+dof: 1
+compliant: none
+solver: ratio
+summary: "Two cone-shaped gears with straight teeth carry rotation between shafts that meet at a right angle, at a ratio set by the tooth counts."
+params:
+  - {name: pinion_teeth, unit: count, default: 18, range: [17, 25], description: "Number of teeth on the driving gear."}
+  - {name: gear_teeth, unit: count, default: 36, range: [24, 48], description: "Number of teeth on the driven gear."}
+  - {name: module_mm, unit: mm, default: 2, range: [1.5, 3], description: "Tooth size at the large end of the cones; pitch diameter there is module times tooth count."}
+hero_params: [pinion_teeth, gear_teeth]
+traits:
+  backlash: true
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 3
+  monolithic: false
+alternatives:
+  - target: gear.worm_drive
+    prefer_when: "A large reduction or a drive that holds its load is wanted at the right angle."
+    trade_off: "Twenty to one or more in one stage, but the teeth slide, so efficiency is low and the shafts do not meet."
+  - target: gear.spur_pair
+    prefer_when: "The shafts can be made parallel."
+    trade_off: "Cheaper to cut and to mount, with no thrust on the bearings, but it cannot turn a corner."
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: ratios.gear.value
+    formula: "pinion_teeth / gear_teeth"
+    note: "The pitch cones roll on each other without slip, so the speeds are in the inverse ratio of the tooth counts."
+  - quantity: outputs.pinion_pitch_angle_deg.max
+    formula: "atand(pinion_teeth / gear_teeth)"
+    note: "For shafts at a right angle the pitch cone angle of the pinion has the tooth ratio as its tangent."
+  - quantity: outputs.cone_distance_mm.max
+    formula: "module_mm / 2 * sqrt(pinion_teeth**2 + gear_teeth**2)"
+    note: "The cone distance, from the common apex to the large end of the teeth, is the hypotenuse of the two pitch radii."
+review_status: unreviewed
+updated_at: 2026-12-09

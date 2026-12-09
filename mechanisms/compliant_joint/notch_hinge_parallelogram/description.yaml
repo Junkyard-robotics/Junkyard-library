@@ -1,0 +1,42 @@
+points:
+  A1: [-25, radius_mm]
+  B1: [-25, radius_mm + link_mm]
+  A2: [25, radius_mm]
+  B2: [25, radius_mm + link_mm]
+  R1: [-25, 0]
+  R2: [25, 0]
+  N1: [-25, 2 * radius_mm]
+  N2: [25, 2 * radius_mm]
+  K1: [-25, link_mm]
+  K2: [25, link_mm]
+  S1: [-25, link_mm + 2 * radius_mm]
+  S2: [25, link_mm + 2 * radius_mm]
+  G1: [-37, -12]
+  G2: [37, -12]
+  G3: [37, 0]
+  G4: [-37, 0]
+  M1: [-37, link_mm + 2 * radius_mm]
+  M2: [37, link_mm + 2 * radius_mm]
+  M3: [37, link_mm + 2 * radius_mm + 12]
+  M4: [-37, link_mm + 2 * radius_mm + 12]
+  C: [0, link_mm + 2 * radius_mm + 6]
+  X: [10, link_mm + 2 * radius_mm + 6]
+  Y: [0, link_mm + 2 * radius_mm + 16]
+bodies:
+  - {id: ground, fixed: true, shape: {plate: [G1, G2, G3, G4]}}
+  - {id: link_a, role: moving, shape: {bar: [N1, K1], width_mm: 12}}
+  - {id: link_b, role: moving, shape: {bar: [N2, K2], width_mm: 12}}
+  - {id: stage, role: output, shape: {plate: [M1, M2, M3, M4]}}
+joints:
+  - {id: root_a, type: flexure, between: [ground, link_a], at: A1, model: notch_circular, radius_mm: radius_mm, thickness_mm: thickness_mm, width_mm: 10, modulus_mpa: 2000, max_strain_percent: max_strain_percent, strips: [[R1, N1]]}
+  - {id: tip_a, type: flexure, between: [link_a, stage], at: B1, model: notch_circular, radius_mm: radius_mm, thickness_mm: thickness_mm, width_mm: 10, modulus_mpa: 2000, max_strain_percent: max_strain_percent, strips: [[K1, S1]]}
+  - {id: root_b, type: flexure, between: [ground, link_b], at: A2, model: notch_circular, radius_mm: radius_mm, thickness_mm: thickness_mm, width_mm: 10, modulus_mpa: 2000, max_strain_percent: max_strain_percent, strips: [[R2, N2]]}
+  - {id: tip_b, type: flexure, between: [link_b, stage], at: B2, model: notch_circular, radius_mm: radius_mm, thickness_mm: thickness_mm, width_mm: 10, modulus_mpa: 2000, max_strain_percent: max_strain_percent, strips: [[K2, S2]]}
+drivers:
+  - {joint: root_a, range_deg: auto, name: link_angle_deg}
+trace:
+  - {point: C, body: stage, name: stage_centre}
+outputs:
+  - {name: stage_travel_mm, kind: travel, body: stage, point: C, axis: [C, X], primary: true}
+  - {name: stage_drop_mm, kind: travel, body: stage, point: C, axis: [C, Y]}
+  - {name: stage_tilt_deg, kind: rotation, body: stage}

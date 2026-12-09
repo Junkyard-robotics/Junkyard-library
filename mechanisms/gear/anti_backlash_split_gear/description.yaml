@@ -1,0 +1,54 @@
+derived:
+  pinion_r_mm: module_mm * pinion_teeth / 2
+  gear_r_mm: module_mm * gear_teeth / 2
+  spring_r_mm: 0.62 * gear_r_mm
+points:
+  A: [0, 0]
+  B: [pinion_r_mm + gear_r_mm, 0]
+  # Spring between a post on the rear half (seen through a window of the
+  # front half) and an anchor on the front half.
+  S1: polar(B, spring_r_mm, 70)
+  S2: polar(B, spring_r_mm, 130)
+  W1: polar(B, spring_r_mm, 58)
+  W2: polar(B, spring_r_mm, 80)
+  S3: polar(B, spring_r_mm, 250)
+  S4: polar(B, spring_r_mm, 310)
+  W3: polar(B, spring_r_mm, 238)
+  W4: polar(B, spring_r_mm, 260)
+bodies:
+  - {id: ground, fixed: true}
+  - {id: pinion, role: input, layer: 1, shape: {gear: {center: A, teeth: pinion_teeth, module_mm: module_mm}}}
+  - {id: fixed_half, role: output, layer: 1, shape: {gear: {center: B, teeth: gear_teeth, module_mm: module_mm}}}
+  - id: loaded_half
+    role: moving
+    layer: 2
+    shapes:
+      - {gear: {center: B, teeth: gear_teeth, module_mm: module_mm}}
+      - {slot: {line: [W1, W2], width_mm: 0.16 * gear_r_mm}}
+      - {slot: {line: [W3, W4], width_mm: 0.16 * gear_r_mm}}
+  # Hub of the shaft and the two spring posts: all one piece with the rear half.
+  - id: posts
+    role: output
+    layer: 3
+    shapes:
+      - {disc: {center: B, radius_mm: 0.3 * gear_r_mm}}
+      - {disc: {center: S1, radius_mm: 0.045 * gear_r_mm}}
+      - {disc: {center: S3, radius_mm: 0.045 * gear_r_mm}}
+  - id: springs
+    role: flexible
+    layer: 4
+    shapes:
+      - {bar: [S1, S2], width_mm: 0.05 * gear_r_mm}
+      - {bar: [S3, S4], width_mm: 0.05 * gear_r_mm}
+joints:
+  - {type: revolute, between: [ground, pinion], at: A}
+  - {type: revolute, between: [ground, fixed_half], at: B}
+  - {type: revolute, between: [ground, loaded_half], at: B}
+  - {type: gear_mesh, between: [pinion, fixed_half], at: [A, B], teeth: [pinion_teeth, gear_teeth]}
+  - {type: gear_mesh, between: [pinion, loaded_half], at: [A, B], teeth: [pinion_teeth, gear_teeth]}
+  - {type: fixed, between: [fixed_half, posts]}
+  - {type: fixed, between: [loaded_half, springs]}
+drivers:
+  - {joint: 0, range_deg: [0, 360 * gear_teeth], name: pinion_turn_deg}
+outputs:
+  - {name: gear_turn_deg, kind: rotation, body: fixed_half, primary: true}

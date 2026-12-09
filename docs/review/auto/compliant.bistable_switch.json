@@ -1,0 +1,28 @@
+{
+  "id": "compliant.bistable_switch",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Four-bar of lever, link and spring arm on a leaf hinge; the arm is relaxed at two lever positions 87.4 deg apart and is pushed aside by up to 9.2 deg in between, peaking where lever and link are in line. Energy rises and falls between two zero-energy poses: the bistable snap-through essence is there. Mobility 1."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_oscillating in (lever swing) and rotary_oscillating out (lever between its two rest positions, spring arm deflecting and returning) agree with the computed motion and the name."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values from defaults (arm 50 mm, square to the span line): rest half-angle acos((20^2+52^2-40^2)/(2*20*52)) = 43.691 deg, stroke 87.3818 against computed 87.3818; peak arm deflection from the triangle with sides 72.139, 50, 60: 55.326 - 46.123 = 9.2029 deg against 9.20288; lever angle at the peak 43.691 + 43.877 - 43.262 = 44.3055 deg against 44.3048; hinge stiffness E*w*t^3/12/L = 2000*10*0.6^3/12/12 = 30.0 N mm/rad against 30.0; barrier 0.5*30*(0.16062 rad)^2 = 0.38699 N mm against 0.386817 (0.04 % apart, frame sampling); outer-fibre strain (t/2)*theta/L = 0.4016 % against 0.401465 %. The five declared formulas are the right ones (span^2 + 2*50^2 equals pivot distance squared plus arm squared)."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements checked and correct: rest positions are mirror images about the line from pivot to relaxed tip; energy peaks where lever and link are in line; before the peak the spring returns the lever, beyond it drives it on; barrier is half stiffness times peak deflection squared and goes with thickness cubed; span nearer to lever plus link lowers the barrier. The README says plainly that the model has three pin joints and one flexure, and that in a one-piece part the pin stiffness, the stops and friction are left out, with the effect on the second rest position described correctly. compliant 'lumped' and monolithic false agree with that. dof 1, actuator_count 1 agree. Wording reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The output lever_angle_deg runs 0 to -87.38 deg while the input of the same name runs 0 to +87.38 deg (velocity ratio -1): same quantity, opposite sign convention. Magnitudes are right; one convention for both would avoid confusion.",
+    "The primary output is a copy of the input; arm_deflection_deg or the energy barrier says more about this mechanism.",
+    "flexures.hinges[0].peak_angle_deg 9.20089 differs slightly from outputs.arm_deflection_deg.stroke 9.20288 (frame sampling against refined extremum).",
+    "The 50 mm arm length, 12 mm hinge length, 10 mm width and 2000 MPa modulus appear only in the check notes, not as parameters or in the README."
+  ]
+}

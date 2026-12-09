@@ -1,0 +1,27 @@
+{
+  "id": "mobility.mecanum_drive",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Top view: base moved round a circle of 30 mm radius without turning, four wheel angles computed from 45 degree roller constraints; diagonal wheels equal, neighbours a quarter cycle apart, zero net. This shows the essence of mecanum kinematics for translation; rotation of the base is left out and the text says so."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Declared rotary_continuous to planar_general describes the real base (wheels in, planar motion out). The model runs the other way (base travel in, wheel angles out, oscillating) and the README says the plate 'computes the angle each wheel must turn'. dof 2 in the model against three real freedoms and actuator_count 4 are both stated in the text."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My wheel angle (x -/+ y)/r with x = 30 sin(phi), y = 30 cos(phi): amplitude sqrt(2)*30/30 rad = 81.0285 deg, stroke 162.057 deg against computed 162.057 for all four; extreme where |x| = |y| = 21.2132 mm against at_max/at_min 21.2132; nose path 2*pi*30 = 188.50 mm against 188.474 (chord sum). Formulas are right for 45 degree rollers."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Correct: roller grips along its axis and rolls across it, diagonal wheels alike and neighbours mirrored, forward when all turn alike, sideways when diagonal pairs oppose, wheel angle = (forward +/- sideways)/radius, larger track plus wheelbase slows spin, need for all four wheels loaded, odometry drift, internal fighting in sideways travel. Stand-ins and omissions (screw relation per contact, no base turning, no slip, two model inputs against four motors and three freedoms) are stated plainly. Reads as original wording."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "All four wheels report their maximum at forward = -21.21 mm, i.e. wheel angle counted positive for backward rolling; a sign convention, not an error, but it could be stated.",
+    "track_mm has no effect on any computed output because base turning is left out; wheelbase is not a parameter.",
+    "The model output is pure translation on a circle, a subset of planar_general."
+  ]
+}

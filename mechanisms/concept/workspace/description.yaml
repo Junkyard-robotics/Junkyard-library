@@ -1,0 +1,23 @@
+points:
+  O: [0, 0]
+  # Reference pose: the arm straight up, on the outer edge of its working area.
+  E: polar(O, upper_mm, 90)
+  T: polar(O, upper_mm + forearm_mm, 90)
+  G1: [-16, -16]
+  G2: [16, -16]
+bodies:
+  - {id: ground, fixed: true, shape: {plate: [O, G1, G2]}}
+  - {id: upper_arm, role: input, layer: 1, shape: {bar: [O, E]}}
+  - {id: forearm, role: output, layer: 2, shape: {bar: [E, T]}}
+joints:
+  - {id: shoulder, type: revolute, between: [ground, upper_arm], at: O}
+  - {id: elbow, type: revolute, between: [upper_arm, forearm], at: E}
+drivers:
+  # The elbow folds and opens once while the shoulder sweeps across its range six times,
+  # so the tip runs over the whole area it can reach.
+  - {joint: elbow, range_deg: [0, fold_deg], wave: sine, phase_deg: -90, name: elbow_angle_deg}
+  - {joint: shoulder, range_deg: [-sweep_deg, sweep_deg], wave: sine, cycles: 6, name: shoulder_angle_deg}
+trace:
+  - {point: T, body: forearm, name: tip}
+outputs:
+  - {name: reach_mm, kind: distance, body: ground, points: [O, T], other: forearm, primary: true}

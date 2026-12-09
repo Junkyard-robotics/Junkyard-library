@@ -1,0 +1,27 @@
+{
+  "id": "gear.strain_wave_gear",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Wave generator and oval rim shape at input speed, flexspline turning back at 1/30; mobility 1. This is the strain wave relation with the circular spline fixed. Teeth and flexing are not modelled, which the text states."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous in and out matches the device; the plate swings the input three turns and back (there_and_back, net 0), which the text states. dof 1, one actuator."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My ratio with ring fixed: (N_flex - N_ring)/N_flex = (60 - 62)/60 = -1/30 against computed 1/30 opposite; over 1080 deg the cup moves 1080/30 = 36 deg (six teeth of 6 deg) against 36.0; ideal torque gain 30 against 30. Formulas are right."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Correct: rigid internally toothed ring, thin cup with two fewer teeth, oval plug in a thin bearing, mesh at the long axis, two tooth pitches lost per input turn, reduction = cup teeth / 2 with reversed sense, lower ratio limit from cup deflection, wind-up and lower torsional stiffness. The smooth-oval stand-in is stated plainly. Reads as original wording."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "functions lists transmit_backlash_free and the text says 'very low backlash' while traits.backlash is null; consider setting it false for consistency with the split-gear record.",
+    "Alias 'flexspline drive' is uncommon; 'harmonic drive' is the usual trade name (left out, presumably on purpose).",
+    "Reduction is flex/2 only with the ring fixed and the cup as output; the text says 'with the ring fixed', fine."
+  ]
+}

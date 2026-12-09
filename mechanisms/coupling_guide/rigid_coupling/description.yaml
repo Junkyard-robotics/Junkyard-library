@@ -1,0 +1,47 @@
+derived:
+  bolt_r_mm: bolt_circle_mm / 2
+  flange_r_mm: bolt_circle_mm / 2 + 12
+  hub_r_mm: 0.75 * shaft_mm
+points:
+  # View along the common axis of the two shafts. The driving hub is behind,
+  # the driven hub in front of it.
+  O: [0, 0]
+  K1: polar(O, bolt_r_mm, 45)
+  K2: polar(O, bolt_r_mm, 135)
+  K3: polar(O, bolt_r_mm, 225)
+  K4: polar(O, bolt_r_mm, 315)
+  Y0: [0, 0.3 * shaft_mm]
+  Y1: [0, 0.62 * shaft_mm]
+bodies:
+  - {id: ground, fixed: true}
+  - {id: hub_in, role: input, layer: 1, shape: {disc: {center: O, radius_mm: flange_r_mm}}}
+  - id: hub_out
+    role: output
+    layer: 2
+    shapes:
+      - {disc: {center: O, radius_mm: flange_r_mm - 4}}
+  - id: bolts
+    role: moving
+    layer: 3
+    shapes:
+      - {disc: {center: K1, radius_mm: 4}}
+      - {disc: {center: K2, radius_mm: 4}}
+      - {disc: {center: K3, radius_mm: 4}}
+      - {disc: {center: K4, radius_mm: 4}}
+  - id: shaft_out
+    role: output
+    layer: 4
+    shapes:
+      - {disc: {center: O, radius_mm: hub_r_mm}}
+      - {block: [Y0, Y1], length_mm: 0.5 * shaft_mm, width_mm: 0.28 * shaft_mm}
+joints:
+  - {type: revolute, between: [ground, hub_in], at: O}
+  - {type: fixed, between: [hub_in, hub_out]}
+  - {type: fixed, between: [hub_in, bolts]}
+  - {type: fixed, between: [hub_out, shaft_out]}
+drivers:
+  - {joint: 0, range_deg: [0, 360], name: input_turn_deg}
+trace:
+  - {point: K1, body: bolts, name: bolt}
+outputs:
+  - {name: output_turn_deg, kind: rotation, body: hub_out, primary: true}

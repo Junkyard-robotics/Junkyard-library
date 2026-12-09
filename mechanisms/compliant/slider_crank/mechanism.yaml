@@ -1,0 +1,51 @@
+id: compliant.slider_crank
+schema_version: 1.0.0
+canonical_name: "Compliant slider-crank"
+aliases:
+  en: ["flexure slider-crank", "compliant crank-slider", "flexure-hinged slider-crank"]
+  fr: []
+  de: []
+family: compliant
+functions: [rotary_to_reciprocating, comply]
+input_motion: rotary_oscillating
+output_motion: linear_reciprocating
+dof: 1
+compliant: lumped
+solver: flexure
+summary: "A slider-crank whose three pin joints are replaced by short leaf hinges, so a rocking crank moves a slider with no play in the joints."
+params:
+  - {name: crank_mm, unit: mm, default: 30, range: [20, 40], description: "Length of the crank between hinge centres."}
+  - {name: rod_mm, unit: mm, default: 90, range: [70, 120], description: "Length of the connecting rod between hinge centres."}
+  - {name: swing_deg, unit: deg, default: 15, range: [5, 20], description: "Swing of the crank each way from the position square to the slide."}
+  - {name: thickness_mm, unit: mm, default: 0.4, range: [0.3, 0.6], description: "Thickness of each leaf hinge."}
+hero_params: [crank_mm, swing_deg]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 2
+  monolithic: false
+alternatives:
+  - target: linkage.slider_crank
+    prefer_when: "The crank must turn all the way round or the stroke must be long."
+    trade_off: "Full rotation and twice the crank length of stroke, but with play, friction and wear in three pins."
+  - target: linkage.scotch_yoke
+    prefer_when: "A pure sine motion from a turning shaft is wanted."
+    trade_off: "Exact harmonic motion, but with a sliding pin in a slot that wears."
+scale_classes: [micro, desktop, mid]
+checks:
+  - quantity: outputs.slider_travel_mm.stroke
+    formula: "2 * crank_mm * sind(swing_deg)"
+    note: "With the crank swinging equally either side of the position square to the slide, the rod term is the same at both ends and the stroke is twice the crank length times the sine of the swing."
+  - quantity: outputs.slider_travel_mm.max
+    formula: "crank_mm * sind(swing_deg) + sqrt(rod_mm**2 - (crank_mm * cosd(swing_deg))**2) - sqrt(rod_mm**2 - crank_mm**2)"
+    note: "Slider position at the end of the swing away from the slide, from the reference pose: crank projection plus rod projection (Pythagoras), less the rod projection with the crank square to the slide."
+  - quantity: flexures.hinges.2.peak_angle_deg
+    formula: "asind(crank_mm / rod_mm) - asind(crank_mm * cosd(swing_deg) / rod_mm)"
+    note: "The hinge at the slider turns by the change of the rod's slope, which is steepest with the crank square to the slide."
+  - quantity: flexures.hinges.0.stiffness_nmm_per_rad
+    formula: "2000 * 10 * thickness_mm**3 / 12 / 8"
+    note: "Rotational stiffness of one leaf hinge 8 mm long (modulus 2000 MPa, width 10 mm)."
+review_status: unreviewed
+updated_at: 2026-12-09

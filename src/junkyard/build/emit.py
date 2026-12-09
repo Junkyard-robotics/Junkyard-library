@@ -9,16 +9,45 @@ from __future__ import annotations
 
 import hashlib
 import html
+import re
 import sqlite3
 from pathlib import Path
 
-from junkyard import DISCLAIMER, SCHEMA_VERSION, __version__
+from junkyard import DISCLAIMER, SCHEMA_VERSION, __version__, expr
 from junkyard.build.mechanism import MechanismBuild, dumps
 from junkyard.catalog import README_SECTIONS, Catalog
 from junkyard.project import REPO_URL
 from junkyard.render import gltf, png, svg
 
 API = "api/v1"
+
+
+def _check_symbols(entry) -> dict:
+    """Names used in check formulas that are not parameters, with their formula and default value.
+
+    Without them a reader of the record alone could not evaluate the checks.
+    """
+    word = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+    names: dict[str, object] = dict(entry.record.defaults())
+    values = {}
+    for name, formula in entry.description.derived.items():
+        try:
+            names[name] = values[name] = expr.number(formula, names)
+        except expr.ExprError:
+            continue
+    derived = entry.description.derived
+    wanted: list[str] = []
+    queue = [n for c in entry.record.checks for n in word.findall(str(c.formula))]
+    while queue:
+        name = queue.pop()
+        if name in values and name not in wanted:
+            wanted.append(name)
+            queue.extend(word.findall(str(derived[name])))
+    return {
+        name: {"formula": str(derived[name]), "value": round(float(values[name]), 6)}
+        for name in derived
+        if name in wanted
+    }
 
 
 def record_document(build: MechanismBuild, catalog: Catalog) -> dict:
@@ -33,6 +62,7 @@ def record_document(build: MechanismBuild, catalog: Catalog) -> dict:
         "function_labels": {f: catalog.vocab.functions[f].label for f in record["functions"]},
         "readme": {section: entry.readme.get(section, "") for section in README_SECTIONS},
         "checks": [c.model_dump(mode="json") for c in entry.record.checks],
+        "check_symbols": _check_symbols(entry),
         "computed": result.computed,
         "motion_signature": result.signature,
         "gates": build.gate_summary(),

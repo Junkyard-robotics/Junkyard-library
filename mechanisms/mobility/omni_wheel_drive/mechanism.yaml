@@ -1,0 +1,48 @@
+id: mobility.omni_wheel_drive
+schema_version: 1.0.0
+canonical_name: Omni-wheel drive
+aliases:
+  en: [three-wheel omni drive, kiwi drive, omni wheel base, holonomic three-wheel base]
+  fr: [base à roues omnidirectionnelles]
+  de: [Omniwheel-Antrieb, Allseitenrad-Antrieb]
+family: mobility
+subfamily: wheeled_base
+functions: [omnidirectional_drive, wheel_drive, locomote]
+input_motion: rotary_continuous
+output_motion: planar_general
+dof: 2
+compliant: none
+solver: planar
+summary: "Three wheels at 120 degrees, each free to roll sideways on small rollers round its rim, move a base in any direction without turning it."
+params:
+  - {name: wheel_radius_mm, unit: mm, default: 25, range: [18, 35], description: "Radius of each wheel, measured to the floor contact of its rollers."}
+  - {name: circle_mm, unit: mm, default: 25, range: [12, 40], description: "Radius of the circle the base centre is moved round in the motion shown."}
+  - {name: base_radius_mm, unit: mm, default: 80, range: [65, 110], description: "Distance from the centre of the base to each wheel."}
+hero_params: [wheel_radius_mm, circle_mm]
+traits:
+  backlash: null
+  backdrivable: null
+  self_locking: null
+  actuator_count: 3
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: mobility.mecanum_drive
+    prefer_when: "The base is rectangular, carries a heavier load, or must fit a normal four-wheel chassis."
+    trade_off: "Four motors instead of three, and wheels that are harder to make."
+  - target: mobility.differential_drive
+    prefer_when: "Sideways motion is not needed."
+    trade_off: "Two motors and plain wheels with full grip, but the base must turn before it moves off in a new direction."
+scale_classes: [desktop, mid]
+checks:
+  - quantity: outputs.wheel_a_turn_deg.stroke
+    formula: 2 * circle_mm / wheel_radius_mm * 180 / pi
+    note: "A wheel turns by the travel of the base along its rolling direction divided by its radius. Round a circle that travel swings by one circle radius each way."
+  - quantity: outputs.wheel_b_turn_deg.stroke
+    formula: 2 * circle_mm / wheel_radius_mm * 180 / pi
+    note: "The same holds for the wheel at 210 degrees, a third of a cycle later."
+  - quantity: outputs.wheel_c_turn_deg.stroke
+    formula: 2 * circle_mm / wheel_radius_mm * 180 / pi
+    note: "And for the wheel at 330 degrees."
+review_status: unreviewed
+updated_at: 2026-12-09

@@ -1,0 +1,27 @@
+{
+  "id": "concept.backlash",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "A fork rocked from wall to wall over a held pin: play 4.298 deg, net zero, one degree of freedom. This shows the essence of backlash (output movement with the input standing still)."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_oscillating in and out fits a crank-and-fork drive whose fork rocks through the play. The cycle variable is the pin position in the gap in mm, which is a parametrisation of that rocking, not a separate linear input. dof 1 and actuator_count 1 agree with the text."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Angular play 2*asin(c/(2R)) = 2*asin(3/80) = 4.2982 deg against 4.29819. Tip arc out and back 2*110*4.2982*pi/180 = 16.504 mm against 16.504. Trace width as chord 2*110*sin(2.149 deg) = 8.250 mm against 8.25. Mean ratio 4.298/3 = 1.4327 deg/mm against 1.43273. The arcsine formula is right for a parallel-walled radial slot."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Correct: play shows on reversal only, early-stage play is divided by the following ratio, a motor-side sensor does not see it, preload and flexures as remedies. The README states plainly that the plate moves the fork from wall to wall and that the contact deciding which wall the pin rests on is not modelled. Reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "'half the clearance over the pin radius' means the radius at which the pin sits (radius_mm), not the radius of the pin itself; 'over the radius to the pin' would be clearer.",
+    "functions lists only 'reduce_joint_backlash', although the record shows backlash and does not reduce it.",
+    "'lost motion' as an alias is slightly wider than backlash (it also covers elastic wind-up)."
+  ]
+}

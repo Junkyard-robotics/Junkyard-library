@@ -1,0 +1,39 @@
+points:
+  A: [0, 0]
+  B: [0, crank_mm]
+  C: [sqrt(rod_mm**2 - crank_mm**2), 0]
+  AG: [0, -4]
+  AC: [0, 4]
+  BK: along(B, C, -4)
+  BR: along(B, C, 4)
+  CR: along(C, B, 4)
+  CS: along(C, B, -4)
+  X: [x(C) + 40, 0]
+  S: [x(C) - 30, 0]
+  U1: [-12, -22]
+  U2: [x(C) + 40, -22]
+  U3: [x(C) + 40, -12]
+  U4: [-12, -12]
+  P1: [-12, -22]
+  P2: [12, -22]
+  P3: [12, -4]
+  P4: [-12, -4]
+  S1: [x(C) - 30, -12]
+  S2: [x(C) + 40, -12]
+  S3: [x(C) + 40, -8]
+  S4: [x(C) - 30, -8]
+bodies:
+  - {id: ground, fixed: true, shapes: [{plate: [U1, U2, U3, U4]}, {plate: [P1, P2, P3, P4]}, {plate: [S1, S2, S3, S4]}, {slot: {line: [S, X], width_mm: 16}}]}
+  - {id: crank, role: input, shapes: [{bar: [AC, B], width_mm: 7}, {bar: [B, BK], width_mm: 7}]}
+  - {id: rod, role: moving, shape: {bar: [BR, CR], width_mm: 7}}
+  - {id: slider, role: output, shape: {block: [C, X], length_mm: 28, width_mm: 16}}
+joints:
+  - {id: crank_hinge, type: flexure, between: [ground, crank], at: A, model: leaf, length_mm: 8, thickness_mm: thickness_mm, width_mm: 10, modulus_mpa: 2000, max_strain_percent: 1.5, strips: [[AG, AC]]}
+  - {id: rod_hinge, type: flexure, between: [crank, rod], at: B, model: leaf, length_mm: 8, thickness_mm: thickness_mm, width_mm: 10, modulus_mpa: 2000, max_strain_percent: 1.5, strips: [[BK, BR]]}
+  - {id: slider_hinge, type: flexure, between: [rod, slider], at: C, model: leaf, length_mm: 8, thickness_mm: thickness_mm, width_mm: 10, modulus_mpa: 2000, max_strain_percent: 1.5, strips: [[CR, CS]]}
+  - {type: prismatic, between: [ground, slider], at: C, axis: [A, X]}
+drivers:
+  - {joint: crank_hinge, range_deg: [-swing_deg, swing_deg], name: crank_angle_deg}
+outputs:
+  - {name: slider_travel_mm, kind: travel, body: slider, point: C, axis: [A, X], primary: true}
+  - {name: crank_swing_deg, kind: rotation, body: crank}
