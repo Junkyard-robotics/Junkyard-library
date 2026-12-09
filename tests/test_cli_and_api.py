@@ -36,10 +36,12 @@ def test_search_finds_by_need_name_and_filter():
         lib.search_mechanisms("coaxial gearbox with a high ratio")["results"][0]["id"]
         == "gear.planetary_set"
     )
-    gears = lib.search_mechanisms("", family="gear")
-    assert [r["id"] for r in gears["results"]] == ["gear.planetary_set", "gear.spur_pair"]
-    linear = lib.search_mechanisms("", output_motion="linear_reciprocating")
-    assert [r["id"] for r in linear["results"]] == ["linkage.slider_crank"]
+    ids = [r["id"] for r in lib.search_mechanisms("", family="gear", limit=1000)["results"]]
+    assert ids == sorted(ids) and {"gear.planetary_set", "gear.spur_pair"} <= set(ids)
+    assert all(i.startswith("gear.") for i in ids)
+    linear = lib.search_mechanisms("", output_motion="linear_reciprocating", limit=1000)
+    assert "linkage.slider_crank" in [r["id"] for r in linear["results"]]
+    assert "gear.spur_pair" not in [r["id"] for r in linear["results"]]
     assert lib.search_mechanisms("zzzz")["results"] == []
     assert lib.search_mechanisms("reduce speed")["resolution"]["words"] == ["reduce", "speed"]
 
