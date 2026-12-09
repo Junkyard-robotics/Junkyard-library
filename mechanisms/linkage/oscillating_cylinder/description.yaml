@@ -1,0 +1,30 @@
+points:
+  A: [0, 0]
+  O: [pivot_mm, 0]
+  B: polar(A, crank_mm, 60)
+  # Piston end of the rod, always beyond the pivot.
+  E: along(B, O, pivot_mm + crank_mm + 20)
+  C1: along(O, B, 12)
+  C2: along(O, B, -(2 * crank_mm + 40))
+bodies:
+  - {id: ground, fixed: true}
+  - {id: crank, role: input, layer: 3, shape: {bar: [A, B]}}
+  - {id: cylinder, role: output, layer: 0, shape: {slot: {line: [C1, C2], width_mm: 22}}}
+  - id: rod
+    role: moving
+    layer: 2
+    shapes:
+      - {bar: [B, E]}
+      - {block: [E, B], length_mm: 12, width_mm: 18}
+joints:
+  - {type: revolute, between: [ground, crank], at: A}
+  - {type: revolute, between: [crank, rod], at: B}
+  - {type: revolute, between: [ground, cylinder], at: O}
+  - {type: prismatic, between: [cylinder, rod], at: B, axis: [O, B]}
+drivers:
+  - {joint: 0, range_deg: [0, 360], name: crank_angle_deg}
+trace:
+  - {point: E, body: rod, name: piston}
+outputs:
+  - {name: cylinder_angle_deg, kind: direction, body: cylinder, points: [C2, O], primary: true}
+  - {name: piston_position_mm, kind: distance, body: cylinder, points: [O, B], other: rod}

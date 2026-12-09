@@ -1,0 +1,48 @@
+id: flexible_drive.timing_belt_reduction
+schema_version: 1.0.0
+canonical_name: "Timing belt reduction"
+aliases:
+  en: ["timing belt drive", "toothed belt drive", "synchronous belt drive", "cogged belt reduction"]
+  fr: ["transmission par courroie crantée", "courroie synchrone"]
+  de: ["Zahnriementrieb", "Synchronriementrieb"]
+family: flexible_drive
+subfamily: belt
+functions: [transmit_belt, reduce_speed_increase_torque, transmit_parallel_shafts]
+input_motion: rotary_continuous
+output_motion: rotary_continuous
+dof: 1
+compliant: none
+solver: ratio
+summary: "A toothed belt meshes with two toothed pulleys and carries rotation between parallel shafts without slip, at the ratio of the tooth counts."
+params:
+  - {name: driver_teeth, unit: count, default: 20, range: [16, 30], description: "Number of teeth on the driving pulley."}
+  - {name: driven_teeth, unit: count, default: 40, range: [32, 60], description: "Number of teeth on the driven pulley."}
+  - {name: pitch_mm, unit: mm, default: 5, range: [2, 8], description: "Belt pitch, the distance from one belt tooth to the next along the pitch line."}
+hero_params: [driver_teeth, driven_teeth]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 3
+  monolithic: false
+alternatives:
+  - target: flexible_drive.belt_drive_open
+    prefer_when: Slip under overload is welcome and the exact ratio does not matter.
+    trade_off: Cheaper and more forgiving, but the ratio creeps and position is lost.
+  - target: gear.spur_pair
+    prefer_when: The shafts are close and the drive must be stiff.
+    trade_off: Stiffer and more compact, but noisy, reversing, and with backlash.
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: ratios.driven.value
+    formula: "driver_teeth / driven_teeth"
+    note: "The belt passes the same number of teeth over both pulleys, so speeds are inverse to tooth counts."
+  - quantity: outputs.driven_turn_deg.net_per_cycle
+    formula: "360 * driver_teeth"
+    note: "Signed turn of the driven pulley over driven_teeth turns of the driver; same direction."
+  - quantity: outputs.driver_pitch_radius_mm.max
+    formula: "driver_teeth * pitch_mm / (2 * pi)"
+    note: "Pitch circumference is tooth count times belt pitch."
+review_status: unreviewed
+updated_at: 2026-12-09

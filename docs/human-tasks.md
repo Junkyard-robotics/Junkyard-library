@@ -6,10 +6,17 @@ decision (PRD §0 rule 3, §16).
 
 ## Phase 1
 
-- [ ] PRD 12.1: create the organisation and transfer this repository; create the
-      private `research` repository (it exists only as a local checkout, with no
-      remote) and the `biomimicry` and `.github` repositories; enable the preview
-      deployment. Until then nothing is deployed and `research` is not backed up.
+- [x] PRD 12.1: organisation created, repository transferred, private
+      `research` repository created and pushed (9 Dec 2026).
+- [ ] Enable the preview site: in this repository, Settings → Pages → Source
+      "GitHub Actions"; then Settings → Secrets and variables → Actions →
+      Variables → add `JUNKYARD_PAGES` with the value `on`. The next merge to
+      `main` publishes the site. Until then nothing is deployed.
+- [ ] PRD 12.1, still open: the `biomimicry` and `.github` repositories.
+- [ ] Aliases left empty because the author was not sure: German for the
+      Chebyshev, lambda, Hoecken, Roberts and Scott Russell linkages; French
+      for lambda and Hoecken.
+- [ ] The Klann leg proportions are computed, not the historical ones (A14).
 - [ ] Review `docs/decisions/auto.md` (defaults taken without asking).
 - [ ] Decide whether the Phase 1 PRD is published in this repository (A10).
 - [ ] The inventory holds 1,139 unique mechanisms against a target of 1,200

@@ -1,0 +1,40 @@
+id: linkage.four_bar_double_rocker
+schema_version: 1.0.0
+canonical_name: Double-rocker four-bar linkage
+aliases:
+  en: [double rocker, rocker-rocker mechanism, four-bar double-rocker]
+  fr: [mécanisme à double balancier]
+  de: [Doppelschwinge]
+family: linkage
+subfamily: four_bar
+functions: [transmit, path_generation]
+input_motion: rotary_oscillating
+output_motion: rotary_oscillating
+dof: 1
+compliant: none
+solver: planar
+summary: Two rockers joined by a short coupler; swinging one makes the other swing through a different angle.
+params:
+  - {name: ground_mm, unit: mm, default: 100, range: [95, 110], description: Distance between the two fixed pivots.}
+  - {name: input_mm, unit: mm, default: 80, range: [75, 90], description: Length of the driving rocker.}
+  - {name: coupler_mm, unit: mm, default: 40, range: [30, 45], description: Length of the coupler; the shortest bar.}
+  - {name: output_mm, unit: mm, default: 90, range: [85, 100], description: Length of the driven rocker.}
+hero_params: [coupler_mm, output_mm]
+traits:
+  backlash: false
+  backdrivable: null
+  self_locking: false
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: linkage.four_bar_crank_rocker
+    prefer_when: The drive is a motor that turns continuously.
+    trade_off: The input bar must be the shortest, which limits the layout.
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.output_angle_deg.min
+    formula: 180 - acosd((ground_mm**2 + output_mm**2 - (input_mm + coupler_mm)**2) / (2 * ground_mm * output_mm))
+    note: Output rocker limit, reached when the input rocker and the coupler are stretched in one line (law of cosines).
+review_status: unreviewed
+updated_at: 2026-12-09

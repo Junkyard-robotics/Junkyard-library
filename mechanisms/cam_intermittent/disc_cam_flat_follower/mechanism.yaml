@@ -1,0 +1,45 @@
+id: cam_intermittent.disc_cam_flat_follower
+schema_version: 1.0.0
+canonical_name: "Disc cam with translating flat-faced follower"
+aliases:
+  en: ["flat-faced follower cam", "plate cam with flat follower", "cam and tappet", "mushroom follower cam"]
+  fr: ["came disque à poussoir plat", "came à plateau"]
+  de: ["Kurvenscheibe mit Flachstößel", "Nocken mit Tellerstößel"]
+family: cam_intermittent
+subfamily: disc_cam
+functions: [cam_profile_motion, rotary_to_reciprocating]
+input_motion: rotary_continuous
+output_motion: linear_reciprocating
+dof: 1
+compliant: none
+solver: cam
+summary: "A convex shaped disc turns under a flat-faced rod and moves it through a chosen rise, dwell and return."
+params:
+  - {name: lift_mm, unit: mm, default: 12, range: [6, 18], description: "Height the follower rises."}
+  - {name: base_radius_mm, unit: mm, default: 35, range: [30, 50], description: "Radius of the cam where the follower is at rest."}
+  - {name: rise_deg, unit: deg, default: 120, range: [100, 150], description: "Cam angle taken by the rise, and again by the return."}
+hero_params: [lift_mm, base_radius_mm]
+traits:
+  backlash: false
+  backdrivable: false
+  self_locking: false
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: cam_intermittent.disc_cam_roller_follower
+    prefer_when: Side load is acceptable and sliding wear must be avoided, or the profile needs hollow parts.
+    trade_off: Rolling contact and freedom of profile shape, but a pressure angle that pushes the follower sideways.
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.follower_lift_mm.stroke
+    formula: "lift_mm"
+    note: "The follower rises by the lift of the motion law."
+  - quantity: outputs.follower_lift_mm.velocity_ratio.max
+    formula: "2 * lift_mm / rise_deg"
+    note: "Peak velocity of a cycloidal rise is twice the mean. In mm per radian this is also the farthest the contact point moves from the middle of the face."
+  - quantity: cams.0.max_lift_mm
+    formula: "lift_mm"
+    note: "The generated profile carries the full lift."
+review_status: unreviewed
+updated_at: 2026-12-09

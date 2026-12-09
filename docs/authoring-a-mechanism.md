@@ -1,0 +1,156 @@
+# Authoring a mechanism
+
+A mechanism is a folder `mechanisms/<family>/<slug>/` with three files. Start
+from a working one (`junkyard new-mechanism <id> --template four_bar`), change
+it, and run `junkyard build --only <id>` until every gate passes.
+
+## `mechanism.yaml`: the record
+
+Copy the shape of an existing record. Points that matter:
+
+- `id` is `<family>.<slug>` and matches the folder. `family` and `subfamily`
+  come from `vocab/families.yaml`; `functions`, `input_motion`, `output_motion`
+  from `vocab/functions.yaml` and `vocab/motions.yaml` (`junkyard vocab …`).
+- `params`: every dimension a reader may change, with `unit` (`mm`, `deg`,
+  `count`, `ratio`, `percent`, `mpa`), `default` and `range`. The name ends in
+  its unit (`crank_mm`, `swing_deg`, `pinion_teeth`, `slots_count`). The build
+  solves the default, five values across the range of each `hero_params` entry
+  (at most two) and both range edges of the others, so **every value in a
+  range must give a mechanism that assembles and completes its cycle**. Narrow
+  the range until it does.
+- `traits`: `null` when unknown, never a guess.
+- `checks`: closed-form formulas the computed motion must match within 0.5 %.
+  `quantity` is a dotted path into the computed block (see below); `formula`
+  uses the parameters. Give at least one real textbook relation per mechanism.
+- `alternatives[].target`, `variant_of`, `composed_of` may only name mechanisms
+  that exist in the library.
+
+## `description.yaml`: the kinematic model
+
+A drawing of the mechanism in one pose, the reference pose.
+
+```yaml
+derived:            # optional named formulas of the parameters
+  half_mm: ground_mm / 2
+points:             # in mm; evaluated in order; formulas of params and earlier points
+  A: [0, 0]
+  B: polar(A, crank_mm, 60)
+  C: intersect(B, coupler_mm, D, rocker_mm, 1)
+bodies:             # exactly one body is {id: ground, fixed: true}
+  - {id: ground, fixed: true}
+  - {id: crank, role: input, shape: {bar: [A, B]}}
+joints:
+  - {type: revolute, between: [ground, crank], at: A}
+drivers:
+  - {joint: 0, range_deg: [0, 360], name: crank_angle_deg}
+trace:
+  - {point: P, body: coupler, name: coupler_point}
+outputs:
+  - {name: rocker_angle_deg, kind: direction, body: rocker, points: [D, C], primary: true}
+```
+
+**Point helpers** (angles in degrees): `polar(origin, radius, angle)`,
+`intersect(p, rp, q, rq, side)` (two circles; side 1 is left of p→q),
+`line_circle(p, angle, centre, r, side)`, `mid`, `lerp(p, q, t)`,
+`along(p, q, distance)`, `offset(p, dx, dy)`, `perp(p, q, t, h)` (fraction t
+along p→q, then h to the left), `rot(p, centre, angle)`, `mirror(p, a, b)`,
+`dist`, `angle(p, q)`, `x(p)`, `y(p)`; numbers: `sqrt abs min max hypot floor
+ceil round sind cosd tand asind acosd atand atan2d`, constant `pi`.
+
+The reference pose must satisfy every joint: build closed loops with
+`intersect` and `line_circle`, never with rounded numbers.
+
+**Roles** colour the bodies: `input`, `output`, `moving`, `flexible`; the
+ground is drawn as fixed. **Shapes** only draw; they never change the motion:
+`bar: [P, Q]`, `plate: [P, Q, R, …]`, `polygon`, `disc` and `pulley`
+(`center`, `radius_mm`), `gear` (`center`, `teeth`, `module_mm`, `internal`,
+`rim_mm`), `rack` (`line`, `module_mm`, `side`), `slot` (`line`, `width_mm`),
+`block: [P, towards]` with `length_mm` and `width_mm`, `screw` (`line`,
+`diameter_mm`, `lead_mm`), `cam`, `geneva`, `ratchet`. Use `shapes: [...]` for
+several, `layer: n` to draw a body nearer the viewer.
+
+**Joints**
+
+| type | meaning | fields |
+|---|---|---|
+| `revolute` | pin | `at` |
+| `prismatic` | slide without turning; second body moves along `axis` of the first | `at`, `axis: [P, Q]` |
+| `pin_in_slot` | a pin of the second body rides in a straight slot of the first | `at`, `axis` |
+| `fixed` | weld | |
+| `spin` | second body spins about an in-plane axis (screws, worms) | `axis` |
+| `gear_mesh` | two gears; `carrier` holds their centres (default ground) | `at: [A, B]`, `teeth: [na, nb]`, `internal` |
+| `rack_mesh` | pinion (first) and rack (second) | `at`, `teeth`, `module_mm`, `axis` (pitch line, one pitch radius from the centre) |
+| `belt` | belt, chain or cable loop | `at`, `radii_mm`, `crossed`, `style` |
+| `screw` | spin body drives a nut | `lead_mm`, `hand` |
+| `worm_mesh` | spin body drives a wheel | `at`, `starts`, `teeth` |
+| `cam_contact` | disc cam (first) and translating follower (second, which also needs a `prismatic` joint) | `at`, `tip`, `follower`, `base_radius_mm`, `roller_radius_mm`, `segments` |
+| `geneva_slot` | crank pin (first) steps a slotted wheel (second) | `at: [A, B]`, `slots`, `pin`; centre distance must be crank radius / sin(180/slots) |
+| `ratchet`, `pawl` | one-way stepping | see `cam_intermittent/ratchet_and_pawl` |
+| `flexure` | pivot with a spring and a strain limit | `at`, `model`, `thickness_mm`, `width_mm`, `length_mm` or `radius_mm`, `modulus_mpa`, `max_strain_percent`, `strips` |
+
+**Drivers.** One per degree of freedom, on a `revolute`, `prismatic`
+(`range_mm`) or `spin` joint, named by index or `id`. A range of whole turns
+with the default `wave: linear` goes round and round; any other range goes
+there and back. Use `wave: sine` to go there and back over whole turns.
+`range_deg: auto` swings a flexure to its strain limit. After one cycle every
+body must be back where it started (a gear may have turned by whole teeth).
+
+**Outputs**: `rotation` (turn since the reference pose; `relative_to`
+optional), `direction` (absolute direction of `points`), `travel` (`point`
+along `axis`), `x`, `y`, `distance`, `spin`. Names end in `_deg` or `_mm`.
+
+## What the build computes
+
+`junkyard simulate <id> --json` prints the computed block. Common paths for
+`checks`: `outputs.<name>.min|max|stroke|at_min|at_max|net_per_cycle`,
+`ratios.<body>.value` (turns per input turn), `ratios.<body>.slide.value` (mm
+per input radian), `quick_return_ratio`, `four_bar.class`,
+`transmission_angle_deg.min|max`, `traces.<name>.length_mm|width_mm|height_mm|
+straight_fraction`, `cams.0.max_lift_mm`, `genevas.0.step_deg`,
+`flexures.0.…`. Angles of `at_min`/`at_max` are input values counted from the
+reference pose.
+
+## Gates
+
+`mobility` (degrees of freedom on every frame equal `dof`), `closure`,
+`continuity` (no branch flip), `cycle`, `closed_form`, `frame`, `contact`
+(cams), `text`. A failed gate says which variant failed and why. Never widen a
+tolerance or delete a check to pass: change the geometry or the range.
+
+## `README.md`
+
+Seven sections, in this order: What it does, How it works, Typical uses,
+Choosing parameters, Strengths, Watch out for, Alternatives. 150 to 300 words
+in total. Plain words, written fresh, no web addresses, no mention of where the
+mechanism was found, and none of the words "tested", "proven", "validated",
+"verified".
+
+## Notes from the first 50
+
+- **Ratchet and pawl.** A `ratchet` joint takes `wheel`, `teeth`, `direction`
+  (1 or -1) and `lift_deg`; a `pawl` joint holds the wheel against return. The
+  reference pose is "pawl hard against a tooth". Put the overtravel of the
+  driving arm on the return side (a negative range start). `lift_deg` is not
+  tied to `direction`: a pawl that trails the tooth face needs a negative
+  value. The `ratchet` shape puts tooth faces at whole pitches from 0°.
+- **Crossed loops.** The side picked by `intersect` decides the assembly
+  branch; the closed-form check is what catches the wrong one.
+- **Angles near ±180°** jump by 360°: measure a direction that stays away
+  from the cut.
+- **A quantity that is exactly 0** cannot be checked within a percentage;
+  check a speed ratio or a path length instead.
+- **Inputs that do not turn fully.** With `wave: sine`, several `cycles` or
+  two drivers, extremes are taken over the whole cycle at the sampled frames
+  (not refined between frames).
+- **Shapes.** `disc` shapes get marker holes; `slot` shapes are drawn unfilled
+  on top; `plate` corners are rounded, so sharp tips look blunt.
+- `junkyard simulate` answers only for mechanisms that have built; use
+  `junkyard build --only <id>` to see why one fails.
+- The 150 to 300 words count the section bodies, not the headings.
+- **`backdrivable`** is `true` when pushing the output moves the input over
+  most of the cycle; dead points are a caveat for the README, not a reason
+  for `false`. Use `false` only where the mechanism locks (worm, ratchet,
+  Geneva wheel at rest, cams with dwells) and `null` where it depends on
+  friction or lead (screws).
+- **Tooth counts.** A standard 20 degree pinion undercuts below 17 teeth; say
+  so when a default is smaller.

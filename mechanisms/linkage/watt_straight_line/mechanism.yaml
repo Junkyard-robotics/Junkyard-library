@@ -1,0 +1,38 @@
+id: linkage.watt_straight_line
+schema_version: 1.0.0
+canonical_name: Watt straight-line linkage
+aliases:
+  en: [Watt's linkage, Watt linkage, Watt parallel motion]
+  fr: [mécanisme de Watt]
+  de: [Wattgestänge]
+family: linkage
+subfamily: straight_line
+functions: [path_generation, linear_guidance]
+input_motion: rotary_oscillating
+output_motion: path_straight
+dof: 1
+compliant: none
+solver: planar
+summary: Two equal rockers joined by a short coupler; the middle of the coupler moves along a nearly straight line.
+params:
+  - {name: rocker_mm, unit: mm, default: 60, range: [45, 80], description: Length of each of the two rockers.}
+  - {name: coupler_mm, unit: mm, default: 40, range: [30, 55], description: Length of the coupler; the traced point is at its middle.}
+  - {name: swing_deg, unit: deg, default: 20, range: [10, 22], description: Angle the driven rocker swings to each side of its middle position.}
+hero_params: [rocker_mm, coupler_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.pen_y_mm.max
+    formula: rocker_mm * sind(swing_deg) + coupler_mm / 2 * sind(atan2d(-coupler_mm - rocker_mm * sind(swing_deg), 2 * rocker_mm - rocker_mm * cosd(swing_deg)) - acosd((coupler_mm**2 + hypot(2 * rocker_mm - rocker_mm * cosd(swing_deg), coupler_mm + rocker_mm * sind(swing_deg))**2 - rocker_mm**2) / (2 * coupler_mm * hypot(2 * rocker_mm - rocker_mm * cosd(swing_deg), coupler_mm + rocker_mm * sind(swing_deg)))))
+    note: Height of the coupler midpoint with the driven rocker at the top of its swing, from the triangle formed by the coupler, the second rocker and the diagonal between them (law of cosines).
+  - quantity: outputs.follower_angle_deg.min
+    formula: atan2d(-coupler_mm - rocker_mm * sind(swing_deg), 2 * rocker_mm - rocker_mm * cosd(swing_deg)) + acosd((rocker_mm**2 + hypot(2 * rocker_mm - rocker_mm * cosd(swing_deg), coupler_mm + rocker_mm * sind(swing_deg))**2 - coupler_mm**2) / (2 * rocker_mm * hypot(2 * rocker_mm - rocker_mm * cosd(swing_deg), coupler_mm + rocker_mm * sind(swing_deg))))
+    note: Direction of the second rocker, from its coupler pin to its fixed pivot, at the same pose and from the same triangle.
+review_status: unreviewed
+updated_at: 2026-12-09

@@ -1,0 +1,15 @@
+points:
+  A: [0, 0]
+  S: polar(A, 25, incline_deg + 180)
+  X: polar(A, travel_mm + 25, incline_deg)
+bodies:
+  - {id: ground, fixed: true, shape: {slot: {line: [S, X], width_mm: 16}}}
+  - {id: block, role: input, shape: {block: [A, X], length_mm: 30, width_mm: 16}}
+joints:
+  - {type: prismatic, between: [ground, block], at: A, axis: [A, X]}
+drivers:
+  - {joint: 0, range_mm: [0, travel_mm], name: slide_mm}
+trace:
+  - {point: A, body: block, name: block_centre}
+outputs:
+  - {name: slide_travel_mm, kind: travel, body: block, point: A, axis: [A, X], primary: true}

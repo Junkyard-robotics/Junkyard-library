@@ -1,0 +1,24 @@
+derived:
+  driver_radius_mm: driver_teeth * pitch_mm / (2 * pi)
+  driven_radius_mm: driven_teeth * pitch_mm / (2 * pi)
+  # Drawing only: tooth tips of each pulley reach the belt pitch line.
+  driver_module_mm: 2 * driver_radius_mm / (driver_teeth + 2)
+  driven_module_mm: 2 * driven_radius_mm / (driven_teeth + 2)
+  centre_mm: pitch_mm * (driver_teeth + driven_teeth) / 4
+points:
+  A: [0, 0]
+  B: [centre_mm, 0]
+  R: [driver_radius_mm, 0]
+bodies:
+  - {id: ground, fixed: true}
+  - {id: driver, role: input, shape: {gear: {center: A, teeth: driver_teeth, module_mm: driver_module_mm}}}
+  - {id: driven, role: output, shape: {gear: {center: B, teeth: driven_teeth, module_mm: driven_module_mm}}}
+joints:
+  - {type: revolute, between: [ground, driver], at: A}
+  - {type: revolute, between: [ground, driven], at: B}
+  - {type: belt, between: [driver, driven], at: [A, B], radii_mm: [driver_radius_mm, driven_radius_mm]}
+drivers:
+  - {joint: 0, range_deg: [0, 360 * driven_teeth], name: driver_turn_deg}
+outputs:
+  - {name: driven_turn_deg, kind: rotation, body: driven, primary: true}
+  - {name: driver_pitch_radius_mm, kind: distance, body: driver, points: [A, R]}

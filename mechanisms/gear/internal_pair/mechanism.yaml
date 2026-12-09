@@ -1,0 +1,48 @@
+id: gear.internal_pair
+schema_version: 1.0.0
+canonical_name: Internal gear pair
+aliases:
+  en: [internal gear pair, ring gear and pinion, annular gear pair, internal spur gears]
+  fr: [engrenage intérieur, couronne à denture intérieure et pignon]
+  de: [Innenverzahnung, Hohlradpaar, Hohlrad und Ritzel]
+family: gear
+subfamily: gear_pair
+functions: [reduce_speed_increase_torque, transmit_parallel_shafts]
+input_motion: rotary_continuous
+output_motion: rotary_continuous
+dof: 1
+compliant: none
+solver: ratio
+summary: A pinion meshes with teeth cut on the inside of a ring gear, so both turn the same way on close parallel shafts.
+params:
+  - {name: pinion_teeth, unit: count, default: 16, range: [12, 20], description: Number of teeth on the driving pinion inside the ring.}
+  - {name: ring_teeth, unit: count, default: 48, range: [36, 60], description: Number of teeth on the inside of the ring gear.}
+  - {name: module_mm, unit: mm, default: 2, range: [1.5, 3], description: Tooth size; pitch diameter is module times tooth count.}
+hero_params: [pinion_teeth, ring_teeth]
+traits:
+  backlash: true
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 3
+  monolithic: false
+alternatives:
+  - target: gear.spur_pair
+    prefer_when: The gears must be cheap to cut and the direction may reverse.
+    trade_off: External teeth are easier to make and to support, but the pair takes more room and reverses rotation.
+  - target: gear.planetary_set
+    prefer_when: Input and output must be coaxial.
+    trade_off: Coaxial and load sharing, but more parts.
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: ratios.ring.value
+    formula: pinion_teeth / ring_teeth
+    note: Speed ratio is the inverse ratio of tooth counts, with the same sense of rotation.
+  - quantity: outputs.ring_turn_deg.net_per_cycle
+    formula: 360 * pinion_teeth
+    note: Signed turn of the ring over ring_teeth turns of the pinion; positive, so both turn the same way.
+  - quantity: outputs.centre_distance_mm.max
+    formula: module_mm * (ring_teeth - pinion_teeth) / 2
+    note: Centre distance of an internal pair is the difference of the pitch radii.
+review_status: unreviewed
+updated_at: 2026-12-09

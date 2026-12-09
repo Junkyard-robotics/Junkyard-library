@@ -1,0 +1,45 @@
+derived:
+  pitch_deg: 360 / teeth_count
+  overtravel_deg: 0.25 * pitch_deg
+  depth_mm: min(0.2 * wheel_radius_mm, 0.45 * 2 * pi * wheel_radius_mm / teeth_count)
+  root_mm: wheel_radius_mm - depth_mm
+  pawl_mm: 0.6 * wheel_radius_mm
+  tilt_deg: 30
+  # Tooth faces of the drawn wheel sit at whole multiples of the pitch.
+  drive_face_deg: pitch_deg * round(90 / pitch_deg)
+  hold_face_deg: pitch_deg * round(270 / pitch_deg)
+  # Pawl swing that raises its tip from the tooth root to the tooth tip (negative: clockwise).
+  lift_deg: -(depth_mm / (pawl_mm * cosd(tilt_deg))) * 180 / pi
+points:
+  O: [0, 0]
+  TD: polar(O, root_mm, drive_face_deg)
+  PD: polar(TD, pawl_mm, drive_face_deg - 90 + tilt_deg)
+  H: along(O, PD, dist(O, PD) + 0.7 * wheel_radius_mm)
+  TH: polar(O, root_mm, hold_face_deg)
+  PH: polar(TH, pawl_mm, hold_face_deg - 90 + tilt_deg)
+  # Corners of the two wedge-shaped pawls, either side of their pivots.
+  DA: perp(PD, TD, 0, 0.09 * wheel_radius_mm)
+  DB: perp(PD, TD, 0, -0.09 * wheel_radius_mm)
+  HA: perp(PH, TH, 0, 0.09 * wheel_radius_mm)
+  HB: perp(PH, TH, 0, -0.09 * wheel_radius_mm)
+bodies:
+  - {id: ground, fixed: true}
+  - {id: wheel, role: output, layer: 1, shape: {ratchet: {center: O, teeth: teeth_count, radius_mm: wheel_radius_mm, depth_mm: depth_mm, direction: 1}}}
+  - {id: arm, role: input, layer: 2, shape: {bar: [O, H], width_mm: 0.14 * wheel_radius_mm}}
+  - {id: drive_pawl, role: moving, layer: 3, shapes: [{plate: [DA, DB, TD]}, {disc: {center: PD, radius_mm: 0.09 * wheel_radius_mm}}]}
+  - {id: hold_pawl, role: moving, layer: 3, shapes: [{plate: [HA, HB, TH]}, {disc: {center: PH, radius_mm: 0.09 * wheel_radius_mm}}]}
+joints:
+  - {type: revolute, between: [ground, arm], at: O}
+  - {type: revolute, between: [ground, wheel], at: O}
+  - {type: ratchet, between: [arm, wheel], teeth: teeth_count, direction: 1}
+  - {type: revolute, between: [arm, drive_pawl], at: PD}
+  - {type: pawl, between: [arm, drive_pawl], wheel: wheel, teeth: teeth_count, lift_deg: lift_deg, direction: 1}
+  - {type: revolute, between: [ground, hold_pawl], at: PH}
+  - {type: pawl, between: [ground, hold_pawl], wheel: wheel, teeth: teeth_count, lift_deg: lift_deg, direction: 1}
+drivers:
+  - {joint: 0, range_deg: [-overtravel_deg, step_count * pitch_deg], name: arm_angle_deg}
+trace:
+  - {point: TD, body: drive_pawl, name: pawl_tip}
+outputs:
+  - {name: wheel_turn_deg, kind: rotation, body: wheel, primary: true}
+  - {name: arm_swing_deg, kind: rotation, body: arm}

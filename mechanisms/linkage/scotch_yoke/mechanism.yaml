@@ -1,0 +1,44 @@
+id: linkage.scotch_yoke
+schema_version: 1.0.0
+canonical_name: Scotch yoke
+aliases:
+  en: [slotted link mechanism, slotted yoke, crank and slotted crosshead]
+  fr: [joug écossais]
+  de: [Kreuzschleife, Kreuzschubkurbel]
+family: linkage
+subfamily: double_slider
+functions: [rotary_to_reciprocating, rotary_to_linear]
+input_motion: rotary_continuous
+output_motion: linear_reciprocating
+dof: 1
+compliant: none
+solver: planar
+summary: A crank pin riding in the slot of a sliding yoke moves the yoke back and forth with an exact sine motion.
+params:
+  - {name: crank_mm, unit: mm, default: 30, range: [10, 45], description: Radius of the crank pin circle; the stroke is twice this with a square slot.}
+  - {name: slot_tilt_deg, unit: deg, default: 0, range: [-30, 30], description: Lean of the slot away from square to the slide direction.}
+hero_params: [crank_mm, slot_tilt_deg]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 3
+  monolithic: false
+alternatives:
+  - target: linkage.slider_crank
+    prefer_when: Loads are high or speeds are high and a sliding pin would wear.
+    trade_off: Pin joints only on the moving parts, but the motion is no longer a pure sine.
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.yoke_travel_mm.stroke
+    formula: 2 * crank_mm / cosd(slot_tilt_deg)
+    note: The yoke follows the pin's coordinate measured across the slot; a square slot gives twice the crank radius.
+  - quantity: outputs.yoke_travel_mm.max
+    formula: crank_mm * (1 - cosd(60 + slot_tilt_deg)) / cosd(slot_tilt_deg)
+    note: Yoke position is crank radius times the cosine of the crank angle, so from the reference pose (crank at 60 degrees) to the far end it moves r(1 - cos 60) with a square slot.
+  - quantity: outputs.yoke_travel_mm.velocity_ratio.max
+    formula: crank_mm / cosd(slot_tilt_deg) * pi / 180
+    note: The derivative of a sine of amplitude r peaks at r per radian of crank turn.
+review_status: unreviewed
+updated_at: 2026-12-09

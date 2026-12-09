@@ -1,0 +1,33 @@
+derived:
+  # Direction of the driven rocker in the symmetric middle pose.
+  middle_deg: acosd(ground_mm / (4 * rocker_mm))
+  # Its limit, where the traced corner reaches the far pivot.
+  limit_deg: acosd(ground_mm / (2 * rocker_mm))
+  # Its direction where the traced corner reaches its own pivot.
+  far_deg: limit_deg + 2 * asind(ground_mm / (4 * rocker_mm))
+points:
+  A: [-ground_mm / 2, 0]
+  D: [ground_mm / 2, 0]
+  B: polar(A, rocker_mm, middle_deg)
+  C: intersect(B, ground_mm / 2, D, rocker_mm, 1)
+  P: intersect(B, rocker_mm, C, rocker_mm, -1)
+bodies:
+  - {id: ground, fixed: true}
+  - {id: rocker, role: input, shape: {bar: [A, B]}}
+  - {id: follower, role: moving, shape: {bar: [D, C]}}
+  - {id: coupler, role: output, shape: {plate: [B, C, P]}, layer: 1}
+joints:
+  - {type: revolute, between: [ground, rocker], at: A}
+  - {type: revolute, between: [rocker, coupler], at: B}
+  - {type: revolute, between: [coupler, follower], at: C}
+  - {type: revolute, between: [follower, ground], at: D}
+drivers:
+  - {joint: 0, range_deg: [limit_deg + 1 - middle_deg, far_deg - middle_deg], name: rocker_angle_deg}
+trace:
+  - {point: P, body: coupler, name: pen}
+outputs:
+  - {name: pen_x_mm, kind: x, body: coupler, point: P, primary: true}
+  - {name: pen_y_mm, kind: y, body: coupler, point: P}
+  - {name: follower_angle_deg, kind: direction, body: follower, points: [D, C]}
+analysis:
+  four_bar: {input_pivot: A, input_pin: B, output_pin: C, output_pivot: D}

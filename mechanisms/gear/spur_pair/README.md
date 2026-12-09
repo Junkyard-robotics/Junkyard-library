@@ -12,7 +12,7 @@ Gearmotors, servo gearboxes, timers and counters, turntable drives, and any plac
 
 ## Choosing parameters
 
-The ratio is gear teeth divided by pinion teeth. Both gears must share one module; the centre distance is the module times half the sum of the tooth counts. Keep the pinion above about 12 teeth to avoid undercut, and stay under about 6 to 1 in one stage.
+The ratio is gear teeth divided by pinion teeth. Both gears must share one module; the centre distance is the module times half the sum of the tooth counts. With standard 20 degree teeth, keep the pinion at 17 teeth or more to avoid undercut; smaller pinions, such as the default here, need profile-shifted teeth, and stay under about 6 to 1 in one stage.
 
 ## Strengths
 

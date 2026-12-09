@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.astro/
+public/catalog.json
+public/llms.txt
+public/llms-full.txt
+public/api/
+public/md/
+public/motion/
+public/plates/
+public/models/
+public/thumbs/
+src/styles/tokens.css
+screenshots/

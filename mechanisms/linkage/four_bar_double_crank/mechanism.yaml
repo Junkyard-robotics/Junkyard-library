@@ -1,0 +1,46 @@
+id: linkage.four_bar_double_crank
+schema_version: 1.0.0
+canonical_name: Double-crank four-bar linkage (drag link)
+aliases:
+  en: [drag-link mechanism, double crank, drag link, four-bar double-crank]
+  fr: [mécanisme à double manivelle]
+  de: [Doppelkurbel]
+family: linkage
+subfamily: four_bar
+functions: [transmit, path_generation]
+input_motion: rotary_continuous
+output_motion: rotary_continuous
+dof: 1
+compliant: none
+solver: planar
+summary: Two cranks on a short frame both turn fully; the driven one speeds up and slows down within each turn.
+params:
+  - {name: ground_mm, unit: mm, default: 25, range: [15, 30], description: Distance between the two fixed pivots; the shortest bar.}
+  - {name: crank_mm, unit: mm, default: 60, range: [55, 68], description: Length of the driving crank.}
+  - {name: coupler_mm, unit: mm, default: 70, range: [65, 75], description: Length of the coupler joining the two cranks.}
+  - {name: follower_mm, unit: mm, default: 65, range: [60, 70], description: Length of the driven crank.}
+hero_params: [ground_mm, crank_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: linkage.four_bar_crank_rocker
+    prefer_when: The output should swing between two limits instead of turning fully.
+    trade_off: The output no longer makes full turns.
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.follower_angle_deg.net_per_cycle
+    formula: 360
+    note: The driven crank makes exactly one full turn for each turn of the driving crank.
+  - quantity: transmission_angle_deg.min
+    formula: acosd((coupler_mm**2 + follower_mm**2 - (crank_mm - ground_mm)**2) / (2 * coupler_mm * follower_mm))
+    note: Smallest transmission angle, when the driving crank lies along the frame towards the other pivot (law of cosines).
+  - quantity: transmission_angle_deg.max
+    formula: acosd((coupler_mm**2 + follower_mm**2 - (crank_mm + ground_mm)**2) / (2 * coupler_mm * follower_mm))
+    note: Largest transmission angle, when the driving crank points away from the other pivot (law of cosines).
+review_status: unreviewed
+updated_at: 2026-12-09

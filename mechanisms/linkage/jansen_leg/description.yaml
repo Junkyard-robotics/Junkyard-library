@@ -1,0 +1,40 @@
+derived:
+  s: scale_ratio
+points:
+  O: [0, 0]
+  Q: [-38 * s, -7.8 * s]
+  C: polar(O, crank_mm * s, 70)
+  D: intersect(C, 50 * s, Q, 41.5 * s, -1)
+  E: intersect(Q, 40.1 * s, D, 55.8 * s, 1)
+  K: intersect(C, 61.9 * s, Q, 39.3 * s, 1)
+  G: intersect(E, 39.4 * s, K, 36.7 * s, -1)
+  H: intersect(G, 65.7 * s, K, 49 * s, -1)
+bodies:
+  - {id: ground, fixed: true, shape: {bar: [O, Q]}}
+  - {id: crank, role: input, layer: 4, shape: {bar: [O, C]}}
+  - {id: upper_rod, role: moving, layer: 3, shape: {bar: [C, D]}}
+  - {id: lower_rod, role: moving, layer: 3, shape: {bar: [C, K]}}
+  - {id: upper_triangle, role: moving, layer: 1, shape: {plate: [Q, D, E]}}
+  - {id: lower_rocker, role: moving, layer: 2, shape: {bar: [Q, K]}}
+  - {id: side_bar, role: moving, layer: 2, shape: {bar: [E, G]}}
+  - {id: foot_triangle, role: output, layer: 1, shape: {plate: [K, G, H]}}
+joints:
+  - {type: revolute, between: [ground, crank], at: O}
+  - {type: revolute, between: [crank, upper_rod], at: C}
+  - {type: revolute, between: [crank, lower_rod], at: C}
+  - {type: revolute, between: [upper_rod, upper_triangle], at: D}
+  - {type: revolute, between: [upper_triangle, ground], at: Q}
+  - {type: revolute, between: [lower_rocker, ground], at: Q}
+  - {type: revolute, between: [lower_rod, lower_rocker], at: K}
+  - {type: revolute, between: [lower_rocker, foot_triangle], at: K}
+  - {type: revolute, between: [upper_triangle, side_bar], at: E}
+  - {type: revolute, between: [side_bar, foot_triangle], at: G}
+drivers:
+  - {joint: 0, range_deg: [0, 360], name: crank_angle_deg}
+trace:
+  - {point: H, body: foot_triangle, name: foot}
+outputs:
+  - {name: foot_x_mm, kind: x, body: foot_triangle, point: H, primary: true}
+  - {name: foot_y_mm, kind: y, body: foot_triangle, point: H}
+  - {name: upper_triangle_angle_deg, kind: direction, body: upper_triangle, points: [Q, D]}
+  - {name: lower_rocker_angle_deg, kind: direction, body: lower_rocker, points: [Q, K]}

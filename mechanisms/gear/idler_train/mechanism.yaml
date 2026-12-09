@@ -1,0 +1,52 @@
+id: gear.idler_train
+schema_version: 1.0.0
+canonical_name: Gear train with idler
+aliases:
+  en: [idler gear train, simple gear train, three-gear train, idler gear]
+  fr: [train d'engrenages simple, roue intermédiaire, pignon fou]
+  de: [Zwischenrad, einfaches Rädergetriebe mit Zwischenrad]
+family: gear
+subfamily: gear_train
+functions: [reduce_speed_increase_torque, transmit_parallel_shafts]
+input_motion: rotary_continuous
+output_motion: rotary_continuous
+dof: 1
+compliant: none
+solver: ratio
+summary: Three gears in a row; the middle idler bridges the gap and restores the direction of rotation without changing the ratio.
+params:
+  - {name: driver_teeth, unit: count, default: 14, range: [12, 20], description: Number of teeth on the driving gear.}
+  - {name: idler_teeth, unit: count, default: 20, range: [12, 30], description: Number of teeth on the idler gear between the two.}
+  - {name: driven_teeth, unit: count, default: 28, range: [20, 40], description: Number of teeth on the driven gear.}
+  - {name: module_mm, unit: mm, default: 2.5, range: [1.5, 3], description: Tooth size; pitch diameter is module times tooth count.}
+hero_params: [idler_teeth, driven_teeth]
+traits:
+  backlash: true
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: gear.spur_pair
+    prefer_when: The shafts are close and a reversed direction is acceptable.
+    trade_off: One mesh less, so less backlash and loss, but the output turns the other way.
+  - target: flexible_drive.belt_drive_open
+    prefer_when: The shafts are far apart and an exact ratio is not needed.
+    trade_off: Quiet and cheap over long distances, but it can slip.
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: ratios.driven.value
+    formula: driver_teeth / driven_teeth
+    note: The idler's tooth count cancels; only the first and last gears set the ratio.
+  - quantity: ratios.idler.value
+    formula: driver_teeth / idler_teeth
+    note: The idler itself turns at the ratio of its own mesh with the driver.
+  - quantity: outputs.driven_turn_deg.net_per_cycle
+    formula: 360 * driver_teeth
+    note: Signed turn of the driven gear over driven_teeth turns of the driver; positive, so it turns the same way.
+  - quantity: outputs.idler_turn_deg.net_per_cycle
+    formula: -360 * driver_teeth * driven_teeth / idler_teeth
+    note: The idler turns against the driver.
+review_status: unreviewed
+updated_at: 2026-12-09

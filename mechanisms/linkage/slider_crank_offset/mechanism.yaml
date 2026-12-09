@@ -1,0 +1,43 @@
+id: linkage.slider_crank_offset
+schema_version: 1.0.0
+canonical_name: Offset slider-crank
+aliases:
+  en: [eccentric slider-crank, offset crank-slider, offset crank and slider]
+  fr: [système bielle-manivelle excentré]
+  de: [exzentrische Schubkurbel, geschränkte Schubkurbel]
+family: linkage
+subfamily: slider_crank
+functions: [rotary_to_reciprocating, rotary_to_linear]
+input_motion: rotary_continuous
+output_motion: linear_reciprocating
+dof: 1
+compliant: none
+solver: planar
+summary: A slider-crank whose slide line misses the crank pivot, which lengthens the stroke a little and makes one stroke quicker than the other.
+params:
+  - {name: crank_mm, unit: mm, default: 30, range: [15, 40], description: Length of the crank.}
+  - {name: rod_mm, unit: mm, default: 100, range: [80, 140], description: Length of the connecting rod.}
+  - {name: offset_mm, unit: mm, default: 25, range: [5, 30], description: Distance from the crank pivot to the slide line.}
+hero_params: [crank_mm, offset_mm]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+variant_of: linkage.slider_crank
+alternatives:
+  - target: linkage.slider_crank
+    prefer_when: Both strokes should take the same time.
+    trade_off: No quick return, and the stroke is exactly twice the crank.
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.slider_travel_mm.stroke
+    formula: sqrt((rod_mm + crank_mm)**2 - offset_mm**2) - sqrt((rod_mm - crank_mm)**2 - offset_mm**2)
+    note: Slider positions with crank and rod stretched in line and folded in line (Pythagoras on each).
+  - quantity: quick_return_ratio
+    formula: (180 + asind(offset_mm / (rod_mm - crank_mm)) - asind(offset_mm / (rod_mm + crank_mm))) / (180 - asind(offset_mm / (rod_mm - crank_mm)) + asind(offset_mm / (rod_mm + crank_mm)))
+    note: The crank turns 180 degrees plus the angle between the two dead-centre lines on one stroke and 180 minus it on the other.
+review_status: unreviewed
+updated_at: 2026-12-09

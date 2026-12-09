@@ -1,0 +1,49 @@
+id: gear.compound_train
+schema_version: 1.0.0
+canonical_name: Compound gear train
+aliases:
+  en: [compound gear train, two-stage gear reduction, double reduction gearing, cluster gear train]
+  fr: [train d'engrenages composé, réducteur à deux étages]
+  de: [zweistufiges Stirnradgetriebe, mehrstufiges Zahnradgetriebe]
+family: gear
+subfamily: gear_train
+functions: [reduce_speed_increase_torque, transmit_parallel_shafts, high_ratio_reduction]
+input_motion: rotary_continuous
+output_motion: rotary_continuous
+dof: 1
+compliant: none
+solver: ratio
+summary: Two gear stages in series, joined by a middle shaft that carries a large and a small gear fixed together, multiply their ratios.
+params:
+  - {name: first_pinion_teeth, unit: count, default: 12, range: [10, 16], description: Number of teeth on the driving pinion of the first stage.}
+  - {name: first_gear_teeth, unit: count, default: 36, range: [30, 48], description: Number of teeth on the large gear of the middle shaft.}
+  - {name: second_pinion_teeth, unit: count, default: 14, range: [12, 18], description: Number of teeth on the small gear of the middle shaft.}
+  - {name: second_gear_teeth, unit: count, default: 42, range: [36, 54], description: Number of teeth on the output gear.}
+hero_params: [first_gear_teeth, second_gear_teeth]
+traits:
+  backlash: true
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: gear.spur_pair
+    prefer_when: The ratio needed is below about 6 to 1.
+    trade_off: One stage has fewer parts and less backlash, but a high ratio needs a very large gear.
+  - target: gear.planetary_set
+    prefer_when: Input and output must share one axis in a small diameter.
+    trade_off: More compact and coaxial, but more parts and closer tolerances.
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: ratios.output_gear.value
+    formula: (first_pinion_teeth / first_gear_teeth) * (second_pinion_teeth / second_gear_teeth)
+    note: The overall speed ratio is the product of the two stage ratios.
+  - quantity: ratios.cluster.value
+    formula: first_pinion_teeth / first_gear_teeth
+    note: The middle shaft turns at the first stage ratio.
+  - quantity: outputs.output_turn_deg.net_per_cycle
+    formula: 360 * first_pinion_teeth * second_pinion_teeth / second_gear_teeth
+    note: Signed turn of the output over first_gear_teeth turns of the input; positive because two reversals cancel.
+review_status: unreviewed
+updated_at: 2026-12-09

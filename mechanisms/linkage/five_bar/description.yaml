@@ -1,0 +1,25 @@
+points:
+  A1: [-base_mm / 2, 0]
+  A2: [base_mm / 2, 0]
+  B1: polar(A1, proximal_mm, 110)
+  B2: polar(A2, proximal_mm, 70)
+  P: intersect(B1, distal_mm, B2, distal_mm, 1)
+bodies:
+  - {id: ground, fixed: true, shape: {bar: [A1, A2]}}
+  - {id: left_arm, role: input, layer: 2, shape: {bar: [A1, B1]}}
+  - {id: right_arm, role: input, layer: 2, shape: {bar: [A2, B2]}}
+  - {id: left_forearm, role: output, layer: 1, shape: {bar: [B1, P]}}
+  - {id: right_forearm, role: moving, layer: 1, shape: {bar: [B2, P]}}
+joints:
+  - {id: left_motor, type: revolute, between: [ground, left_arm], at: A1}
+  - {id: right_motor, type: revolute, between: [ground, right_arm], at: A2}
+  - {type: revolute, between: [left_arm, left_forearm], at: B1}
+  - {type: revolute, between: [right_arm, right_forearm], at: B2}
+  - {type: revolute, between: [left_forearm, right_forearm], at: P}
+drivers:
+  - {joint: left_motor, range_deg: [-swing_deg, swing_deg], wave: sine, phase_deg: 135, name: left_angle_deg}
+  - {joint: right_motor, range_deg: [-swing_deg, swing_deg], wave: sine, phase_deg: 225, name: right_angle_deg}
+trace:
+  - {point: P, body: left_forearm, name: tip}
+outputs:
+  - {name: tip_y_mm, kind: y, body: left_forearm, point: P, primary: true}

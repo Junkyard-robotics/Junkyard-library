@@ -1,0 +1,42 @@
+id: linkage.five_bar
+schema_version: 1.0.0
+canonical_name: Five-bar parallel linkage
+aliases:
+  en: [five-bar linkage, five-bar parallel arm, two-motor planar arm, parallel SCARA]
+  fr: [mécanisme à cinq barres]
+  de: [Fünfgelenkgetriebe]
+family: linkage
+subfamily: multi_dof
+functions: [position, path_generation]
+input_motion: rotary_oscillating
+output_motion: planar_general
+dof: 2
+compliant: none
+solver: planar
+summary: Two motors on the frame swing two arms whose forearms meet at a tip that can be placed anywhere in a plane region.
+params:
+  - {name: base_mm, unit: mm, default: 60, range: [40, 80], description: Distance between the two motor pivots.}
+  - {name: proximal_mm, unit: mm, default: 70, range: [60, 85], description: Length of each motor-driven arm.}
+  - {name: distal_mm, unit: mm, default: 100, range: [90, 120], description: Length of each forearm from elbow to tip.}
+  - {name: swing_deg, unit: deg, default: 20, range: [10, 30], description: Amplitude of the swing of each motor about the reference pose.}
+hero_params: [proximal_mm, swing_deg]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 2
+  part_count: 5
+  monolithic: false
+scale_classes: [micro, desktop, mid]
+checks:
+  - quantity: outputs.tip_y_mm.max
+    formula: proximal_mm * sind(70 + swing_deg / sqrt(2)) + sqrt(distal_mm**2 - (base_mm / 2 + proximal_mm * cosd(70 + swing_deg / sqrt(2)))**2)
+    note: Highest tip position. It occurs in the mirror-symmetric pose where both arms have turned inwards by swing / sqrt(2); elbow height plus the height of the forearm triangle (Pythagoras).
+  - quantity: outputs.tip_y_mm.min
+    formula: proximal_mm * sind(70 - swing_deg / sqrt(2)) + sqrt(distal_mm**2 - (base_mm / 2 + proximal_mm * cosd(70 - swing_deg / sqrt(2)))**2)
+    note: Lowest tip position in the symmetric pose where both arms have turned outwards by swing / sqrt(2).
+  - quantity: traces.tip.height_mm
+    formula: proximal_mm * sind(70 + swing_deg / sqrt(2)) + sqrt(distal_mm**2 - (base_mm / 2 + proximal_mm * cosd(70 + swing_deg / sqrt(2)))**2) - proximal_mm * sind(70 - swing_deg / sqrt(2)) - sqrt(distal_mm**2 - (base_mm / 2 + proximal_mm * cosd(70 - swing_deg / sqrt(2)))**2)
+    note: Height of the tip loop, the difference of the two symmetric extremes.
+review_status: unreviewed
+updated_at: 2026-12-09

@@ -1,0 +1,21 @@
+points:
+  A: [0, 0]
+  B: polar(A, crank_mm, 60)
+  L: [0, -offset_mm]
+  C: line_circle(L, 0, B, rod_mm, 1)
+  X: [rod_mm + crank_mm + 25, -offset_mm]
+  S: [rod_mm - crank_mm - 50, -offset_mm]
+bodies:
+  - {id: ground, fixed: true, shape: {slot: {line: [S, X], width_mm: 16}}}
+  - {id: crank, role: input, shape: {bar: [A, B]}}
+  - {id: rod, role: moving, shape: {bar: [B, C]}}
+  - {id: slider, role: output, shape: {block: [C, X], length_mm: 28, width_mm: 16}}
+joints:
+  - {type: revolute, between: [ground, crank], at: A}
+  - {type: revolute, between: [crank, rod], at: B}
+  - {type: revolute, between: [rod, slider], at: C}
+  - {type: prismatic, between: [ground, slider], at: C, axis: [L, X]}
+drivers:
+  - {joint: 0, range_deg: [0, 360], name: crank_angle_deg}
+outputs:
+  - {name: slider_travel_mm, kind: travel, body: slider, point: C, axis: [L, X], primary: true}

@@ -1,0 +1,26 @@
+points:
+  A: [0, 0]
+  B: [rocker_mm, 0]
+  C: [rocker_mm, -coupler_mm]
+  D: [2 * rocker_mm, -coupler_mm]
+  P: mid(B, C)
+bodies:
+  - {id: ground, fixed: true}
+  - {id: rocker, role: input, shape: {bar: [A, B]}}
+  - {id: coupler, role: output, shape: {bar: [B, C]}}
+  - {id: follower, role: moving, shape: {bar: [D, C]}}
+joints:
+  - {type: revolute, between: [ground, rocker], at: A}
+  - {type: revolute, between: [rocker, coupler], at: B}
+  - {type: revolute, between: [coupler, follower], at: C}
+  - {type: revolute, between: [follower, ground], at: D}
+drivers:
+  - {joint: 0, range_deg: [-swing_deg, swing_deg], name: rocker_angle_deg}
+trace:
+  - {point: P, body: coupler, name: pen}
+outputs:
+  - {name: pen_y_mm, kind: y, body: coupler, point: P, primary: true}
+  - {name: pen_x_mm, kind: x, body: coupler, point: P}
+  - {name: follower_angle_deg, kind: direction, body: follower, points: [C, D]}
+analysis:
+  four_bar: {input_pivot: A, input_pin: B, output_pin: C, output_pivot: D}

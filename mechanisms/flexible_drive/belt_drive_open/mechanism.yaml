@@ -1,0 +1,38 @@
+id: flexible_drive.belt_drive_open
+schema_version: 1.0.0
+canonical_name: "Open belt drive"
+aliases:
+  en: ["belt and pulley", "flat belt drive", "V-belt drive", "belt transmission"]
+  fr: ["transmission par courroie", "poulies et courroie"]
+  de: ["Riementrieb", "offener Riementrieb"]
+family: flexible_drive
+subfamily: belt
+functions: [transmit_belt, reduce_speed_increase_torque, transmit_parallel_shafts]
+input_motion: rotary_continuous
+output_motion: rotary_continuous
+dof: 1
+compliant: none
+solver: ratio
+summary: "A belt looped over two pulleys carries rotation between distant parallel shafts in the same direction."
+params:
+  - {name: driver_radius_mm, unit: mm, default: 15, range: [10, 25], description: "Radius of the driving pulley."}
+  - {name: driven_radius_mm, unit: mm, default: 30, range: [25, 45], description: "Radius of the driven pulley."}
+  - {name: centre_mm, unit: mm, default: 110, range: [90, 140], description: "Distance between the two shafts."}
+hero_params: [driver_radius_mm, driven_radius_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 3
+  monolithic: false
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: ratios.driven.value
+    formula: "driver_radius_mm / driven_radius_mm"
+    note: "Belt speed is the same on both pulleys, so speeds are inverse to radii."
+  - quantity: outputs.driven_turn_deg.stroke
+    formula: "360 * 4 * driver_radius_mm / driven_radius_mm"
+    note: "Turn of the driven pulley over four turns of the driver."
+review_status: unreviewed
+updated_at: 2026-12-09

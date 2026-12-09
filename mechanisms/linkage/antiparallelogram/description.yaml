@@ -1,0 +1,25 @@
+points:
+  A: [0, 0]
+  D: [ground_mm, 0]
+  B: polar(A, crank_mm, 90)
+  # Of the two ways to close the loop, side -1 is the crossed one (side 1 is the parallelogram).
+  C: intersect(B, ground_mm, D, crank_mm, -1)
+  P: mid(B, C)
+bodies:
+  - {id: ground, fixed: true}
+  - {id: crank, role: input, shape: {bar: [A, B]}}
+  - {id: coupler, role: moving, shape: {bar: [B, C]}, layer: 1}
+  - {id: follower, role: output, shape: {bar: [D, C]}}
+joints:
+  - {type: revolute, between: [ground, crank], at: A}
+  - {type: revolute, between: [crank, coupler], at: B}
+  - {type: revolute, between: [coupler, follower], at: C}
+  - {type: revolute, between: [follower, ground], at: D}
+drivers:
+  - {joint: 0, range_deg: [-65, 65], name: crank_angle_deg}
+trace:
+  - {point: P, body: coupler, name: coupler_midpoint}
+outputs:
+  - {name: follower_angle_deg, kind: direction, body: follower, points: [D, C], primary: true}
+analysis:
+  four_bar: {input_pivot: A, input_pin: B, output_pin: C, output_pivot: D}

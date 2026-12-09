@@ -1,0 +1,45 @@
+id: linkage.oscillating_cylinder
+schema_version: 1.0.0
+canonical_name: Oscillating cylinder
+aliases:
+  en: [oscillating cylinder mechanism, wobbler engine mechanism, trunnion-mounted cylinder, swinging cylinder]
+  fr: [cylindre oscillant]
+  de: [oszillierender Zylinder, Schwingzylinder]
+family: linkage
+subfamily: slider_crank
+functions: [rotary_to_oscillating, rotary_to_reciprocating]
+input_motion: rotary_continuous
+output_motion: rotary_oscillating
+dof: 1
+compliant: none
+solver: planar
+summary: The piston rod is pinned straight to the crank and the cylinder swings on a fixed pivot to follow it, so no connecting rod is needed.
+params:
+  - {name: crank_mm, unit: mm, default: 25, range: [15, 35], description: Radius of the crank; the piston stroke in the cylinder is twice this.}
+  - {name: pivot_mm, unit: mm, default: 90, range: [60, 120], description: Distance from the crank centre to the cylinder pivot.}
+hero_params: [crank_mm, pivot_mm]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+variant_of: linkage.slider_crank
+alternatives:
+  - target: linkage.slider_crank
+    prefer_when: The cylinder must stay fixed, for rigid pipework or high speed.
+    trade_off: Adds a connecting rod and a guide, and takes more length.
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.cylinder_angle_deg.stroke
+    formula: 2 * asind(crank_mm / pivot_mm)
+    note: The cylinder is at the end of its swing when the rod is tangent to the crank circle.
+  - quantity: outputs.piston_position_mm.stroke
+    formula: 2 * crank_mm
+    note: The crank pin is nearest the pivot at pivot minus crank and farthest at pivot plus crank.
+  - quantity: quick_return_ratio
+    formula: (90 + asind(crank_mm / pivot_mm)) / (90 - asind(crank_mm / pivot_mm))
+    note: The two tangent positions are 180 minus twice the half-swing apart on the pivot side of the crank circle.
+review_status: unreviewed
+updated_at: 2026-12-09

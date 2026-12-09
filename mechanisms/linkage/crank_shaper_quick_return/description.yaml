@@ -1,0 +1,34 @@
+derived:
+  ram_y_mm: lever_mm + 22
+  half_stroke_mm: lever_mm * crank_mm / pivot_mm
+points:
+  O: [0, 0]
+  A: [0, pivot_mm]
+  B: polar(A, crank_mm, 20)
+  T: along(O, B, lever_mm)
+  R: [x(T), ram_y_mm]
+  V: [x(T), lever_mm * sqrt(1 - (crank_mm / pivot_mm)**2) - 10]
+  G1: [-half_stroke_mm - 60, ram_y_mm]
+  G2: [half_stroke_mm + 60, ram_y_mm]
+bodies:
+  - {id: ground, fixed: true, shape: {slot: {line: [G1, G2], width_mm: 16}}}
+  - {id: crank, role: input, layer: 2, shape: {bar: [A, B]}}
+  - {id: lever, role: moving, layer: 1, shape: {slot: {line: [O, T], width_mm: 10}}}
+  - id: ram
+    role: output
+    shapes:
+      - {block: [R, G2], length_mm: 70, width_mm: 16}
+      - {slot: {line: [V, R], width_mm: 10}}
+joints:
+  - {type: revolute, between: [ground, crank], at: A}
+  - {type: revolute, between: [ground, lever], at: O}
+  - {type: pin_in_slot, between: [lever, crank], at: B, axis: [O, T]}
+  - {type: pin_in_slot, between: [ram, lever], at: T, axis: [V, R]}
+  - {type: prismatic, between: [ground, ram], at: R, axis: [G1, G2]}
+drivers:
+  - {joint: 0, range_deg: [0, 360], name: crank_angle_deg}
+trace:
+  - {point: T, body: lever, name: lever_tip}
+outputs:
+  - {name: ram_travel_mm, kind: travel, body: ram, point: R, axis: [G1, G2], primary: true}
+  - {name: lever_angle_deg, kind: direction, body: lever, points: [O, T]}

@@ -1,0 +1,44 @@
+id: linkage.pantograph
+schema_version: 1.0.0
+canonical_name: Pantograph
+aliases:
+  en: [copying pantograph, drawing pantograph, enlarging linkage, parallelogram pantograph]
+  fr: [pantographe]
+  de: [Pantograph, Storchschnabel]
+family: linkage
+subfamily: pantograph
+functions: [motion_amplification, path_generation]
+input_motion: planar_general
+output_motion: planar_general
+dof: 2
+compliant: none
+solver: planar
+summary: Four bars in a parallelogram make a pen copy every move of a tracer point, enlarged by a fixed factor about a fixed pivot.
+params:
+  - {name: arm_mm, unit: mm, default: 120, range: [90, 150], description: Length of each of the two long bars.}
+  - {name: scale_ratio, unit: ratio, default: 2, range: [1.5, 3], description: Enlargement from tracer to pen; the short bars join the long bars at 1/scale of their length.}
+  - {name: stroke_mm, unit: mm, default: 30, range: [15, 40], description: Width and height of the figure the tracer is moved along.}
+hero_params: [scale_ratio, arm_mm]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 2
+  part_count: 5
+  monolithic: false
+scale_classes: [micro, desktop, mid]
+checks:
+  - quantity: outputs.pen_x_mm.stroke
+    formula: scale_ratio * stroke_mm
+    note: Fixed pivot, tracer and pen stay in line, so the pen moves scale times as far as the tracer in x.
+  - quantity: outputs.pen_y_mm.stroke
+    formula: scale_ratio * stroke_mm
+    note: The same factor applies in y; the copy is not distorted.
+  - quantity: traces.pen.width_mm
+    formula: scale_ratio * stroke_mm
+    note: Width of the pen figure against the width of the tracer figure.
+  - quantity: traces.tracer.width_mm
+    formula: stroke_mm
+    note: The tracer figure itself is as wide as the stroke it is driven through.
+review_status: unreviewed
+updated_at: 2026-12-09

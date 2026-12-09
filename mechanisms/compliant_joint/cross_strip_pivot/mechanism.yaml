@@ -1,0 +1,42 @@
+id: compliant_joint.cross_strip_pivot
+schema_version: 1.0.0
+canonical_name: "Cross-strip flexure pivot"
+aliases:
+  en: ["cross-spring pivot", "crossed-leaf pivot", "cross-flexure pivot", "crossed-strip hinge"]
+  fr: ["pivot à lames croisées"]
+  de: ["Kreuzfedergelenk"]
+family: compliant_joint
+subfamily: flexure_pivot
+functions: [fold_hinge_compliant, limited_angle_rotary_guidance]
+input_motion: rotary_oscillating
+output_motion: rotary_oscillating
+dof: 1
+compliant: lumped
+solver: flexure
+summary: "Two flat strips cross each other between two parts, which turn about the crossing line."
+params:
+  - {name: thickness_mm, unit: mm, default: 0.8, range: [0.6, 1.2], description: "Thickness of each strip."}
+  - {name: length_mm, unit: mm, default: 30, range: [20, 35], description: "Length of each strip, from one part to the other."}
+  - {name: modulus_mpa, unit: mpa, default: 2000, range: [1000, 4000], description: "Young's modulus of the material; the default describes a generic stiff plastic."}
+  - {name: max_strain_percent, unit: percent, default: 1.0, range: [0.5, 1.5], description: "Largest surface strain the material may see in service."}
+hero_params: [thickness_mm, length_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+scale_classes: [micro, desktop, mid]
+checks:
+  - quantity: flexures.hinges.0.stiffness_nmm_per_rad
+    formula: "2 * modulus_mpa * 10 * thickness_mm**3 / 12 / length_mm"
+    note: "Rotational stiffness from beam theory."
+  - quantity: flexures.hinges.0.max_angle_deg
+    formula: "(max_strain_percent / 100) / (thickness_mm / (2 * length_mm)) * 180 / pi"
+    note: "Rotation at which the surface strain reaches the limit."
+  - quantity: outputs.arm_angle_deg.stroke
+    formula: "2 * floor(((max_strain_percent / 100) / (thickness_mm / (2 * length_mm)) * 180 / pi) * 100) / 100"
+    note: "The arm swings to the strain limit on both sides (limit rounded down to 0.01 degree)."
+review_status: unreviewed
+updated_at: 2026-12-09

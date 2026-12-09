@@ -1,0 +1,37 @@
+id: linkage.roberts_straight_line
+schema_version: 1.0.0
+canonical_name: Roberts straight-line linkage
+aliases:
+  en: [Roberts linkage, Roberts mechanism, Roberts straight-line mechanism]
+  fr: [mécanisme de Roberts]
+  de: []
+family: linkage
+subfamily: straight_line
+functions: [path_generation, linear_guidance]
+input_motion: rotary_oscillating
+output_motion: path_straight
+dof: 1
+compliant: none
+solver: planar
+summary: Two equal rockers carry a triangular coupler whose lower corner travels almost straight along the line between the fixed pivots.
+params:
+  - {name: ground_mm, unit: mm, default: 100, range: [80, 120], description: Distance between the fixed pivots; the coupler is half as long.}
+  - {name: rocker_mm, unit: mm, default: 100, range: [85, 130], description: Length of each rocker and of the two equal sides of the coupler triangle.}
+hero_params: [ground_mm, rocker_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.pen_x_mm.min
+    formula: -ground_mm / 2
+    note: The traced corner passes exactly through the fixed pivot of the driven rocker; with the middle of the frame and the other pivot that makes three exact points, so the half stroke equals half the pivot distance.
+  - quantity: outputs.follower_angle_deg.max
+    formula: 180 - acosd(ground_mm / (2 * rocker_mm))
+    note: Angle of the second rocker at that same pose (the end of the modelled stroke, not its limit), where it forms an isosceles triangle with the frame and one side of the coupler triangle.
+review_status: unreviewed
+updated_at: 2026-12-09

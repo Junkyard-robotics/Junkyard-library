@@ -1,0 +1,46 @@
+id: coupling_guide.oldham_coupling
+schema_version: 1.0.0
+canonical_name: Oldham coupling
+aliases:
+  en: [Oldham coupler, cross-slide coupling, double-slider coupling, tongue and groove coupling]
+  fr: [joint de Oldham, accouplement de Oldham]
+  de: [Oldham-Kupplung, Kreuzscheibenkupplung, Kreuzschieberkupplung]
+family: coupling_guide
+subfamily: coupling
+functions: [couple_shafts_misaligned, couple_shafts]
+input_motion: rotary_continuous
+output_motion: rotary_continuous
+dof: 1
+compliant: none
+solver: planar
+summary: A middle disc with two crossed tongues slides in grooves of two hubs and carries rotation between parallel shafts that are out of line, at exactly equal speed.
+params:
+  - {name: offset_mm, unit: mm, default: 12, range: [4, 25], description: Distance between the two parallel shaft axes.}
+  - {name: disc_mm, unit: mm, default: 40, range: [30, 50], description: Outer radius of the hubs (not a diameter); it sets the size of the drawing and of the tongues.}
+hero_params: [offset_mm, disc_mm]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.output_turn_deg.net_per_cycle
+    formula: 360
+    note: One turn in gives one turn out.
+  - quantity: outputs.output_turn_deg.velocity_ratio.min
+    formula: 1
+    note: The two tongues stay at right angles, so the hubs turn at the same speed at every instant.
+  - quantity: outputs.output_turn_deg.velocity_ratio.max
+    formula: 1
+    note: Same relation, upper bound.
+  - quantity: traces.middle_centre.width_mm
+    formula: offset_mm
+    note: The centre of the middle disc sees the two shaft centres at a right angle, so it lies on the circle that has the shaft offset as diameter.
+  - quantity: traces.middle_centre.length_mm
+    formula: 2 * pi * offset_mm
+    note: The centre goes twice round that circle for each turn of the shafts.
+review_status: unreviewed
+updated_at: 2026-12-09

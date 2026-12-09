@@ -1,0 +1,45 @@
+id: linkage.crank_shaper_quick_return
+schema_version: 1.0.0
+canonical_name: Crank-shaper quick return
+aliases:
+  en: [crank and slotted lever quick return, slotted lever mechanism, shaper mechanism, oscillating slotted link quick return]
+  fr: [mécanisme à coulisse oscillante]
+  de: [schwingende Kurbelschleife]
+family: linkage
+subfamily: quick_return
+functions: [rotary_to_reciprocating, rotary_to_oscillating]
+input_motion: rotary_continuous
+output_motion: linear_reciprocating
+dof: 1
+compliant: none
+solver: planar
+summary: A crank pin sliding in a long swinging lever drives a ram slowly on the working stroke and quickly on the way back.
+params:
+  - {name: crank_mm, unit: mm, default: 30, range: [20, 40], description: Radius of the crank pin circle.}
+  - {name: pivot_mm, unit: mm, default: 70, range: [60, 90], description: Distance from the lever pivot up to the crank centre.}
+  - {name: lever_mm, unit: mm, default: 160, range: [150, 200], description: Length of the slotted lever from its pivot to the pin that drives the ram.}
+hero_params: [crank_mm, pivot_mm]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: linkage.slider_crank_offset
+    prefer_when: A mild quick return is enough and the part count must stay low.
+    trade_off: Only pin joints and one guide, but time ratios stay close to one.
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.ram_travel_mm.stroke
+    formula: 2 * lever_mm * crank_mm / pivot_mm
+    note: At each end the crank is square to the lever, so the lever leans by asin(crank / pivot) and its tip is lever times that sine off centre.
+  - quantity: quick_return_ratio
+    formula: (90 + asind(crank_mm / pivot_mm)) / (90 - asind(crank_mm / pivot_mm))
+    note: The crank turns 180 degrees plus twice the lever half-swing on the slow stroke and 180 minus it on the return.
+  - quantity: outputs.lever_angle_deg.stroke
+    formula: 2 * asind(crank_mm / pivot_mm)
+    note: The lever is tangent to the crank circle at each end of its swing.
+review_status: unreviewed
+updated_at: 2026-12-09

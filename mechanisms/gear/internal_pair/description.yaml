@@ -1,0 +1,16 @@
+points:
+  O: [0, 0]
+  A: [module_mm * (ring_teeth - pinion_teeth) / 2, 0]
+bodies:
+  - {id: ground, fixed: true}
+  - {id: ring, role: output, layer: 1, shape: {gear: {center: O, teeth: ring_teeth, module_mm: module_mm, internal: true, rim_mm: 3 * module_mm}}}
+  - {id: pinion, role: input, layer: 2, shape: {gear: {center: A, teeth: pinion_teeth, module_mm: module_mm}}}
+joints:
+  - {type: revolute, between: [ground, pinion], at: A}
+  - {type: revolute, between: [ground, ring], at: O}
+  - {type: gear_mesh, between: [pinion, ring], at: [A, O], teeth: [pinion_teeth, ring_teeth], internal: true}
+drivers:
+  - {joint: 0, range_deg: [0, 360 * ring_teeth], name: pinion_turn_deg}
+outputs:
+  - {name: ring_turn_deg, kind: rotation, body: ring, primary: true}
+  - {name: centre_distance_mm, kind: distance, body: pinion, points: [A, O]}

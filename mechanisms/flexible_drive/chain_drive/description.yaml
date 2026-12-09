@@ -1,0 +1,27 @@
+derived:
+  # True pitch radii: chain pins sit on a polygon with one side per tooth.
+  driver_pitch_radius_mm: pitch_mm / (2 * sind(180 / driver_teeth))
+  driven_pitch_radius_mm: pitch_mm / (2 * sind(180 / driven_teeth))
+  # Mean radii for the motion: proportional to tooth counts, so the ratio is the tooth ratio.
+  driver_mean_radius_mm: driver_teeth * pitch_mm / (2 * pi)
+  driven_mean_radius_mm: driven_teeth * pitch_mm / (2 * pi)
+  centre_mm: 0.3 * pitch_mm * (driver_teeth + driven_teeth)
+points:
+  A: [0, 0]
+  B: [centre_mm, 0]
+  RA: [driver_pitch_radius_mm, 0]
+  RB: [centre_mm + driven_pitch_radius_mm, 0]
+bodies:
+  - {id: ground, fixed: true}
+  - {id: driver, role: input, shape: {gear: {center: A, teeth: driver_teeth, module_mm: 2 * driver_pitch_radius_mm / driver_teeth}}}
+  - {id: driven, role: output, shape: {gear: {center: B, teeth: driven_teeth, module_mm: 2 * driven_pitch_radius_mm / driven_teeth}}}
+joints:
+  - {type: revolute, between: [ground, driver], at: A}
+  - {type: revolute, between: [ground, driven], at: B}
+  - {type: belt, between: [driver, driven], at: [A, B], radii_mm: [driver_mean_radius_mm, driven_mean_radius_mm], style: chain}
+drivers:
+  - {joint: 0, range_deg: [0, 360 * driven_teeth], name: driver_turn_deg}
+outputs:
+  - {name: driven_turn_deg, kind: rotation, body: driven, primary: true}
+  - {name: driver_pitch_radius_mm, kind: distance, body: driver, points: [A, RA]}
+  - {name: driven_pitch_radius_mm, kind: distance, body: driven, points: [B, RB]}

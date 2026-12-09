@@ -1,0 +1,29 @@
+derived:
+  # Input limits: coupler and output rocker folded (low) or stretched (high) in one line.
+  low_limit_deg: acosd((input_mm**2 + ground_mm**2 - (output_mm - coupler_mm)**2) / (2 * input_mm * ground_mm))
+  high_limit_deg: acosd((input_mm**2 + ground_mm**2 - (output_mm + coupler_mm)**2) / (2 * input_mm * ground_mm))
+  start_deg: (low_limit_deg + high_limit_deg) / 2
+points:
+  A: [0, 0]
+  D: [ground_mm, 0]
+  B: polar(A, input_mm, start_deg)
+  C: intersect(B, coupler_mm, D, output_mm, 1)
+  P: perp(B, C, 0.5, 22)
+bodies:
+  - {id: ground, fixed: true}
+  - {id: input_rocker, role: input, shape: {bar: [A, B]}}
+  - {id: coupler, role: moving, shape: {plate: [B, C, P]}}
+  - {id: output_rocker, role: output, shape: {bar: [D, C]}}
+joints:
+  - {type: revolute, between: [ground, input_rocker], at: A}
+  - {type: revolute, between: [input_rocker, coupler], at: B}
+  - {type: revolute, between: [coupler, output_rocker], at: C}
+  - {type: revolute, between: [output_rocker, ground], at: D}
+drivers:
+  - {joint: 0, range_deg: [low_limit_deg + 4 - start_deg, high_limit_deg - 4 - start_deg], name: input_angle_deg}
+trace:
+  - {point: P, body: coupler, name: coupler_point}
+outputs:
+  - {name: output_angle_deg, kind: direction, body: output_rocker, points: [D, C], primary: true}
+analysis:
+  four_bar: {input_pivot: A, input_pin: B, output_pin: C, output_pivot: D}

@@ -1,0 +1,55 @@
+---
+import "../styles/global.css";
+import { catalog, url } from "../lib/data.js";
+const { title, description = "An open library of mechanisms with computed motion, for people and AI agents.", current = "" } = Astro.props;
+const nav = [
+  ["mechanisms/", "Mechanisms"],
+  ["coverage/", "Coverage"],
+  ["docs/agents/", "For agents"],
+  ["docs/", "Docs"],
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} · Junkyard` : "Junkyard: mechanisms with computed motion"}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href={`data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#F2711C" stroke="#22262B" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="#F7F5F0" stroke="#22262B" stroke-width="2"/></svg>')}`} />
+    <link rel="alternate" type="application/json" href={url("catalog.json")} title="Catalog (JSON)" />
+    <script is:inline>
+      (() => { try { const t = localStorage.getItem("jy-theme"); if (t) document.documentElement.dataset.theme = t; } catch {} })();
+    </script>
+  </head>
+  <body>
+    <a class="small" href="#main" style="position:absolute;left:-999px">Skip to content</a>
+    <header class="site-head">
+      <div class="wrap">
+        <a class="brand" href={url("")}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="var(--jy-input)" stroke="var(--jy-ink)" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="var(--jy-bg)" stroke="var(--jy-ink)" stroke-width="2"/></svg>
+          Junkyard
+        </a>
+        <nav aria-label="Main">
+          {nav.map(([href, label]) => <a href={url(href)} aria-current={current === href ? "page" : undefined}>{label}</a>)}
+        </nav>
+        <button class="icon-btn" id="theme" type="button" aria-label="Switch between light and dark theme">Theme</button>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="site-foot">
+      <div class="wrap">
+        <span>{catalog.disclaimer}</span>
+        <span>Library {catalog.library_version} · <span class="mono">{catalog.catalog_hash.slice(0, 19)}</span> · Code Apache-2.0, data and text CC BY 4.0 · <a href={catalog.repository}>Source</a></span>
+      </div>
+    </footer>
+    <script is:inline>
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("jy-theme", root.dataset.theme); } catch {}
+      });
+    </script>
+  </body>
+</html>

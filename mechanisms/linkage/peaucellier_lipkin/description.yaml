@@ -1,0 +1,34 @@
+points:
+  O: [0, 0]
+  Q: [rocker_mm, 0]
+  A: polar(Q, rocker_mm, 0)
+  B: intersect(O, long_mm, A, side_mm, 1)
+  D: intersect(O, long_mm, A, side_mm, -1)
+  P: intersect(B, side_mm, D, side_mm, 1)
+bodies:
+  - {id: ground, fixed: true, shape: {bar: [O, Q]}}
+  - {id: rocker, role: input, layer: 4, shape: {bar: [Q, A]}}
+  - {id: long_upper, role: moving, layer: 1, shape: {bar: [O, B]}}
+  - {id: long_lower, role: moving, layer: 1, shape: {bar: [O, D]}}
+  - {id: cell_ab, role: moving, layer: 2, shape: {bar: [A, B]}}
+  - {id: cell_ad, role: moving, layer: 2, shape: {bar: [A, D]}}
+  - {id: cell_bp, role: output, layer: 3, shape: {bar: [B, P]}}
+  - {id: cell_dp, role: moving, layer: 3, shape: {bar: [D, P]}}
+joints:
+  - {id: rocker_pivot, type: revolute, between: [ground, rocker], at: Q}
+  - {type: revolute, between: [ground, long_upper], at: O}
+  - {type: revolute, between: [ground, long_lower], at: O}
+  - {type: revolute, between: [rocker, cell_ab], at: A}
+  - {type: revolute, between: [rocker, cell_ad], at: A}
+  - {type: revolute, between: [long_upper, cell_ab], at: B}
+  - {type: revolute, between: [long_upper, cell_bp], at: B}
+  - {type: revolute, between: [long_lower, cell_ad], at: D}
+  - {type: revolute, between: [long_lower, cell_dp], at: D}
+  - {type: revolute, between: [cell_bp, cell_dp], at: P}
+drivers:
+  - {joint: rocker_pivot, range_deg: [-swing_deg, swing_deg], name: rocker_angle_deg}
+trace:
+  - {point: P, body: cell_bp, name: pen}
+outputs:
+  - {name: pen_y_mm, kind: y, body: cell_bp, point: P, primary: true}
+  - {name: pen_x_mm, kind: x, body: cell_bp, point: P}

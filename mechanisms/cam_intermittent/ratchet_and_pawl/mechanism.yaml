@@ -1,0 +1,45 @@
+id: cam_intermittent.ratchet_and_pawl
+schema_version: 1.0.0
+canonical_name: "Ratchet and pawl feed"
+aliases:
+  en: ["ratchet and pawl", "ratchet mechanism", "ratchet feed", "ratchet wheel and driving pawl"]
+  fr: ["roue à rochet", "rochet et cliquet", "encliquetage"]
+  de: ["Klinkenschaltwerk", "Sperrklinke und Sperrrad", "Ratsche"]
+family: cam_intermittent
+subfamily: ratchet
+functions: [index_intermittent_rotation, lock_one_way]
+input_motion: rotary_oscillating
+output_motion: rotary_intermittent
+dof: 1
+compliant: none
+solver: event
+summary: "A rocking arm carries a pawl that pushes a saw-toothed wheel forward by whole teeth, while a second pawl stops the wheel from turning back."
+params:
+  - {name: teeth_count, unit: count, default: 16, range: [10, 24], description: "Number of teeth on the ratchet wheel."}
+  - {name: step_count, unit: count, default: 2, range: [1, 3], description: "Number of teeth the wheel advances on each swing of the arm."}
+  - {name: wheel_radius_mm, unit: mm, default: 40, range: [30, 50], description: "Radius of the wheel over the tooth tips."}
+hero_params: [teeth_count, step_count]
+traits:
+  backlash: true
+  backdrivable: false
+  self_locking: null
+  actuator_count: 1
+  part_count: 5
+  monolithic: false
+alternatives:
+  - target: cam_intermittent.geneva_drive
+    prefer_when: The input turns continuously and the wheel must be locked and smoothly accelerated.
+    trade_off: Gentler motion and positive locking, but a fixed step and more precise parts.
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.wheel_turn_deg.net_per_cycle
+    formula: "360 * step_count / teeth_count"
+    note: "Each swing advances the wheel by a whole number of tooth pitches; the overtravel of the arm is lost motion."
+  - quantity: outputs.wheel_turn_deg.stroke
+    formula: "360 * step_count / teeth_count"
+    note: "The wheel never turns back, so its range over one cycle equals its net advance."
+  - quantity: outputs.arm_swing_deg.stroke
+    formula: "360 * (step_count + 0.25) / teeth_count"
+    note: "The arm swings the step plus a quarter pitch of overtravel so the pawl is sure to drop behind the next tooth."
+review_status: unreviewed
+updated_at: 2026-12-09

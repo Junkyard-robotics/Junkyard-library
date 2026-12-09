@@ -1,0 +1,37 @@
+derived:
+  # Farthest the contact point moves from the middle of the face, plus a margin.
+  half_face_mm: 2 * lift_mm / (rise_deg * pi / 180) + 6
+points:
+  O: [0, 0]
+  T: [0, base_radius_mm]
+  FL: [-half_face_mm, base_radius_mm]
+  FR: [half_face_mm, base_radius_mm]
+  FRT: [half_face_mm, base_radius_mm + 5]
+  FLT: [-half_face_mm, base_radius_mm + 5]
+  S: [0, base_radius_mm + 5]
+  E: [0, base_radius_mm + lift_mm + 40]
+  G0: [0, base_radius_mm + lift_mm + 14]
+  G1: [0, base_radius_mm + 2 * lift_mm + 48]
+bodies:
+  - {id: ground, fixed: true, shape: {slot: {line: [G0, G1], width_mm: 12}}}
+  - {id: cam, role: input, shape: {cam: {joint: contact}}}
+  - {id: follower, role: output, layer: 3, shapes: [{plate: [FL, FR, FRT, FLT]}, {bar: [S, E], width_mm: 7}]}
+joints:
+  - {type: revolute, between: [ground, cam], at: O}
+  - {type: prismatic, between: [ground, follower], at: T, axis: [O, G1]}
+  - id: contact
+    type: cam_contact
+    between: [cam, follower]
+    at: O
+    follower: flat
+    tip: T
+    base_radius_mm: base_radius_mm
+    segments:
+      - {until_deg: rise_deg, law: cycloidal, lift_mm: lift_mm}
+      - {until_deg: 180, law: dwell}
+      - {until_deg: 180 + rise_deg, law: cycloidal, lift_mm: 0}
+      - {until_deg: 360, law: dwell}
+drivers:
+  - {joint: 0, range_deg: [0, 360], name: cam_angle_deg}
+outputs:
+  - {name: follower_lift_mm, kind: travel, body: follower, point: T, axis: [O, G1], primary: true}

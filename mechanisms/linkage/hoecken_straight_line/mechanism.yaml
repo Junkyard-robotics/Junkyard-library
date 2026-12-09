@@ -1,0 +1,45 @@
+id: linkage.hoecken_straight_line
+schema_version: 1.0.0
+canonical_name: Hoecken straight-line linkage
+aliases:
+  en: [Hoeken linkage, Hoecken linkage, Hoeken straight-line mechanism]
+  fr: []
+  de: []
+family: linkage
+subfamily: straight_line
+functions: [path_generation, walking_leg, rotary_to_reciprocating]
+input_motion: rotary_continuous
+output_motion: path_straight
+dof: 1
+compliant: none
+solver: planar
+summary: A crank-rocker whose extended coupler end moves along a nearly straight line at nearly constant speed for half a crank turn.
+params:
+  - {name: crank_mm, unit: mm, default: 20, range: [17, 23], description: Length of the crank.}
+  - {name: ground_mm, unit: mm, default: 40, range: [36, 46], description: Distance between the crank pivot and the rocker pivot.}
+  - {name: bar_mm, unit: mm, default: 50, range: [46, 56], description: Length of the rocker and of each half of the coupler.}
+hero_params: [ground_mm, bar_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: linkage.slider_crank
+    prefer_when: An exact straight stroke is needed and a sliding guide is acceptable.
+    trade_off: Needs a guide, and the speed follows a sine instead of staying even.
+  - target: linkage.four_bar_crank_rocker
+    prefer_when: A swinging output is enough.
+    trade_off: No straight portion.
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.pivot_to_foot_mm.min
+    formula: sqrt(4 * bar_mm**2 - (ground_mm + crank_mm)**2)
+    note: Rocker pivot, crank pin and foot lie on a circle centred on the coupler middle, so the angle at the pivot is a right angle. With the crank pointing away from the rocker pivot, Pythagoras gives the depth of the straight stroke.
+  - quantity: outputs.pivot_to_foot_mm.max
+    formula: sqrt(4 * bar_mm**2 - (ground_mm - crank_mm)**2)
+    note: Same right triangle with the crank pointing at the rocker pivot; the top of the return arch.
+review_status: unreviewed
+updated_at: 2026-12-09

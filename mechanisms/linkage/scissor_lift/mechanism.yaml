@@ -1,0 +1,45 @@
+id: linkage.scissor_lift
+schema_version: 1.0.0
+canonical_name: Scissor lift
+aliases:
+  en: [scissor mechanism, scissor lift table, lazy tongs lift, two-stage scissor lift]
+  fr: [table élévatrice à ciseaux, mécanisme à ciseaux]
+  de: [Scherenhubtisch, Scherenmechanismus]
+family: linkage
+subfamily: deployable
+functions: [lift_platform, linear_actuation_vertical]
+input_motion: linear_stroke
+output_motion: linear_stroke
+dof: 1
+compliant: none
+solver: planar
+summary: Two stacked pairs of crossed bars raise a platform straight up and keep it level when the free foot of the bottom pair is pushed inwards.
+params:
+  - {name: bar_mm, unit: mm, default: 120, range: [80, 160], description: Length of every scissor bar from end pin to end pin.}
+  - {name: low_angle_deg, unit: deg, default: 15, range: [10, 25], description: Angle of the bars to the base when the lift is lowered.}
+  - {name: high_angle_deg, unit: deg, default: 60, range: [45, 70], description: Angle of the bars to the base when the lift is raised.}
+hero_params: [bar_mm, high_angle_deg]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 7
+  monolithic: false
+alternatives:
+  - target: linkage.slider_crank
+    prefer_when: Only a short straight stroke is needed and a guide is acceptable.
+    trade_off: Far fewer parts but no level platform and no compact folded height.
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.platform_height_mm.max
+    formula: 2 * bar_mm * sind(high_angle_deg)
+    note: Each of the two stages is as tall as one bar times the sine of its angle.
+  - quantity: outputs.platform_height_mm.min
+    formula: 2 * bar_mm * sind(low_angle_deg)
+    note: Lowered height from the same relation.
+  - quantity: outputs.bar_angle_deg.max
+    formula: high_angle_deg
+    note: The slider travel bar * (cos low - cos high) brings the bars to the high angle.
+review_status: unreviewed
+updated_at: 2026-12-09

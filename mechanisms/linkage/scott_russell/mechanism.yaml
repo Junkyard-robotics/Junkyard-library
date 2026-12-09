@@ -1,0 +1,47 @@
+id: linkage.scott_russell
+schema_version: 1.0.0
+canonical_name: Scott Russell straight-line linkage
+aliases:
+  en: [Scott Russell mechanism, Scott Russell linkage, Russell exact straight-line motion]
+  fr: [mécanisme de Scott Russell]
+  de: []
+family: linkage
+subfamily: straight_line
+functions: [path_generation, linear_guidance, motion_amplification]
+input_motion: rotary_oscillating
+output_motion: path_straight
+dof: 1
+compliant: none
+solver: planar
+summary: A slider, a link and a half-length crank pinned to the middle of the link; the free end of the link moves along an exact straight line square to the slide.
+params:
+  - {name: crank_mm, unit: mm, default: 50, range: [30, 60], description: Length of the crank; the link is twice as long and is pinned to the crank at its middle.}
+  - {name: top_angle_deg, unit: deg, default: 70, range: [45, 80], description: Largest angle between the crank and the slide; the crank swings between 10 degrees and this value.}
+hero_params: [crank_mm, top_angle_deg]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: linkage.slider_crank
+    prefer_when: The straight motion is wanted along the slide itself.
+    trade_off: The output is the slider, so the guide carries the working load directly.
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.pen_y_mm.max
+    formula: 2 * crank_mm * sind(top_angle_deg)
+    note: Crank pivot, slider pin and traced point lie on a circle centred on the crank pin, so the angle at the pivot is a right angle; the height is the link length times the sine of the crank angle.
+  - quantity: outputs.slider_travel_mm.stroke
+    formula: 2 * crank_mm * (cosd(10) - cosd(top_angle_deg))
+    note: Other leg of the same right triangle, the link length times the cosine of the crank angle.
+  - quantity: traces.pen.length_mm
+    formula: 4 * crank_mm * (sind(top_angle_deg) - sind(10))
+    note: The path is exactly straight, so its length out and back is twice the distance between its ends.
+  - quantity: traces.pen.height_mm
+    formula: 2 * crank_mm * (sind(top_angle_deg) - sind(10))
+    note: Distance between the ends of the path.
+review_status: unreviewed
+updated_at: 2026-12-09

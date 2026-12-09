@@ -1,0 +1,44 @@
+id: linkage.elliptic_trammel
+schema_version: 1.0.0
+canonical_name: Elliptic trammel
+aliases:
+  en: [trammel of Archimedes, ellipsograph, elliptical trammel, double-slider ellipse linkage]
+  fr: [ellipsographe]
+  de: [Ellipsenzirkel]
+family: linkage
+subfamily: double_slider
+functions: [path_generation]
+input_motion: rotary_continuous
+output_motion: path_closed
+dof: 1
+compliant: none
+solver: planar
+summary: A bar carried by two sliders on perpendicular guides turns round while a point on it draws an exact ellipse.
+params:
+  - {name: bar_mm, unit: mm, default: 60, range: [40, 80], description: Distance between the two slider pins on the bar.}
+  - {name: pen_mm, unit: mm, default: 30, range: [10, 50], description: Distance of the tracing point beyond the nearer slider pin.}
+hero_params: [bar_mm, pen_mm]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: linkage.scotch_yoke
+    prefer_when: Only the straight sine motion of one slider is wanted, driven from a crank.
+    trade_off: One guide fewer, but no elliptical path.
+scale_classes: [desktop, mid]
+checks:
+  - quantity: traces.pen.width_mm
+    formula: 2 * (bar_mm + pen_mm)
+    note: The long semi-axis is the distance from the pen to the farther slider pin.
+  - quantity: traces.pen.height_mm
+    formula: 2 * pen_mm
+    note: The short semi-axis is the distance from the pen to the nearer slider pin.
+  - quantity: outputs.slider_x_travel_mm.stroke
+    formula: 2 * bar_mm
+    note: Each slider moves a bar length either side of the crossing.
+review_status: unreviewed
+updated_at: 2026-12-09

@@ -1,0 +1,40 @@
+---
+import Base from "../layouts/Base.astro";
+import { catalog, functions, url } from "../lib/data.js";
+const total = catalog.families.reduce((s, f) => s + (f.target_count || 0), 0);
+const perFunction = Object.values(functions).map((f) => ({ ...f, n: catalog.mechanisms.filter((m) => m.functions.includes(f.id)).length })).sort((a, b) => b.n - a.n || a.label.localeCompare(b.label));
+const empty = perFunction.filter((f) => f.n === 0);
+---
+<Base title="Coverage" current="coverage/" description="What the library covers today and what is still missing.">
+  <div class="wrap">
+    <div class="mech-head">
+      <h1>Coverage</h1>
+      <p class="soft">What is in the library today, counted from this build, against the size each family is planned to reach.</p>
+    </div>
+    <div class="kv">
+      <div><b>{catalog.counts.ready}</b><span>mechanisms with every gate passed</span></div>
+      <div><b>{catalog.counts.compliant}</b><span>compliant mechanisms</span></div>
+      <div><b>{catalog.counts.reviewed}</b><span>reviewed by a person</span></div>
+      <div><b>{total}</b><span>planned in total</span></div>
+    </div>
+    <h2>By family</h2>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Family</th><th class="num">Ready</th><th class="num">Compliant</th><th class="num">Planned</th><th>Progress</th></tr></thead>
+        <tbody>
+          {catalog.families.map((f) => (
+            <tr>
+              <td><a href={url(`mechanisms/?family=${f.id}`)}>{f.label}</a><div class="small soft">{f.description}</div></td>
+              <td class="num">{f.ready_count}</td><td class="num">{f.compliant_count}</td><td class="num">{f.target_count ?? "unknown"}</td>
+              <td><div class="bar" role="img" aria-label={`${f.ready_count} of ${f.target_count}`}><i style={`width:${f.target_count ? Math.min(100, (100 * f.ready_count) / f.target_count) : 0}%`}></i></div></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <h2>By function</h2>
+    <div class="tags">{perFunction.filter((f) => f.n > 0).map((f) => <a class="tag" href={url(`mechanisms/?function=${f.id}`)}>{f.label} · {f.n}</a>)}</div>
+    {empty.length > 0 && (<Fragment><h2>Functions with no mechanism yet</h2><div class="tags">{empty.map((f) => <span class="tag">{f.label}</span>)}</div></Fragment>)}
+    <p class="disclaimer">{catalog.disclaimer}</p>
+  </div>
+</Base>

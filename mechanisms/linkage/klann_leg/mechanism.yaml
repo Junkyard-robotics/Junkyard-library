@@ -1,0 +1,41 @@
+id: linkage.klann_leg
+schema_version: 1.0.0
+canonical_name: Klann walking leg
+aliases:
+  en: [Klann linkage, Klann mechanism, Klann leg, spider leg linkage]
+  fr: [mécanisme de Klann]
+  de: [Klann-Mechanismus]
+family: linkage
+subfamily: walking
+functions: [walking_leg, path_generation]
+input_motion: rotary_continuous
+output_motion: path_closed
+dof: 1
+compliant: none
+solver: planar
+summary: A six-bar leg whose foot moves along a flat stride and then lifts and swings forward, once per turn of a crank.
+params:
+  - {name: scale_ratio, unit: ratio, default: 1, range: [0.5, 2], description: Overall size factor applied to every length of the leg including the crank.}
+  - {name: crank_mm, unit: mm, default: 11, range: [9.5, 12.5], description: Length of the crank at scale 1; the other lengths are fixed proportions.}
+hero_params: [crank_mm, scale_ratio]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 6
+  monolithic: false
+alternatives:
+  - target: linkage.four_bar_crank_rocker
+    prefer_when: A simple coupler curve with a rounder bottom is good enough for the foot.
+    trade_off: Four bars instead of six, but a shorter and less flat stride.
+scale_classes: [desktop, mid]
+checks:
+  - quantity: outputs.lower_rocker_angle_deg.max
+    formula: acosd((21.36**2 + 21.5**2 - (28.3 + crank_mm)**2) / (2 * 21.36 * 21.5)) - 5
+    note: Lower rocker limit when crank and connecting link are stretched in line (law of cosines in the crank-rocker loop; the frame line lies at -5 degrees).
+  - quantity: outputs.lower_rocker_angle_deg.min
+    formula: acosd((21.36**2 + 21.5**2 - (28.3 - crank_mm)**2) / (2 * 21.36 * 21.5)) - 5
+    note: Lower rocker limit when crank and connecting link are folded in line.
+review_status: unreviewed
+updated_at: 2026-12-09

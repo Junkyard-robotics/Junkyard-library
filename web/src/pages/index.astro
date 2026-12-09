@@ -1,0 +1,56 @@
+---
+import Base from "../layouts/Base.astro";
+import Card from "../components/Card.astro";
+import Legend from "../components/Legend.astro";
+import { catalog, url } from "../lib/data.js";
+const preferred = ["linkage.jansen_leg", "gear.planetary_set", "cam_intermittent.geneva_drive", "linkage.four_bar_crank_rocker", "linkage.peaucellier_lipkin", "compliant_joint.cross_strip_pivot"];
+const byId = Object.fromEntries(catalog.mechanisms.map((m) => [m.id, m]));
+const picks = [...preferred.filter((id) => byId[id]).map((id) => byId[id]), ...catalog.mechanisms.filter((m) => !preferred.includes(m.id))].slice(0, 6);
+const families = catalog.families.filter((f) => f.ready_count > 0);
+---
+<Base>
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        <h1>Mechanisms you can see move, change and query.</h1>
+        <p class="lead">
+          An open library of mechanisms and compliant mechanisms for robots. Every entry is solved by the library's own kinematics core:
+          the animation, the numbers and the data an AI agent reads all come from the same computed motion.
+        </p>
+        <div class="counts">
+          <div><b>{catalog.counts.ready}</b><span>mechanisms</span></div>
+          <div><b>{catalog.counts.compliant}</b><span>compliant</span></div>
+          <div><b>{catalog.counts.families_with_mechanisms}</b><span>families</span></div>
+        </div>
+        <p style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+          <a class="btn" href={url("mechanisms/")}>Browse the wall</a>
+          <a class="btn ghost" href={url("docs/agents/")}>Use with an agent</a>
+        </p>
+        <p class="disclaimer">{catalog.disclaimer}</p>
+      </div>
+      <div>
+        <div class="mini" id="preview">{picks.map((m) => <Card m={m} eager />)}</div>
+      </div>
+    </section>
+
+    <Legend />
+
+    <h2>For agents</h2>
+    <p class="soft">Everything on this site is also plain data at stable addresses.</p>
+    <pre>{`${url("llms.txt")}                     index for language models
+${url("catalog.json")}                 every mechanism, short form
+${url("api/v1/mechanisms/{id}.json")}  full record with computed values
+${url("md/{id}.md")}                   the same record as Markdown
+${url("motion/{id}/default.json")}     120 frames of computed motion`}</pre>
+    <p class="small soft">From a checkout: <code>uv run junkyard search "turn rotation into a straight push"</code></p>
+
+    <h2>Families</h2>
+    <div class="tags">
+      {families.map((f) => <a class="tag" href={url(`mechanisms/?family=${f.id}`)}>{f.label} · {f.ready_count}</a>)}
+    </div>
+  </div>
+  <script>
+    import { startWall } from "../scripts/wall.js";
+    startWall(document.getElementById("preview"));
+  </script>
+</Base>

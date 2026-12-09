@@ -1,0 +1,32 @@
+derived:
+  reach_mm: bar_mm + 16
+points:
+  Z: [0, 0]
+  P1: [bar_mm * cosd(30), 0]
+  P2: [0, bar_mm * sind(30)]
+  P: along(P2, P1, bar_mm + pen_mm)
+  XL: [-reach_mm, 0]
+  XR: [reach_mm, 0]
+  YB: [0, -reach_mm]
+  YT: [0, reach_mm]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {slot: {line: [XL, XR], width_mm: 14}}
+      - {slot: {line: [YB, YT], width_mm: 14}}
+  - {id: slider_x, role: output, layer: 1, shape: {block: [P1, XR], length_mm: 20, width_mm: 14}}
+  - {id: slider_y, role: moving, layer: 1, shape: {block: [P2, YT], length_mm: 20, width_mm: 14}}
+  - {id: bar, role: input, layer: 2, shape: {bar: [P2, P]}}
+joints:
+  - {type: prismatic, between: [ground, slider_x], at: P1, axis: [XL, XR]}
+  - {type: prismatic, between: [ground, slider_y], at: P2, axis: [YB, YT]}
+  - {type: revolute, between: [slider_x, bar], at: P1}
+  - {type: revolute, between: [slider_y, bar], at: P2}
+drivers:
+  - {joint: 2, range_deg: [0, 360], name: bar_angle_deg}
+trace:
+  - {point: P, body: bar, name: pen}
+outputs:
+  - {name: slider_x_travel_mm, kind: travel, body: slider_x, point: P1, axis: [XL, XR], primary: true}
+  - {name: slider_y_travel_mm, kind: travel, body: slider_y, point: P2, axis: [YB, YT]}

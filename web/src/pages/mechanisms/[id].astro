@@ -1,0 +1,149 @@
+---
+import Base from "../../layouts/Base.astro";
+import Legend from "../../components/Legend.astro";
+import { catalog, mechanism, url, SECTIONS, fmt, families, motions } from "../../lib/data.js";
+export function getStaticPaths() {
+  return catalog.mechanisms.map((m) => ({ params: { id: m.id } }));
+}
+const m = mechanism(Astro.params.id);
+const defaults = Object.fromEntries(m.params.map((p) => [p.name, p.default]));
+const heroes = m.hero_params.map((name) => {
+  const p = m.params.find((x) => x.name === name);
+  const values = [...new Set([p.default, ...m.variants.filter((v) => v.name.startsWith(`${name}-`)).map((v) => v.params[name])])].sort((a, b) => a - b);
+  return { ...p, values, index: values.indexOf(p.default) };
+});
+const outputs = Object.entries(m.computed.outputs || {});
+const primary = m.computed.outputs?.[m.computed.primary_output];
+const names = new Set(catalog.mechanisms.map((x) => x.id));
+const related = [...(m.alternatives || []), ...(m.composed_of || []), ...(m.variant_of ? [m.variant_of] : [])].filter((id) => names.has(id));
+const aliases = Object.entries(m.aliases).filter(([, v]) => v.length);
+const base = import.meta.env.BASE_URL.replace(/\/$/, "") + "/";
+const pageData = { base, defaults, variants: m.variants, model: m.assets.model_glb };
+const extras = Object.entries(m.computed).filter(([k, v]) => !["outputs", "traces", "cycle", "primary_output"].includes(k) && v !== null);
+const flat = (v) => (v !== null && typeof v === "object" ? Object.entries(v).filter(([k]) => k !== "note").map(([k, x]) => `${k} ${typeof x === "object" ? JSON.stringify(x) : fmt(x)}`).join(" · ") : fmt(v));
+---
+<Base title={m.canonical_name} description={m.summary} current="mechanisms/">
+  <div class="wrap">
+    <div class="mech-head">
+      <div class="id"><a href={url(`mechanisms/?family=${m.family}`)}>{families[m.family].label}</a> / {m.id}</div>
+      <h1>{m.canonical_name}</h1>
+      <p class="soft" style="font-size:1.1rem;max-width:60ch">{m.summary}</p>
+    </div>
+    <div class="mech-grid">
+      <div class="viewer">
+        <div class="tabs" role="group" aria-label="View">
+          <button class="chip" id="tab-2d" type="button" aria-pressed="true">Plate</button>
+          <button class="chip" id="tab-3d" type="button" aria-pressed="false">3D</button>
+          <span style="flex:1"></span>
+          <button class="chip" id="paths" type="button" aria-pressed="true">Paths</button>
+          <button class="chip" id="labels" type="button" aria-pressed="false">Labels</button>
+        </div>
+        <div class="plate-box">
+          <div id="plate"><img src={url(m.assets.plate_svg)} alt={`${m.canonical_name}: reference pose`} width="520" height="520" /></div>
+          <div id="model" hidden style="width:100%;height:100%;display:grid;place-items:center" class="soft small"></div>
+        </div>
+        <div class="controls">
+          <button class="icon-btn" id="play" type="button" aria-pressed="true">Pause</button>
+          <input id="scrub" type="range" min="0" max="999" value="0" aria-label="Position in the cycle" />
+          <select id="speed" aria-label="Speed" class="icon-btn"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+        </div>
+        <p class="small soft mono" id="readout" aria-live="off">&nbsp;</p>
+        {heroes.length > 0 && (
+          <div class="sliders">
+            {heroes.map((h) => (
+              <label>
+                <span>{h.name} <span class="soft small">{h.description}</span></span>
+                <output>{h.default} {h.unit}</output>
+                <input type="range" min="0" max={h.values.length - 1} step="1" value={h.index} data-param={h.name} data-unit={h.unit} data-values={JSON.stringify(h.values)} />
+              </label>
+            ))}
+            <p class="small soft">Each slider steps through values the library has solved, with the other parameters at their defaults.</p>
+          </div>
+        )}
+        {outputs.length > 0 && (
+          <div>
+            <svg id="graph" class="graph" viewBox="0 0 520 200" role="img" aria-label="Output against input over one cycle"></svg>
+            <label class="small soft" style={outputs.length > 1 ? "" : "display:none"}>Output <select id="graph-output">{outputs.map(([name]) => <option value={name} selected={name === m.computed.primary_output}>{name}</option>)}</select></label>
+          </div>
+        )}
+        <div style="margin-top:12px"><Legend /></div>
+      </div>
+
+      <div>
+        <p class="disclaimer">{m.disclaimer}</p>
+        {primary && (
+          <div class="kv">
+            <div><b>{fmt(primary.stroke)} {primary.unit}</b><span>stroke of {m.computed.primary_output}</span></div>
+            <div><b>{m.computed.mobility}</b><span>degree{m.computed.mobility === 1 ? "" : "s"} of freedom</span></div>
+            <div><b>{m.traits.part_count ?? "unknown"}</b><span>parts</span></div>
+            <div><b>{m.compliant === "none" ? "rigid" : m.compliant}</b><span>compliance</span></div>
+          </div>
+        )}
+        <div class="tags">
+          {m.functions.map((f) => <a class="tag" href={url(`mechanisms/?function=${f}`)}>{m.function_labels[f]}</a>)}
+          <span class="tag">{motions[m.input_motion].label} → {motions[m.output_motion].label}</span>
+        </div>
+
+        <div class="prose">
+          {SECTIONS.map((s) => m.readme[s] && (<Fragment><h2>{s}</h2><p>{m.readme[s]}</p></Fragment>))}
+        </div>
+
+        <h2>Parameters</h2>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>Name</th><th class="num">Shown</th><th class="num">Default</th><th class="num">Range</th><th>Meaning</th></tr></thead>
+            <tbody>
+              {m.params.map((p) => (
+                <tr><td class="mono">{p.name}</td><td class="num" data-param-value={p.name}>{fmt(p.default, 5)}</td><td class="num">{fmt(p.default, 5)}</td><td class="num">{p.range ? `${p.range[0]} to ${p.range[1]}` : ""}</td><td>{p.description}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Computed motion (default parameters)</h2>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>Output</th><th class="num">Min</th><th class="num">Max</th><th class="num">Stroke</th><th class="num">Net per cycle</th><th>Unit</th></tr></thead>
+            <tbody>
+              {outputs.map(([name, o]) => (<tr><td class="mono">{name}</td><td class="num">{fmt(o.min)}</td><td class="num">{fmt(o.max)}</td><td class="num">{fmt(o.stroke)}</td><td class="num">{fmt(o.net_per_cycle)}</td><td>{o.unit}</td></tr>))}
+            </tbody>
+          </table>
+        </div>
+        {extras.length > 0 && (
+          <details style="margin-top:10px"><summary class="small">More computed values</summary>
+            <table><tbody>{extras.map(([k, v]) => <tr><td class="mono">{k}</td><td class="small">{flat(v)}{v?.note ? <span class="soft"> ({v.note})</span> : ""}</td></tr>)}</tbody></table>
+          </details>
+        )}
+
+        <h2>Checks</h2>
+        <p class="small soft">Every variant passed these gates in this build. Closed-form formulas are reproduced by the computed motion within the stated tolerance.</p>
+        <table>
+          <tbody>
+            {m.gates.map((g) => <tr><td class="mono">{g.gate}</td><td>{g.passed ? "pass" : "fail"}</td><td class="small">{g.detail}</td></tr>)}
+          </tbody>
+        </table>
+        <details style="margin-top:10px"><summary class="small">Closed-form formulas ({m.checks.length})</summary>
+          {m.checks.map((c) => <p class="small"><span class="mono">{c.quantity}</span> = <span class="mono">{c.formula}</span><br /><span class="soft">{c.note}</span></p>)}
+        </details>
+
+        {aliases.length > 0 && (<Fragment><h2>Also called</h2>{aliases.map(([lang, list]) => <p class="small"><span class="mono soft">{lang}</span> {list.join(", ")}</p>)}</Fragment>)}
+        {related.length > 0 && (<Fragment><h2>Related</h2><div class="tags">{related.map((id) => <a class="tag" href={url(`mechanisms/${id}/`)}>{id}</a>)}<a class="tag" href={url(`compare/?a=${m.id}&b=${related[0]}`)}>Compare side by side</a></div></Fragment>)}
+
+        <h2>Data</h2>
+        <div class="tags">
+          <a class="tag" href={url(m.links.json)}>JSON record</a>
+          <a class="tag" href={url(m.links.markdown)}>Markdown</a>
+          <a class="tag" href={url(m.assets.motion)}>Motion (120 frames)</a>
+          <a class="tag" href={url(m.assets.model_glb)}>3D model (glb)</a>
+          <a class="tag" href={url(m.assets.animated_svg)}>Animated SVG</a>
+          <a class="tag" href={url(`compare/?a=${m.id}`)}>Compare</a>
+        </div>
+        <p class="small soft">Status: {m.review_status} · updated {m.updated_at} · scales: {m.scale_classes.join(", ")}</p>
+      </div>
+    </div>
+  </div>
+  <script type="application/json" id="mech-data" set:html={JSON.stringify(pageData)} />
+  <script>
+    import "../../scripts/mechanism.js";
+  </script>
+</Base>
