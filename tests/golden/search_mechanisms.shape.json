@@ -1,0 +1,29 @@
+{
+ "catalog_hash": "string",
+ "disclaimer": "string",
+ "library_version": "string",
+ "query": "string",
+ "resolution": {
+  "filters": {},
+  "functions": [
+   "string"
+  ],
+  "words": [
+   "string"
+  ]
+ },
+ "results": [
+  {
+   "canonical_name": "string",
+   "family": "string",
+   "id": "string",
+   "input_motion": "string",
+   "matched": [],
+   "output_motion": "string",
+   "score": "number",
+   "summary": "string"
+  }
+ ],
+ "schema_version": "string",
+ "total": "number"
+}

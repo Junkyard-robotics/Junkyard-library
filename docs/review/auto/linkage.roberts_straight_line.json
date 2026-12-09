@@ -1,0 +1,26 @@
+{
+  "id": "linkage.roberts_straight_line",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Apex of the coupler triangle runs from x = -50 to +46.9 mm while staying within 0.111 mm of the line through the fixed pivots; four-bar 100/100/50/100 is a Grashof double rocker (coupler shortest); mobility 1. This is the symmetric Roberts linkage."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_oscillating in (28 deg swing), path_straight out."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Mine, from my own loop solution with the apex 100 mm from both coupler pins: pen x from -50.000 to 46.875 mm, pen y from -0.1107 to 0, follower angle 91.779 to 120.000 deg, transmission angle minimum 44.48 deg; against computed -50.0, 46.8749, -0.110722, 91.7788, 120.0, 44.4775. Hand check: with the apex on a fixed pivot the other rocker, the frame and a triangle side form a triangle with sides 100/100/100, so the follower stands at 180 - acos(100/200) = 120 deg. The apex reaches the other pivot at -15.52 deg, so the stop at -14.52 deg is one degree short as stated. Declared formulas are correct."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Three equal triangles in the middle pose, three exact points (middle and both pivots), stroke at most the pivot distance, error about a tenth of a percent (0.111/96.9 = 0.11 percent) with rocker equal to the pivot distance: all correct. Reads as original."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "'All pivots are on one side of the line' is loose: the two fixed pivots lie on the line itself; 'the whole linkage sits on one side of the line' would be exact.",
+    "'A Watt linkage for a line square to the frame' is loose, as the Watt line is square to its rockers."
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "linkage.four_bar_crank_rocker",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Crank 30 turns fully, rocker 70 swings 51.77 deg with zero net and two reversals, Grashof with margin 30, class crank_rocker, closed coupler curve, mobility 1."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous in, rotary_oscillating out; both agree."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Law of cosines at the rocker pivot: stretched (120): 180 - acos(500/14000) = 92.047 deg against computed min 92.0468; folded (60): 180 - acos(11300/14000) = 143.818 against max 143.818; stroke 51.771 against 51.7709. Crank angles at the limits: acos(0.8125) = 35.659 and 180 + acos(0.725) = 223.531, apart by 187.872 and 172.128 deg; quick-return mine 1.0915 against computed 1.09127; computed dead points are 172.144 deg apart. Transmission angle minimum from (g - a): acos(8100/12600) = 49.995 against 49.9948. Grashof margin (90 + 70) - (30 + 100) = 30 against 30.0. MA min 1/0.532526 = 1.8778 against 1.87784. Declared formulas are the correct limit-position formulas."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Correct: Grashof condition with crank shortest, limits at crank-coupler alignment, unequal stroke times, rocker cannot drive through the limits, transmission angle guide. Wording is its own."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "dead_points.at (163.532, 335.676) are 60.0 deg behind the crank angles measured from the frame line (223.531 and 35.659). The spacing is right, so the input angle evidently starts 60 deg from the frame line; the record does not say this and a reader would expect frame-line angles.",
+    "Quick-return 1.09127 against the closed-form 1.09147 and transmission maximum 89.77 against 90: small sampling differences from 120 frames.",
+    "dwell_fraction 0.025 is the velocity threshold catching the reversals, not a real rest."
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "linkage.elliptic_trammel",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Pen trace is a closed curve 180 x 60 mm, both sliders move sinusoidally with 120 mm stroke and zero net travel, mobility 1. This is the double-slider ellipse linkage."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous (bar turned through 360 deg) in, path_closed out; agrees with the closed pen trace."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values from bar = 60, pen = 30: semi-axes 90 and 30 mm, so width 180 and height 60 against computed 180.0 and 60.0; slider stroke 2*60 = 120 against 120.0; peak slider velocity 60*pi/180 = 1.0472 mm/deg against 1.0472; ellipse perimeter by Ramanujan's formula 400.95 mm against computed 400.901 (polygon); slider offsets 60*(1 - cos 30) = 8.038 and -111.962 against 8.03848 and -111.962. Declared formulas are right."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements are correct: cosine and sine slider motions, semi-axes equal to the pen-to-pin distances, pin spacing equal to their difference for a pen outside the pins, midpoint tracing a circle, kinematic inversions giving the Oldham coupling and Scotch yoke. Wording reads as freshly written; no passage recognised from a textbook or encyclopaedia."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "README 'which is the definition of an ellipse' is loose; it is the parametric form of an ellipse (a circle scaled unequally along two axes).",
+    "README 'Guides must be longer than twice the pin spacing' should add the block length.",
+    "Slider outputs are measured from a start pose with the bar 30 deg off a guide, hence the asymmetric min/max; the stroke is unaffected.",
+    "dwell_fraction 0.0167 is a sampling artefact at the reversals."
+  ]
+}

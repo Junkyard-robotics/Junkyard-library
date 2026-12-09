@@ -1,0 +1,28 @@
+{
+  "id": "cam_intermittent.disc_cam_roller_follower",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "One reciprocating follower output, stroke 20 mm, zero net per cycle, rest beginning at 120 deg (top) and 300 deg (bottom), mobility 1: rise, dwell, fall, dwell as expected of a disc cam with a translating roller follower."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous in (cam turns 0 to 360 deg), linear_reciprocating out (follower lift returns to 0); both agree with the name and the computed output."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Cycloidal law, peak velocity 2h/beta: computed 0.333333 mm/deg gives beta = 120 deg for rise and for fall, consistent with at_max 120 and at_min 300. My maximum pressure angle from tan(phi) = (ds/dtheta)/(s + Rb + Rr) with Rb + Rr = 36 mm, zero offset: 22.948 deg against computed 22.9476 deg. Stroke: mine 20 mm against computed 20.0. Both declared checks (stroke = lift_mm, max_lift = lift_mm) are the right ones."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "All statements correct: pressure angle definition and the 30 degree guide for a translating follower, roller smaller than the tightest pitch-curve radius, spring or groove closure, lift-off at speed. Wording is its own, not a recognisable passage."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "dwell_fraction 0.383333 is larger than the designed rest share: two 120 deg flanks leave 120/360 = 0.3333; the extra 0.05 is the slow start and end of the cycloidal flanks counted by the velocity threshold.",
+    "traits.backdrivable false is acceptable (the follower cannot turn the cam on the dwells and hardly at these pressure angles), but it sits next to self_locking false; a one-line reason in the record would help.",
+    "grubler_count 1 with part_count 4: with the roller as a separate link the plain count is 2 (roller spin is an idle freedom); 1 holds if the roller is merged with the follower or rolls without slip.",
+    "'An eccentric is the simplest cam, giving a sine motion' is exact for a flat-faced follower and only close to a sine with a roller."
+  ]
+}

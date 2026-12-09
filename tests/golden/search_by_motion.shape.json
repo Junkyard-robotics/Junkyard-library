@@ -1,0 +1,25 @@
+{
+ "catalog_hash": "string",
+ "disclaimer": "string",
+ "library_version": "string",
+ "resolution": {
+  "by": "string",
+  "descriptor": [
+   "number"
+  ],
+  "filters": {}
+ },
+ "results": [
+  {
+   "canonical_name": "string",
+   "distance": "number",
+   "id": "string",
+   "input_motion": "string",
+   "matched": "string",
+   "output_motion": "string",
+   "summary": "string"
+  }
+ ],
+ "schema_version": "string",
+ "total": "number"
+}

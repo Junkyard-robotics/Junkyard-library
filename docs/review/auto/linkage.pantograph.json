@@ -1,0 +1,26 @@
+{
+  "id": "linkage.pantograph",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Pen coordinates are exactly twice the tracer coordinates about the fixed pivot (tracer x 42.96 to 72.96, pen x 85.91 to 145.91), pen figure 60 x 60 against tracer 30 x 30, path length doubled, mobility 2 (5 links, 5 pins). Matches a pantograph."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "planar_general in and out, two degrees of freedom, two actuators."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Pen stroke 2*30 = 60 mm against computed 60.0 in x and y; pen_x min/max ratio to tracer 85.9111/42.9555 = 2.0000 and 145.911/72.9555 = 2.0000; trace lengths 282.778/141.389 = 2.000. Independent length of the figure of eight x = 15 sin t, y = 15 sin 2t: 141.44 mm against 141.389. Gruebler 3*4 - 2*5 = 2 against 2. Declared checks are the right relations."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Collinearity of pivot, tracer and pen, scale = long bar / distance to the short-bar pin, swapping pen and tracer to reduce, inverse scaling of force, enlarged play: all correct. All sections read as freshly written; no passage recognisable from a textbook or encyclopaedia."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "cycle.mode 'there_and_back' with a second input is an odd label for a closed figure of eight.",
+    "Alias 'enlarging linkage' is not an established name."
+  ]
+}

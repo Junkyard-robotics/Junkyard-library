@@ -1,0 +1,28 @@
+{
+  "id": "linkage.watt_straight_line",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Two equal rockers (60) and a short coupler (40), non-Grashof triple rocker, coupler midpoint moving 41.09 mm along y with only 0.243 mm of x deviation (straight_fraction 0.992), follower swinging opposite to the driven rocker at about 1:1. That is Watt's linkage used over its central part."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_oscillating in (rocker +/-20 deg), path_straight out (near-straight midpoint path); both agree."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "I solved the loop by circle intersection with pivots at (0, 0) and (120, -40): at +20 deg pen = (60.1316, 0.8759), follower -20.7226 deg; at -20 deg pen = (59.8891, -40.2112), follower 19.3712 deg. Computed: pen_x 59.8891 to 60.1316, pen_y -40.2112 to 0.875934, follower -20.7226 to 19.3712. Ground length sqrt(120^2 + 40^2) = 126.491 against 126.491; Grashof margin 120 - 166.491 = -46.491 against -46.4911. Transmission angle 58.470 to 90.0 against 58.4702 and 90.0. Sideways band 0.2425/41.09 = 0.59 percent of travel, so 'under one percent' holds. The declared triangle formulas are long but give the same pose."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Correct: opposing arcs cancelling at the coupler midpoint, figure-of-eight full curve, coupler tilt, shift of the straight point towards the longer rocker (inverse-ratio rule), real uses (axle location, beam engines, seismometers). Wording is its own."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "'stays well under one percent of the travel': the full band is 0.59 percent at the default 20 deg swing (about +/-0.3 percent); 'under one percent' is safer than 'well under'.",
+    "Alias 'Watt parallel motion': strictly the parallel motion is Watt's linkage with the added pantograph; common usage mixes the two, so acceptable.",
+    "The stroke is not symmetric about the mid pose (+20.88 and -20.21 mm) because one rocker, not the midpoint, is driven symmetrically; correct, but worth a word.",
+    "pen_x dwell_fraction 0.377 has no physical meaning for a sideways error of a quarter millimetre."
+  ]
+}

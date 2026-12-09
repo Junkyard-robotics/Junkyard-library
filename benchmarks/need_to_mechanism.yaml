@@ -1,0 +1,109 @@
+# Need-to-mechanism benchmark: 100 needs in plain words, each with the ids that
+# answer it. Written by hand for this library. `junkyard benchmark` runs it.
+questions:
+  # cams and intermittent motion
+  - {need: "lift a rod, hold it still for part of the turn, then lower it, from a motor that keeps turning", expect: [cam_intermittent.disc_cam_roller_follower, cam_intermittent.disc_cam_flat_follower]}
+  - {need: "cam with a flat-faced follower", expect: [cam_intermittent.disc_cam_flat_follower, cam_intermittent.eccentric_cam]}
+  - {need: "follower with a roller that tracks a shaped disc", expect: [cam_intermittent.disc_cam_roller_follower]}
+  - {need: "programmed rise and dwell of a valve", expect: [cam_intermittent.disc_cam_roller_follower, cam_intermittent.disc_cam_flat_follower]}
+  - {need: "off-centre round disc that gives a short sine stroke", expect: [cam_intermittent.eccentric_cam]}
+  - {need: "eccentric that drives a small pump plunger", expect: [cam_intermittent.eccentric_cam]}
+  - {need: "turn a table one station at a time and lock it between steps", expect: [cam_intermittent.geneva_drive]}
+  - {need: "intermittent indexing from continuous rotation", expect: [cam_intermittent.geneva_drive, cam_intermittent.ratchet_and_pawl]}
+  - {need: "Maltese cross", expect: [cam_intermittent.geneva_drive]}
+  - {need: "let a wheel turn one way only and stop it running back", expect: [cam_intermittent.ratchet_and_pawl]}
+  - {need: "advance a toothed wheel by one tooth for each swing of a lever", expect: [cam_intermittent.ratchet_and_pawl]}
+  # compliant joints
+  - {need: "hinge with no pin, no play and no friction made from a thin strip", expect: [compliant_joint.leaf_hinge, compliant_joint.cross_strip_pivot, compliant_joint.living_hinge]}
+  - {need: "blade flexure", expect: [compliant_joint.leaf_hinge]}
+  - {need: "flexure pivot with a large angle and a steady centre of rotation", expect: [compliant_joint.cross_strip_pivot, compliant_joint.cartwheel_hinge]}
+  - {need: "two crossed leaf springs acting as a bearing", expect: [compliant_joint.cross_strip_pivot]}
+  - {need: "monolithic pivot with spokes cut from one plate", expect: [compliant_joint.cartwheel_hinge]}
+  - {need: "cartwheel flexure", expect: [compliant_joint.cartwheel_hinge]}
+  - {need: "fold a plastic lid on a thin web moulded with the box", expect: [compliant_joint.living_hinge]}
+  - {need: "printed hinge in one piece for a folding enclosure", expect: [compliant_joint.living_hinge, compliant_joint.leaf_hinge]}
+  - {need: "very precise small rotation in a positioning stage, cut from a solid block", expect: [compliant_joint.notch_hinge_circular]}
+  - {need: "right circular flexure hinge", expect: [compliant_joint.notch_hinge_circular]}
+  - {need: "guide a small stage in a straight line without bearings or sliding", expect: [compliant_joint.parallel_leaf_guide]}
+  - {need: "parallelogram flexure for a measuring probe", expect: [compliant_joint.parallel_leaf_guide]}
+  # couplings
+  - {need: "join two parallel shafts that are slightly out of line", expect: [coupling_guide.oldham_coupling]}
+  - {need: "coupling that tolerates lateral shaft offset at constant speed", expect: [coupling_guide.oldham_coupling]}
+  # flexible drives and screws
+  - {need: "carry rotation between two distant parallel shafts quietly", expect: [flexible_drive.belt_drive_open, flexible_drive.timing_belt_reduction]}
+  - {need: "pulleys and a flat belt", expect: [flexible_drive.belt_drive_open]}
+  - {need: "drive a distant shaft with no slip using sprockets", expect: [flexible_drive.chain_drive]}
+  - {need: "bicycle style transmission", expect: [flexible_drive.chain_drive]}
+  - {need: "toothed belt that keeps two shafts in step", expect: [flexible_drive.timing_belt_reduction]}
+  - {need: "synchronous belt reduction for a robot joint", expect: [flexible_drive.timing_belt_reduction]}
+  - {need: "turn motor rotation into slow, strong, precise linear travel with a threaded rod", expect: [flexible_drive.lead_screw]}
+  - {need: "nut that moves along a screw", expect: [flexible_drive.lead_screw]}
+  # gears
+  - {need: "reduce speed in two stages with gears on three shafts", expect: [gear.compound_train]}
+  - {need: "large gear reduction in a small space using stacked gear pairs", expect: [gear.compound_train, gear.planetary_set]}
+  - {need: "make two gears turn in the same direction with a third between them", expect: [gear.idler_train]}
+  - {need: "bridge a gap between two shafts with an extra gear without changing the ratio", expect: [gear.idler_train]}
+  - {need: "gear inside a ring gear", expect: [gear.internal_pair, gear.planetary_set]}
+  - {need: "compact gear pair where both shafts turn the same way", expect: [gear.internal_pair]}
+  - {need: "coaxial speed reducer with sun and planets", expect: [gear.planetary_set]}
+  - {need: "epicyclic gearbox", expect: [gear.planetary_set]}
+  - {need: "turn rotation into straight travel with gear teeth", expect: [gear.rack_and_pinion]}
+  - {need: "steering style drive where a pinion moves a toothed bar", expect: [gear.rack_and_pinion]}
+  - {need: "simple speed reduction between two parallel shafts", expect: [gear.spur_pair, flexible_drive.belt_drive_open, flexible_drive.timing_belt_reduction]}
+  - {need: "two meshing gears", expect: [gear.spur_pair]}
+  - {need: "high reduction between crossing shafts that holds its position when the motor is off", expect: [gear.worm_drive]}
+  - {need: "self-locking gear drive", expect: [gear.worm_drive]}
+  # linkages
+  - {need: "two cranks that turn in opposite directions with crossed bars", expect: [linkage.antiparallelogram]}
+  - {need: "contra-parallelogram", expect: [linkage.antiparallelogram]}
+  - {need: "point that moves level and nearly straight for half a crank turn", expect: [linkage.chebyshev_lambda, linkage.hoecken_straight_line]}
+  - {need: "lambda linkage", expect: [linkage.chebyshev_lambda]}
+  - {need: "approximate straight line from two crossed rockers", expect: [linkage.chebyshev_straight_line]}
+  - {need: "Chebyshev straight line", expect: [linkage.chebyshev_straight_line, linkage.chebyshev_lambda]}
+  - {need: "slow cutting stroke and fast return of a ram", expect: [linkage.crank_shaper_quick_return, linkage.whitworth_quick_return]}
+  - {need: "shaper machine drive with a swinging slotted lever", expect: [linkage.crank_shaper_quick_return]}
+  - {need: "draw an ellipse", expect: [linkage.elliptic_trammel]}
+  - {need: "two sliders on perpendicular guides joined by a bar", expect: [linkage.elliptic_trammel]}
+  - {need: "position a tip anywhere in a plane with two motors fixed to the base", expect: [linkage.five_bar]}
+  - {need: "planar parallel robot arm with two degrees of freedom", expect: [linkage.five_bar]}
+  - {need: "turn continuous rotation into a back-and-forth swing", expect: [linkage.four_bar_crank_rocker]}
+  - {need: "windscreen wiper motion from a rotating motor", expect: [linkage.four_bar_crank_rocker]}
+  - {need: "four-bar where both cranks make full turns", expect: [linkage.four_bar_double_crank]}
+  - {need: "drag link", expect: [linkage.four_bar_double_crank]}
+  - {need: "four-bar where neither side link can turn fully", expect: [linkage.four_bar_double_rocker]}
+  - {need: "swing one lever to swing another through a different angle", expect: [linkage.four_bar_double_rocker]}
+  - {need: "straight line at nearly constant speed from a crank, for a walking foot", expect: [linkage.hoecken_straight_line, linkage.chebyshev_lambda]}
+  - {need: "Hoecken linkage", expect: [linkage.hoecken_straight_line]}
+  - {need: "walking leg with many bars driven by one central crank, like a beach walker", expect: [linkage.jansen_leg]}
+  - {need: "eight-bar leg mechanism", expect: [linkage.jansen_leg]}
+  - {need: "six-bar walking leg for a spider-like robot", expect: [linkage.klann_leg]}
+  - {need: "leg linkage whose foot moves flat on the ground and then lifts, from one motor", expect: [linkage.klann_leg, linkage.jansen_leg]}
+  - {need: "piston whose cylinder swings so that no connecting rod is needed", expect: [linkage.oscillating_cylinder]}
+  - {need: "wobbler steam engine layout", expect: [linkage.oscillating_cylinder]}
+  - {need: "copy a drawing at a larger scale", expect: [linkage.pantograph]}
+  - {need: "scale a motion by a fixed factor with a parallelogram of bars", expect: [linkage.pantograph]}
+  - {need: "keep a platform level while it swings on two equal arms", expect: [linkage.parallelogram]}
+  - {need: "move a part along an arc without rotating it", expect: [linkage.parallelogram]}
+  - {need: "exact straight line using only pin joints", expect: [linkage.peaucellier_lipkin]}
+  - {need: "inversor linkage", expect: [linkage.peaucellier_lipkin]}
+  - {need: "simplest joint that lets a part rotate about a fixed point", expect: [linkage.pin_joint]}
+  - {need: "revolute joint", expect: [linkage.pin_joint]}
+  - {need: "straight line from two rockers and a triangular coupler", expect: [linkage.roberts_straight_line]}
+  - {need: "Roberts linkage", expect: [linkage.roberts_straight_line]}
+  - {need: "raise a platform straight up with crossed bars", expect: [linkage.scissor_lift]}
+  - {need: "lifting table that folds flat", expect: [linkage.scissor_lift]}
+  - {need: "exact sine motion of a slider from a turning crank", expect: [linkage.scotch_yoke, cam_intermittent.eccentric_cam]}
+  - {need: "crank pin in a slotted yoke", expect: [linkage.scotch_yoke]}
+  - {need: "exact straight line with one slider and a half-length crank", expect: [linkage.scott_russell]}
+  - {need: "turn a horizontal slide into a vertical straight motion at right angles", expect: [linkage.scott_russell]}
+  - {need: "turn rotation into a straight push", expect: [linkage.slider_crank, gear.rack_and_pinion, flexible_drive.lead_screw, linkage.scotch_yoke, linkage.slider_crank_offset]}
+  - {need: "piston, connecting rod and crankshaft", expect: [linkage.slider_crank]}
+  - {need: "slider-crank whose return stroke is faster because the slide line is offset", expect: [linkage.slider_crank_offset]}
+  - {need: "offset piston mechanism", expect: [linkage.slider_crank_offset]}
+  - {need: "simplest joint that lets a part slide in a straight line", expect: [linkage.sliding_joint]}
+  - {need: "prismatic joint", expect: [linkage.sliding_joint]}
+  - {need: "very large clamping force near the end of the stroke from a small push", expect: [linkage.toggle_linkage]}
+  - {need: "knee joint press or toggle clamp", expect: [linkage.toggle_linkage]}
+  - {need: "approximate straight line in the middle of a short coupler between two rockers", expect: [linkage.watt_straight_line]}
+  - {need: "guide an axle up and down without side movement using two links and a short centre link", expect: [linkage.watt_straight_line]}
+  - {need: "quick return where the slotted link makes full turns", expect: [linkage.whitworth_quick_return]}

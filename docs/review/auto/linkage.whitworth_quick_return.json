@@ -1,0 +1,28 @@
+{
+  "id": "linkage.whitworth_quick_return",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Slotted link makes one full turn per crank turn (net 360 deg) at a rate between 0.667 and 2.0, ram reciprocates 60 mm with zero net and reversals 120 deg of crank apart, giving a time ratio of 2; mobility 1 (5 moving bodies, 7 lower pairs). Matches the Whitworth rotating-link quick return."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous in, linear_reciprocating out."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Mine: stroke 2*arm = 60 mm; reversals when the crank pin crosses the ram line through the link pivot, 2*acos(25/50) = 120 deg apart, so ratio 240/120 = 2.000; link rate c/(c-p) = 2.0 and c/(c+p) = 0.6667; my own position solution gives stroke 60.000 mm and reversals exactly 120 deg apart; against computed 60.0002, dead points 120.06 deg apart, ratio 1.99849, rates 1.99909 and 0.666678. Differences are frame-sampling size and inside the declared 0.5 percent. Declared formulas are correct."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Pivot inside the crank circle giving a fully turning link, ratio depending only on pivot distance over crank radius with one half giving two and larger fractions more, stroke twice the arm, reversal when the arm lies along the ram line: all correct. Reads as original."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "traits.backlash is null; a true or false value would match the other records (a pin in a slot normally has some play).",
+    "Computed stroke 60.0002 mm slightly exceeds the geometric maximum of 2*arm = 60 mm and the ratio is 1.9985 rather than 2; both come from interpolating between 3 deg frames.",
+    "'The ram is driven through pin joints only' sits oddly beside 'The sliding pin carries the whole load'; say that only the link is driven through the slot.",
+    "'It reaches larger time ratios than the swinging-lever type in a compact space' is a design tendency rather than a strict limit."
+  ]
+}

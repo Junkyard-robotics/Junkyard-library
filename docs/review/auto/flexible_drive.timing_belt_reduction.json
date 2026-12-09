@@ -1,0 +1,28 @@
+{
+  "id": "flexible_drive.timing_belt_reduction",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Driven pulley turns continuously in the same direction at half the driver speed, constant ratio, mobility 1: a 2:1 synchronous belt reduction."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous in and out."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Ratio 20/40 = 0.5 against computed 0.5. Driver pitch radius 20*5/(2*pi) = 15.9155 mm against computed 15.9155 (driven would be 31.831 mm). Over the 14400 deg cycle (40 driver turns) the driven pulley turns 7200 deg = 360*20, same sign. Torque gain 2.0 against computed mechanical advantage 2.0. Declared formulas are correct."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements on positive engagement, inverse tooth ratio, pitch radius, whole-pitch belt length, minimum pulley teeth, teeth in mesh, tooth jumping, low pretension and flanges are correct. Freshly worded."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The README states the ratio as driven/driver teeth (reduction 2) while ratios.driven.value is the speed ratio 0.5; both are right but the two conventions sit side by side.",
+    "The cycle spans driven_teeth = 40 driver turns; 2 turns (driven_teeth/gcd) would already close the motion for the default.",
+    "Alias 'cogged belt' is also used for notched V-belts, which are not synchronous.",
+    "'almost no backlash' in the README against trait backlash = false: acceptable, a small tooth clearance exists in practice."
+  ]
+}

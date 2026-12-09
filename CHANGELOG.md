@@ -5,6 +5,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (Phase 1: steps 2D and 4)
+
+- MCP server (`junkyard mcp`) with seven read-only tools; `search_by_motion`
+  (by traced path or output curve); `docs/agents.md`.
+- Need-to-mechanism benchmark (100 questions, `junkyard benchmark`), run in CI.
+- Contract tests: a scripted MCP session, answers equal to the static JSON,
+  pinned answer shapes in `tests/golden/`.
+- Independent check of all 50 records in `docs/review/auto/`.
+- `junkyard review-pack` writes `docs/REVIEW_PACK.md` and
+  `docs/review/human.csv`; `junkyard apply-review` applies the marks.
+
+### Changed
+
+- Dwell fraction counts only rests of three frames or more.
+- The test suite reuses the content-keyed build cache (5 minutes down to 2).
+
 ### Added (Phase 1: steps 2B and 3A)
 
 - 50 mechanisms pass every gate: 27 linkages, 7 gear trains, 4 flexible

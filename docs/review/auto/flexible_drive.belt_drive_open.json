@@ -1,0 +1,27 @@
+{
+  "id": "flexible_drive.belt_drive_open",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Driven pulley turns continuously in the same sense as the driver at a constant 0.5 ratio, 720 deg net over 4 driver turns. Correct for an open (uncrossed) belt with 15 and 30 mm pulleys."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous in and out, consistent with constant velocity ratio and non-zero net per cycle."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values: speed ratio r1/r2 = 15/30 = 0.5 against computed 0.5; driven turn 1440*0.5 = 720 deg against 720.0; ideal torque ratio r2/r1 = 2 against mechanical_advantage 2.0. Cross-check of the README guidance: wrap on the small pulley 180 - 2*asin((30-15)/110) = 164.3 deg, above the 120 deg rule quoted. Declared formulas are right."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements on equal rim speed, inverse-radius speeds, same direction of rotation, creep and slip, bearing load from tension and the 120 deg wrap guideline are correct. Wording reads as freshly written; no passage recognised from a textbook or encyclopaedia."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "README 'The ratio is the driven radius divided by the driving radius' is the reduction ratio (2), while computed ratios.driven.value is the inverse speed ratio (0.5); naming the convention would avoid confusion.",
+    "Alias 'V-belt drive' is a belt type rather than a synonym of the open layout; acceptable but loose.",
+    "Friction-belt creep means the 0.5 ratio is nominal; README says so."
+  ]
+}

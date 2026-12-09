@@ -1,0 +1,26 @@
+{
+  "id": "cam_intermittent.geneva_drive",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Wheel advances 90 deg per crank turn (net -90, opposite to the crank as in an external Geneva), at rest for three quarters of the turn, mobility 1. Matches a four-slot external Geneva drive."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous in, rotary_intermittent out; agrees with a stepwise net rotation of 90 deg per cycle with rest."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Step 360/4 = 90 deg against 90.0; motion fraction (n-2)/(2n) = 0.25 against 0.25; centre distance 30/sin45 = 42.43 mm, wheel radius 42.43*cos45 = 30.0 mm against 30.0; peak speed ratio mu/(1-mu) with mu = sin45 = 2.4142 against |-2.41421|; mechanical advantage min 1/2.4142 = 0.4142 against 0.414214; motion from 135 to 225 deg of crank agrees with at_min 225. Declared formulas are correct."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements are correct: tangential entry and exit of the pin, locking disc holding the wheel, motion share 1/2 - 1/n, speed peak mid-step with acceleration peaks either side, harshness of three slots. traits.backdrivable false is right (wheel is locked at rest). Wording reads as original."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "dwell_fraction 0.7583 against the exact 0.75: one frame of 120, a sampling effect.",
+    "'starts and stops the wheel without a blow' is right for velocity; acceleration still jumps at entry and exit, which the Watch out for section could mention."
+  ]
+}

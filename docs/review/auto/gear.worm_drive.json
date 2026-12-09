@@ -1,0 +1,27 @@
+{
+  "id": "gear.worm_drive",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Wheel turns continuously at 1/30 of the worm, one wheel turn per 30 worm turns, single freedom. Correct for a single-start worm on a 30-tooth wheel."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous in and out; matches constant ratio and non-zero net per cycle."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values: ratio starts/teeth = 1/30 = 0.033333 against computed 0.0333333; wheel turn over 10800 deg of worm = 360 deg against 360.0; ideal torque ratio 30 against 30.0. Plausibility of traits.self_locking for the default: lead = pi*m = 6.28 mm, and for a usual worm diameter near 10 modules the lead angle is about atan(1/10) = 5.7 deg, at or below the static friction angle for mu = 0.10 to 0.15 (5.7 to 8.5 deg), so static self-locking is plausible but marginal. Declared formulas are right."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements are correct: one tooth per turn per start, sliding contact and low efficiency, thrust on the worm, self-locking dependent on friction and lead angle, more starts raise lead angle and efficiency and can make it reversible. Wording reads as freshly written; no passage recognised from a textbook or encyclopaedia."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "traits.self_locking = true / backdrivable = false is right for the single-start default only; at worm_starts = 3 or 4 (inside the allowed range) the drive is normally reversible. The worm pitch diameter, which sets the lead angle, is not a parameter, so the trait cannot be recomputed from the record.",
+    "mechanical_advantage 30 is labelled ideal; a self-locking worm has efficiency below 50 %, so real torque gain is under about 15. Worth a remark next to the number.",
+    "README strength 'Ratios of 20 to 1 up to 100 to 1' is narrower than practice (about 5:1 upward) but not wrong."
+  ]
+}

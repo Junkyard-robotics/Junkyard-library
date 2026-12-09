@@ -17,6 +17,9 @@ decision (PRD §0 rule 3, §16).
       Chebyshev, lambda, Hoecken, Roberts and Scott Russell linkages; French
       for lambda and Hoecken.
 - [ ] The Klann leg proportions are computed, not the historical ones (A14).
+- [ ] **Validation session for the first 50** (16 Dec): follow
+      `docs/REVIEW_PACK.md`, mark each mechanism in `docs/review/human.csv`,
+      then run `uv run junkyard apply-review`.
 - [ ] Review `docs/decisions/auto.md` (defaults taken without asking).
 - [ ] Decide whether the Phase 1 PRD is published in this repository (A10).
 - [ ] The inventory holds 1,139 unique mechanisms against a target of 1,200

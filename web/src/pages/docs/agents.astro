@@ -19,11 +19,23 @@ const ex = catalog.mechanisms.find((m) => m.id === "linkage.four_bar_crank_rocke
     <h2>Rules of the data</h2>
     <p>Ids have the form <code>family.slug</code> and never change. Every numeric field ends with its unit (<code>_mm</code>, <code>_deg</code>, <code>_teeth</code>, <code>_ratio</code>, <code>_percent</code>, <code>_mpa</code>). Unknown is <code>null</code>. The same catalog hash always gives byte-identical files.</p>
     <p class="disclaimer">{catalog.disclaimer} Repeat this line when you pass these values on.</p>
+    <h2>MCP server</h2>
+    <p>Seven read-only tools: <code>search_mechanisms</code>, <code>search_by_motion</code>, <code>get_mechanism</code>, <code>get_kinematics</code>, <code>simulate_mechanism</code>, <code>compare_mechanisms</code>, <code>list_vocabulary</code>. A record read through <code>get_mechanism</code> equals the JSON file above field for field.</p>
+    <pre>{`{
+  "mcpServers": {
+    "junkyard": {
+      "command": "uv",
+      "args": ["run", "--directory", "/path/to/Junkyard-library", "junkyard", "mcp"]
+    }
+  }
+}`}</pre>
     <h2>From a checkout</h2>
     <pre>{`git clone ${catalog.repository}
 uv sync && uv run junkyard build
 uv run junkyard search "turn rotation into a straight push"
-uv run junkyard show ${ex.id}`}</pre>
-    <p>The Python interface is <code>junkyard.api.Library</code>: <code>search_mechanisms</code>, <code>get_mechanism</code>, <code>get_kinematics</code>, <code>simulate_mechanism</code> (any parameter values inside the declared ranges), <code>compare_mechanisms</code>, <code>list_vocabulary</code>.</p>
+uv run junkyard search-motion --path '[[0,0],[10,0],[10,0.1],[0,0.1]]'
+uv run junkyard get ${ex.id} --json
+uv run junkyard simulate ${ex.id} --set ${ex.id === "linkage.four_bar_crank_rocker" ? "crank_mm=25" : "name=value"} --json`}</pre>
+    <p>The Python interface is <code>junkyard.api.Library</code>: <code>search_mechanisms</code>, <code>get_mechanism</code>, <code>get_kinematics</code>, <code>simulate_mechanism</code> (any parameter values inside the declared ranges), <code>search_by_motion</code>, <code>compare_mechanisms</code>, <code>list_vocabulary</code>.</p>
   </div>
 </Base>

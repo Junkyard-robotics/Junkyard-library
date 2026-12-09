@@ -23,7 +23,7 @@ const gates = [
     <table><tbody>{gates.map(([g, t]) => <tr><td class="mono">{g}</td><td>{t}</td></tr>)}</tbody></table>
     <h2>What the numbers mean</h2>
     <p class="disclaimer">{catalog.disclaimer}</p>
-    <p>The values are ideal kinematics: rigid parts, perfect joints, no friction, no clearance. For flexures, small-strain beam theory with a pseudo-rigid-body model. Nothing here says a part is strong enough, will fit, or can be made. Unknown values are written <code>null</code>, never zero. Every number carries its unit in its name.</p>
+    <p>The values are ideal kinematics: rigid parts, perfect joints, no friction, no clearance. For flexures, small-strain beam theory with a pseudo-rigid-body model. Nothing here says a part is strong enough, will fit, or can be made. Unknown values are written <code>null</code>, never zero. Every number carries its unit in its name. Speed ratios are magnitudes with a separate direction. A dwell fraction is the share of the cycle in which an output moves slower than 2 % of its peak speed.</p>
     <h2>Files</h2>
     <p>See <a href={url("docs/agents/")}>For agents</a> for the addresses and formats. The source, the schemas and the authoring guide are in the <a href={catalog.repository}>repository</a>.</p>
     <h2>Licence</h2>

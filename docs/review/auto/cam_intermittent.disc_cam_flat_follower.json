@@ -1,0 +1,28 @@
+{
+  "id": "cam_intermittent.disc_cam_flat_follower",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Rise of 12 mm over 0-120 deg, rest at the top from 120 deg, return 180-300 deg, rest at the bottom from 300 deg, net 0 per turn, mobility 1: a rise-dwell-return-dwell disc cam, as named. Pressure angle reported as null, consistent with a flat face square to the travel."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous in, linear_reciprocating out; agrees with a cam turning 0-360 deg and a follower lift of 0-12 mm with zero net travel."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Cycloidal law s = h(x - sin(2 pi x)/(2 pi)): my peak velocity 2h/beta = 2*12/120 = 0.2000 mm/deg against computed 0.2 (min -0.2); my stroke 12 mm against 12.0; contact point excursion 0.2*180/pi = 11.46 mm, consistent with the check note. Convexity: base + s + s'' at the worst point = 35 + 10.91 - 17.19 = 28.7 mm > 0, so the default profile is convex. The three declared formulas are the right ones for a cycloidal flat-follower cam."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "All statements are correct: zero pressure angle, contact offset equal to ds/dtheta, convexity condition, cusps with too small a base circle, need for a return spring. Wording reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "dwell_fraction 0.3833 is above the designed rest of (60+60)/360 = 0.3333; the extra 6 frames are the near-zero-velocity ends of the cycloidal ramps, so this looks like a velocity threshold effect, not a kinematic error. Stating the threshold would help.",
+    "README: 'the base radius plus the lift plus the follower acceleration per radian squared must stay positive' - 'the lift' here means the lift at that instant, not the total lift; 'current lift' would be clearer.",
+    "traits: backdrivable false together with self_locking false; acceptable since the follower cannot turn the cam during the rests, but the pair of values could confuse.",
+    "French alias 'came a plateau' could be read as 'plate cam'; 'came a poussoir a plateau' is less ambiguous."
+  ]
+}

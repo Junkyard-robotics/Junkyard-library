@@ -1,0 +1,26 @@
+{
+  "id": "linkage.slider_crank",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Slider reciprocates 60 mm per crank turn, reversing at the two in-line poses (120 and 300 deg of the input, i.e. 180 deg apart), time ratio 1.0, mobility 1: an in-line slider-crank."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous in, linear_reciprocating out."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Stroke 2*30 = 60 mm against 60.0. Position x = r*cos(theta) + sqrt(l^2 - r^2*sin^2(theta)): from the 60 deg reference pose (111.566 mm) the extremes are 130 - 111.566 = +18.434 and 70 - 111.566 = -41.566 mm against computed 18.434 and -41.566. Peak slider rate from my own sweep 0.54681 mm/deg (31.33 mm/rad) against 0.546788. Quick-return 1.0 for zero offset. Declared formulas are correct."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Stroke, effect of rod ratio, dead centres and flywheel, side load, high force near stroke ends are correct and agree with traits (backdrivable true apart from the dead centres). Freshly worded."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "traits.backlash is null rather than true or false.",
+    "The input zero is the pose with the crank 60 deg from the slide line; this is only visible from the check note."
+  ]
+}

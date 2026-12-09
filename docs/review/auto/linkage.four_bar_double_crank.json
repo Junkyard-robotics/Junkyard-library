@@ -1,0 +1,27 @@
+{
+  "id": "linkage.four_bar_double_crank",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Driven crank makes exactly one turn per driver turn (net 360 deg) with speed ratio varying 0.588 to 1.757, no singular inputs, mobility 1, frame is the shortest bar: a drag-link (double-crank) four-bar."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous in and out."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Grashof: 25+70 = 95 <= 60+65 = 125, margin 30 mm, shortest bar fixed, so double crank. Transmission angle by the cosine rule: min acos((70^2+65^2-35^2)/(2*70*65)) = 29.76 deg, max acos((70^2+65^2-85^2)/9100) = 77.95 deg, against computed 29.7577 and 77.9485. My own loop solution gives velocity ratio 0.5876 to 1.7576 against computed 0.587574 and 1.75737; mechanical advantage is the reciprocal (0.569 to 1.702). Declared formulas are correct."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Grashof condition, absence of dead points, crossing bars needing separate planes, quick-return use ahead of a slider-crank are all correct. Freshly worded."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The default design has a minimum transmission angle of 29.76 deg, just under the README's own advice 'above roughly 30 degrees' and under the 40 deg mentioned in the computed note.",
+    "'the shortest plus the longest bar must not exceed the other two together': at equality the linkage is a change-point case and can lose its guaranteed full turns; 'must be less than' is safer.",
+    "follower_angle_deg is 12.09 deg at crank 0; with the crank lying along the frame I get 83.06 deg, so the zero of the crank or follower angle is set by a convention the record does not state. Stroke, net and ratios are unaffected."
+  ]
+}

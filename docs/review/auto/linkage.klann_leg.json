@@ -1,0 +1,28 @@
+{
+  "id": "linkage.klann_leg",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Six-bar, one degree of freedom, crank turning fully, foot on a closed path 64 mm long and 23 mm high with a flat lower part, lower rocker swinging 85 deg. That is a Klann leg."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous in, path_closed out (foot trace closed, both foot coordinates zero net); both agree."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Crank-rocker loop with frame 21.36, rocker 21.5, connecting link 28.3, crank 11: stretched acos((456.25 + 462.25 - 39.3^2)/918.48) - 5 = 127.96 deg against computed 127.963; folded acos((918.5 - 17.3^2)/918.48) - 5 = 42.61 against 42.6104; stroke 85.35 against 85.3522. Crank angle between the two limits: (180 + 66.62) - 23.60 = 223.02 and 136.98 deg, against computed at_min - at_max = 137.02. Quick-return of the foot from its dead points: (360 - 170.97)/170.97 = 1.1056 against 1.10563. Mobility: 6 links, 7 pins: 3 x 5 - 2 x 7 = 1 against 1. MA min 1/1.39434 = 0.7172 against 0.717184. The stance (261.65 to 90.68 deg, 189 deg) is longer than half a turn, consistent with the paired-leg statement. Declared formulas are right for the loop; the foot path itself I could not recompute without the leg dimensions, which are not in the record."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Correct description of the Klann topology (crank-rocker loop, extended connecting link to the knee, bent leg hung from an upper rocker), of the uneven foot speed and of pairing legs half a turn apart. Wording is its own."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The fixed proportions (21.36, 21.5, 28.3, the -5 deg frame line and the leg dimensions) appear only inside check formulas; listing them in the record would let the foot path be recomputed.",
+    "'steps over obstacles such as kerbs and stairs better than a wheel of similar size' repeats a claim usually made for this leg; it holds for step height, not for load or speed.",
+    "Alias 'spider leg linkage' is informal.",
+    "foot trace box 64.074 x 23.156 against output strokes 64.0819 x 23.1748: small sampling difference."
+  ]
+}

@@ -844,7 +844,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "build123d", marker = "extra == 'cad'", specifier = ">=0.7" },
-    { name = "mcp", specifier = ">=1.2" },
+    { name = "mcp", specifier = ">=2,<3" },
     { name = "numpy", specifier = ">=1.26" },
     { name = "pydantic", specifier = ">=2.7,<3" },
     { name = "pyyaml", specifier = ">=6.0" },

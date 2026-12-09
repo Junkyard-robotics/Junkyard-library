@@ -22,7 +22,7 @@ params:
 hero_params: [coupler_mm, output_mm]
 traits:
   backlash: false
-  backdrivable: null
+  backdrivable: true
   self_locking: false
   actuator_count: 1
   part_count: 4

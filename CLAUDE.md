@@ -28,7 +28,7 @@ decisions and invariants. `docs/archive/` holds the superseded M1 documents.
 | J1 | No mechanism in `dist/` with a failed or skipped gate. |
 | J2 | No animation that is not generated from the `motion.json` of the same build. |
 | J3 | No source information in this repository (keys, columns, external addresses). |
-| J4 | No copied text (similarity check runs in `research`, which sees both). |
+| J4 | No copied text (`scripts/check_similarity.py` in `research`, which sees both; run it after each batch). |
 | J5 | Same query and catalog give byte-identical output. |
 | J6 | Banned words absent from `dist/`; disclaimer on every page and tool response. |
 | J7 | Every numeric field has a unit suffix; unknown is `null`, never 0. |
@@ -61,6 +61,10 @@ uv run junkyard build [--only <id>] [--strict]
 uv run junkyard new-mechanism <family.slug> --template four_bar
 uv run junkyard schemas [--check]
 uv run junkyard leak-check
+uv run junkyard mcp                 # MCP server over stdio
+uv run junkyard benchmark           # need-to-mechanism questions
+uv run junkyard review-pack         # docs/REVIEW_PACK.md + docs/review/human.csv
+uv run junkyard apply-review        # write the human marks into the records
 ```
 
 ## Authoring a mechanism
@@ -85,7 +89,9 @@ Write a mechanism folder completely before it appears under `mechanisms/`
 
 ## Status
 
-Steps 0, 1, 2A, 2B (website) and 3A (first 50 mechanisms) are done. Next:
-step 2C (full cam, beam and spatial solvers), 2D (agent access), 3B (to 200),
-step 4 (review pack). The preview deployment waits for the owner to enable
-GitHub Pages (see `docs/human-tasks.md`).
+Steps 0, 1, 2A, 2B, 3A, 2D (agent access) and the tooling of step 4 (review
+pack) are done for the first 50 mechanisms. Next: step 3B (to 200, next ids
+in the private build order) with step 2C (full cam and event solvers, then
+beam, then spatial) interleaved. After each batch: independent check
+(`docs/review/auto/`), `junkyard benchmark`, `junkyard review-pack`.
+The preview deployment waits for the owner (see `docs/human-tasks.md`).

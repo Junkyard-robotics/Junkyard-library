@@ -40,6 +40,10 @@ jobs:
         run: uv run pytest
       - name: Build; every mechanism passes every gate
         run: uv run junkyard build --strict --no-cache
+      - name: Need-to-mechanism benchmark
+        run: |
+          uv run junkyard benchmark --minimum 0.85
+          cat dist/benchmark-report.md >> "$GITHUB_STEP_SUMMARY"
 
   web:
     name: Website

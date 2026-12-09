@@ -1,0 +1,138 @@
+{
+ "catalog_hash": "string",
+ "computed": {
+  "cycle": {
+   "frames": "number",
+   "from": "number",
+   "input": "string",
+   "mode": "string",
+   "to": "number",
+   "unit": "string"
+  },
+  "dead_points": {
+   "at": [
+    "number"
+   ],
+   "note": "string",
+   "unit": "string"
+  },
+  "grubler_count": "number",
+  "mobility": "number",
+  "outputs": {
+   "slider_travel_mm": {
+    "at_max": "number",
+    "at_min": "number",
+    "dwell_fraction": "number",
+    "max": "number",
+    "min": "number",
+    "net_per_cycle": "number",
+    "stroke": "number",
+    "unit": "string",
+    "velocity_ratio": {
+     "max": "number",
+     "mean": "number",
+     "min": "number",
+     "unit": "string"
+    }
+   }
+  },
+  "primary_output": "string",
+  "quick_return_ratio": "number",
+  "redundant_constraints": "number",
+  "singular_inputs": {
+   "at": [],
+   "unit": "string"
+  }
+ },
+ "description": {
+  "analysis": {},
+  "bodies": [
+   {
+    "fixed": "boolean",
+    "id": "string",
+    "shape": {
+     "slot": {
+      "line": [
+       "string"
+      ],
+      "width_mm": "number"
+     }
+    },
+    "shapes": []
+   }
+  ],
+  "derived": {},
+  "drivers": [
+   {
+    "cycles": "number",
+    "joint": "number",
+    "name": "string",
+    "phase_deg": "number",
+    "range_deg": [
+     "number"
+    ],
+    "wave": "string"
+   }
+  ],
+  "joints": [
+   {
+    "at": "string",
+    "between": [
+     "string"
+    ],
+    "type": "string"
+   }
+  ],
+  "outputs": [
+   {
+    "axis": [
+     "string"
+    ],
+    "body": "string",
+    "kind": "string",
+    "name": "string",
+    "point": "string",
+    "primary": "boolean"
+   }
+  ],
+  "points": {
+   "A": [
+    "number"
+   ],
+   "B": "string",
+   "C": "string",
+   "S": [
+    "string"
+   ],
+   "X": [
+    "string"
+   ]
+  },
+  "trace": []
+ },
+ "disclaimer": "string",
+ "id": "string",
+ "library_version": "string",
+ "motion_signature": {
+  "input": "string",
+  "output": "string",
+  "paths": {},
+  "profiles": {
+   "slider_travel_mm": [
+    "number"
+   ]
+  }
+ },
+ "params": [
+  {
+   "default": "number",
+   "description": "string",
+   "name": "string",
+   "range": [
+    "number"
+   ],
+   "unit": "string"
+  }
+ ],
+ "schema_version": "string"
+}

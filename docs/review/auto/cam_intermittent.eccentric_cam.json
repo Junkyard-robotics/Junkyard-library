@@ -1,0 +1,27 @@
+{
+  "id": "cam_intermittent.eccentric_cam",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Follower lift 0 to 20 mm, zero net per cycle, bottom at 0 deg and top at 180 deg, disc centre on a closed circle 20 mm across, mobility 1 (2 moving bodies, 2 lower pairs, 1 contact). This is the simple harmonic motion of a circular eccentric under a flat face."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous in, linear_reciprocating out; agrees with a 360 deg cycle and a lift that returns to its start."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Mine: stroke 2e = 20 mm; peak travel rate e*pi/180 = 0.174533 mm/deg; base radius R - e = 20 mm; centre path length 2*pi*e = 62.83 mm; against computed 20.0, 0.174533, 20.0, 62.825 (120-sided polygon). The declared formulas (2e for stroke and lift, 180 deg for top, e per radian for peak rate) are the right ones."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "All statements checked: sine motion, stroke 2e, contact point wandering by e each way, disc radius larger than e plus shaft radius, harmonic flat-follower cam outline being an offset circle. Wording reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "computed dwell_fraction 0.0167 (2 frames of 120 at the reversals) is a sampling artefact; the README correctly says no dwell is possible.",
+    "'make the face wider than that' could say plainly that the face must span more than twice the eccentricity (e to each side of the follower axis).",
+    "Typical use 'clamping eccentrics' relies on friction locking at small eccentricity; traits.backdrivable true is right for the ideal model but a reader may want that caveat."
+  ]
+}

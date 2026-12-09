@@ -39,8 +39,12 @@ def build(
     engine = engine_fingerprint(Path(junkyard.__file__).parent)
     cache = root / CACHE_DIR
     builds: list[MechanismBuild] = []
+    rejected: list[str] = []
     for mid in sorted(only or catalog.entries):
         entry = catalog[mid]
+        if not only and entry.record.review_status == "rejected":
+            rejected.append(mid)  # a person said no: it is not published
+            continue
         key = content_hash(entry, engine)
         cached = cache / f"{mid}.{key[:24]}.pickle"
         result = None
@@ -71,7 +75,7 @@ def build(
     out = Path(out) if out is not None else root / DIST_DIR
     if out.exists():
         shutil.rmtree(out)
-    report = emitter.emit(builds, catalog, out)
+    report = emitter.emit(builds, catalog, out, rejected)
     return report, builds, catalog
 
 

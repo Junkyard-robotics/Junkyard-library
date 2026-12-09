@@ -129,6 +129,11 @@ const flat = (v) => (v !== null && typeof v === "object" ? Object.entries(v).fil
         {aliases.length > 0 && (<Fragment><h2>Also called</h2>{aliases.map(([lang, list]) => <p class="small"><span class="mono soft">{lang}</span> {list.join(", ")}</p>)}</Fragment>)}
         {related.length > 0 && (<Fragment><h2>Related</h2><div class="tags">{related.map((id) => <a class="tag" href={url(`mechanisms/${id}/`)}>{id}</a>)}<a class="tag" href={url(`compare/?a=${m.id}&b=${related[0]}`)}>Compare side by side</a></div></Fragment>)}
 
+        <h2>Use with an agent</h2>
+        <pre>{`get_mechanism(id="${m.id}")
+simulate_mechanism(id="${m.id}", params={"${m.params[0].name}": ${m.params[0].default}}, trajectory=true)`}</pre>
+        <p class="small soft">These are tools of the MCP server (<a href={url("docs/agents/")}>how to install</a>). From a shell: <code>uv run junkyard simulate {m.id} --set {m.params[0].name}={m.params[0].default} --json</code></p>
+
         <h2>Data</h2>
         <div class="tags">
           <a class="tag" href={url(m.links.json)}>JSON record</a>

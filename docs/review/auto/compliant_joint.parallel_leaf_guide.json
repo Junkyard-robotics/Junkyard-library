@@ -1,0 +1,30 @@
+{
+  "id": "compliant_joint.parallel_leaf_guide",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Stage translates +/-6.0 mm with zero tilt (1e-14 deg) and a parasitic approach to the base of 0.714 mm, on a shallow arc; net zero per cycle; mobility 1. This is the behaviour of a parallel leaf-spring (parallelogram flexure) guide."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "linear_reciprocating in and out fits a guide whose stage is both pushed and guided. The solver drives the pseudo-rigid leaf angle (leaf_angle_deg) and reports the effort as a torque, see notes."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Independent small-deflection beam theory: strain at the root of a fixed-guided beam is 3*t*delta/L^2, so delta_max = eps*L^2/(3t) = 0.01*900/1.5 = 6.000 mm each way, stroke 12.000 mm against computed 11.9989. Parasitic drop 3*delta^2/(5L) = 0.720 mm against computed 0.7143 (0.8 percent apart, expected between beam theory and the pseudo-rigid model). Pseudo-rigid values recomputed: K = 2*0.8517*2.65*E*I/L = 31.347 N mm/rad against 31.3473; pivot angle limit 13.581 deg against 13.5813. Declared formulas are the standard fixed-guided pseudo-rigid-body ones."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "All statements checked: S-shaped leaves, parallelogram analogy, 85 percent link length, travel proportional to L^2/t, stiffness proportional to t^3, arc error, buckling, centring force. Freshly worded."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "peak_input_effort_nmm 29.224 is 1.7 percent below 4*K*peak angle = 29.72 N mm; it looks like it is evaluated half a frame before the peak. Energy 3.522 N mm agrees with 2*K*theta^2.",
+    "Declared input_motion is linear but the computed input is leaf_angle_deg and the effort is a torque in N mm; a consumer wanting the push force must convert (about 0.19 N/mm from the model, 0.185 N/mm from 24EI/L^3).",
+    "Check formulas hard-code modulus 2000 MPa and width 10 mm; neither is a parameter here (the cartwheel record exposes the modulus).",
+    "stage_travel velocity ratio is negative: positive leaf angle moves the stage in the negative direction, a sign convention only.",
+    "stage_tilt_deg.mechanical_advantage.max = 2.7e17 is numerical noise from a zero output and carries no meaning.",
+    "README says about a tenth of the leaf length is a comfortable travel limit; the default model runs to 0.2 L each way at 1 percent strain."
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "coupling_guide.oldham_coupling",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Output turns 360 deg per input turn with zero lag at every frame; middle disc centre traces a circle of 12 mm diameter. Matches an Oldham coupling. Mobility 1."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous in and out, same sense, ratio 1."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Circle on the offset as diameter: diameter 12 mm against width and height 12.0; path for two laps 2*pi*12 = 75.398 mm against 75.364 (0.05 % low, a polygon of 120 chords); velocity ratio 1 against 1.0. Declared formulas are correct, including the two laps per turn."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Statements are correct: tongues at right angles, equal angle of all three members, disc centre on a circle of diameter equal to the offset twice per turn, vibration at twice shaft speed, wear turning into backlash, poor tolerance of angular misalignment. Reads as original."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "README advises an offset of a few percent of the hub diameter while the default (12 mm on an 80 mm hub) is 15 %; fine for a drawing, but a remark that the default is exaggerated for clarity would help."
+  ]
+}

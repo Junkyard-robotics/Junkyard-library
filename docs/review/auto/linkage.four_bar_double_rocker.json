@@ -1,0 +1,27 @@
+{
+  "id": "linkage.four_bar_double_rocker",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Bars 100/80/40/90: 40 + 100 = 140 is less than 80 + 90 = 170, Grashof with the coupler shortest, so both frame-pinned bars rock (margin 30 mm). Input swings 54.1 deg, output between 101.86 and 130.68 deg with one reversal inside the stroke; mobility 1. Matches a double rocker."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_oscillating in and out."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Mine: input limits (coupler and output in line) at 29.69 and 91.79 deg, mid 60.74 deg, so the +/-27.05 deg cycle stays 4.0 deg inside each; output minimum 180 - acos((100^2 + 90^2 - 120^2)/(2*100*90)) = 101.862 deg, reached at -13.51 deg; my loop solution gives output maximum 130.676 deg, transmission angle 23.29 to 90 deg, rate between -1.80 and 1.61; against computed 101.862 at -13.507, 130.676, 23.2884, -1.80695 and 1.60673. The declared formula is correct. mechanical_advantage.min 0.5534 = 1/1.807 is consistent."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Shortest bar opposite the frame giving two rockers, limits where coupler and the other rocker line up, fold-either-way at the input limit, longer coupler widening both swings: all correct. Reads as original."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "traits.backdrivable is null here while the library convention gives true or false; by that convention it should probably be true (the reversal at -13.5 deg is a dead point, not a lock).",
+    "The model covers one branch between the input limits, so the output stroke of 28.8 deg is not the full swing of the output rocker on its circuit (101.86 to 156.44 deg); the README could say so.",
+    "'just inside its two limits' is 4 deg inside each; consistent with 'a few degrees' in the parameter advice."
+  ]
+}

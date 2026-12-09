@@ -1,0 +1,28 @@
+{
+  "id": "compliant_joint.leaf_hinge",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "One rotational freedom, arm swings +/-28.64 deg about a fixed pseudo-pivot and returns, tip follows a 60 mm radius arc (width 7.341, height 57.517 mm reproduce r(1-cos) and 2r*sin). Matches a leaf flexure hinge in the pseudo-rigid-body view."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_oscillating in and out agrees with a there-and-back cycle of limited angle and velocity ratio 1."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values from t = 0.8, L = 20, E = 2000 MPa, strain 1 %, width 10 mm: k = E*b*t^3/(12*L) = 42.667 Nmm/rad against computed 42.6667; theta_max = 2*L*eps/t = 0.5 rad = 28.648 deg against computed 28.6479; stroke 57.28 deg against 57.28; energy 0.5*k*theta^2 = 5.3304 Nmm against 5.3304. Declared formulas are the right beam-theory ones. One discrepancy: peak torque k*theta = 21.33 Nmm at 28.64 deg against computed peak_input_effort_nmm 20.972 (1.7 % low, see notes)."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "All README statements hold: stiffness E*I/L, reachable angle 2*L*eps/t, cubic dependence on thickness, pivot drift, buckling in compression, weak in torsion, fatigue near the limit. Wording reads as freshly written; no passage recognised from a textbook or encyclopaedia."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "computed.flexures.peak_input_effort_nmm = 20.972 is 1.7 % below k*theta_peak = 42.6667 * 0.49986 rad = 21.33 Nmm; 20.972/k corresponds to 28.16 deg, the midpoint of the last frame step, so the value looks like a finite difference of energy rather than the torque at the end pose. Not covered by a declared check; worth correcting.",
+    "The strip width (10 mm) is a constant inside the stiffness formula and not a parameter or stated in the README; the stiffness number cannot be interpreted without it.",
+    "README 'The reachable angle is twice the length times the allowable strain divided by the thickness' is in radians and per side; saying so would avoid misreading.",
+    "Constant-curvature beam theory at 28 deg and 1 % strain is an approximation; the computed note says so."
+  ]
+}

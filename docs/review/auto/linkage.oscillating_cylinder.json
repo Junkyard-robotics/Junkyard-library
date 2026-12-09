@@ -1,0 +1,27 @@
+{
+  "id": "linkage.oscillating_cylinder",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Cylinder rocks through 32.26 deg while the crank pin distance from the trunnion (piston position) runs 65 to 115 mm, stroke 50 mm; net zero; mobility 1. This is the oscillating-cylinder inversion of the slider-crank chain."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous in, rotary_oscillating out (primary output is the cylinder swing); the piston reciprocation is also reported and listed in functions."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Swing 2*asin(25/90) = 32.255 deg against computed 32.255. Piston stroke 2*25 = 50 mm, extremes 90-25 = 65 and 90+25 = 115 against 65 and 115. Cylinder angular rate extremes r/(p+r) = 0.21739 and r/(p-r) = 0.38462 deg/deg against 0.217391 and 0.384615. Time ratio (90+16.128)/(90-16.128) = 1.4367 against computed 1.43619 (0.03 percent, sampling). Peak piston rate r = 25 mm/rad = 0.43633 mm/deg against 0.436248. Declared formulas are correct."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Tangent-rod limit, stroke, swing angle, inversion statement, side bending of the rod, port-face valve action in model engines are correct. Freshly worded."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "computed.dead_points (13.9 and 226.1 deg) are the reversal points of the cylinder swing, the primary output; the dead centres that matter when the piston drives the crank are at 120 and 300 deg (piston extremes). A reader could take the listed pair for the engine dead centres.",
+    "traits.backlash is null rather than true or false.",
+    "The tangent positions are interpolated to 13.886 and 226.114 deg; exact values are 13.872 and 226.128 deg."
+  ]
+}

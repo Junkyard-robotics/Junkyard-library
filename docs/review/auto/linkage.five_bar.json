@@ -1,0 +1,28 @@
+{
+  "id": "linkage.five_bar",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Five links, five pins, mobility 2, two frame-mounted inputs, tip at the intersection of two forearm circles; with the motors a quarter cycle apart the tip runs a closed loop. Matches a five-bar parallel linkage."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Two oscillating rotary inputs and a general planar tip position; rotary_oscillating and planar_general fit. The demonstration path is a closed loop, but the mechanism itself is a two-freedom positioner, so planar_general is the right label."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "I swept the full loop numerically (left = 20 sin t, right = 20 cos t about a 70 deg reference, elbows outboard) rather than using the symmetric-pose formula: tip y max 162.480, min 130.041, loop height 32.439, loop width 50.63 (computed 162.48, 130.041, 32.439, 50.616). The declared formulas (elbow height plus Pythagoras on the forearm at the mirror-symmetric poses, inputs at swing/sqrt(2)) are correct; the extremes do fall on the symmetric poses."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Mobility count, fixed-motor advantage, singular poses and the zero-base remark are correct. Reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "'When a forearm lines up with its arm, or the two forearms line up with each other, the tip loses stiffness or the motors fight' merges two different singularities: arm and forearm in line is the reach limit where the tip loses a direction of motion; forearms in line is where the tip becomes uncontrolled. The sentence is acceptable but could assign each effect to its pose.",
+    "The 70 deg reference pose of the arms appears only inside the check formulas, not in params.",
+    "No mechanical_advantage or velocity_ratio is given for the tip, which is reasonable for a two-input mechanism.",
+    "Loop width from my 3600-step sweep is 50.63 against 50.616 from 120 frames; sampling difference of 0.03 percent."
+  ]
+}

@@ -1,0 +1,174 @@
+{
+ "aliases": {
+  "de": [
+   "string"
+  ],
+  "en": [
+   "string"
+  ],
+  "fr": [
+   "string"
+  ]
+ },
+ "alternatives": [
+  {
+   "prefer_when": "string",
+   "target": "string",
+   "trade_off": "string"
+  }
+ ],
+ "assets": {
+  "animated_svg": "string",
+  "model_glb": "string",
+  "motion": "string",
+  "plate_svg": "string",
+  "thumbnail_png": "string"
+ },
+ "bio_analogues": [],
+ "canonical_name": "string",
+ "catalog_hash": "string",
+ "checks": [
+  {
+   "formula": "string",
+   "note": "string",
+   "quantity": "string",
+   "tolerance_percent": "number"
+  }
+ ],
+ "compliant": "string",
+ "composed_of": [],
+ "computed": {
+  "cycle": {
+   "frames": "number",
+   "from": "number",
+   "input": "string",
+   "mode": "string",
+   "to": "number",
+   "unit": "string"
+  },
+  "dead_points": {
+   "at": [
+    "number"
+   ],
+   "note": "string",
+   "unit": "string"
+  },
+  "grubler_count": "number",
+  "mobility": "number",
+  "outputs": {
+   "slider_travel_mm": {
+    "at_max": "number",
+    "at_min": "number",
+    "dwell_fraction": "number",
+    "max": "number",
+    "min": "number",
+    "net_per_cycle": "number",
+    "stroke": "number",
+    "unit": "string",
+    "velocity_ratio": {
+     "max": "number",
+     "mean": "number",
+     "min": "number",
+     "unit": "string"
+    }
+   }
+  },
+  "primary_output": "string",
+  "quick_return_ratio": "number",
+  "redundant_constraints": "number",
+  "singular_inputs": {
+   "at": [],
+   "unit": "string"
+  }
+ },
+ "disclaimer": "string",
+ "dof": "number",
+ "family": "string",
+ "family_label": "string",
+ "former_ids": [],
+ "function_labels": {
+  "rotary_to_linear": "string",
+  "rotary_to_reciprocating": "string"
+ },
+ "functions": [
+  "string"
+ ],
+ "gates": [
+  {
+   "detail": "string",
+   "gate": "string",
+   "passed": "boolean",
+   "variants_checked": "number"
+  }
+ ],
+ "hero_params": [
+  "string"
+ ],
+ "id": "string",
+ "input_motion": "string",
+ "library_version": "string",
+ "links": {
+  "html": "string",
+  "json": "string",
+  "markdown": "string"
+ },
+ "motion_signature": {
+  "input": "string",
+  "output": "string",
+  "paths": {},
+  "profiles": {
+   "slider_travel_mm": [
+    "number"
+   ]
+  }
+ },
+ "output_motion": "string",
+ "params": [
+  {
+   "default": "number",
+   "description": "string",
+   "name": "string",
+   "range": [
+    "number"
+   ],
+   "unit": "string"
+  }
+ ],
+ "readme": {
+  "Alternatives": "string",
+  "Choosing parameters": "string",
+  "How it works": "string",
+  "Strengths": "string",
+  "Typical uses": "string",
+  "Watch out for": "string",
+  "What it does": "string"
+ },
+ "review_status": "string",
+ "scale_classes": [
+  "string"
+ ],
+ "schema_version": "string",
+ "solver": "string",
+ "subfamily": "string",
+ "summary": "string",
+ "traits": {
+  "actuator_count": "number",
+  "backdrivable": "boolean",
+  "backlash": "null",
+  "monolithic": "boolean",
+  "part_count": "number",
+  "self_locking": "boolean"
+ },
+ "updated_at": "string",
+ "variant_of": "null",
+ "variants": [
+  {
+   "motion": "string",
+   "name": "string",
+   "params": {
+    "crank_mm": "number",
+    "rod_mm": "number"
+   }
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "linkage.pin_joint",
+  "checked_on": "2026-12-09",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "One body turning 90 deg about a fixed pin and back, mobility 1, tip on a circular arc: a revolute joint."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_oscillating in and out, 1:1; matches a limited-swing pin joint."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Arc out and back: 2 * 80 * pi/2 = 251.33 mm against computed traces.tip.length_mm 251.32. Chord 80*sqrt(2) = 113.137 against width 113.137; sagitta 80*(1 - cos 45) = 23.431 against height 23.431. Stroke 90 against 90.0, velocity ratio 1. Declared check formulas are right."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "README is correct and reads as freshly written. Aliases (revolute joint, hinge, pivot, turning pair, Drehgelenk, liaison pivot) are right. traits backdrivable true, self_locking false, 3 parts are right."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "'Clearance between pin and hole shows up as play at the tip, multiplied by the arm length' is right for tilting play (clearance over bush length times arm) but in-plane radial clearance reaches the tip unmultiplied; one more clause would make it exact.",
+    "traits.backlash is null although the README discusses clearance play; a deliberate true/false would be more useful.",
+    "traces.tip.aspect_ratio 0.2103 is not height/width (0.2071); the definition of aspect_ratio is not stated."
+  ]
+}
