@@ -143,13 +143,17 @@ def thumbnail(doc: dict, pixels: int = 320) -> bytes:
             for ring in rings:
                 canvas.stroke(ring, sw if style != "mark" else sw * 0.6, t["ink"])
         for connector in doc.get("connectors", []):
-            if connector["kind"] == "belt" and connector["body"] == i:
+            if connector["kind"] == "belt" and connector["body"] == i and "frames" not in connector:
                 canvas.stroke(
                     _place(connector["points"], body),
                     max(connector["width"], sw * 2),
                     t["flexible"],
                 )
     for connector in doc.get("connectors", []):
+        if connector["kind"] == "belt" and "frames" in connector:
+            canvas.stroke(
+                np.array(connector["points"]), max(connector["width"], sw * 2), t["flexible"]
+            )
         if connector["kind"] == "strip":
             canvas.stroke(
                 np.array(connector["frames"][0]),

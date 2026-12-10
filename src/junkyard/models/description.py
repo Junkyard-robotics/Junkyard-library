@@ -244,6 +244,46 @@ class Belt(_Joint):
     carrier: BodyId = GROUND
 
 
+class BeltPulley(Record):
+    """One pulley of a belt loop: the body that turns with it, its axle and radius."""
+
+    body: BodyId
+    at: PointName = Field(
+        description="Axle, where a revolute joint holds the pulley body. Without one the "
+        "pulley is a clamp: the belt is fixed to the body there."
+    )
+    radius_mm: Expr
+    side: Literal["inside", "outside"] = Field(
+        default="inside",
+        description="'inside': the pulley is inside the loop and the belt bends round it the "
+        "same way as round the first pulley; 'outside': a back-side idler, bent the other way.",
+    )
+
+
+class BeltLoop(Record):
+    """A belt, chain or cable over pulleys in the order it meets them.
+
+    Pulleys may sit on moving bodies (a tensioner arm, a gantry): the belt
+    neither slips nor stretches, so spans that grow take length from others.
+    """
+
+    type: Literal["belt_loop"]
+    id: Snake | None = None
+    pulleys: list[BeltPulley] = Field(min_length=2)
+    style: Literal["belt", "chain", "cable"] = "belt"
+
+    @model_validator(mode="after")
+    def _distinct(self) -> BeltLoop:
+        bodies = [p.body for p in self.pulleys]
+        if len(set(bodies)) != len(bodies):
+            raise ValueError("each pulley of a belt loop is its own body")
+        return self
+
+    @property
+    def between(self) -> tuple[str, str]:
+        return (self.pulleys[0].body, self.pulleys[1].body)
+
+
 class Screw(_Joint):
     """A screw (first body, a ``spin`` body) drives a nut (second body) along its axis."""
 
@@ -358,14 +398,14 @@ class Flexure(_Joint):
 
 
 Joint = Annotated[
-    Revolute | Prismatic | PinInSlot | Fixed | Spin | GearMesh | RackMesh | Belt | Screw | WormMesh
-    | CamContact | GenevaSlot | Ratchet | Pawl | Flexure,
+    Revolute | Prismatic | PinInSlot | Fixed | Spin | GearMesh | RackMesh | Belt | BeltLoop | Screw
+    | WormMesh | CamContact | GenevaSlot | Ratchet | Pawl | Flexure,
     Field(discriminator="type"),
 ]  # fmt: skip
 
 JOINT_TYPES = (
     "revolute", "prismatic", "pin_in_slot", "fixed", "spin", "gear_mesh", "rack_mesh", "belt",
-    "screw", "worm_mesh", "cam_contact", "geneva_slot", "ratchet", "pawl", "flexure",
+    "belt_loop", "screw", "worm_mesh", "cam_contact", "geneva_slot", "ratchet", "pawl", "flexure",
 )  # fmt: skip
 
 
@@ -518,6 +558,7 @@ class Description(Record):
         for n, joint in enumerate(self.joints):
             for body in (
                 *joint.between,
+                *(p.body for p in getattr(joint, "pulleys", [])),
                 getattr(joint, "carrier", GROUND),
                 getattr(joint, "wheel", GROUND),
             ):

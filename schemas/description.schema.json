@@ -137,6 +137,102 @@
       "title": "Belt",
       "type": "object"
     },
+    "BeltLoop": {
+      "additionalProperties": false,
+      "description": "A belt, chain or cable over pulleys in the order it meets them.\n\nPulleys may sit on moving bodies (a tensioner arm, a gantry): the belt\nneither slips nor stretches, so spans that grow take length from others.",
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "pulleys": {
+          "items": {
+            "$ref": "#/$defs/BeltPulley"
+          },
+          "minItems": 2,
+          "title": "Pulleys",
+          "type": "array"
+        },
+        "style": {
+          "default": "belt",
+          "enum": [
+            "belt",
+            "chain",
+            "cable"
+          ],
+          "title": "Style",
+          "type": "string"
+        },
+        "type": {
+          "const": "belt_loop",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "pulleys"
+      ],
+      "title": "BeltLoop",
+      "type": "object"
+    },
+    "BeltPulley": {
+      "additionalProperties": false,
+      "description": "One pulley of a belt loop: the body that turns with it, its axle and radius.",
+      "properties": {
+        "at": {
+          "description": "Axle, where a revolute joint holds the pulley body. Without one the pulley is a clamp: the belt is fixed to the body there.",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "At",
+          "type": "string"
+        },
+        "body": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Body",
+          "type": "string"
+        },
+        "radius_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Radius Mm"
+        },
+        "side": {
+          "default": "inside",
+          "description": "'inside': the pulley is inside the loop and the belt bends round it the same way as round the first pulley; 'outside': a back-side idler, bent the other way.",
+          "enum": [
+            "inside",
+            "outside"
+          ],
+          "title": "Side",
+          "type": "string"
+        }
+      },
+      "required": [
+        "body",
+        "at",
+        "radius_mm"
+      ],
+      "title": "BeltPulley",
+      "type": "object"
+    },
     "Body": {
       "additionalProperties": false,
       "properties": {
@@ -2694,6 +2790,7 @@
         "discriminator": {
           "mapping": {
             "belt": "#/$defs/Belt",
+            "belt_loop": "#/$defs/BeltLoop",
             "cam_contact": "#/$defs/CamContact",
             "fixed": "#/$defs/Fixed",
             "flexure": "#/$defs/Flexure",
@@ -2735,6 +2832,9 @@
           },
           {
             "$ref": "#/$defs/Belt"
+          },
+          {
+            "$ref": "#/$defs/BeltLoop"
           },
           {
             "$ref": "#/$defs/Screw"

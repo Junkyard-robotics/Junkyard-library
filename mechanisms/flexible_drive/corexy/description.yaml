@@ -1,0 +1,91 @@
+derived:
+  rb_mm: pulley_radius_mm * 0.6        # corner idlers of the second belt, so the two belts show side by side
+  rg_mm: pulley_radius_mm * 0.75       # idlers on the gantry
+  gap_mm: pulley_radius_mm * 1.4       # the second belt runs this far above the first along the gantry
+  yg_mm: height_mm / 2 - side_mm / 2   # gantry height in the reference pose
+  xc_mm: width_mm / 2 + side_mm / 2    # carriage position in the reference pose (it first moves left)
+  turn_deg: side_mm / pulley_radius_mm * 180 / pi
+points:
+  # first belt: motor top left, corners bottom left and bottom right, two idlers on the gantry
+  MA: [0, height_mm]
+  ABL: [0, 0]
+  ABR: [width_mm, 0]
+  AGR: [width_mm + pulley_radius_mm - rg_mm, yg_mm - rg_mm]
+  ACL: [xc_mm, yg_mm]
+  AGL: [pulley_radius_mm + rg_mm, yg_mm + rg_mm]
+  # second belt: the mirror image, motor top right
+  MB: [width_mm, height_mm]
+  BBR: [width_mm, 0]
+  BBL: [0, 0]
+  BGL: [-rb_mm + rg_mm, yg_mm + gap_mm - rg_mm]
+  BCL: [xc_mm, yg_mm + gap_mm]
+  BGR: [width_mm - pulley_radius_mm - rg_mm, yg_mm + gap_mm + rg_mm]
+  # slides
+  G0: [width_mm / 2, -20]
+  G1: [width_mm / 2, height_mm + 20]
+  GC: [width_mm / 2, yg_mm]
+  GL: [pulley_radius_mm + rg_mm, yg_mm + gap_mm / 2]
+  GR: [width_mm - pulley_radius_mm - rg_mm, yg_mm + gap_mm / 2]
+  C: [xc_mm, yg_mm + gap_mm / 2]
+  CX: [xc_mm + 10, yg_mm + gap_mm / 2]
+bodies:
+  - {id: ground, fixed: true}
+  - {id: gantry, role: moving, shape: {bar: [GL, GR]}}
+  - {id: carriage, role: output, shape: {block: [C, CX], length_mm: 4 * pulley_radius_mm, width_mm: 4 * pulley_radius_mm}}
+  - {id: motor_a, role: input, shape: {pulley: {center: MA, radius_mm: pulley_radius_mm}}}
+  - {id: idler_a_left, role: moving, shape: {pulley: {center: ABL, radius_mm: pulley_radius_mm}}}
+  - {id: idler_a_right, role: moving, shape: {pulley: {center: ABR, radius_mm: pulley_radius_mm}}}
+  - {id: gantry_a_right, role: moving, shape: {pulley: {center: AGR, radius_mm: rg_mm}}}
+  - {id: gantry_a_left, role: moving, shape: {pulley: {center: AGL, radius_mm: rg_mm}}}
+  - {id: motor_b, role: input, shape: {pulley: {center: MB, radius_mm: pulley_radius_mm}}}
+  - {id: idler_b_right, role: moving, shape: {pulley: {center: BBR, radius_mm: rb_mm}}}
+  - {id: idler_b_left, role: moving, shape: {pulley: {center: BBL, radius_mm: rb_mm}}}
+  - {id: gantry_b_left, role: moving, shape: {pulley: {center: BGL, radius_mm: rg_mm}}}
+  - {id: gantry_b_right, role: moving, shape: {pulley: {center: BGR, radius_mm: rg_mm}}}
+joints:
+  - {id: y_slide, type: prismatic, between: [ground, gantry], at: GC, axis: [G0, G1]}
+  - {id: x_slide, type: prismatic, between: [gantry, carriage], at: C, axis: [GL, GR]}
+  - {id: motor_a_axle, type: revolute, between: [ground, motor_a], at: MA}
+  - {type: revolute, between: [ground, idler_a_left], at: ABL}
+  - {type: revolute, between: [ground, idler_a_right], at: ABR}
+  - {type: revolute, between: [gantry, gantry_a_right], at: AGR}
+  - {type: revolute, between: [gantry, gantry_a_left], at: AGL}
+  - {id: motor_b_axle, type: revolute, between: [ground, motor_b], at: MB}
+  - {type: revolute, between: [ground, idler_b_right], at: BBR}
+  - {type: revolute, between: [ground, idler_b_left], at: BBL}
+  - {type: revolute, between: [gantry, gantry_b_left], at: BGL}
+  - {type: revolute, between: [gantry, gantry_b_right], at: BGR}
+  - id: belt_a
+    type: belt_loop
+    pulleys:
+      - {body: motor_a, at: MA, radius_mm: pulley_radius_mm}
+      - {body: idler_a_left, at: ABL, radius_mm: pulley_radius_mm}
+      - {body: idler_a_right, at: ABR, radius_mm: pulley_radius_mm}
+      - {body: gantry_a_right, at: AGR, radius_mm: rg_mm}
+      - {body: carriage, at: ACL, radius_mm: 0}
+      - {body: gantry_a_left, at: AGL, radius_mm: rg_mm, side: outside}
+  - id: belt_b
+    type: belt_loop
+    pulleys:
+      - {body: motor_b, at: MB, radius_mm: pulley_radius_mm}
+      - {body: gantry_b_right, at: BGR, radius_mm: rg_mm, side: outside}
+      - {body: carriage, at: BCL, radius_mm: 0}
+      - {body: gantry_b_left, at: BGL, radius_mm: rg_mm}
+      - {body: idler_b_left, at: BBL, radius_mm: rb_mm}
+      - {body: idler_b_right, at: BBR, radius_mm: rb_mm}
+drivers:
+  - joint: motor_a_axle
+    range_deg: [0, 2 * turn_deg]
+    wave: keyframes
+    keyframes: [[0, 0], [0.25, 0.5], [0.5, 1], [0.75, 0.5], [1, 0]]
+    name: motor_a_turn_deg
+  - joint: motor_b_axle
+    range_deg: [-turn_deg, turn_deg]
+    wave: keyframes
+    keyframes: [[0, 0.5], [0.25, 1], [0.5, 0.5], [0.75, 0], [1, 0.5]]
+    name: motor_b_turn_deg
+trace:
+  - {point: C, body: carriage, name: carriage}
+outputs:
+  - {name: carriage_x_mm, kind: x, body: carriage, point: C, primary: true}
+  - {name: carriage_y_mm, kind: y, body: carriage, point: C}

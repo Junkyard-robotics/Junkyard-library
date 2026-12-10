@@ -1,0 +1,34 @@
+derived:
+  tilt_deg: asind((driven_radius_mm - driver_radius_mm) / centre_mm)
+  span_y_mm: (driver_radius_mm + centre_mm / 2 * sind(tilt_deg)) / cosd(tilt_deg)
+points:
+  A: [0, 0]
+  B: [centre_mm, 0]
+  BX: [centre_mm + 14, 0]
+  I: [centre_mm / 2, -(span_y_mm + idler_radius_mm - deflection_mm)]
+  T: polar(I, arm_mm, 200)
+bodies:
+  - {id: ground, fixed: true}
+  - {id: driver, role: input, shape: {pulley: {center: A, radius_mm: driver_radius_mm}}}
+  - {id: mount, role: input, shape: {block: [B, BX], length_mm: 30, width_mm: 14}}
+  - {id: driven, role: output, shape: {pulley: {center: B, radius_mm: driven_radius_mm}}}
+  - {id: arm, role: output, shape: {bar: [T, I]}}
+  - {id: idler, role: moving, shape: {pulley: {center: I, radius_mm: idler_radius_mm}}}
+joints:
+  - {id: drive, type: revolute, between: [ground, driver], at: A}
+  - {id: slide, type: prismatic, between: [ground, mount], at: B, axis: [A, B]}
+  - {type: revolute, between: [mount, driven], at: B}
+  - {type: revolute, between: [ground, arm], at: T}
+  - {type: revolute, between: [arm, idler], at: I}
+  - type: belt_loop
+    pulleys:
+      - {body: driver, at: A, radius_mm: driver_radius_mm}
+      - {body: idler, at: I, radius_mm: idler_radius_mm, side: outside}
+      - {body: driven, at: B, radius_mm: driven_radius_mm}
+drivers:
+  - {joint: drive, range_deg: [0, 720], name: driver_turn_deg}
+  - {joint: slide, range_mm: [-take_up_mm, take_up_mm], wave: sine, cycles: 1, name: shaft_shift_mm}
+outputs:
+  - {name: arm_angle_deg, kind: rotation, body: arm, primary: true}
+  - {name: driven_turn_deg, kind: rotation, body: driven}
+  - {name: idler_turn_deg, kind: rotation, body: idler}

@@ -33,7 +33,7 @@ def speed_ratios(system: System) -> dict[str, Fraction] | None:
     the mechanism has no ratio joints or the input is not a rotation.
     """
     desc = system.description
-    ratio_types = {"gear_mesh", "belt", "rack_mesh", "worm_mesh", "screw"}
+    ratio_types = {"gear_mesh", "belt", "belt_loop", "rack_mesh", "worm_mesh", "screw"}
     if not any(j.type in ratio_types for j in desc.joints) or not system.programs:
         return None
     if system.programs[0].unit != "deg":
@@ -69,6 +69,30 @@ def speed_ratios(system: System) -> dict[str, Fraction] | None:
             ra, rb = (_frac(system.num(r)) for r in joint.radii_mm)
             sign = 1 if joint.crossed else -1
             eq({a: ra, b: sign * rb, joint.carrier: -(ra + sign * rb)})
+        elif joint.type == "belt_loop":
+            holders = {
+                next(
+                    (
+                        other
+                        for j in desc.joints
+                        if j.type == "revolute" and j.at == p.at and p.body in j.between
+                        for other in j.between
+                        if other != p.body
+                    ),
+                    p.body,  # a clamp
+                )
+                for p in joint.pulleys
+            }
+            if len(holders) != 1:
+                continue  # axles that move: no constant ratio
+            (holder,) = holders
+            rho = [
+                _frac(system.num(p.radius_mm)) * (1 if p.side == "inside" else -1)
+                for p in joint.pulleys
+            ]
+            bodies = [p.body for p in joint.pulleys]
+            for k in range(len(bodies) - 1):
+                eq({bodies[k]: -rho[k], bodies[k + 1]: rho[k + 1], holder: rho[k] - rho[k + 1]})
         elif joint.type in ("prismatic", "fixed", "spin"):
             eq({b: Fraction(1), a: Fraction(-1)})  # no relative turning in the plate
         elif joint.type == "worm_mesh":

@@ -5,6 +5,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (Phase 1: step 2C, part 2)
+
+- `belt_loop` joint: a belt, chain or cable over any number of pulleys, with
+  back-side idlers, clamps, and pulleys on moving bodies. The belt neither
+  slips nor stretches.
+- Belts whose pulleys move are drawn with their path recomputed for each
+  frame, over the bodies.
+- `flexible_drive.belt_tensioner` and `flexible_drive.corexy` (129 in total).
+
 ### Added (Phase 1: step 2C, part 1)
 
 - Oscillating followers in the cam solver: a swinging roller or knife

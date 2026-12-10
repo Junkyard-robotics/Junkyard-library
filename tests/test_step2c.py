@@ -1,16 +1,20 @@
-"""Step 2C, part 1: oscillating cam follower, keyframed drivers, belts over several
-pulleys, worm hand in the exact ratios, ring and spring shapes."""
+"""Step 2C: oscillating cam follower, keyframed drivers (part 1); belts over several
+pulleys, some of them on moving bodies (part 2)."""
 
 from __future__ import annotations
 
 import math
+from fractions import Fraction
 
 import numpy as np
 import pytest
 
 from junkyard.catalog import load_catalog
 from junkyard.kin import CompileError, gates
+from junkyard.kin import belt as beltlib
 from junkyard.kin import cam as camlib
+from junkyard.kin.constraints import Layout
+from junkyard.kin.ratio import speed_ratios
 from junkyard.kin.simulate import simulate
 from junkyard.models.description import Description
 
@@ -266,3 +270,146 @@ def test_ccd_is_sequenced_by_keyframes_not_by_hidden_cams(catalog):
     assert rate.sum(axis=1).max() == 1
     first = [int(np.argmax(rate[:, d])) for d in range(3)]
     assert first[0] < first[1] < first[2]  # wrist, elbow, shoulder
+
+
+# --- 3. belts over several pulleys --------------------------------------------------
+
+TENSIONER = "flexible_drive.belt_tensioner"
+COREXY = "flexible_drive.corexy"
+
+
+def test_span_length_gradient_matches_finite_differences():
+    origins = np.array([[0, 0], [0, 0], [100, 0], [50, 18.0]])
+    lay = Layout(4, origins)
+    pulleys = [
+        beltlib.Pulley(1, np.array([0.0, 0.0]), 20.0),
+        beltlib.Pulley(2, np.array([100.0, 0.0]), 10.0),
+        beltlib.Pulley(3, np.array([50.0, 18.0]), -6.0),
+    ]
+    rng = np.random.default_rng(7)
+    for k in range(3):
+        i, j = pulleys[k], pulleys[(k + 1) % 3]
+        m = beltlib.SpanLength(i, j, beltlib.span(i.centre, i.rho, j.centre, j.rho)[0])
+        q = rng.normal(0.0, 0.2, lay.size)
+        numeric = np.array(
+            [(m.value(lay, q + e) - m.value(lay, q - e)) / 2e-6 for e in np.eye(lay.size) * 1e-6]
+        )
+        assert np.allclose(m.grad(lay, q), numeric, atol=1e-6)
+
+
+@pytest.mark.parametrize(("big", "small", "centre"), [(30.0, 15.0, 110.0), (20.0, 20.0, 80.0)])
+def test_two_pulley_loop_has_the_textbook_length(big, small, centre):
+    # Open belt: 2 sqrt(C^2 - (R - r)^2) + pi (R + r) + 2 (R - r) asin((R - r) / C)
+    want = (
+        2 * math.sqrt(centre**2 - (big - small) ** 2)
+        + math.pi * (big + small)
+        + 2 * (big - small) * math.asin((big - small) / centre)
+    )
+    got = beltlib.loop_length([np.array([0.0, 0.0]), np.array([centre, 0.0])], [big, small])
+    assert got == pytest.approx(want, rel=1e-12)
+    path = beltlib.loop_path([np.array([0.0, 0.0]), np.array([centre, 0.0])], [big, small])
+    perimeter = np.sum(np.linalg.norm(np.diff(np.vstack([path, path[:1]]), axis=0), axis=1))
+    assert perimeter == pytest.approx(want, rel=0.01)  # a polygon a little inside the arcs
+
+
+def _serpentine(data):
+    """The open belt drive with a back-side idler pressing on its upper span."""
+    data["points"]["I"] = "[centre_mm / 2, (driver_radius_mm + driven_radius_mm) / 2 + 4]"
+    data["bodies"].append(
+        {"id": "idler", "role": "moving", "shape": {"pulley": {"center": "I", "radius_mm": 6}}}
+    )
+    data["joints"][2] = {
+        "type": "belt_loop",
+        "pulleys": [
+            {"body": "driver", "at": "A", "radius_mm": "driver_radius_mm"},
+            {"body": "driven", "at": "B", "radius_mm": "driven_radius_mm"},
+            {"body": "idler", "at": "I", "radius_mm": 6, "side": "outside"},
+        ],
+    }
+    data["joints"].append({"type": "revolute", "between": ["ground", "idler"], "at": "I"})
+    data["outputs"].append({"name": "idler_turn_deg", "kind": "rotation", "body": "idler"})
+
+
+def test_fixed_serpentine_loop_has_exact_ratios(catalog):
+    record, desc = changed(catalog, "flexible_drive.belt_drive_open", _serpentine)
+    result = simulate(record, desc)
+    assert all(g.passed for g in gates.kinematic_gates(result) if g.gate != "text")
+    assert result.computed["mobility"] == 1 and result.computed["redundant_constraints"] == 0
+    turn = result.series["driven_turn_deg"][-1] - result.series["driven_turn_deg"][0]
+    idler = result.series["idler_turn_deg"][-1] - result.series["idler_turn_deg"][0]
+    assert turn == pytest.approx(1440 * 15 / 30, rel=1e-6)
+    assert idler == pytest.approx(
+        -1440 * 15 / 6, rel=1e-6
+    )  # the back of the belt turns it backwards
+    ratios = speed_ratios(result.system)
+    assert ratios["driven"] == Fraction(1, 2) and ratios["idler"] == Fraction(-5, 2)
+
+
+def test_tensioner_keeps_the_belt_length_and_swings_its_arm(catalog):
+    result = sim(catalog, TENSIONER)
+    sol, loop = result.solution, result.system.belt_loops[0]
+    rhos = [p.rho for p in loop.pulleys]
+    lengths = [
+        beltlib.loop_length([sol.world(k, p.body, p.centre) for p in loop.pulleys], rhos)
+        for k in range(sol.frames + 1)
+    ]
+    assert max(lengths) - min(lengths) < 1e-6 * lengths[0]
+    arm = result.series["arm_angle_deg"]
+    assert arm.max() - arm.min() > 5  # the arm takes up the length the shaft gives or takes
+    assert result.computed["mobility"] == 2 and result.computed["redundant_constraints"] == 0
+
+
+def test_corexy_follows_its_law_on_every_frame(catalog):
+    result = sim(catalog, COREXY)
+    r = result.system.params["pulley_radius_mm"]
+    a, b = (np.radians(result.solution.inputs[:, d]) for d in (0, 1))
+    x = result.series["carriage_x_mm"] - result.series["carriage_x_mm"][0]
+    y = result.series["carriage_y_mm"] - result.series["carriage_y_mm"][0]
+    # Both motors the same way: X; against each other: Y. Signs follow this layout.
+    assert np.allclose(x, -r * (a + b) / 2, atol=1e-6)
+    assert np.allclose(y, r * (a - b) / 2, atol=1e-6)
+    # Both loops keep their length by geometry, so each drops one equation.
+    assert result.computed["mobility"] == 2 and result.computed["redundant_constraints"] == 0
+
+
+def test_moving_belt_is_drawn_per_frame_and_over_the_bodies(catalog):
+    from junkyard.render.svg import plate_svg
+    from junkyard.shapes.display import build_display, motion_document
+
+    result = sim(catalog, COREXY)
+    doc, _ = motion_document(result, build_display(result.system), "default")
+    belts = [c for c in doc["connectors"] if c["kind"] == "belt"]
+    assert len(belts) == 2 and all(len(b["frames"]) == doc["frames"] for b in belts)
+    assert len({len(f) for b in belts for f in b["frames"]}) == 1  # same points in every frame
+    svg = plate_svg(doc, animated=True)
+    assert svg.count('attributeName="d"') == 6  # three paths per belt
+    assert svg.rindex("stroke-dasharray") > svg.rindex('class="s ')  # after the last body
+
+
+@pytest.mark.parametrize(
+    ("edit", "message"),
+    [
+        (lambda p: p.insert(1, p.pop(2)), "counter-clockwise"),
+        (lambda p: p[1].update(radius_mm=0), "zero only for a clamp"),
+        (lambda p: p.insert(0, p.pop(2)), "first pulley"),
+        (lambda p: p[2].update(side="inside", radius_mm=60), "overlap"),
+    ],
+)
+def test_belt_loop_errors(catalog, edit, message):
+    def change(data):
+        _serpentine(data)
+        edit(data["joints"][2]["pulleys"])
+
+    record, desc = changed(catalog, "flexible_drive.belt_drive_open", change)
+    with pytest.raises(CompileError, match=message):
+        simulate(record, desc)
+
+
+def test_outside_idler_that_misses_the_belt_is_refused(catalog):
+    def change(data):
+        _serpentine(data)
+        data["points"]["I"] = "[centre_mm / 2, (driver_radius_mm + driven_radius_mm) / 2 + 12]"
+
+    record, desc = changed(catalog, "flexible_drive.belt_drive_open", change)
+    with pytest.raises(CompileError, match="does not press on a span"):
+        simulate(record, desc)

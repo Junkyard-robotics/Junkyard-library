@@ -81,6 +81,7 @@ several, `layer: n` to draw a body nearer the viewer.
 | `gear_mesh` | two gears; `carrier` holds their centres (default ground) | `at: [A, B]`, `teeth: [na, nb]`, `internal` |
 | `rack_mesh` | pinion (first) and rack (second) | `at`, `teeth`, `module_mm`, `axis` (pitch line, one pitch radius from the centre) |
 | `belt` | belt, chain or cable loop | `at`, `radii_mm`, `crossed`, `style` |
+| `belt_loop` | belt, chain or cable over any number of pulleys, some of them on moving bodies (tensioner arm, gantry); no `between` | `pulleys` (each `body`, `at`, `radius_mm`, `side: inside \| outside`), `style` |
 | `screw` | spin body drives a nut | `lead_mm`, `hand` |
 | `worm_mesh` | spin body drives a wheel | `at`, `starts`, `teeth` |
 | `cam_contact` | disc cam (first) and translating follower (second, which also needs a `prismatic` joint) | `at`, `tip`, `follower`, `base_radius_mm`, `roller_radius_mm`, `segments` |
@@ -156,6 +157,13 @@ mechanism was found, and none of the words "tested", "proven", "validated",
   so when a default is smaller.
 - A `plate` is drawn as the convex hull of its points: build an L or a fork
   from several rectangles.
-- The `belt` joint wraps exactly two pulleys; a cable or belt clamped to a
-  slider can be written as a `rack_mesh` at the wrap radius (say so in the
-  README).
+- The `belt` joint wraps exactly two pulleys on one carrier. For more
+  pulleys, or pulleys on moving bodies, use `belt_loop`: list the pulleys
+  counter-clockwise in the order the belt meets them, the first one an
+  ordinary pulley inside the loop; mark back-side idlers `side: outside`.
+  Each pulley needs a `revolute` joint at its `at`; a pulley without one is a
+  clamp, where the belt is fixed to that body (give it `radius_mm: 0` for a
+  point clamp). The belt neither slips nor stretches, so a loop over moving
+  pulleys must keep its length by geometry or leave a body free to take it up
+  (a tensioner arm). See `flexible_drive/belt_tensioner` and
+  `flexible_drive/corexy`.

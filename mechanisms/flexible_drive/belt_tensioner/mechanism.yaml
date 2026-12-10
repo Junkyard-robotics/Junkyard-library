@@ -1,0 +1,42 @@
+id: flexible_drive.belt_tensioner
+schema_version: 1.0.0
+canonical_name: "Belt tensioner (idler pulley)"
+aliases:
+  en: ["belt tensioner", "tensioner pulley", "idler tensioner", "jockey pulley"]
+  fr: ["tendeur de courroie", "galet tendeur"]
+  de: ["Riemenspanner", "Spannrolle"]
+family: flexible_drive
+subfamily: belt
+functions: [transmit_belt, transmit_parallel_shafts]
+input_motion: rotary_continuous
+output_motion: rotary_oscillating
+dof: 2
+compliant: none
+solver: ratio
+summary: "An idler on a pivoted arm presses on the slack side of a belt and swings to take up length as a shaft moves."
+params:
+  - {name: driver_radius_mm, unit: mm, default: 20, range: [15, 25], description: "Radius of the driving pulley."}
+  - {name: driven_radius_mm, unit: mm, default: 30, range: [25, 38], description: "Radius of the driven pulley."}
+  - {name: centre_mm, unit: mm, default: 120, range: [100, 140], description: "Distance between the two shafts in the reference pose."}
+  - {name: idler_radius_mm, unit: mm, default: 9, range: [7, 12], description: "Radius of the tensioner idler."}
+  - {name: arm_mm, unit: mm, default: 45, range: [35, 60], description: "Length of the tensioner arm from its pivot to the idler axle."}
+  - {name: deflection_mm, unit: mm, default: 18, range: [15, 22], description: "How far the idler pushes the slack span in from a straight line, in the reference pose."}
+  - {name: take_up_mm, unit: mm, default: 1.2, range: [0.5, 1.8], description: "How far the driven shaft moves either way along the line of centres."}
+hero_params: [take_up_mm, arm_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 6
+  monolithic: false
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.driven_turn_deg.net_per_cycle
+    formula: "720 * driver_radius_mm / driven_radius_mm"
+    note: "The driver turns counter-clockwise, two turns. Over a cycle the shaft returns to its start, so the belt has carried the driven pulley by the plain radius ratio."
+  - quantity: outputs.idler_turn_deg.net_per_cycle
+    formula: "-720 * driver_radius_mm / idler_radius_mm"
+    note: "The idler rolls on the back of the belt, so it turns the other way, by the belt travel over its radius."
+review_status: unreviewed
+updated_at: 2026-12-10

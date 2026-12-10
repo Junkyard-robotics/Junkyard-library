@@ -1,0 +1,31 @@
+{
+  "id": "flexible_drive.corexy",
+  "checked_on": "2026-12-10",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Two belt loops, each with one fixed motor, fixed corner pulleys, two idlers on the gantry and a point clamp on the carriage; the gantry slides in y and the carriage slides along it. The vertical runs of each loop trade length as the gantry moves (belt A: H - yg on the left plus yg on the right), as a CoreXY must. Mobility 2, closure error 5.7e-14 mm, carriage drawn round a closed 50 mm square (trace 200 mm, aspect 1.0)."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_oscillating in (motor A 0 -> 716.2 -> 0 deg, motor B -358.1 -> +358.1 deg and back), planar_general out (carriage placed anywhere in a plane region by two inputs). The carriage only translates, which planar_general allows."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Frame by frame over all 121 frames, x - x0 = -r(a+b)/2 and y - y0 = r(a-b)/2 with r = 8 mm and a, b in radians hold to 6e-14 mm. Strokes: x 85 to 135 mm and y 70.6 to 120.6 mm, both 50.0 = side_mm. Corner check: at 25% a = b = 358.1 deg = 6.25 rad, x moves -8*6.25 = -50 mm with y unchanged; at 50% a = 716.2 deg, b = 0, x stays at 85 and y rises 50 mm. The inverse in the check note, a = (y - x)/r and b = -(x + y)/r, is right. turn_deg = 50/8 rad = 358.099 deg."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Against the computed law: both motors the same way gives pure X (a = b), opposite senses gives pure Y (a = -b), a diagonal turns only one motor (b = 0 gives x = y = -r a/2 in magnitude), and along X or Y both motors share the load. All four README statements are correct. The belt routing description (clamped at both ends on the carriage, along the gantry to its idlers, round frame corners, over one motor), the two belt heights drawn in one plane, and 'belt stretch and friction are left out' match the model. H-bot alternative and its twisting load are correctly described. 299 words in the sections; none of the banned words; reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "\"along Y by half their difference\" drops 'the radius times' that the X clause has; it reads as an angle, not a length. Say 'by the radius times half their difference'.",
+    "Check note for y: \"The same law gives y = side at the opposite corners.\" It is the y travel from the start that equals side (y runs 70.6 to 120.6 mm), not y itself.",
+    "The model also leaves out gantry racking (the gantry is a perfect prismatic slide) and tooth engagement; the README mentions racking only as a hazard under 'Watch out for'.",
+    "Choosing parameters is thin: one sentence on pulley size and 'The frame size sets the travel', which is true only after subtracting the carriage and gantry widths. A word on belt pitch and tooth count (e.g. 20 teeth of 2 mm pitch is about 6.4 mm pitch radius) would help.",
+    "Alias 'crossed-belt XY gantry' names the common layout where the belts cross; in this record the two loops are stacked at two heights and do not cross. Acceptable as a search alias.",
+    "Corner pulley radii (rb = 0.6 r) and gantry idler radii do not enter the motion because those pulleys do not change wrap; only the motor pulley radius matters, which the law and the parameter description reflect.",
+    "Traits consistent: actuator_count 2, part_count 14 (12 moving bodies plus 2 belts), backdrivable, no self-locking; backlash false holds for the ideal belt. trace straight_fraction 0.2532 is low for a square path traced with straight sides; likely a sampling artefact at the corners, not a fault in the record."
+  ]
+}

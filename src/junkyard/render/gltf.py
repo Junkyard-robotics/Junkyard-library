@@ -174,8 +174,35 @@ def glb(doc: dict, seconds: float = tokens.CYCLE_SECONDS) -> bytes:
         animate(len(nodes) - 1, body["x"], body["y"], body["a"], body.get("net_a", 0.0))
 
     top = len(doc["bodies"]) * thick * 1.15
+
+    def _links(name: str, curves: np.ndarray, width: float, unit: float, z0: float, z1: float):
+        """Short rigid links that follow a computed curve, one per segment; ``curves``
+        is (frames, points, 2)."""
+        for s in range(curves.shape[1] - 1):
+            a, b = curves[:, s], curves[:, s + 1]
+            length = float(np.linalg.norm(b[0] - a[0]))
+            half_w = max(width, 0.4 * unit) / 2
+            box = np.array(
+                [
+                    [-0.02 * length, -half_w],
+                    [1.02 * length, -half_w],
+                    [1.02 * length, half_w],
+                    [-0.02 * length, half_w],
+                ]
+            )
+            mesh = add_mesh(f"{name}_{s}", {"flexible": [extrude([box], z0, z1)]})
+            ang = np.degrees(np.unwrap(np.arctan2(b[:, 1] - a[:, 1], b[:, 0] - a[:, 0])))
+            nodes.append({"name": f"{name}_{s}", "mesh": mesh, "translation": [a[0, 0] * MM, a[0, 1] * MM, 0.0],
+                          "rotation": [0.0, 0.0, math.sin(math.radians(ang[0]) / 2), math.cos(math.radians(ang[0]) / 2)]})  # fmt: skip
+            animate(len(nodes) - 1, a[:, 0], a[:, 1], ang, 0.0)
+
     for n, connector in enumerate(doc.get("connectors", [])):
-        if connector["kind"] == "belt":
+        if connector["kind"] == "belt" and "frames" in connector:
+            # Pulleys on moving bodies: a closed chain of short links on the computed path.
+            curves = np.array(connector["frames"])
+            curves = np.concatenate([curves, curves[:, :1]], axis=1)
+            _links(f"belt_{n}", curves, connector["width"], unit, 0.2 * thick, 0.9 * thick)
+        elif connector["kind"] == "belt":
             pts = np.array(connector["points"])
             band = _ribbon(pts, connector["width"], closed=True)
             mesh = add_mesh(
@@ -196,24 +223,7 @@ def glb(doc: dict, seconds: float = tokens.CYCLE_SECONDS) -> bytes:
             )
         elif connector["kind"] == "strip":
             # A flexible strip as a chain of short rigid links that follow the computed curve.
-            curves = np.array(connector["frames"])  # (frames, points, 2)
-            for s in range(curves.shape[1] - 1):
-                a, b = curves[:, s], curves[:, s + 1]
-                length = float(np.linalg.norm(b[0] - a[0]))
-                half_w = max(connector["width"], 0.4 * unit) / 2
-                box = np.array(
-                    [
-                        [-0.02 * length, -half_w],
-                        [1.02 * length, -half_w],
-                        [1.02 * length, half_w],
-                        [-0.02 * length, half_w],
-                    ]
-                )
-                mesh = add_mesh(f"strip_{n}_{s}", {"flexible": [extrude([box], 0.0, top)]})
-                ang = np.degrees(np.unwrap(np.arctan2(b[:, 1] - a[:, 1], b[:, 0] - a[:, 0])))
-                nodes.append({"name": f"strip_{n}_{s}", "mesh": mesh, "translation": [a[0, 0] * MM, a[0, 1] * MM, 0.0],
-                              "rotation": [0.0, 0.0, math.sin(math.radians(ang[0]) / 2), math.cos(math.radians(ang[0]) / 2)]})  # fmt: skip
-                animate(len(nodes) - 1, a[:, 0], a[:, 1], ang, 0.0)
+            _links(f"strip_{n}", np.array(connector["frames"]), connector["width"], unit, 0.0, top)
     for n, trace in enumerate(doc.get("traces", [])):
         pts = np.array(trace["points"])
         band = _ribbon(pts, 0.35 * unit, closed=doc["cyclic"])

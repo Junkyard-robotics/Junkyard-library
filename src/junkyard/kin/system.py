@@ -15,6 +15,7 @@ from itertools import pairwise
 import numpy as np
 
 from junkyard import expr
+from junkyard.kin import belt as beltlib
 from junkyard.kin import cam as camlib
 from junkyard.kin import event as eventlib
 from junkyard.kin import flexure as flexlib
@@ -172,6 +173,16 @@ class BeltInfo:
 
 
 @dataclass
+class BeltLoopInfo:
+    pulleys: list[beltlib.Pulley]
+    holders: list[int]  # body carrying each axle
+    style: str
+    rigid: bool  # every axle on one body: the path is fixed in that body
+    rows: list = field(default_factory=list)  # its equations
+    joint: int = 0  # index in the description
+
+
+@dataclass
 class System:
     record: MechanismRecord
     description: Description
@@ -190,6 +201,7 @@ class System:
     genevas: list[GenevaInfo] = field(default_factory=list)
     meshes: list[MeshInfo] = field(default_factory=list)
     belts: list[BeltInfo] = field(default_factory=list)
+    belt_loops: list[BeltLoopInfo] = field(default_factory=list)
     stateful: list[tuple[object, Measure]] = field(default_factory=list)
     joint_constraint_count: list[int] = field(default_factory=list)
     outputs: list[tuple[Output, Callable[[np.ndarray], float]]] = field(default_factory=list)
@@ -319,6 +331,8 @@ def compile_system(
         _compile_joint(sys_, n, joint, label, index, spin_of)
         sys_.joint_constraint_count.append(sum(c.rows for c in sys_.constraints[before:]))
 
+    _drop_redundant_belt_rows(sys_)
+
     for d, driver in enumerate(description.drivers):
         _compile_driver(sys_, d, driver, index, spin_of)
 
@@ -352,6 +366,113 @@ def _joint_index(description: Description, ref) -> int:
         if joint.id == ref:
             return n
     raise CompileError(f"unknown joint {ref!r}")
+
+
+def _compile_belt_loop(sys_: System, joint, label: str, index: dict[str, int]) -> None:
+    pulleys, holders = [], []
+    for k, p in enumerate(joint.pulleys):
+        holder = next(
+            (
+                other
+                for j in sys_.description.joints
+                if j.type == "revolute" and j.at == p.at and p.body in j.between
+                for other in j.between
+                if other != p.body
+            ),
+            None,
+        )
+        clamp = holder is None
+        if clamp:
+            holder = p.body  # no axle: a clamp, the belt is fixed to this body
+        radius = sys_.num(p.radius_mm)
+        if radius < 0 or (radius == 0 and not clamp):
+            raise CompileError(
+                f"{label}: pulley radii must be positive (zero only for a clamp, "
+                "a pulley without an axle)"
+            )
+        sign = 1.0 if p.side == "inside" else -1.0
+        if k == 0 and (sign < 0 or radius == 0):
+            raise CompileError(f"{label}: the first pulley must be a pulley inside the loop")
+        pulleys.append(beltlib.Pulley(index[p.body], sys_.point(p.at), sign * radius))
+        holders.append(index[holder])
+    centres = [p.centre for p in pulleys]
+    rhos = [p.rho for p in pulleys]
+    for i in range(len(pulleys)):
+        for j in range(i + 1, len(pulleys)):
+            gap = float(np.linalg.norm(centres[j] - centres[i]))
+            if gap < abs(rhos[i]) + abs(rhos[j]) - 1e-9:
+                names = joint.pulleys[i].body, joint.pulleys[j].body
+                raise CompileError(f"{label}: pulleys {names[0]!r} and {names[1]!r} overlap")
+    try:
+        spans = beltlib.loop_geometry(centres, rhos)
+    except beltlib.BeltError as exc:
+        raise CompileError(f"{label}: {exc}") from exc
+    for p, wrap in zip(joint.pulleys, beltlib.wraps(rhos, spans), strict=True):
+        if p.side == "outside" and wrap > math.pi:
+            raise CompileError(
+                f"{label}: pulley {p.body!r} is outside the loop but does not press on a span; "
+                "move it into the span it should deflect"
+            )
+    crossing = beltlib.crossing_spans(centres, rhos)
+    if crossing is not None:
+        raise CompileError(
+            f"{label}: spans {crossing[0] + 1} and {crossing[1] + 1} cross; list the pulleys "
+            "counter-clockwise, in the order the belt meets them"
+        )
+    # The loop runs counter-clockwise round the pulleys inside it.
+    path = beltlib.loop_path(centres, rhos)
+    x, y = path[:, 0], path[:, 1]
+    if float(np.sum(x * np.roll(y, -1) - np.roll(x, -1) * y)) <= 0:
+        raise CompileError(
+            f"{label}: list the pulleys counter-clockwise, in the order the belt meets them"
+        )
+    rigid = len(set(holders)) == 1
+    m = len(pulleys)
+    q0 = np.zeros(sys_.layout.size)
+    measures = []
+    for k in range(m):
+        measure = beltlib.SpanLength(pulleys[k], pulleys[(k + 1) % m], spans[k][0])
+        measure.offset = measure.value(sys_.layout, q0)
+        measures.append(measure)
+    # The equations add up to the length of the loop. With every axle on one body
+    # that length is constant by geometry and one equation is redundant; other
+    # layouts are tested once all joints are known (``_drop_redundant_belt_rows``).
+    if rigid:
+        measures.pop()
+    rows = [
+        Scalar([(1.0, measure)], label=f"{label}: span {k + 1}")
+        for k, measure in enumerate(measures)
+    ]
+    sys_.constraints.extend(rows)
+    sys_.belt_loops.append(BeltLoopInfo(pulleys, holders, joint.style, rigid, rows))
+
+
+def _drop_redundant_belt_rows(sys_: System) -> None:
+    """Leave out the last equation of a loop whose length the other joints already
+    keep constant: runs that lengthen as others shorten, as in a CoreXY gantry."""
+    lay = sys_.layout
+    q0 = np.zeros(lay.size)
+    s0 = np.zeros(max(len(sys_.drivers), 1))
+    weights = np.ones(lay.size)
+    for body in range(1, lay.n_bodies):
+        weights[lay.base(body) + 2] = sys_.scale
+
+    def rank(constraints) -> int:
+        if not constraints:
+            return 0
+        jac = np.vstack([c.jacobian(lay, q0, s0) for c in constraints]) / weights
+        return int(np.linalg.matrix_rank(jac, tol=1e-9 * max(1.0, float(np.abs(jac).max()))))
+
+    for loop in sys_.belt_loops:
+        if loop.rigid:
+            continue
+        full = rank(sys_.constraints)
+        last = loop.rows[-1]
+        rest = [c for c in sys_.constraints if c is not last]
+        if rank(rest) == full:
+            sys_.constraints = rest
+            loop.rows.pop()
+            sys_.joint_constraint_count[loop.joint] -= 1
 
 
 def _compile_joint(sys_: System, n: int, joint, label: str, index: dict[str, int], spin_of) -> None:
@@ -448,6 +569,9 @@ def _compile_joint(sys_: System, n: int, joint, label: str, index: dict[str, int
                 c,
             )
         )
+    elif kind == "belt_loop":
+        _compile_belt_loop(sys_, joint, label, index)
+        sys_.belt_loops[-1].joint = n
     elif kind == "screw":
         spin = spin_of.get(a)
         if spin is None:

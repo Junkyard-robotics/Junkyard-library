@@ -1,0 +1,32 @@
+{
+  "id": "flexible_drive.belt_tensioner",
+  "checked_on": "2026-12-10",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Mobility 2 (driver turn 0 to 720 deg, shaft shift +/-1.2 mm sine, one cycle). Driver counter-clockwise pays belt out onto the lower span and pulls it in from the upper span, so the lower span is slack; the back-side idler sits below it (I at y = -(span_y + r_idler - deflection)) and pushes it inwards. Arm angle 0 at start, -5.78 deg at driver 180 deg (shaft +1.2 mm, away), +4.74 deg at 540 deg (shaft -1.2 mm, closer), 0 net. With the pivot at 200 deg from the idler, a negative (clockwise) swing carries the idler down and out of the loop: shaft away -> idler pulled out, shaft closer -> idler swings in. This is a pivoted-arm belt tensioner."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous in (driver, two turns), rotary_oscillating out (primary output arm_angle_deg swings and returns to 0). The driven pulley turns continuously, but it is a secondary output."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Mine: driven net 720*20/30 = 480 deg; idler net -720*20/9 = -1600 deg (back side, opposite sense); computed 480.0 and -1600.0, matching both declared checks. Arm swing estimate: shaft +1.2 mm lengthens the path by about 2*1.2*cos(4.78 deg) = 2.39 mm; with 18 mm deflection over a ~60 mm half-span the lower span gains about 2*sin(16.7 deg) = 0.575 mm per mm of idler travel, so the idler moves ~4.2 mm, i.e. 4.2/(45*cos 20 deg) = 0.099 rad = 5.7 deg on the 45 mm arm; computed -5.78 deg. The smaller +4.74 deg for the closer stroke is the expected nonlinearity. Mid-cycle driven value 122.28 deg at driver 180 deg (vs 120) is the extra wrap-change rotation while the shaft is away, returning to 480 net."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Checked: lower span slack for counter-clockwise drive with no load modelled; idler pushes on the outside of the slack span; moving the shaft closer is equivalent to belt stretch; shaft away -> belt pulls idler out, closer -> arm swings in (matches the computed sign); arm angle from constant loop length, no stretch or slip; spring/weight force left out; back-side idler reverse-bends the belt; tensioner belongs on the slack side; inward-pushing back-side idler increases wrap on both pulleys, so 'a larger wrap on the small pulley' holds. Body text 298 words, all seven sections present, no banned words, wording reads as freshly written. Summary, aliases (en/fr/de), traits and check notes are correct."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "Body text is 298 words, at the top of the 150-300 limit; any addition will need a cut elsewhere.",
+    "'as on a rocking motor mount' fits loosely: here the driven (not the driving) shaft moves, and a rocking mount moves on an arc rather than straight along the line of centres. 'as on a shaft whose mounting creeps or rocks' would match the model better.",
+    "'the belt pulls the idler back out of the loop' is right, but 'out of the loop' may read oddly since the idler sits outside the belt; 'pulls the idler back outwards, reducing the deflection' is clearer.",
+    "'A longer arm moves the idler more nearly straight across the span' is true for the arc's curvature, but the direction of travel is set by where the pivot sits (here the idler moves at about 70 deg to the span, not square across it).",
+    "'bends the belt harder round the idler' - more deflection increases the wrap angle on the idler; the bend radius is set by the idler radius. 'wraps the belt further round the idler' would be more exact.",
+    "'A chain with a spring-loaded shoe does the same job for chains' is circular; it could just say 'For chains, a spring-loaded shoe or sprocket idler does the same job.'",
+    "traits.actuator_count 1 while the record has two drivers: defensible (the shaft shift stands for a disturbance, not a motor), but worth a word in the README or record. part_count 6 counts the ground and omits the belt.",
+    "computed dead_points at 180 and 540 deg are just the arm's reversals driven by the second input, not true dead points of the drive; the generic note 'it cannot drive the input from here' does not apply."
+  ]
+}
