@@ -1,0 +1,28 @@
+{
+  "id": "coupling_guide.slip_clutch",
+  "checked_on": "2026-12-10",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "The arm turns with the input until its side meets a peg, waits there while the input runs on, and grips again the moment the input reverses: stop-to-stop swing of the output with slip at both ends. That is what a friction slip clutch driving against end stops does."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Oscillating input and oscillating output fit this demonstration; dof 1 with one driver agrees."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Mine, defaults: input +/-90 deg sine; arm at +40 until the input reverses at +90, then arm = input - 50, reaching -40 at input +10, held to -90, then arm = input + 50 up to +40 at input -10. Arm stroke 80, input stroke 180, net 0. Computed -40..40 and -90..90, and the per-frame values follow exactly that (frame 36: 86/36, frame 48: 53/3). Peg gap asin((0.08 + 0.14)/1.7) = 7.44 deg puts the arm side tangent to the peg at +/-stop_span/2; the drawing shows the contact. Extremes: span 120 / swing 130 gives arm -60..60 and input -65..65; span 40 / swing 300 gives -20..20 and -150..150, as expected. Check formulas are right; T = n mu F r_m in the README is the standard slip torque."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Correct and plainly states what is left out (slip only at the stops; spring, faces and slipping torque not computed). Uses, strengths, the drift of slip torque with wear, heat, oil and humidity, loss of position after a slip, and the ball-detent alternative are accurate. Reads as freshly written. Traits fine: no backlash, backdrivable through friction when the input is free, self_locking null, one actuator."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "'the torque needed to keep it moving rises' is loose when the output is held still by a stop; 'the torque the input must pass on rises' would be cleaner.",
+    "The drawing shows the input as a ring round the output disc, so the friction faces read as radial rather than as the axially stacked faces the text describes; acceptable for a planar view but could be mentioned.",
+    "At a small stop span with a large input swing (span 40, swing 300) the input handle tip reaches the stop pegs (about 0.007 disc radius of overlap at +/-150 deg). They can be in different planes, but a slightly shorter handle would avoid the look of a collision.",
+    "The check note speaks of 'after the first stroke'; the simulation starts already in the settled cycle, so there is no visible first stroke."
+  ]
+}

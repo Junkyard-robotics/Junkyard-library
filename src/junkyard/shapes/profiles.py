@@ -100,8 +100,13 @@ def _involute(angle: float) -> float:
 
 
 def gear(centre, teeth: int, module: float, phase: float = 0.0, *, addendum: float = 1.0, dedendum: float = 1.25,
-         thickness_factor: float = 1.0 - BACKLASH, flank_points: int = 5) -> np.ndarray:  # fmt: skip
-    """External involute spur gear, 20 degree pressure angle. A tooth is centred at angle ``phase``."""
+         thickness_factor: float = 1.0 - BACKLASH, flank_points: int = 5,
+         keep: tuple[float, float] | None = None) -> np.ndarray:  # fmt: skip
+    """External involute spur gear, 20 degree pressure angle. A tooth is centred at angle ``phase``.
+
+    ``keep``: (from, to) angles; only teeth centred between them (counter-clockwise)
+    are drawn, the rest of the rim is the root circle.
+    """
     r = module * teeth / 2
     rb = r * math.cos(PRESSURE_ANGLE)
     ra = r + addendum * module
@@ -124,8 +129,13 @@ def gear(centre, teeth: int, module: float, phase: float = 0.0, *, addendum: flo
     radii = np.linspace(max(rf, min(rb, tip)), tip, flank_points)
     pitch = 2 * math.pi / teeth
     pts = []
+    span = None if keep is None else (keep[1] - keep[0]) % (2 * math.pi)
     for k in range(teeth):
         c = phase + k * pitch
+        if span is not None and (c - keep[0]) % (2 * math.pi) > span + 1e-9:
+            pts.append((rf, c - pitch / 2))
+            pts.append((rf, c))
+            continue
         root_half = min(half_angle(rf), pitch / 2 * 0.98)
         pts.append((rf, c - pitch / 2))
         pts.append((rf, c - root_half))

@@ -92,12 +92,14 @@ Write a mechanism folder completely before it appears under `mechanisms/`
 Steps 0, 1, 2A, 2B, 3A, 2D and the tooling of step 4 are done. Step 2D had a
 second pass (search reads motions and reports `match`; phase-aware motion
 signatures; held-out and motion benchmarks): tune the search on
-`benchmarks/need_to_mechanism.yaml` only, never on the held-out file. 129 mechanisms
+`benchmarks/need_to_mechanism.yaml` only, never on the held-out file. 136 mechanisms
 are ready (waves of 50, 45 and 31; step 2C added the oscillating cam follower,
-the belt tensioner and CoreXY), each with an accepted independent check.
-Step 2C so far: oscillating cam followers, keyframed drivers, belts over
-several pulleys. Still to come: events (clutches, latches, detents), then
-beam, then spatial. Supplement A of the build order (37 compliant ids for the
+the belt tensioner, CoreXY and seven event mechanisms), each with an accepted
+independent check. Step 2C so far: oscillating cam followers, keyframed
+drivers, belts over several pulleys, events (one-way, slip and switched grips,
+intermittent gearing). Still to come: the cam and latch ids (detent, latches,
+tool changer, collet, chucks, wedge and spring-closed grippers, barrel cam),
+then beam, then spatial. Supplement A of the build order (37 compliant ids for the
 flexure solver that exists) is not built yet.
 After each batch: independent check (`docs/review/auto/`), `junkyard
 benchmark`, `junkyard review-pack`, and the similarity check in `research`.

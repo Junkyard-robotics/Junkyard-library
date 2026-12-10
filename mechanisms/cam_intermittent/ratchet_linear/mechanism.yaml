@@ -1,0 +1,44 @@
+id: cam_intermittent.ratchet_linear
+schema_version: 1.0.0
+canonical_name: "Reversible linear ratchet"
+aliases:
+  en: ["linear ratchet", "ratchet rack", "rack and pawl", "ratchet bar", "reversible ratchet jack", "toothed bar ratchet"]
+  fr: ["crémaillère à cliquet", "cliquet linéaire"]
+  de: ["Zahnstangenratsche", "lineare Ratsche"]
+family: cam_intermittent
+subfamily: ratchet
+functions: [lock_one_way, linear_actuation]
+input_motion: linear_reciprocating
+output_motion: linear_intermittent
+dof: 2
+compliant: none
+solver: event
+summary: "A pawl on a sliding carrier pushes a toothed bar forward by whole teeth on each stroke; flipped over, it walks the bar back by the same strokes."
+params:
+  - {name: module_mm, unit: mm, default: 2, range: [1, 3], description: "Tooth size; the pitch of the teeth is pi times the module."}
+  - {name: step_count, unit: count, default: 1, range: [1, 3], description: "Teeth the bar moves on each stroke."}
+hero_params: [module_mm, step_count]
+traits:
+  backlash: true
+  backdrivable: false
+  self_locking: null
+  actuator_count: 2
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: cam_intermittent.ratchet_and_pawl
+    prefer_when: The output turns rather than slides, or must keep going in one direction without limit.
+    trade_off: Unlimited travel and a compact wheel, but the motion is rotary and needs a drum or a screw to become straight.
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.rack_travel_mm.stroke
+    formula: "2 * step_count * pi * module_mm"
+    note: "Two driving strokes of whole teeth each; the overtravel at each end of the carrier's travel is lost motion."
+  - quantity: outputs.rack_travel_mm.net_per_cycle
+    formula: "0"
+    note: "The two strokes with the pawl flipped bring the bar back to where it started."
+  - quantity: outputs.carrier_travel_mm.stroke
+    formula: "(step_count + 0.4) * pi * module_mm"
+    note: "The step, plus a fifth of a pitch of overtravel on the return side of each direction."
+review_status: unreviewed
+updated_at: 2026-12-10

@@ -1,0 +1,27 @@
+{
+  "id": "coupling_guide.roller_ramp_clutch",
+  "checked_on": "2026-12-10",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "The race rocks 0 to 120 deg on a sine and the hub follows it only while the race turns counter-clockwise, then dwells while the race returns: 180 -> 240 deg on the forward stroke, held at 240 on the return, 240 -> 300 on the next forward stroke. That is one-way overrunning drive. The rollers sit 7.8 deg counter-clockwise of each flat's middle, so a counter-clockwise race drags them toward the narrowing end. That agrees with direction 1. Drawn rollers (0.97 of nominal size) sit in the gap against flat and bore. The hub is a hexagon with symmetry_count 6, so a 120 deg advance loops seamlessly."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Oscillating lever on the race as input, intermittent one-way rotation of the hub as output: correct for an indexing roller freewheel."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values at the defaults (R 30, d 8, 2 flats): flat distance 30 - 8.24 = 21.76 mm, centre-to-roller 26 mm, roller offset along the flat sqrt(26^2 - 25.76^2) = 3.52 mm, angle between the two contact normals atan(3.52/25.76) = 7.8 deg, so tan(3.9 deg) = 0.068, which is below a lubricated steel friction coefficient of about 0.1 and so grips. Hub advance per cycle 2 x 60 = 120 deg, hub range 120 deg, lever stroke 120 deg. Computed: 120, 120 (180 to 300) and 120 (0 to 120). The three check formulas (60 * stroke_flats_count) are right."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "The wedge description, the spring nudging the rollers, release on reversal, the effect of the wedge angle (too steep squirts out, too shallow brinells the bore and releases slowly), the torque factors, the warning about lubricant grade and the comparisons with sprag and ratchet are all correct. The text states plainly that springs and cage are not drawn, that no friction or locking torque is computed and that the hub is assumed held by its load on the return. Traits fit: no backlash once engaged, false for backdrivable to match the ratchet convention, 1 dof, 1 actuator. Reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "part_count 9 is not obvious from the drawing (race with lever, hub, six rollers = 8). The ninth part is presumably a cage or shaft, but it is not named.",
+    "With symmetric hexagon flats both ends of each flat narrow. 'Ramped hub' in the summary is acceptable, but 'flatted hub' would match the drawing more exactly.",
+    "backdrivable false is consistent with how the ratchet is treated, but turning the hub backwards does jam the rollers and drive the race; the README could say so in one clause."
+  ]
+}

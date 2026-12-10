@@ -1,0 +1,28 @@
+{
+  "id": "cam_intermittent.intermittent_gearing",
+  "checked_on": "2026-12-10",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "The driver turns steadily. The driven gear turns at the same speed the opposite way (-3 deg per 3 deg) for the first 90 deg of driver turn, then stands for 270 deg: intermittent gearing. Drawing: a 6-tooth arc cut from a 24-tooth gear meshes with a full 24-tooth gear at 24 m centre distance; the leading tooth sits in a driven gap at frame 0; the bare rim clears the driven tips during the dwell. Frames 118 (tooth approaching) and 28 (last tooth leaving) show no overlap."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous input (0 to 360 deg linear) and rotary_intermittent output fit; dof 1, one actuator."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values: step = 360 x 6 / 24 = 90 deg per driver turn, opposite sense (net -90), never reversing (stroke 90), mesh over 6 pitches of 15 deg = 90 deg of driver turn, dwell 270 deg; 12 teeth give 180 deg, 3 give 45 deg. Computed: -90 to 0 (net -90), -180 and -45 at the extremes, moving during driver 0-90 deg. The check formulas -360*n/24 and 360*n/24 are right. 24 teeth avoid undercut."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Correct: the quarter-turn step, same speed and opposite sense in mesh, bare rim passing clear, locking arcs disclosed as left out, shortened first tooth, the step and dwell formulas, the full-speed start and stop shock, drift without locks. Uses are reasonable and the text reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The model's mesh window (driver 0 to 90 deg) is offset half a pitch from where the drawn tooth centres cross the line of centres (-7.5 to 82.5 deg), and an involute mesh would really add an approach and recess arc. This cannot be seen in the frames and the step size is unaffected.",
+    "A driven gear with locking hollows has some teeth replaced by the concave lock faces, so it is no longer a full 24-tooth gear. The README's 'matching hollow in the driven gear' is right, but the drawing's full gear could not take it without losing teeth; a word on that, or 'a separate locking disc', would help.",
+    "'A Geneva drive accelerates the output smoothly' holds for velocity (it starts from rest) but the acceleration jumps at entry and exit; 'starts and stops the output gently' is more precise.",
+    "backdrivable false is in line with the authoring rule (the output is free or locked for 75 percent of the cycle and backdrives only in mesh)."
+  ]
+}

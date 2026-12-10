@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from junkyard.kin.constraints import GROUND_INDEX
+from junkyard.kin.event import EventError
 from junkyard.kin.system import FRAMES, System
 
 #: Residual accepted as "the joints close", as a fraction of the mechanism size.
@@ -117,17 +118,17 @@ def _newton(system: System, q0: np.ndarray, s: np.ndarray, weights: np.ndarray, 
 
 
 def _snapshot(system: System):
-    return [fn.snapshot() for fn, _ in system.stateful]
+    return [m.snapshot() for m in system.stateful]
 
 
 def _restore(system: System, state) -> None:
-    for (fn, _), st in zip(system.stateful, state, strict=True):
-        fn.restore(st)
+    for m, st in zip(system.stateful, state, strict=True):
+        m.restore(st)
 
 
 def _commit(system: System, q: np.ndarray) -> None:
-    for fn, source in system.stateful:
-        fn.commit(source.value(system.layout, q))
+    for m in system.stateful:
+        m.commit(system.layout, q)
 
 
 def _advance(
@@ -139,7 +140,10 @@ def _advance(
     while t < 1.0 - 1e-12:
         h = min(h, 1.0 - t)
         s = s0 + (t + h) * (s1 - s0)
-        new, ok, first = _newton(system, q, s, weights)
+        try:
+            new, ok, first = _newton(system, q, s, weights)
+        except EventError as exc:
+            raise SolveError("event", str(exc)) from exc
         if ok:
             move = float(np.max(np.abs((new - q) * weights), initial=0.0))
             predicted = float(np.linalg.norm((first - q) * weights))
@@ -149,7 +153,10 @@ def _advance(
                 ok = corrected <= 0.6 * predicted + 1e-9 * system.scale
         if ok:
             q = new
-            _commit(system, q)
+            try:
+                _commit(system, q)
+            except EventError as exc:
+                raise SolveError("event", str(exc)) from exc
             t += h
             h *= 2.0
             continue
@@ -252,10 +259,10 @@ def solve(system: System, frames: int = FRAMES) -> Solution:
             f"the reference pose does not satisfy {worst[0]} (off by {worst[1]:.4g} mm); "
             "check the points that joint uses",
         )
-    smooth = not system.stateful and not any(j.type == "pawl" for j in system.description.joints)
+    smooth = not system.stepping
     _resolve_auto(system, weights)
-    for fn, _ in system.stateful:
-        fn.restore((0.0, 0.0))
+    for m in system.stateful:
+        m.reset()
 
     user = np.stack([p.values(frames) for p in system.programs], axis=1)
     internal = np.stack([p.to_internal(user[:, d]) for d, p in enumerate(system.programs)], axis=1)

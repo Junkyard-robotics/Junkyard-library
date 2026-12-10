@@ -59,6 +59,8 @@ def _extent(system: System) -> float:
             elif shape.kind in ("disc", "pulley"):
                 spec = getattr(shape, shape.kind)
                 c, r = system.point(spec.center), system.num(spec.radius_mm)
+            elif shape.kind == "ring":
+                c, r = system.point(shape.ring.center), system.num(shape.ring.outer_mm)
             elif shape.kind == "ratchet":
                 c, r = system.point(shape.ratchet.center), system.num(shape.ratchet.radius_mm)
             else:
@@ -247,6 +249,12 @@ def _shape(
                 [P.block(system.point(shape.block[0]), system.point(shape.block[1]), length, width)]
             )
         ]
+    if kind == "ring":
+        c = system.point(shape.ring.center)
+        outer, inner = system.num(shape.ring.outer_mm), system.num(shape.ring.inner_mm)
+        if not 0 < inner < outer:
+            raise CompileError("a ring needs 0 < inner_mm < outer_mm")
+        return [DShape([P.disc(c, outer, 96), P.disc(c, inner, 96)[::-1]])]
     if kind in ("disc", "pulley"):
         spec = getattr(shape, kind)
         c, r = system.point(spec.center), system.num(spec.radius_mm)
@@ -276,8 +284,16 @@ def _shape(
             return [DShape([outer, hole])]
         r_root = module * teeth / 2 - 1.25 * module
         mark = c + 0.6 * r_root * np.array([math.cos(phase), math.sin(phase)])
+        keep = None
+        if g.teeth_from_deg is not None:
+            if g.teeth_to_deg is None:
+                raise CompileError("a gear with teeth_from_deg also needs teeth_to_deg")
+            keep = (
+                math.radians(system.num(g.teeth_from_deg)),
+                math.radians(system.num(g.teeth_to_deg)),
+            )
         return [
-            DShape([P.gear(c, teeth, module, phase)]),
+            DShape([P.gear(c, teeth, module, phase, keep=keep)]),
             DShape([P.disc(mark, max(0.09 * r_root, 0.35 * unit), 12)], "mark"),
         ]
     if kind == "rack":

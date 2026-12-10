@@ -1,0 +1,29 @@
+{
+  "id": "actuation.piezo_inchworm_motor",
+  "checked_on": "2026-12-10",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "The clamp schedule is a correct inchworm. Forward: close front, open rear, stretch (rod +2), close rear, open front, shrink (rod stays); twice. Reverse is the forward sequence run backwards in time: stretch with front open, close front, open rear, shrink (rod -2), close rear, open front; twice. At no time does the stack move with both clamps closed or the rod move with both open. Drawing: the rear lower jaw is part of the housing and its upper jaw closes onto the rod. The front jaws ride on the stack end and the stack bar pushes them +x. The clamp gaps open and close in step with the motion."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Electrical input (three driven elements: stack and two clamps) and a linear_intermittent rod output fit; dof 3 and actuator_count 3 agree."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values for step 2 mm: rod 0 -> 2 -> 4 -> 2 -> 0, so stroke 2 x step = 4 mm, net 0, stack 0 to 2 mm. At step 3: rod stroke 6 mm. Computed: rod 0 to 4 mm (6 mm at step 3), stack 0 to 2 mm, net 0; the rod moves only in frames 10-15, 40-45, 75-80 and 105-110, which are the stretch/shrink windows with the front clamp closed. The check formulas 2*step_mm, 0 and step_mm are right. 'About a thousand times larger' fits 2 mm against a step of a couple of micrometres."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "The sequence, the reversal, the uses, the parameter advice, the strengths (nm resolution, travel set by rod length, no lubricant or magnetic field, holds unpowered with spring-closed clamps) and the hazards (both open drops the rod, both closed strains it, rod straightness) are correct. It discloses the perfect grips, the stiff stack, no slip, hysteresis or creep, and no electronics. It reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "'the model treats ... the stack as rigid' is odd wording for the part that lengthens; 'as infinitely stiff' or 'as not compressing under load' says what is meant.",
+    "The stack is drawn as a rigid bar that slides away from the housing wall (a 2 mm gap opens at full extension) rather than lengthening; a one-line note in the README, or anchoring the bar's left end, would fit the text better.",
+    "'very small, exact steps' is strong for an open-loop inchworm, whose step size varies with load, clamp seating and hysteresis; 'very small, repeatable steps' is safer.",
+    "traits.self_locking null while the README says spring-closed clamps hold with power off; that depends on the clamp design, so null is acceptable.",
+    "Many commercial inchworms carry both clamps on the extender and move either the shaft or the motor body; the fixed-rear-clamp layout drawn here is a valid variant."
+  ]
+}

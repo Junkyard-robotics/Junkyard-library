@@ -1,0 +1,43 @@
+id: coupling_guide.spring_applied_brake
+schema_version: 1.0.0
+canonical_name: "Spring-applied shoe brake"
+aliases:
+  en: ["spring applied brake", "fail safe brake", "power off brake", "holding brake", "solenoid released brake", "drum brake"]
+  fr: ["frein à manque de courant", "frein à ressort", "frein de maintien à tambour"]
+  de: ["Federdruckbremse", "Ruhestrombremse", "Haltebremse"]
+family: coupling_guide
+subfamily: brake
+functions: [brake_hold, hold_position]
+input_motion: linear_reciprocating
+output_motion: rotary_oscillating
+dof: 2
+compliant: none
+solver: planar
+summary: "A spring presses two shoes onto a drum so the shaft is held whenever the power is off; a solenoid lifts a slotted plunger to spread the shoes and let the motor turn."
+params:
+  - {name: drum_radius_mm, unit: mm, default: 30, range: [20, 45], description: "Radius of the brake drum."}
+  - {name: release_mm, unit: mm, default: 4, range: [2, 6], description: "Lift of the plunger when the solenoid pulls it."}
+  - {name: lift_deg, unit: deg, default: 270, range: [180, 360], description: "Turn of the drum while the load is raised, and again while it is lowered."}
+hero_params: [drum_radius_mm, release_mm]
+traits:
+  backlash: false
+  backdrivable: null
+  self_locking: null
+  actuator_count: 2
+  part_count: 6
+  monolithic: false
+alternatives:
+  - target: gear.worm_drive
+    prefer_when: The shaft must hold its load through a gearbox anyway and some efficiency can be given up.
+    trade_off: Holds without any extra part or power, but only with a small lead angle (a high ratio), and it cannot be released to let the load run free.
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.shoe_swing_deg.stroke
+    formula: "asind((1 + release_mm / (3 * drum_radius_mm)) / sqrt(2)) - 45"
+    note: "The top pin of each arm, on a circle of radius three drum radii about its pivot, stays on a 45 degree slot as the plunger rises."
+  - quantity: outputs.drum_turn_deg.stroke
+    formula: "lift_deg"
+  - quantity: outputs.plunger_lift_mm.stroke
+    formula: "release_mm"
+review_status: unreviewed
+updated_at: 2026-12-10

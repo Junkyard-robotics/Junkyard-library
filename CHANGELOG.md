@@ -5,6 +5,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (Phase 1: step 2C, part 3: events)
+
+- Joints `one_way`, `slip` and `clutch` (grips, turning or straight, gated by
+  `when` on another joint) and `intermittent_mesh`; shapes `ring` and gears
+  with teeth over part of the rim; `symmetry_count` on a body, checked by the
+  cycle gate. A contradictory grip schedule fails the closure gate.
+- Seven mechanisms: roller overrunning clutch, friction slip clutch, dog
+  clutch, spring-applied shoe brake, reversible linear ratchet, inchworm
+  motor, intermittent gearing. Function words `engage_disengage`,
+  `limit_torque`, `brake_hold`.
+
+### Changed (Phase 1: step 2C, part 3: events)
+
+- The ratchet coupling is a `OneWayCoupling` with a tooth pitch; couplings
+  with memory share one protocol (`commit`, `snapshot`, `restore`, `reset`).
+
 ### Changed (Phase 1: step 2D, second pass)
 
 - Text search ranks by BM25F over the record fields, reads the input and

@@ -2,7 +2,7 @@
 # physical job. Aliases are the natural phrases agents and people use; each
 # alias resolves to exactly one function. Definitions are original text.
 schema_version: 0.2.0
-updated_at: 2026-11-07
+updated_at: 2026-12-10
 functions:
   # --- grip ------------------------------------------------------------------
   - id: grip
@@ -208,6 +208,16 @@ functions:
     definition: Join two coaxial shafts so they rotate together.
     aliases: [shaft coupler, connect motor shaft to rod, rigid coupler]
     parent: transmit
+  - id: engage_disengage
+    label: Switchable coupling
+    definition: Connect and disconnect two shafts while one of them keeps running.
+    aliases: [dog clutch, shift collar, engage a drive on demand, disconnect a shaft]
+    parent: couple_shafts
+  - id: limit_torque
+    label: Torque limiting
+    definition: Transmit motion until the load exceeds a set torque, then slip instead of breaking.
+    aliases: [slip clutch, torque limiter, overload protection, friction clutch]
+    parent: transmit
   - id: couple_shafts_misaligned
     label: Misalignment-tolerant coupling
     definition: Join two shafts that are slightly offset or angled while still transmitting rotation.
@@ -274,6 +284,11 @@ functions:
     label: One-way clutch
     definition: Transmit torque in one direction and freewheel in the other without discrete steps.
     aliases: [sprag clutch, freewheel, overrunning clutch]
+    parent: hold_position
+  - id: brake_hold
+    label: Brake
+    definition: Stop a shaft and hold it still, for example when the power is cut.
+    aliases: [holding brake, fail safe brake, power off brake, spring applied brake]
     parent: hold_position
   - id: lock_over_center
     label: Over-center lock

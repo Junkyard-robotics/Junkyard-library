@@ -15,6 +15,7 @@ import numpy as np
 from junkyard import expr
 from junkyard.kin import ratio as ratiolib
 from junkyard.kin.simulate import SimResult
+from junkyard.kin.system import System
 
 CLOSURE_TOLERANCE = 1e-8  # fraction of the mechanism size
 CHECK_TOLERANCE_PERCENT = 0.5
@@ -70,10 +71,12 @@ def body_symmetry(result: SimResult, body_id: str) -> float | None:
     free = True
     for shape in body.all_shapes():
         kind = shape.kind
-        if kind in ("disc", "pulley"):
+        if kind in ("disc", "pulley", "ring"):
             continue
         free = False
-        if kind == "gear":
+        if kind == "gear" and shape.gear.teeth_from_deg is not None:
+            orders.append(1)  # teeth over part of the turn only
+        elif kind == "gear":
             orders.append(system.whole(shape.gear.teeth, "teeth"))
         elif kind == "ratchet":
             orders.append(system.whole(shape.ratchet.teeth, "teeth"))
@@ -85,7 +88,62 @@ def body_symmetry(result: SimResult, body_id: str) -> float | None:
     if free and body.all_shapes():
         return None
     order = math.gcd(*orders) if orders else 1
+    if body.symmetry_count:
+        n = body.symmetry_count
+        if _looks_same(system, body, 2 * math.pi / n):
+            # The points of the shapes agree; toothed shapes must agree too.
+            toothed = [k for k in orders if k > 1]
+            order = math.gcd(n, *toothed) if toothed else n
+        else:
+            raise SymmetryError(
+                f"body '{body.id}' declares symmetry_count {n}, but its drawing does not "
+                f"look the same after {360 / n:.6g} deg about its pivot"
+            )
     return 2 * math.pi / order
+
+
+class SymmetryError(ValueError):
+    pass
+
+
+def _pivot(system: System, body) -> np.ndarray | None:
+    for joint in system.description.joints:
+        if joint.type == "revolute" and body.id in joint.between:
+            return system.point(joint.at)
+    return None
+
+
+def _looks_same(system: System, body, angle: float) -> bool:
+    """Every defining point of the body's shapes lands on a defining point of the same
+    kind of shape when turned by ``angle`` about the body's pivot."""
+    pivot = _pivot(system, body)
+    if pivot is None:
+        return False
+    c, s = math.cos(angle), math.sin(angle)
+    rot = np.array([[c, -s], [s, c]])
+    groups: dict[str, list[np.ndarray]] = {}
+    for shape in body.all_shapes():
+        kind = shape.kind
+        value = getattr(shape, kind)
+        if kind in ("disc", "pulley"):
+            names, key = [value.center], f"{kind}:{system.num(value.radius_mm):.6g}"
+        elif kind == "ring":
+            names, key = [value.center], f"ring:{system.num(value.outer_mm):.6g}"
+        elif kind in ("gear", "ratchet"):
+            names, key = [value.center], kind
+        elif kind in ("bar", "plate", "block"):
+            names, key = list(value), kind
+        else:
+            return False  # cams, slots, polygons: not checked, so not trusted
+        groups.setdefault(key, []).extend(system.point(n) for n in names)
+    scale = max(system.scale, 1.0)
+    for pts in groups.values():
+        arr = np.array(pts)
+        turned = (arr - pivot) @ rot.T + pivot
+        for p in turned:
+            if np.min(np.linalg.norm(arr - p, axis=1)) > 1e-6 * scale:
+                return False
+    return True
 
 
 def mobility(result: SimResult) -> GateResult:
@@ -130,8 +188,7 @@ def closure(result: SimResult) -> GateResult:
 def continuity(result: SimResult) -> GateResult:
     """No sudden change of direction between frames (a sign of a jump to another assembly)."""
     system, sol = result.system, result.solution
-    stepping = bool(system.stateful) or any(j.type == "pawl" for j in system.description.joints)
-    if stepping or len(system.programs) != 1:
+    if system.stepping or len(system.programs) != 1:
         return GateResult(
             "continuity",
             True,
@@ -178,7 +235,10 @@ def cycle(result: SimResult) -> GateResult:
                 f"body '{body_id}' does not return to its starting position after one cycle",
             )
         turn = last[b + 2] - first[b + 2]
-        sym = body_symmetry(result, body_id)
+        try:
+            sym = body_symmetry(result, body_id)
+        except SymmetryError as exc:
+            return GateResult("cycle", False, str(exc))
         if sym is None:
             continue
         off = abs((turn + sym / 2) % sym - sym / 2)

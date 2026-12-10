@@ -41,11 +41,25 @@ class Role(StrEnum):
 # Display geometry only. Shapes never change the motion.
 
 
+class RingShape(Record):
+    """An annulus: a race, a rim, a brake drum seen face on."""
+
+    center: PointName
+    outer_mm: Expr
+    inner_mm: Expr
+
+
 class GearShape(Record):
     center: PointName
     teeth: Expr
     module_mm: Expr
     internal: bool = False
+    teeth_from_deg: Expr | None = Field(
+        default=None,
+        description="With teeth_to_deg: draw teeth only between these angles (counter-clockwise), "
+        "as on the driver of intermittent gearing; the rest is the root circle.",
+    )
+    teeth_to_deg: Expr | None = None
     rim_mm: Expr | None = Field(
         default=None, description="Radial thickness of an internal gear's rim."
     )
@@ -101,6 +115,7 @@ class Shape(Record):
     plate: list[PointName] | None = Field(default=None, min_length=3)
     polygon: list[PointExpr] | None = Field(default=None, min_length=3)
     disc: DiscShape | None = None
+    ring: RingShape | None = None
     pulley: DiscShape | None = None
     gear: GearShape | None = None
     rack: RackShape | None = None
@@ -132,7 +147,7 @@ class Shape(Record):
 
 SHAPE_KINDS = (
     "bar", "plate", "polygon", "disc", "pulley", "gear", "rack", "slot", "screw", "cam", "geneva",
-    "ratchet", "block",
+    "ratchet", "block", "ring",
 )  # fmt: skip
 
 
@@ -146,6 +161,12 @@ class Body(Record):
         default=None, description="Drawing order; higher is nearer the viewer."
     )
     label: Text | None = None
+    symmetry_count: int | None = Field(
+        default=None,
+        ge=2,
+        description="The body looks the same after 1/n of a turn about its pivot (a hexagonal "
+        "hub: 6). The cycle gate checks it against the points of the drawing.",
+    )
 
     @model_validator(mode="after")
     def _consistent(self) -> Body:
@@ -371,6 +392,91 @@ class Pawl(_Joint):
     direction: Literal[1, -1] = 1
 
 
+class GripWhen(Record):
+    """A grip closes while the coordinate of ``joint`` lies within the limits given.
+
+    The limits take the unit of the joint: ``_deg`` for a revolute joint,
+    ``_mm`` for a prismatic one. Measured from the reference pose.
+    """
+
+    joint: Snake | int = Field(description="Id or index of a revolute or prismatic joint.")
+    min_deg: Expr | None = None
+    max_deg: Expr | None = None
+    min_mm: Expr | None = None
+    max_mm: Expr | None = None
+
+    @model_validator(mode="after")
+    def _one_unit(self):
+        deg = self.min_deg is not None or self.max_deg is not None
+        mm = self.min_mm is not None or self.max_mm is not None
+        if deg == mm:
+            raise ValueError("give min/max in _deg or in _mm (at least one limit, one unit)")
+        return self
+
+
+class _Grip(_Joint):
+    """Base of the grips: a driver (first body) moves a follower (second body).
+
+    With ``axis`` the two move along a common slide line; without it they turn
+    about a common axis. Coordinates are measured relative to ``carrier`` from
+    the reference pose. Several grips may name the same follower: the first
+    whose ``when`` holds (a grip without ``when`` always holds) moves it; with
+    none, it stays where it is.
+    """
+
+    axis: tuple[PointName, PointName] | None = Field(
+        default=None, description="Slide line for a straight grip; omit for turning."
+    )
+    carrier: BodyId = GROUND
+    when: GripWhen | None = None
+
+
+class OneWay(_Grip):
+    """The driver moves the follower one way only: a roller clutch, or with a
+    pitch a ratchet (rotary, or a rack along ``axis``)."""
+
+    type: Literal["one_way"]
+    pitch_deg: Expr | None = None
+    pitch_mm: Expr | None = None
+    direction: Literal[1, -1] = Field(
+        default=1, description="1: the follower is carried in the positive direction."
+    )
+
+
+class SlipGrip(_Grip):
+    """The follower moves with the driver between two stops; at a stop the driver slips."""
+
+    type: Literal["slip"]
+    stops_deg: tuple[Expr, Expr] | None = None
+    stops_mm: tuple[Expr, Expr] | None = None
+
+
+class ClutchGrip(_Grip):
+    """The follower moves with the driver while ``when`` holds, at the offset it had
+    when the grip closed; ``dogs``: it can only close on a whole dog pitch."""
+
+    type: Literal["clutch"]
+    dogs: Expr | None = None
+
+    @model_validator(mode="after")
+    def _needs_when(self):
+        if self.when is None:
+            raise ValueError("a clutch needs 'when': the coordinate that closes it")
+        return self
+
+
+class IntermittentMeshJoint(_Joint):
+    """A gear with teeth over part of its turn (first body) steps a full gear (second body)."""
+
+    type: Literal["intermittent_mesh"]
+    at: tuple[PointName, PointName]
+    teeth: tuple[Expr, Expr] = Field(
+        description="Teeth of the driver if it were complete, and of the driven gear."
+    )
+    mesh_teeth: Expr = Field(description="Teeth the driver actually carries.")
+    carrier: BodyId = GROUND
+
+
 class FlexureModel(StrEnum):
     leaf = "leaf"
     notch_circular = "notch_circular"
@@ -399,13 +505,15 @@ class Flexure(_Joint):
 
 Joint = Annotated[
     Revolute | Prismatic | PinInSlot | Fixed | Spin | GearMesh | RackMesh | Belt | BeltLoop | Screw
-    | WormMesh | CamContact | GenevaSlot | Ratchet | Pawl | Flexure,
+    | WormMesh | CamContact | GenevaSlot | Ratchet | Pawl | Flexure | OneWay | SlipGrip
+    | ClutchGrip | IntermittentMeshJoint,
     Field(discriminator="type"),
 ]  # fmt: skip
 
 JOINT_TYPES = (
     "revolute", "prismatic", "pin_in_slot", "fixed", "spin", "gear_mesh", "rack_mesh", "belt",
     "belt_loop", "screw", "worm_mesh", "cam_contact", "geneva_slot", "ratchet", "pawl", "flexure",
+    "one_way", "slip", "clutch", "intermittent_mesh",
 )  # fmt: skip
 
 
