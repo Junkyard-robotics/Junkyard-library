@@ -78,7 +78,7 @@ def write_pack(root: Path, library: Library) -> Path:
     by_family: dict[str, list[str]] = {}
     for mid, doc in docs.items():
         by_family.setdefault(doc["family"], []).append(mid)
-    benchmark = run_benchmark(library, root / "benchmarks/need_to_mechanism.yaml")["summary"]
+    texts = run_benchmark(library, root / "benchmarks", motion=False)["text"]
     unchecked = sorted(set(docs) - set(checks))
     failed = sorted(m for m, c in checks.items() if m in docs and c["verdict"] != "pass")
     reviewed = sum(1 for d in docs.values() if d["review_status"] == "reviewed")
@@ -95,7 +95,10 @@ def write_pack(root: Path, library: Library) -> Path:
         "",
         f"- Mechanisms that pass every gate: **{len(docs)}** ({reviewed} already marked reviewed)",
         f"- Independent check (a second agent that saw only the record): {len(checks) - len(failed) - len(set(checks) - set(docs))} passed, {len(failed)} with open findings, {len(unchecked)} not checked yet",
-        f"- Need-to-mechanism benchmark ({benchmark['asked_count']} questions): expected mechanism first {benchmark['top1_percent']} %, in the first three {benchmark['top3_percent']} %, in the first ten {benchmark['top10_percent']} %",
+        *(
+            f"- Need-to-mechanism benchmark, {name.replace('_', '-')} set ({t['summary']['asked_count']} questions): expected mechanism first {t['summary']['top1_percent']} %, in the first three {t['summary']['top3_percent']} %, in the first ten {t['summary']['top10_percent']} %"
+            for name, t in texts.items()
+        ),
         f"- Catalog: `{library.envelope['catalog_hash']}`, library {library.envelope['library_version']}",
         "",
         "## How to run the session",

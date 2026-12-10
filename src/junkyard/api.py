@@ -7,9 +7,6 @@ catalog gives the same bytes (invariant J5).
 
 from __future__ import annotations
 
-import functools
-import operator
-import re
 from pathlib import Path
 
 from junkyard import DISCLAIMER, SCHEMA_VERSION, __version__
@@ -20,57 +17,11 @@ from junkyard.issues import RegistryError
 from junkyard.kin import signature as sig
 from junkyard.kin.system import CompileError
 from junkyard.project import REPO_ROOT
-from junkyard.vocab import normalize_phrase
-
-_WORD = re.compile(r"[a-z0-9]+")
-#: Words that carry no meaning in a need written in plain language.
-_STOP = frozenset(
-    [
-        "a",
-        "an",
-        "and",
-        "the",
-        "to",
-        "of",
-        "into",
-        "in",
-        "on",
-        "for",
-        "with",
-        "that",
-        "which",
-        "is",
-        "it",
-        "its",
-        "from",
-        "by",
-        "or",
-        "as",
-        "be",
-        "can",
-        "i",
-        "my",
-        "me",
-        "need",
-        "want",
-    ]
-)
+from junkyard.search import TextIndex, match_label
 
 COMPARE_ROWS = (
     "canonical_name", "family", "solver", "input_motion", "output_motion", "dof", "compliant", "summary",
 )  # fmt: skip
-
-
-def _stem(word: str) -> str:
-    """Crude stem so that 'pushes', 'pushing' and 'push' meet. Deterministic, no dictionary."""
-    for suffix in ("ing", "es", "ed", "s"):
-        if word.endswith(suffix) and len(word) - len(suffix) >= (3 if suffix == "s" else 4):
-            return word[: -len(suffix)]
-    return word
-
-
-def _words(text: str) -> list[str]:
-    return [_stem(w) for w in _WORD.findall(text.lower()) if w not in _STOP]
 
 
 class Library:
@@ -99,38 +50,7 @@ class Library:
             "disclaimer": DISCLAIMER,
         }
 
-        self._index_words()
-
-    def _index_words(self) -> None:
-        """Words of each record by where they occur, and how rare each word is."""
-        import math
-
-        vocab = self.catalog.vocab
-        self._word_sets: dict[str, tuple[set, set, set, set]] = {}
-        seen: dict[str, int] = {}
-        for mid, doc in self.documents.items():
-            names = " ".join(
-                [
-                    doc["canonical_name"],
-                    *functools.reduce(operator.iadd, doc["aliases"].values(), []),
-                ]
-            ).lower()
-            name_words = set(_words(names) + _words(mid.replace(".", " ").replace("_", " ")))
-            function_words: set[str] = set()
-            for fid in doc["functions"]:
-                term = vocab.functions[fid]
-                function_words |= set(
-                    _words(" ".join([fid.replace("_", " "), term.label, *term.aliases]))
-                )
-            summary_words = set(
-                _words(doc["summary"] + " " + doc["readme"].get("What it does", ""))
-            )
-            body_words = set(_words(" ".join(doc["readme"].values())))
-            self._word_sets[mid] = (name_words, function_words, summary_words, body_words)
-            for w in name_words | function_words | summary_words | body_words:
-                seen[w] = seen.get(w, 0) + 1
-        n = max(len(self.documents), 1)
-        self._rarity = {w: round(math.log(1 + n / count), 6) for w, count in seen.items()}
+        self._text = TextIndex(self.documents, catalog.vocab)
 
     # -- helpers ------------------------------------------------------------
     def _error(self, code: str, message: str) -> dict:
@@ -222,17 +142,8 @@ class Library:
         compliant: bool | None = None,
         limit: int = 10,
     ) -> dict:
-        """Find mechanisms for a need. The answer says how the query was understood."""
+        """Find mechanisms for a need. The answer says how the query was read and how well each result matches."""
         vocab = self.catalog.vocab
-        text = normalize_phrase(query)
-        # Functions named in the query: an id, a label or an alias appearing as a phrase.
-        wanted: list[str] = []
-        for phrase, fid in sorted(vocab.phrases.items(), key=lambda kv: (-len(kv[0]), kv[0])):
-            if phrase and re.search(rf"(^| ){re.escape(phrase)}( |$)", text) and fid not in wanted:
-                wanted.append(fid)
-        for fid in vocab.functions:
-            if normalize_phrase(fid) in text and fid not in wanted:
-                wanted.append(fid)
         filters = {
             k: v
             for k, v in (
@@ -244,13 +155,14 @@ class Library:
             )
             if v is not None
         }
-        words = _words(query)
+        reading = self._text.read(query)
         results = []
         for mid, doc in self.documents.items():
             if family and doc["family"] != family:
                 continue
-            own = {a for f in doc["functions"] for a in vocab.function_ancestors(f)}
-            if function and function not in own:
+            if function and function not in {
+                a for f in doc["functions"] for a in vocab.function_ancestors(f)
+            }:
                 continue
             if input_motion and doc["input_motion"] != input_motion:
                 continue
@@ -258,48 +170,26 @@ class Library:
                 continue
             if compliant is not None and (doc["compliant"] != "none") != compliant:
                 continue
-            score = 0.0
-            matched: list[str] = []
-            for fid in wanted:
-                if fid in doc["functions"]:
-                    score += 10
-                    matched.append(f"function {fid}")
-                elif fid in own:
-                    score += 2
-                    matched.append(f"function {fid} (parent)")
-            names = " ".join(
-                [
-                    doc["canonical_name"],
-                    *functools.reduce(operator.iadd, doc["aliases"].values(), []),
-                ]
-            ).lower()
-            if text and text in normalize_phrase(names):
-                score += 20
-                matched.append("name")
-            name_words, function_words, summary_words, body_words = self._word_sets[mid]
-            # A word found in few mechanisms says more than one found in most.
-            for w in dict.fromkeys(words):
-                rarity = self._rarity.get(w, 0.0)
-                if w in name_words:
-                    score += 3 * rarity
-                elif w in summary_words:
-                    score += 2 * rarity
-                elif w in function_words:
-                    score += 1.5 * rarity
-                elif w in body_words:
-                    score += 0.5 * rarity
+            score, matched, share = self._text.score(mid, doc, query, reading)
             if query.strip() and score == 0:
                 continue
-            results.append((score, mid, matched))
+            results.append((round(score, 2), mid, matched, share))
         results.sort(key=lambda r: (-r[0], r[1]))
-        return self.envelope | {
+        answer = self.envelope | {
             "query": query,
-            "resolution": {"functions": wanted, "filters": filters, "words": words},
+            "resolution": {
+                "functions": [fid for fid, _ in reading["functions"]],
+                "motions": reading["motions"],
+                "filters": filters,
+                "words": [t for t, _, _ in reading["terms"]],
+            },
             "total": len(results),
             "results": [
                 {
                     "id": mid,
-                    "score": round(score, 2),
+                    "score": score,
+                    "match": match_label(share) if query.strip() else None,
+                    "match_percent": round(100 * share) if query.strip() else None,
                     "matched": matched,
                     "canonical_name": self.documents[mid]["canonical_name"],
                     "summary": self.documents[mid]["summary"],
@@ -307,9 +197,15 @@ class Library:
                     "input_motion": self.documents[mid]["input_motion"],
                     "output_motion": self.documents[mid]["output_motion"],
                 }
-                for score, mid, matched in results[: max(limit, 0)]
+                for score, mid, matched, share in results[: max(limit, 0)]
             ],
         }
+        if query.strip() and (not results or match_label(results[0][3]) == "weak"):
+            answer["note"] = (
+                "Few words of this need were found in the library, so these are only the nearest "
+                "records: check each one, or try other words, a filter or search_by_motion."
+            )
+        return answer
 
     def search_by_motion(
         self,
@@ -318,23 +214,30 @@ class Library:
         input_motion: str | None = None,
         output_motion: str | None = None,
         limit: int = 10,
+        closed: bool | None = None,
+        like: str | None = None,
     ) -> dict:
         """Find mechanisms by what their motion looks like.
 
-        ``path``: points [[x, y], ...] of a closed curve a point should follow, in
-        any position, size and orientation. ``profile``: output values sampled at
-        equal steps of the input over one cycle. Either can be combined with the
-        motion types. The distance is 0 for the same shape and grows with the
-        difference; it is not a physical quantity.
+        ``path``: points [[x, y], ...] a point should follow, in any position,
+        size, orientation, direction or starting point. A path whose ends are
+        far apart is read as open, swept there and back, as a rocking point
+        traces it; ``closed`` overrides that reading. ``profile``: output values
+        at equal steps of the input over one cycle. ``like``: a mechanism id,
+        whose own traced paths (or, without any, its output profiles) are the
+        target. Any of these can be combined with the motion types. The distance
+        is 0 for the same shape and at most 2; it is not a physical quantity.
         """
         import numpy as np
 
-        if path is None and profile is None and not (input_motion or output_motion):
+        targets_given = sum(x is not None for x in (path, profile, like))
+        if targets_given == 0 and not (input_motion or output_motion):
             return self._error(
-                "bad_request", "give a path, a profile, or at least one motion type to search by"
+                "bad_request",
+                "give a path, a profile, a mechanism to look like, or at least one motion type",
             )
-        if path is not None and profile is not None:
-            return self._error("bad_request", "give a path or a profile, not both")
+        if targets_given > 1:
+            return self._error("bad_request", "give only one of path, profile and like")
         motions = self.catalog.vocab.motions
         for name, value in (("input_motion", input_motion), ("output_motion", output_motion)):
             if value is not None and value not in motions:
@@ -342,62 +245,101 @@ class Library:
                     "bad_request",
                     f"{name} {value!r} is unknown; choose one of {', '.join(motions)}",
                 )
-        target = None
+        targets: list[tuple[str | None, list[float]]] = []
         kind = "types"
+        read_as = None
         try:
             if path is not None:
                 pts = np.asarray(path, dtype=float)
                 if pts.ndim != 2 or pts.shape[1] != 2 or len(pts) < 3 or not np.isfinite(pts).all():
                     raise ValueError("a path needs at least three [x, y] points")
-                target, kind = np.array(sig.path_descriptor(pts)), "paths"
+                if np.ptp(pts, axis=0).max() < 1e-12:
+                    raise ValueError("the points of the path are all the same")
+                is_open = sig.is_open(pts) if closed is None else not closed
+                if is_open:
+                    pts = sig.there_and_back(pts)
+                read_as = "open, swept there and back" if is_open else "closed"
+                targets, kind = [(None, sig.path_descriptor(pts))], "paths"
             elif profile is not None:
                 values = np.asarray(profile, dtype=float)
                 if values.ndim != 1 or len(values) < 4 or not np.isfinite(values).all():
                     raise ValueError("a profile needs at least four numbers")
-                target, kind = np.array(sig.profile_descriptor(values)), "profiles"
+                descriptor = sig.profile_descriptor(values)
+                if not sig.has_shape(descriptor):
+                    raise ValueError("the profile is flat: it has no shape to match")
+                targets, kind = [(None, descriptor)], "profiles"
         except (ValueError, TypeError) as exc:
             return self._error("bad_request", str(exc))
+        like_id = None
+        if like is not None:
+            like_id = self._resolve(like)
+            if like_id is None:
+                return self._error("unknown_mechanism", f"no mechanism with id {like!r}")
+            own = self.documents[like_id]["motion_signature"]
+            for k in ("paths", "profiles"):
+                found = [(n, d) for n, d in sorted(own[k].items()) if sig.has_shape(d)]
+                if found:
+                    targets, kind = found, k
+                    break
+            if not targets:
+                return self._error(
+                    "bad_request", f"{like_id} has no traced path or output with a shape"
+                )
+        measure = sig.path_distance if kind == "paths" else sig.profile_distance
         results = []
         for mid, doc in self.documents.items():
             if input_motion and doc["input_motion"] != input_motion:
                 continue
             if output_motion and doc["output_motion"] != output_motion:
                 continue
-            if target is None:
-                results.append((0.0, mid, None))
+            if mid == like_id:
+                continue
+            if not targets:
+                results.append((None, mid, None, None, {}))  # no shape asked: no distance
                 continue
             best = None
             for name, descriptor in sorted(doc["motion_signature"][kind].items()):
-                distance = float(np.linalg.norm(np.array(descriptor) - target))
-                if best is None or distance < best[0]:
-                    best = (distance, name)
+                if not sig.has_shape(descriptor):
+                    continue
+                for target_name, target in targets:
+                    distance, how = measure(target, descriptor)
+                    distance = round(distance, 4)
+                    if best is None or distance < best[0]:
+                        best = (distance, name, target_name, how)
             if best is not None:
-                results.append((round(best[0], 5), mid, best[1]))
-        results.sort(key=lambda r: (r[0], r[1]))
-        return self.envelope | {
-            "resolution": {
-                "by": {"paths": "path", "profiles": "profile", "types": "motion types"}[kind],
-                "descriptor": None if target is None else [round(float(v), 5) for v in target],
-                "filters": {
-                    k: v
-                    for k, v in (("input_motion", input_motion), ("output_motion", output_motion))
-                    if v
-                },
+                results.append((best[0], mid, best[1], best[2], best[3]))
+        results.sort(key=lambda r: (r[0] or 0.0, r[1]))
+        resolution: dict = {
+            "by": {"paths": "path", "profiles": "profile", "types": "motion types"}[kind],
+            "filters": {
+                k: v
+                for k, v in (("input_motion", input_motion), ("output_motion", output_motion))
+                if v
             },
-            "total": len(results),
-            "results": [
-                {
-                    "id": mid,
-                    "distance": distance,
-                    "matched": matched,
-                    "canonical_name": self.documents[mid]["canonical_name"],
-                    "summary": self.documents[mid]["summary"],
-                    "input_motion": self.documents[mid]["input_motion"],
-                    "output_motion": self.documents[mid]["output_motion"],
-                }
-                for distance, mid, matched in results[: max(limit, 0)]
-            ],
         }
+        if like_id is not None:
+            resolution["like"] = like_id
+            resolution["by"] = {"paths": "path", "profiles": "profile"}[kind]
+        if read_as is not None:
+            resolution["path_read_as"] = read_as
+        if targets and like is None:
+            resolution["descriptor"] = targets[0][1]
+        rows = []
+        for distance, mid, matched, target_name, how in results[: max(limit, 0)]:
+            row = {
+                "id": mid,
+                "distance": distance,
+                "matched": matched,
+                "canonical_name": self.documents[mid]["canonical_name"],
+                "summary": self.documents[mid]["summary"],
+                "input_motion": self.documents[mid]["input_motion"],
+                "output_motion": self.documents[mid]["output_motion"],
+            }
+            if target_name is not None:
+                row["like_matched"] = target_name
+            row |= how
+            rows.append(row)
+        return self.envelope | {"resolution": resolution, "total": len(results), "results": rows}
 
     def compare_mechanisms(self, ids: list[str]) -> dict:
         if not 2 <= len(ids) <= 3:

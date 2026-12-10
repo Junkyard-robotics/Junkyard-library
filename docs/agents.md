@@ -32,7 +32,7 @@ Register it with a client that speaks the Model Context Protocol (stdio):
 | Tool | Use it to | Main arguments |
 |---|---|---|
 | `search_mechanisms` | find mechanisms for a need in plain words | `query`, `family`, `function`, `input_motion`, `output_motion`, `compliant`, `limit` |
-| `search_by_motion` | find mechanisms by the shape of a traced path or of the output curve | `path` or `profile`, `input_motion`, `output_motion`, `limit` |
+| `search_by_motion` | find mechanisms by the shape of a traced path or of the output curve | `path`, `profile` or `like`, `closed`, `input_motion`, `output_motion`, `limit` |
 | `get_mechanism` | read one full record | `id` |
 | `get_kinematics` | read the geometry (points, bodies, joints, drivers) and computed values | `id` |
 | `simulate_mechanism` | solve at other parameter values | `id`, `params`, `trajectory` |
@@ -45,13 +45,31 @@ All tools are read-only. Errors are ordinary answers with
 
 ### How to work with it
 
-1. Start with `search_mechanisms`. The answer's `resolution` says which
-   functions and words the query was read as; if it misread the need, search
-   again with a filter.
-2. If you know the motion you want but not its name, use `search_by_motion`:
-   `path` is a closed curve as `[[x, y], ...]` (position, size and orientation
-   do not matter); `profile` is the output sampled at equal steps of the input
-   over one cycle. `distance` is 0 for the same shape; it has no unit.
+1. Start with `search_mechanisms`. Say what goes in and what comes out:
+   "turn rotation into a straight push" is read as input `rotation`, output
+   `straight`, and records whose declared motions agree rank higher. The
+   answer's `resolution` says how the query was read (functions, motions,
+   words); if it misread the need, search again with a filter.
+   Each result has a `match` of `strong`, `partial` or `weak`: the share of
+   the query's weight that the record accounts for (`match_percent`). On
+   needs the search was not tuned on, a `strong` first answer was right
+   97 % of the time, a `partial` one 74 %, a `weak` one 54 %; every need
+   outside the library came back `weak`. When the first result is `weak`, the
+   answer carries a `note`: read the results as the nearest, not as answers.
+2. If you know the motion you want but not its name, use `search_by_motion`.
+   `path` is a list `[[x, y], ...]`; position, size, orientation, starting
+   point and direction do not matter, and a mirror image counts as the same
+   shape (the result says `reversed` or `mirrored` when one was needed).
+   A path whose ends are far apart is read as open, a point sweeping along
+   it and back, as a rocking point moves; `closed` overrides that reading,
+   and `resolution.path_read_as` says which was used. `profile` is the output
+   sampled at equal steps of the input over one cycle; its start, direction
+   and sign do not matter. `like` takes a mechanism id and finds others whose
+   motion has the same shape (each row then names its own trace it was matched
+   from, `like_matched`). Filtering by motion types alone gives
+   `distance: null`. `distance` has no unit: below 0.05 nearly the
+   same shape (a circle and a 0.9 ellipse are 0.04 apart), 0.05 to 0.15
+   alike (a circle and a square, 0.12), above 0.2 different.
 3. `get_mechanism` gives the text, the parameters with their ranges, the
    computed values and the gates that passed.
 4. `simulate_mechanism` solves the mechanism at your values (inside the
@@ -63,6 +81,7 @@ All tools are read-only. Errors are ordinary answers with
 ```sh
 uv run junkyard search "turn rotation into a straight push" --json
 uv run junkyard search-motion --path '[[0,0],[10,0],[10,0.1],[0,0.1]]' --json
+uv run junkyard search-motion --like linkage.jansen_leg
 uv run junkyard get linkage.slider_crank --json
 uv run junkyard simulate linkage.slider_crank --set crank_mm=25 --json
 uv run junkyard compare linkage.slider_crank linkage.scotch_yoke --json
@@ -104,8 +123,20 @@ equals the `get_mechanism` answer field for field.
 
 ## Benchmark
 
-`uv run junkyard benchmark` asks 100 needs written in plain words
-(`benchmarks/need_to_mechanism.yaml`) and writes
-`dist/benchmark-report.{json,md}`: how often the expected mechanism is the
-first answer, in the first three and in the first ten. It measures the text
-search only.
+`uv run junkyard benchmark` writes `dist/benchmark-report.{json,md}`:
+
+- **Text.** Needs written in plain words, each with the ids that answer it:
+  how often the expected mechanism is the first answer, in the first three
+  and in the first ten, the mean reciprocal rank, how often the first
+  answer is right for each `match`, and how often a need outside the library
+  is flagged `weak`. `benchmarks/need_to_mechanism.yaml` (100 needs) is the
+  tuning set. `benchmarks/need_to_mechanism_held_out.yaml` (177 needs, 15 of
+  them outside the library) was written separately from the search, from
+  the mechanism names only, and is never used to adjust it; its numbers are
+  the honest ones.
+- **Motion.** Each mechanism's own path or output curve is moved, turned,
+  drawn backwards, mirrored, drawn open or sketched with 25 wobbly points,
+  and searched; the first answer counts when its motion has the same shape.
+
+CI fails if any question set falls below 80 % in the first three, or any
+motion change below 85 %.

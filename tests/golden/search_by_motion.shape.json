@@ -7,7 +7,8 @@
   "descriptor": [
    "number"
   ],
-  "filters": {}
+  "filters": {},
+  "path_read_as": "string"
  },
  "results": [
   {
@@ -16,7 +17,9 @@
    "id": "string",
    "input_motion": "string",
    "matched": "string",
+   "mirrored": "boolean",
    "output_motion": "string",
+   "reversed": "boolean",
    "summary": "string"
   }
  ],

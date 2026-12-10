@@ -5,6 +5,28 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed (Phase 1: step 2D, second pass)
+
+- Text search ranks by BM25F over the record fields, reads the input and
+  output motion of a need ("rotation into a straight push"), joins words
+  written apart ("contra-parallelogram"), and gives each result a `match`
+  (`strong`, `partial`, `weak`) with `match_percent`; a weak first result
+  adds a `note`. The resolution now lists the motions read.
+- Motion signatures keep the phases of their Fourier coefficients; the
+  values of `motion_signature.paths` and `.profiles` changed meaning and
+  length (paths 48 numbers, profiles 16). Matching ignores the direction of
+  travel and mirror images and says when one was needed (`reversed`,
+  `mirrored`, `inverted`).
+- An open path given to `search_by_motion` is read as swept there and back;
+  `closed` overrides it.
+
+### Added (Phase 1: step 2D, second pass)
+
+- `search_by_motion(like=<id>)`: mechanisms whose motion has the shape of
+  another's.
+- Held-out benchmark questions (177, every mechanism, 15 outside the
+  library), calibration of `match`, and a motion benchmark; CI gates on both.
+
 ### Added (Phase 1: step 2C, part 2)
 
 - `belt_loop` joint: a belt, chain or cable over any number of pulleys, with

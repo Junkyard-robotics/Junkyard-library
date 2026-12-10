@@ -1,0 +1,92 @@
+# Words the text search uses to read a need written in plain language.
+# Written by hand for this library; general engineering usage, not tuned to
+# any question. `junkyard.search` loads it. Words are compared after stemming.
+
+# Words that say nothing about the need.
+stop_words: [
+  a, an, and, the, to, of, into, in, on, for, with, that, which, is, it, its,
+  from, by, or, as, be, can, i, my, me, we, our, you, your, need, needs, want,
+  wants, would, should, could, will, so, then, this, these, those, there, here,
+  at, are, was, were, has, have, had, do, does, how, what, when, where, why,
+  while, some, any, all, very, just, like, way, ways, something, thing, things,
+  mechanism, mechanisms, device, devices, system, make, makes, using, use, used,
+  get, gets, one, kind, sort, type, good, best, simple, looking, find, give,
+  please, help, but, if, than, also, only, each, per, out, up, off, over, about,
+]
+
+# Each group: words that mean the same thing here. A query word also finds
+# records that use another word of its group, at reduced weight.
+synonyms:
+  - [rotate, rotation, rotary, rotating, turn, turning, spin, spinning, revolve, revolution]
+  - [swing, swinging, oscillate, oscillating, oscillation, rock, rocking, sweep, wiper]
+  - [linear, straight, translate, translation, translating]
+  - [push, pushing, thrust, press, pressing, plunger, ram]
+  - [slide, sliding, slider, carriage, glide]
+  - [reciprocate, reciprocating, reciprocation, piston]
+  - [grip, gripping, grasp, grasping, grab, pinch, gripper, claw, hand]
+  - [finger, fingers, jaw, jaws]
+  - [hold, holding, clamp, clamping, fix, secure]
+  - [lock, locking, latch, latching, detent, catch]
+  - [lift, lifting, raise, raising, elevate, hoist]
+  - [reduce, reduction, reducer, slow, slowing, gearing, gearbox]
+  - [gear, gears, geared, toothed, teeth, tooth, mesh, meshing, cog, cogs]
+  - [chain, sprocket, sprockets]
+  - [belt, pulley, pulleys]
+  - [screw, thread, threaded, leadscrew]
+  - [spring, springs, elastic, springy]
+  - [flexure, flexible, compliant, bend, bending, flex, flexing]
+  - [hinge, pivot, pin]
+  - [guide, rail, track]
+  - [index, indexing, intermittent, step, stepping, stepwise, station, stations]
+  - [dwell, pause, rest, still, wait]
+  - [shaft, shafts, axle, spindle]
+  - [misaligned, misalignment, offset, out of line]
+  - [precise, precision, accurate, accuracy, exact, fine]
+  - [play, backlash, slop, lash]
+  - [leg, legs, walk, walking, walker, gait]
+  - [wheel, wheels, wheeled]
+  - [robot, robotic]
+  - [arm, manipulator]
+  - [motor, actuator, drive]
+  - [pneumatic, air, compressed air]
+  - [hydraulic, oil pressure]
+  - [amplify, amplifier, magnify, magnification, multiply, enlarge]
+  - [parallel, level]
+  - [motion, movement, move, moving]
+  - [quick, fast, rapid]
+  - [toggle, over centre, over center, dead centre, dead center]
+  - [crank, cranks]
+  - [lever, levers, rocker]
+
+# Words that say what motion a need has, compared after stemming (so
+# "rotate" also reads "rotating" and "rotates"). A phrase before "into",
+# "to" or "→" is the input and one after it the output; with "from", the
+# phrase after it is the input.
+motion_words:
+  rotation:
+    motions: [rotary_continuous, rotary_oscillating, rotary_intermittent]
+    words: [rotation, rotary, rotate, spin, revolve, turn]
+  continuous_rotation:
+    motions: [rotary_continuous]
+    words: [continuous rotation, keeps turning, full turn, full rotation, round and round]
+  swing:
+    motions: [rotary_oscillating]
+    words: [swing, oscillate, oscillation, rock, sweep, back and forth rotation, wiper]
+  steps:
+    motions: [rotary_intermittent, linear_intermittent]
+    words: [intermittent, index, one step at a time, step by step, station at a time, stepwise]
+  straight:
+    motions: [linear_reciprocating, linear_stroke, linear_intermittent, path_straight]
+    words: [linear, straight, push, pull, slide, translate, translation, stroke, plunger, ram]
+  reciprocation:
+    motions: [linear_reciprocating, path_straight]
+    words: [reciprocate, reciprocation, piston, back and forth, up and down, to and fro]
+  path:
+    motions: [path_closed, path_open, path_straight]
+    words: [path, trace, curve, coupler curve, loop, orbit, trajectory, foot path]
+  plane:
+    motions: [planar_general]
+    words: [anywhere in a plane, xy, x y, two axis, two axes, planar positioning]
+  space:
+    motions: [spatial_general]
+    words: [3d, in space, three dimensions, spatial]

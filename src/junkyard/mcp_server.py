@@ -21,7 +21,8 @@ from junkyard.project import REPO_ROOT
 
 INSTRUCTIONS = (
     "Junkyard is a library of mechanisms with computed motion. Start with search_mechanisms "
-    "(a need in plain words) or search_by_motion (a path or an output profile), then "
+    "(a need in plain words; say what motion goes in and what comes out, e.g. 'rotation into "
+    "a straight push') or search_by_motion (a path, an output profile, or like=<id>), then "
     "get_mechanism for the record and simulate_mechanism to try parameter values. "
     f"All values are ideal kinematics. {DISCLAIMER} Repeat that sentence when you pass values on."
 )
@@ -56,7 +57,7 @@ def create_server(root: Path | str = REPO_ROOT, library: Library | None = None) 
         ] = None,
         limit: Annotated[int, Field(ge=0, le=50)] = 10,
     ) -> dict[str, Any]:
-        """Find mechanisms for a need, by text and filters. The answer says how the query was understood."""
+        """Find mechanisms for a need, by text and filters. The answer says how the query was read (functions, input and output motions, words) and gives each result a match of strong, partial or weak: how much of the need the record's words account for. Strong is the most reliable; a weak first answer is often wrong, and the answer then carries a note. docs/agents.md and the benchmark report give the measured rates."""
         return lib().search_mechanisms(
             query, family, function, input_motion, output_motion, compliant, limit
         )
@@ -66,7 +67,7 @@ def create_server(root: Path | str = REPO_ROOT, library: Library | None = None) 
         path: Annotated[
             list[list[float]] | None,
             Field(
-                description="Closed curve a point should follow: [[x, y], ...]. Position, size and orientation do not matter."
+                description="Points a point should follow: [[x, y], ...]. Position, size, orientation, direction and starting point do not matter. A path whose ends are far apart is read as swept there and back."
             ),
         ] = None,
         profile: Annotated[
@@ -76,9 +77,19 @@ def create_server(root: Path | str = REPO_ROOT, library: Library | None = None) 
         input_motion: Annotated[str | None, Field(description="Motion id of the input.")] = None,
         output_motion: Annotated[str | None, Field(description="Motion id of the output.")] = None,
         limit: Annotated[int, Field(ge=0, le=50)] = 10,
+        closed: Annotated[
+            bool | None,
+            Field(description="true or false to override how the path's ends are read."),
+        ] = None,
+        like: Annotated[
+            str | None,
+            Field(description="A mechanism id: find others whose motion has the same shape."),
+        ] = None,
     ) -> dict[str, Any]:
-        """Find mechanisms whose traced path or output curve has a given shape, nearest first."""
-        return lib().search_by_motion(path, profile, input_motion, output_motion, limit)
+        """Find mechanisms whose traced path or output curve has a given shape, nearest first. Distance: below 0.05 nearly the same shape; 0.05 to 0.15 alike (a circle and a square are 0.12 apart); above 0.2 different."""
+        return lib().search_by_motion(
+            path, profile, input_motion, output_motion, limit, closed, like
+        )
 
     @server.tool(annotations=READ_ONLY)
     def get_mechanism(
