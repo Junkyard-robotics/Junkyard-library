@@ -1,0 +1,91 @@
+derived:
+  gap_mm: 0.25 * rod_mm
+  jaw_mm: 0.9 * rod_mm
+  # Height of the centre of each upper jaw when open.
+  jaw_y_mm: rod_mm / 2 + gap_mm + jaw_mm / 2
+points:
+  D0: [-9 * rod_mm, 0]
+  D1: [9 * rod_mm, 0]
+  M: [0, 0]
+  # Rear clamp, in the housing.
+  J1: [-3 * rod_mm, jaw_y_mm]
+  J1D: [-3 * rod_mm, jaw_y_mm - 1]
+  L1: [-3 * rod_mm, -rod_mm / 2 - jaw_mm / 2]
+  L1D: [-3 * rod_mm, -rod_mm]
+  # Front clamp, carried by the end of the piezo stack.
+  C: [1.2 * rod_mm, 0]
+  CE: [1.2 * rod_mm + 1, 0]
+  J2: [3 * rod_mm, jaw_y_mm]
+  J2D: [3 * rod_mm, jaw_y_mm - 1]
+  L2: [3 * rod_mm, -rod_mm / 2 - jaw_mm / 2]
+  L2D: [3 * rod_mm, -rod_mm]
+  K0: [1.0 * rod_mm, -rod_mm / 2 - jaw_mm]
+  K1: [4.2 * rod_mm, -rod_mm / 2 - jaw_mm]
+  K2: [4.2 * rod_mm, -rod_mm / 2 - 1.6 * jaw_mm]
+  K3: [1.0 * rod_mm, -rod_mm / 2 - 1.6 * jaw_mm]
+  # Piezo stack between the housing wall and the front clamp, drawn as the carrier's arm.
+  S0: [-1.6 * rod_mm, -rod_mm / 2 - 1.3 * jaw_mm]
+  S1: [1.0 * rod_mm, -rod_mm / 2 - 1.3 * jaw_mm]
+  # Housing.
+  H0: [-4.6 * rod_mm, -rod_mm / 2 - 2.2 * jaw_mm]
+  H1: [5.4 * rod_mm, -rod_mm / 2 - 2.2 * jaw_mm]
+  H2: [-4.6 * rod_mm, jaw_y_mm + 1.2 * jaw_mm]
+  H3: [-1.6 * rod_mm, -rod_mm / 2 - 2.2 * jaw_mm]
+  H4: [-1.6 * rod_mm, -rod_mm / 2 - 0.7 * jaw_mm]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {bar: [H0, H1], width_mm: 0.5 * rod_mm}
+      - {bar: [H0, H2], width_mm: 0.5 * rod_mm}
+      - {bar: [H3, H4], width_mm: 0.5 * rod_mm}
+      - {block: [L1, L1D], length_mm: jaw_mm, width_mm: 1.4 * rod_mm}
+  - id: rod
+    role: output
+    layer: 1
+    shape: {bar: [D0, D1], width_mm: rod_mm}
+  - id: rear_jaw
+    role: input
+    layer: 2
+    shape: {block: [J1, J1D], length_mm: jaw_mm, width_mm: 1.4 * rod_mm}
+  - id: stack_end
+    role: input
+    layer: 2
+    shapes:
+      - {block: [L2, L2D], length_mm: jaw_mm, width_mm: 1.4 * rod_mm}
+      - {plate: [K0, K1, K2, K3], width_mm: 0.1 * rod_mm}
+      - {bar: [S0, S1], width_mm: 0.7 * jaw_mm}
+  - id: front_jaw
+    role: input
+    layer: 3
+    shape: {block: [J2, J2D], length_mm: jaw_mm, width_mm: 1.4 * rod_mm}
+joints:
+  - {type: prismatic, between: [ground, rod], at: M, axis: [D0, D1]}
+  - {id: rear_clamp, type: prismatic, between: [ground, rear_jaw], at: J1, axis: [J1, J1D]}
+  - {id: stack, type: prismatic, between: [ground, stack_end], at: C, axis: [C, CE]}
+  - {id: front_clamp, type: prismatic, between: [stack_end, front_jaw], at: J2, axis: [J2, J2D]}
+  # The rod moves only with a closed clamp: the front one rides on the stack, the
+  # rear one is part of the housing. With both open it would stay where it is.
+  - {type: clutch, between: [stack_end, rod], axis: [D0, D1], when: {joint: front_clamp, min_mm: gap_mm / 2}}
+  - {type: clutch, between: [ground, rod], axis: [D0, D1], when: {joint: rear_clamp, min_mm: gap_mm / 2}}
+drivers:
+  # Two steps forward (close front, open rear, extend, close rear, open front,
+  # contract), then the same moves in reverse order for two steps back.
+  - joint: stack
+    range_mm: [0, step_mm]
+    wave: keyframes
+    keyframes: [[0, 0], [2 / 24, 0], [3 / 24, 1], [5 / 24, 1], [6 / 24, 0], [8 / 24, 0], [9 / 24, 1], [11 / 24, 1], [12 / 24, 0], [13 / 24, 1], [15 / 24, 1], [16 / 24, 0], [18 / 24, 0], [19 / 24, 1], [21 / 24, 1], [22 / 24, 0], [1, 0]]
+    name: stack_extension_mm
+  - joint: front_clamp
+    range_mm: [0, gap_mm]
+    wave: keyframes
+    keyframes: [[0, 0], [1 / 24, 1], [4 / 24, 1], [5 / 24, 0], [6 / 24, 0], [7 / 24, 1], [10 / 24, 1], [11 / 24, 0], [13 / 24, 0], [14 / 24, 1], [17 / 24, 1], [18 / 24, 0], [19 / 24, 0], [20 / 24, 1], [23 / 24, 1], [1, 0]]
+    name: front_clamp_mm
+  - joint: rear_clamp
+    range_mm: [0, gap_mm]
+    wave: keyframes
+    keyframes: [[0, 1], [1 / 24, 1], [2 / 24, 0], [3 / 24, 0], [4 / 24, 1], [7 / 24, 1], [8 / 24, 0], [9 / 24, 0], [10 / 24, 1], [14 / 24, 1], [15 / 24, 0], [16 / 24, 0], [17 / 24, 1], [20 / 24, 1], [21 / 24, 0], [22 / 24, 0], [23 / 24, 1], [1, 1]]
+    name: rear_clamp_mm
+outputs:
+  - {name: rod_travel_mm, kind: travel, body: rod, point: M, axis: [D0, D1], primary: true}
+  - {name: stack_extension_mm, kind: travel, body: stack_end, point: C, axis: [C, CE]}

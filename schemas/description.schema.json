@@ -299,6 +299,20 @@
           },
           "title": "Shapes",
           "type": "array"
+        },
+        "symmetry_count": {
+          "anyOf": [
+            {
+              "minimum": 2,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The body looks the same after 1/n of a turn about its pivot (a hexagonal hub: 6). The cycle gate checks it against the points of the drawing.",
+          "title": "Symmetry Count"
         }
       },
       "required": [
@@ -516,6 +530,112 @@
         "joint"
       ],
       "title": "CamShape",
+      "type": "object"
+    },
+    "ClutchGrip": {
+      "additionalProperties": false,
+      "description": "The follower moves with the driver while ``when`` holds, at the offset it had\nwhen the grip closed; ``dogs``: it can only close on a whole dog pitch.",
+      "properties": {
+        "axis": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                  "type": "string"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Slide line for a straight grip; omit for turning.",
+          "title": "Axis"
+        },
+        "between": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "Between",
+          "type": "array"
+        },
+        "carrier": {
+          "default": "ground",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Carrier",
+          "type": "string"
+        },
+        "dogs": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dogs"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "type": {
+          "const": "clutch",
+          "title": "Type",
+          "type": "string"
+        },
+        "when": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GripWhen"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "between",
+        "type"
+      ],
+      "title": "ClutchGrip",
       "type": "object"
     },
     "DiscShape": {
@@ -1184,6 +1304,43 @@
             }
           ],
           "title": "Teeth"
+        },
+        "teeth_from_deg": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "With teeth_to_deg: draw teeth only between these angles (counter-clockwise), as on the driver of intermittent gearing; the rest is the root circle.",
+          "title": "Teeth From Deg"
+        },
+        "teeth_to_deg": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Teeth To Deg"
         }
       },
       "required": [
@@ -1307,6 +1464,357 @@
         "pin"
       ],
       "title": "GenevaSlot",
+      "type": "object"
+    },
+    "GripWhen": {
+      "additionalProperties": false,
+      "description": "A grip closes while the coordinate of ``joint`` lies within the limits given.\n\nThe limits take the unit of the joint: ``_deg`` for a revolute joint,\n``_mm`` for a prismatic one. Measured from the reference pose.",
+      "properties": {
+        "joint": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "description": "Id or index of a revolute or prismatic joint.",
+          "title": "Joint"
+        },
+        "max_deg": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Deg"
+        },
+        "max_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Mm"
+        },
+        "min_deg": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min Deg"
+        },
+        "min_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min Mm"
+        }
+      },
+      "required": [
+        "joint"
+      ],
+      "title": "GripWhen",
+      "type": "object"
+    },
+    "IntermittentMeshJoint": {
+      "additionalProperties": false,
+      "description": "A gear with teeth over part of its turn (first body) steps a full gear (second body).",
+      "properties": {
+        "at": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "At",
+          "type": "array"
+        },
+        "between": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "Between",
+          "type": "array"
+        },
+        "carrier": {
+          "default": "ground",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Carrier",
+          "type": "string"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "mesh_teeth": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "Teeth the driver actually carries.",
+          "title": "Mesh Teeth"
+        },
+        "teeth": {
+          "description": "Teeth of the driver if it were complete, and of the driven gear.",
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            }
+          ],
+          "title": "Teeth",
+          "type": "array"
+        },
+        "type": {
+          "const": "intermittent_mesh",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "between",
+        "type",
+        "at",
+        "teeth",
+        "mesh_teeth"
+      ],
+      "title": "IntermittentMeshJoint",
+      "type": "object"
+    },
+    "OneWay": {
+      "additionalProperties": false,
+      "description": "The driver moves the follower one way only: a roller clutch, or with a\npitch a ratchet (rotary, or a rack along ``axis``).",
+      "properties": {
+        "axis": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                  "type": "string"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Slide line for a straight grip; omit for turning.",
+          "title": "Axis"
+        },
+        "between": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "Between",
+          "type": "array"
+        },
+        "carrier": {
+          "default": "ground",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Carrier",
+          "type": "string"
+        },
+        "direction": {
+          "default": 1,
+          "description": "1: the follower is carried in the positive direction.",
+          "enum": [
+            1,
+            -1
+          ],
+          "title": "Direction",
+          "type": "integer"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "pitch_deg": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pitch Deg"
+        },
+        "pitch_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pitch Mm"
+        },
+        "type": {
+          "const": "one_way",
+          "title": "Type",
+          "type": "string"
+        },
+        "when": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GripWhen"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "between",
+        "type"
+      ],
+      "title": "OneWay",
       "type": "object"
     },
     "Output": {
@@ -2103,6 +2611,52 @@
       "title": "Revolute",
       "type": "object"
     },
+    "RingShape": {
+      "additionalProperties": false,
+      "description": "An annulus: a race, a rim, a brake drum seen face on.",
+      "properties": {
+        "center": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "Center",
+          "type": "string"
+        },
+        "inner_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Inner Mm"
+        },
+        "outer_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Outer Mm"
+        }
+      },
+      "required": [
+        "center",
+        "outer_mm",
+        "inner_mm"
+      ],
+      "title": "RingShape",
+      "type": "object"
+    },
     "Role": {
       "description": "Colour role of a body on the plate. One visual language for every mechanism.",
       "enum": [
@@ -2460,6 +3014,17 @@
           ],
           "default": null
         },
+        "ring": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RingShape"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "screw": {
           "anyOf": [
             {
@@ -2503,6 +3068,178 @@
         }
       },
       "title": "Shape",
+      "type": "object"
+    },
+    "SlipGrip": {
+      "additionalProperties": false,
+      "description": "The follower moves with the driver between two stops; at a stop the driver slips.",
+      "properties": {
+        "axis": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                  "type": "string"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Slide line for a straight grip; omit for turning.",
+          "title": "Axis"
+        },
+        "between": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "Between",
+          "type": "array"
+        },
+        "carrier": {
+          "default": "ground",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Carrier",
+          "type": "string"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "stops_deg": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stops Deg"
+        },
+        "stops_mm": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stops Mm"
+        },
+        "type": {
+          "const": "slip",
+          "title": "Type",
+          "type": "string"
+        },
+        "when": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GripWhen"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "between",
+        "type"
+      ],
+      "title": "SlipGrip",
       "type": "object"
     },
     "SlotShape": {
@@ -2792,10 +3529,13 @@
             "belt": "#/$defs/Belt",
             "belt_loop": "#/$defs/BeltLoop",
             "cam_contact": "#/$defs/CamContact",
+            "clutch": "#/$defs/ClutchGrip",
             "fixed": "#/$defs/Fixed",
             "flexure": "#/$defs/Flexure",
             "gear_mesh": "#/$defs/GearMesh",
             "geneva_slot": "#/$defs/GenevaSlot",
+            "intermittent_mesh": "#/$defs/IntermittentMeshJoint",
+            "one_way": "#/$defs/OneWay",
             "pawl": "#/$defs/Pawl",
             "pin_in_slot": "#/$defs/PinInSlot",
             "prismatic": "#/$defs/Prismatic",
@@ -2803,6 +3543,7 @@
             "ratchet": "#/$defs/Ratchet",
             "revolute": "#/$defs/Revolute",
             "screw": "#/$defs/Screw",
+            "slip": "#/$defs/SlipGrip",
             "spin": "#/$defs/Spin",
             "worm_mesh": "#/$defs/WormMesh"
           },
@@ -2856,6 +3597,18 @@
           },
           {
             "$ref": "#/$defs/Flexure"
+          },
+          {
+            "$ref": "#/$defs/OneWay"
+          },
+          {
+            "$ref": "#/$defs/SlipGrip"
+          },
+          {
+            "$ref": "#/$defs/ClutchGrip"
+          },
+          {
+            "$ref": "#/$defs/IntermittentMeshJoint"
           }
         ]
       },

@@ -1,0 +1,27 @@
+{
+  "id": "coupling_guide.dog_clutch",
+  "checked_on": "2026-12-10",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "The ring turns 720 deg per cycle. The dog moves out between cycle fractions 0.2 and 0.29 and passes half travel at about 0.245 (input 176 deg). The clutch locks at the first gap, input 180 deg, which is aligned with the dog at the sampled frame. The hub then turns with the ring until 0.75 (input 540 deg) and stands still once the dog is half withdrawn. The drawing at the lock frame shows the dog sitting in a gap between lugs, and at release the dog tip is level with the lug roots (r 32 mm), so nothing locks while apart. This is the behaviour of a sliding-key or dog clutch."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Continuous input rotation, intermittent output rotation, plus a second input (the dog shift): fits, and dof 2 and actuator_count 2 are right."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values at the defaults (R 40, w 6): lug roots at 40, lug tips at 32, hub r 26, dog 16 long, travel 12. The retracted dog spans r 10 to 26 (flush with the hub). When out it spans 22 to 38: 6 mm into the 8 mm lugs and 2 mm short of the ring. Gap 6.6 mm against a 6 mm dog, so 0.3 mm each side; backlash 0.6/35 rad = 0.98 deg at mid-engagement. The hub is engaged from input 180 to 540, so net 360 deg per cycle. Computed: hub 360 -> 720 (net 360), dog_shift 18 -> 30 (stroke 12). The check formulas (360, 0.3 * ring_radius_mm) are right."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Correct: the lugs inside the ring, the dog sliding in a guide on the hub, riding on a lug until a gap comes, the 5 % clearance each side, backlash of about a degree, no overload protection, the hammering when engaged at a large speed difference, and the uses (face dogs in motorcycle gearboxes, single-revolution presses, PTOs, free-spool winches). The text states that the shift fork is not drawn and that the free hub is assumed held by its load. backlash true and backdrivable true are right. Reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The model engages a hub at rest with a ring at full speed, which is the case the 'Watch out for' paragraph warns against. Single-revolution press clutches accept this. A short clause noting it would keep the text and the animation from appearing to contradict each other.",
+    "Between frames the dog moves out a little before the gap is fully aligned: it passes half travel at input 176.4 deg with the gap 3.6 deg away. At the sampled frames this does not show, but with finer sampling the dog corner would overlap a lug by about 0.5 mm. Starting the shift a few degrees earlier, or centring the half-travel crossing on a gap, would avoid it.",
+    "part_count 4 (ring, hub, dog, plus presumably the fork) is plausible but not obvious from the drawing."
+  ]
+}

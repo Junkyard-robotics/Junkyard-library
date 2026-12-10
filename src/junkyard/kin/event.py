@@ -83,48 +83,81 @@ class Geneva:
         return fn
 
 
-class RatchetCoupling:
-    """Wheel angle as a function of the driving arm's angle, with memory.
+class OneWayCoupling:
+    """Follower driven one way only, with memory (the "play" of hysteresis).
 
-    The driving pawl sits on a rocking arm. Swinging forward it pushes a tooth
-    and the wheel turns with the arm. Swinging back the wheel is held by a
-    second pawl, and each time the arm has retreated by one tooth pitch the
-    driving pawl drops behind the next tooth. State: ``catch`` is the arm-minus-
-    wheel angle at which the pawl is hard against a tooth; ``wheel`` is the
-    wheel angle reached so far. Angles are measured along the free direction.
+    Pushing forward, the driver carries the follower; drawing back, the
+    follower stays. With a ``pitch`` the catch can only sit on a tooth: each
+    time the driver has drawn back by one pitch, its pawl drops behind the
+    next tooth (a ratchet). Without one, the catch follows the driver back at
+    once (a roller or sprag clutch). State: ``catch`` is the driver-minus-
+    follower value at which the drive is engaged; ``wheel`` is the follower
+    value reached so far. Values are measured along the free direction.
     """
 
-    def __init__(self, teeth: int, direction: int = 1) -> None:
+    def __init__(self, pitch: float = 0.0, direction: int = 1) -> None:
+        if pitch < 0:
+            raise EventError("the pitch of a one-way coupling cannot be negative")
+        self.pitch = pitch
+        self.direction = 1 if direction >= 0 else -1
+        self.reset()
+
+    @classmethod
+    def ratchet(cls, teeth: int, direction: int = 1) -> OneWayCoupling:
         if teeth < 3:
             raise EventError("a ratchet wheel needs at least 3 teeth")
-        self.pitch = TWO_PI / teeth
-        self.direction = 1 if direction >= 0 else -1
+        return cls(TWO_PI / teeth, direction)
+
+    def reset(self) -> None:
         self.catch = 0.0  # engaged in the reference pose
         self.wheel = 0.0
 
-    def _resolve(self, arm: float) -> tuple[float, float, float]:
-        """(wheel angle, derivative, catch) if the arm were at ``arm``."""
-        catch = self.catch
-        rel = arm - self.wheel
-        while rel <= catch - self.pitch + 1e-12:
-            catch -= self.pitch
+    def _resolve(self, arm: float, catch: float, wheel: float) -> tuple[float, float, float]:
+        """(follower, derivative, catch) if the driver were at ``arm``."""
+        rel = arm - wheel
+        if self.pitch > 0:
+            while rel <= catch - self.pitch + 1e-12:
+                catch -= self.pitch
+        else:
+            catch = min(catch, rel)
         if rel > catch:
             return arm - catch, 1.0, catch
-        return self.wheel, 0.0, catch
+        return wheel, 0.0, catch
 
     def __call__(self, arm_angle: float) -> tuple[float, float]:
-        wheel, slope, _ = self._resolve(self.direction * arm_angle)
+        wheel, slope, _ = self._resolve(self.direction * arm_angle, self.catch, self.wheel)
         return self.direction * wheel, slope
 
+    def fresh(self, arm: float, follower: float) -> tuple[float, float]:
+        """Catch and wheel when this coupling takes over a follower at rest."""
+        a, w = self.direction * arm, self.direction * follower
+        rel = a - w
+        # With teeth, the pawl meets the next tooth face ahead of it: the follower
+        # stays put until the driver gets there (never a jump back).
+        catch = self.pitch * math.ceil(rel / self.pitch - 1e-9) if self.pitch > 0 else rel
+        return catch, w
+
+    def value(self, arm: float, state: tuple[float, float]) -> tuple[float, float, tuple]:
+        catch, wheel = state
+        w, slope, catch = self._resolve(self.direction * arm, catch, wheel)
+        return self.direction * w, slope, (catch, w)
+
     def commit(self, arm_angle: float) -> None:
-        """Accept a solved step: the wheel and the pawl stay where they got to."""
-        self.wheel, _, self.catch = self._resolve(self.direction * arm_angle)
+        """Accept a solved step: the follower and the catch stay where they got to."""
+        self.wheel, _, self.catch = self._resolve(
+            self.direction * arm_angle, self.catch, self.wheel
+        )
 
     def snapshot(self) -> tuple[float, float]:
         return self.catch, self.wheel
 
     def restore(self, state: tuple[float, float]) -> None:
         self.catch, self.wheel = state
+
+
+def RatchetCoupling(teeth: int, direction: int = 1) -> OneWayCoupling:
+    """The wheel of a ratchet as a function of its driving arm (kept for older callers)."""
+    return OneWayCoupling.ratchet(teeth, direction)
 
 
 def pawl_lift(teeth: int, lift: float, direction: int = 1, drop_fraction: float = 0.1):
@@ -148,3 +181,277 @@ def pawl_lift(teeth: int, lift: float, direction: int = 1, drop_fraction: float 
         return lift * (pitch - x) / (pitch - climb), -sign * lift / (pitch - climb)
 
     return fn
+
+
+@dataclass(frozen=True)
+class IntermittentMesh:
+    """Mutilated gearing: the driver carries teeth over part of its turn only.
+
+    While its teeth mesh, the driven gear turns at ``ratio`` (driven turn per
+    driver turn, opposite way); for the rest of the turn a locking arc on the
+    driver holds it still. The teeth begin at driver angle ``start`` (from the
+    reference pose) and span ``arc``. The speed of the driven gear jumps where
+    the teeth meet and part: real gearing of this kind takes that as a shock,
+    which is why it suits light loads and slow drives.
+    """
+
+    ratio: float
+    arc: float
+    start: float = 0.0
+
+    def __post_init__(self) -> None:
+        if not 0 < self.arc < TWO_PI:
+            raise EventError("the toothed arc must be more than 0 and less than a full turn")
+
+    def _raw(self, theta: float) -> tuple[float, float]:
+        x = theta - self.start
+        turns = math.floor(x / TWO_PI)
+        local = x - turns * TWO_PI
+        meshed = min(local, self.arc)
+        slope = -self.ratio if local < self.arc else 0.0
+        return -self.ratio * (turns * self.arc + meshed), slope
+
+    def __call__(self, theta: float) -> tuple[float, float]:
+        value, slope = self._raw(theta)
+        return value - self._raw(0.0)[0], slope
+
+
+# --- grips: followers that couple, slip and let go ------------------------------
+
+
+class Grip:
+    """How a driver moves a follower while this grip governs it.
+
+    ``value(driver, state)`` gives the follower, its derivative and the state
+    that would result; ``fresh(driver, follower)`` the state when the grip
+    takes over a follower at rest.
+    """
+
+    def fresh(self, driver: float, follower: float):
+        raise NotImplementedError
+
+    def value(self, driver: float, state) -> tuple[float, float, object]:
+        raise NotImplementedError
+
+
+@dataclass
+class Follow(Grip):
+    """The follower moves with the driver at the offset it had when the grip closed.
+
+    ``pitch``: dogs that can only lock on a whole pitch of the reference
+    offset (a dog clutch). Closed while the dogs are out of line, the grip
+    waits, the follower standing, until the driver brings the next gap round;
+    then it locks without a jump, as a spring-loaded dog drops into the gap.
+    State: ``("on", offset)`` or ``("wait", follower, driver_minus_offset)``.
+    """
+
+    pitch: float = 0.0
+
+    def _aligned(self, offset: float) -> float | None:
+        if self.pitch <= 0:
+            return offset
+        m = self.pitch * round(offset / self.pitch)
+        return m if abs(offset - m) <= 1e-9 * max(1.0, self.pitch) else None
+
+    def fresh(self, driver, follower):
+        offset = follower - driver
+        locked = self._aligned(offset)
+        return ("on", locked) if locked is not None else ("wait", follower, offset)
+
+    def value(self, driver, state):
+        if state[0] == "on":
+            return driver + state[1], 1.0, state
+        _, hold, before = state
+        now = hold - driver
+        # The first dog gap the driver brings round, counted from where it was.
+        if now < before:
+            m = self.pitch * math.floor(before / self.pitch + 1e-9)
+            crossed = m >= now - 1e-12
+        else:
+            m = self.pitch * math.ceil(before / self.pitch - 1e-9)
+            crossed = m <= now + 1e-12
+        if crossed:
+            return driver + m, 1.0, ("on", m)
+        return hold, 0.0, ("wait", hold, now)
+
+
+@dataclass
+class OneWay(Grip):
+    coupling: OneWayCoupling
+
+    def fresh(self, driver, follower):
+        return self.coupling.fresh(driver, follower)
+
+    def value(self, driver, state):
+        return self.coupling.value(driver, state)
+
+
+@dataclass
+class Slip(Grip):
+    """The follower moves with the driver until it meets a stop; then the driver
+    slips past it (the "stop" of hysteresis). Leaving the stop, it moves with the
+    driver again at once."""
+
+    low: float
+    high: float
+
+    def __post_init__(self) -> None:
+        if not self.low < self.high:
+            raise EventError("the stops of a slip coupling must be low < high")
+
+    def fresh(self, driver, follower):
+        return follower - driver
+
+    def value(self, driver, state):
+        y = driver + state
+        if y >= self.high:
+            return self.high, 0.0, self.high - driver
+        if y <= self.low:
+            return self.low, 0.0, self.low - driver
+        return y, 1.0, state
+
+
+@dataclass
+class Window:
+    """A grip closes while a control coordinate lies in [low, high]."""
+
+    control: object  # a Measure
+    low: float | None = None
+    high: float | None = None
+
+    def closed(self, lay, q) -> bool:
+        v = self.control.value(lay, q)
+        eps = 1e-9 * max(1.0, abs(v))
+        return (self.low is None or v >= self.low - eps) and (
+            self.high is None or v <= self.high + eps
+        )
+
+
+@dataclass
+class GripEntry:
+    grip: Grip
+    driver: object  # a Measure
+    window: Window | None
+    label: str
+
+
+class GripGroup:
+    """Everything that can move one follower coordinate, in order of precedence.
+
+    The first grip whose window is closed (a grip without a window is always
+    closed) governs the follower; with none closed the follower stays where it
+    is. A grip that takes over starts from where the follower and its driver
+    were at the last solved step. Two closed ``Follow`` grips must agree on
+    where the follower is, or the input schedule asks the impossible (both
+    clamps of an inchworm closed while it stretches): that is an error.
+
+    The group is both the equation of the follower and the memory behind it:
+    ``commit`` accepts a solved step.
+    """
+
+    def __init__(self, follower, entries: list[GripEntry], scale: float, tol: float, label: str):
+        self.follower = follower
+        self.entries = entries
+        self.scale = scale
+        self.tol = tol
+        self.label = label
+        self.rows = 1
+        self.reset()
+
+    # -- memory --------------------------------------------------------------
+    def reset(self) -> None:
+        self.active: int | None = None  # None: not known yet, -1: holding
+        self.hold = 0.0
+        self.last_follower = 0.0
+        self.last_drivers = [0.0] * len(self.entries)
+        self.states: list = [None] * len(self.entries)
+        self.closed_before: list[bool] = [False] * len(self.entries)
+
+    def snapshot(self):
+        return (
+            self.active,
+            self.hold,
+            self.last_follower,
+            list(self.last_drivers),
+            list(self.states),
+            list(self.closed_before),
+        )
+
+    def restore(self, state) -> None:
+        (
+            self.active,
+            self.hold,
+            self.last_follower,
+            drivers,
+            states,
+            closed,
+        ) = state
+        self.last_drivers, self.states, self.closed_before = (
+            list(drivers),
+            list(states),
+            list(closed),
+        )
+
+    # -- which grip governs ----------------------------------------------------
+    def _closed(self, lay, q) -> list[bool]:
+        return [e.window is None or e.window.closed(lay, q) for e in self.entries]
+
+    def _state(self, k: int, taking_over: bool):
+        if taking_over or self.states[k] is None:
+            return self.entries[k].grip.fresh(self.last_drivers[k], self.last_follower)
+        return self.states[k]
+
+    def _governing(self, lay, q) -> tuple[int, list[bool]]:
+        closed = self._closed(lay, q)
+        return next((k for k, c in enumerate(closed) if c), -1), closed
+
+    # -- the equation ----------------------------------------------------------
+    def _target(self, lay, q) -> tuple[float, float, int]:
+        k, _ = self._governing(lay, q)
+        if k < 0:
+            return self.hold, 0.0, k
+        entry = self.entries[k]
+        value, slope, _ = entry.grip.value(
+            entry.driver.value(lay, q), self._state(k, k != self.active)
+        )
+        return value, slope, k
+
+    def residual(self, lay, q, s):
+        import numpy as np
+
+        target, _, _ = self._target(lay, q)
+        return np.array([self.scale * (self.follower.value(lay, q) - target)])
+
+    def jacobian(self, lay, q, s):
+        _, slope, k = self._target(lay, q)
+        g = self.follower.grad(lay, q)
+        if k >= 0 and slope:
+            g = g - slope * self.entries[k].driver.grad(lay, q)
+        return (self.scale * g)[None, :]
+
+    # -- accepting a step ------------------------------------------------------
+    def commit(self, lay, q) -> None:
+        follower = self.follower.value(lay, q)
+        drivers = [e.driver.value(lay, q) for e in self.entries]
+        k, closed = self._governing(lay, q)
+        states = list(self.states)
+        for j, entry in enumerate(self.entries):
+            if not closed[j] or (j != k and not isinstance(entry.grip, Follow)):
+                states[j] = None  # rebuilt from the follower when it next takes over
+                continue
+            taking_over = not self.closed_before[j] or (j == k and k != self.active)
+            state = self._state(j, taking_over)
+            value, _, state = entry.grip.value(drivers[j], state)
+            locked = isinstance(entry.grip, Follow) and state[0] == "on"
+            if locked and abs(value - follower) > self.tol:
+                raise EventError(
+                    f"{self.label}: {entry.label} and the grip that moves the follower disagree by "
+                    f"{abs(value - follower):.3g}: two closed grips pull it different ways"
+                )
+            states[j] = state
+        self.states = states
+        self.closed_before = closed
+        self.active = k
+        self.hold = follower
+        self.last_follower = follower
+        self.last_drivers = drivers

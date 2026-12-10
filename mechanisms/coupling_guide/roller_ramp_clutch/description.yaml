@@ -1,0 +1,55 @@
+derived:
+  roller_r_mm: roller_mm / 2
+  # Each flat of the hub sits so that the gap at its middle is 3 % wider than a roller.
+  flat_mm: race_radius_mm - 1.03 * roller_mm
+  corner_mm: flat_mm / cosd(30)
+  # A roller touching both the flat and the race sits this far along the flat.
+  wedge_mm: sqrt((race_radius_mm - roller_r_mm) ** 2 - (flat_mm + roller_r_mm) ** 2)
+  strut_deg: atan2d(wedge_mm, flat_mm + roller_r_mm)
+  rim_mm: 0.22 * race_radius_mm
+points:
+  O: [0, 0]
+  H0: polar(O, corner_mm, 0)
+  H1: polar(O, corner_mm, 60)
+  H2: polar(O, corner_mm, 120)
+  H3: polar(O, corner_mm, 180)
+  H4: polar(O, corner_mm, 240)
+  H5: polar(O, corner_mm, 300)
+  # Roller centres: on each flat, towards its counter-clockwise end, where the gap narrows.
+  R0: polar(O, race_radius_mm - roller_r_mm, 30 + strut_deg)
+  R1: polar(O, race_radius_mm - roller_r_mm, 90 + strut_deg)
+  R2: polar(O, race_radius_mm - roller_r_mm, 150 + strut_deg)
+  R3: polar(O, race_radius_mm - roller_r_mm, 210 + strut_deg)
+  R4: polar(O, race_radius_mm - roller_r_mm, 270 + strut_deg)
+  R5: polar(O, race_radius_mm - roller_r_mm, 330 + strut_deg)
+  K: polar(O, race_radius_mm + 0.5 * rim_mm, 150)
+  L: polar(O, race_radius_mm + 3 * rim_mm, 150)
+bodies:
+  - {id: ground, fixed: true, shape: {disc: {center: O, radius_mm: 0.25 * race_radius_mm}}}
+  - id: race
+    role: input
+    layer: 1
+    shapes:
+      - {ring: {center: O, outer_mm: race_radius_mm + rim_mm, inner_mm: race_radius_mm}}
+      - {bar: [K, L], width_mm: 0.6 * rim_mm}
+  - id: hub
+    symmetry_count: 6
+    role: output
+    layer: 2
+    shapes:
+      - {plate: [H0, H1, H2, H3, H4, H5], width_mm: 0.02 * race_radius_mm}
+      - {disc: {center: R0, radius_mm: 0.97 * roller_r_mm}}
+      - {disc: {center: R1, radius_mm: 0.97 * roller_r_mm}}
+      - {disc: {center: R2, radius_mm: 0.97 * roller_r_mm}}
+      - {disc: {center: R3, radius_mm: 0.97 * roller_r_mm}}
+      - {disc: {center: R4, radius_mm: 0.97 * roller_r_mm}}
+      - {disc: {center: R5, radius_mm: 0.97 * roller_r_mm}}
+joints:
+  - {id: race_bearing, type: revolute, between: [ground, race], at: O}
+  - {type: revolute, between: [ground, hub], at: O}
+  - {type: one_way, between: [race, hub], direction: 1}
+drivers:
+  - {joint: race_bearing, range_deg: [0, 60 * stroke_flats_count], wave: sine, name: race_turn_deg}
+outputs:
+  - {name: hub_turn_deg, kind: rotation, body: hub, primary: true}
+  - {name: lever_turn_deg, kind: rotation, body: race}

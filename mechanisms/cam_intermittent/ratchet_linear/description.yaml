@@ -1,0 +1,108 @@
+derived:
+  pitch_mm: pi * module_mm
+  # Pawl tip: a round end at mid-addendum, bearing on the left face of the tooth
+  # centred on x = 0 (faces at 20 degrees, tooth half a pitch wide less backlash).
+  half_mm: pitch_mm / 4 * 0.94
+  tip_y_mm: 0.5 * module_mm
+  tip_r_mm: 0.6 * module_mm
+  arm_w_mm: 0.5 * module_mm
+  face_x_mm: half_mm - tand(20) * tip_y_mm
+  tip_x_mm: -face_x_mm - tip_r_mm / cosd(20)
+  # The pivot stands behind the tip by tip_dx_mm, so that flipped over the tip
+  # bears on the right face of the tooth two pitches back.
+  tip_dx_mm: pitch_mm - face_x_mm - tip_r_mm / cosd(20)
+  # A short pawl: its pivot 2.6 modules above the tip, so it leans steeply and
+  # lifts over the teeth with little sideways movement.
+  drop_mm: 2.6 * module_mm
+  len_mm: sqrt(tip_dx_mm ** 2 + drop_mm ** 2)
+  lean_deg: atand(tip_dx_mm / drop_mm)
+  # Turn that lifts the tip 1.3 modules, clear of the tooth tips, on a return stroke.
+  lift_deg: acosd(cosd(lean_deg) - 1.3 * module_mm / len_mm) - lean_deg
+  # Flipping swings the pawl over the top, never through the rack.
+  flip_deg: 360 - 2 * lean_deg
+  qx_mm: tip_x_mm - tip_dx_mm
+  pivot_h_mm: tip_y_mm + drop_mm
+  plate_y_mm: pivot_h_mm + 1.6 * len_mm
+points:
+  # Rack pitch line, teeth upwards (left of a line running right), long enough
+  # behind the pawl for the bar's whole travel.
+  R0: [-(4 + 2 * step_count) * pitch_mm, 0]
+  R1: [7 * pitch_mm, 0]
+  M: [0, 0]
+  # Carrier riding above the rack on a guide of the frame.
+  Q: [qx_mm, pivot_h_mm]
+  QE: [qx_mm + 1, pivot_h_mm]
+  W0: [qx_mm - 1.6 * pitch_mm, plate_y_mm]
+  W1: [qx_mm + 1.6 * pitch_mm, plate_y_mm]
+  W2: [qx_mm + 1.6 * pitch_mm, plate_y_mm + 1.2 * pitch_mm]
+  W3: [qx_mm - 1.6 * pitch_mm, plate_y_mm + 1.2 * pitch_mm]
+  WQ: [qx_mm, plate_y_mm]
+  # Leading ahead of the pivot, pushed to the right the pawl braces like a strut
+  # against the tooth face and drives the bar.
+  P: [tip_x_mm, tip_y_mm]
+  # Frame: a rail under the rack and the carrier guide above.
+  F0: [-(5 + 2 * step_count) * pitch_mm, -5 * module_mm]
+  F1: [(8 + 2 * step_count) * pitch_mm, -5 * module_mm]
+  G0: [-5 * pitch_mm, plate_y_mm + 1.2 * pitch_mm + 0.9 * module_mm]
+  G1: [5 * pitch_mm, plate_y_mm + 1.2 * pitch_mm + 0.9 * module_mm]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {bar: [F0, F1], width_mm: 1.4 * module_mm}
+      - {bar: [G0, G1], width_mm: 1.4 * module_mm}
+  - id: rack
+    role: output
+    layer: 1
+    shape: {rack: {line: [R0, R1], module_mm: module_mm, side: 1}}
+  - id: carrier
+    role: input
+    layer: 2
+    shapes:
+      - {plate: [W0, W1, W2, W3], width_mm: 0.4 * module_mm}
+      - {bar: [Q, WQ], width_mm: 1.4 * module_mm}
+  - id: pawl
+    role: moving
+    layer: 3
+    shapes:
+      - {bar: [Q, P], width_mm: arm_w_mm}
+      - {disc: {center: P, radius_mm: tip_r_mm}}
+joints:
+  - {type: prismatic, between: [ground, rack], at: M, axis: [R0, R1]}
+  - {id: carrier_slide, type: prismatic, between: [ground, carrier], at: Q, axis: [Q, QE]}
+  - {id: pawl_flip, type: revolute, between: [carrier, pawl], at: Q}
+  # Leaning one way the pawl pushes the rack forward; flipped over, it pushes it back.
+  - type: one_way
+    between: [carrier, rack]
+    axis: [R0, R1]
+    pitch_mm: pitch_mm
+    direction: 1
+    when: {joint: pawl_flip, max_deg: flip_deg / 2}
+  - type: one_way
+    between: [carrier, rack]
+    axis: [R0, R1]
+    pitch_mm: pitch_mm
+    direction: -1
+    when: {joint: pawl_flip, min_deg: flip_deg / 2}
+drivers:
+  # Two strokes forward, flip the pawl, two strokes back, flip it again. Each
+  # direction has a fifth of a pitch of overtravel on its return side, so every
+  # driving stroke moves the bar by whole teeth and the dropping pawl lands in the
+  # gap. While the pawl is over the top during a flip, the carrier shifts so the
+  # pawl leaves and lands in a gap, clear of the face it will push.
+  - joint: carrier_slide
+    range_mm: [-0.2 * pitch_mm, (step_count + 0.2) * pitch_mm]
+    wave: keyframes
+    keyframes: [[0, 0], [0.1, (step_count + 0.2) / (step_count + 0.4)], [0.115, (step_count - 0.2 + 0.2) / (step_count + 0.4)], [0.13, (step_count - 0.2 + 0.2) / (step_count + 0.4)], [0.19, 0], [0.2, 0], [0.3, (step_count + 0.2) / (step_count + 0.4)], [0.315, (step_count - 0.2 + 0.2) / (step_count + 0.4)], [0.33, (step_count - 0.2 + 0.2) / (step_count + 0.4)], [0.39, 0], [0.4, 0], [0.43, 0], [0.47, (0.17 + 0.2) / (step_count + 0.4)], [0.5, (0.17 + 0.2) / (step_count + 0.4)], [0.515, (0.2 + 0.2) / (step_count + 0.4)], [0.53, (0.2 + 0.2) / (step_count + 0.4)], [0.59, 1], [0.6, 1], [0.7, (0 + 0.2) / (step_count + 0.4)], [0.715, (0.2 + 0.2) / (step_count + 0.4)], [0.73, (0.2 + 0.2) / (step_count + 0.4)], [0.79, 1], [0.8, 1], [0.9, (0 + 0.2) / (step_count + 0.4)], [0.92, (0.2 + 0.2) / (step_count + 0.4)], [0.95, (0.2 + 0.2) / (step_count + 0.4)], [0.98, 0], [1, 0]]
+    name: carrier_travel_mm
+  # On each return the carrier backs off a fifth of a pitch and waits while the
+  # pawl tilts up clear of the teeth; the pawl drops into the gap once the carrier
+  # has stopped. Between the two halves it swings over the top.
+  - joint: pawl_flip
+    range_deg: [0, flip_deg]
+    wave: keyframes
+    keyframes: [[0, 0], [0.115, 0], [0.13, lift_deg / flip_deg], [0.19, lift_deg / flip_deg], [0.2, 0], [0.315, 0], [0.33, lift_deg / flip_deg], [0.39, lift_deg / flip_deg], [0.4, 0], [0.45, 0.5], [0.5, 1], [0.515, 1], [0.53, 1 - lift_deg / flip_deg], [0.59, 1 - lift_deg / flip_deg], [0.6, 1], [0.715, 1], [0.73, 1 - lift_deg / flip_deg], [0.79, 1 - lift_deg / flip_deg], [0.8, 1], [0.92, 1], [0.96, 0.5], [1, 0]]
+    name: pawl_flip_deg
+outputs:
+  - {name: rack_travel_mm, kind: travel, body: rack, point: M, axis: [R0, R1], primary: true}
+  - {name: carrier_travel_mm, kind: travel, body: carrier, point: Q, axis: [Q, QE]}

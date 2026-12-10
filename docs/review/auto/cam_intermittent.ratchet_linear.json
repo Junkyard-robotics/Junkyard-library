@@ -1,0 +1,29 @@
+{
+  "id": "cam_intermittent.ratchet_linear",
+  "checked_on": "2026-12-10",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "A carrier with a pivoted push pawl drives a toothed bar forward by whole teeth on each stroke: two forward strokes, then the pawl swings over the top to lean the other way, and two strokes walk the bar back to its start. That is a reversible linear ratchet. The tip leads the pivot, so pushing forward loads the pawl as a strut on the left flank of a tooth. The contact force (normal to a 20 deg flank) gives a moment that turns the tip down into the gap rather than lifting it out, so the drive sense in the drawing is physically right. I sampled 1200 frames at module 1/2/3 and step_count 1/2/3. The tip touches only the face it pushes (overlap below 5e-5 module) and only while the bar moves. In every idle phase the pawl stays clear: 0.0003-0.0007 module just after a stroke ends, while the tip is backing off the face it pushed; 0.118 module while it lifts; 0.200 module while it rides over the tooth tips on the return; 0.116 module as it drops into the gap; 0.066 module where it lands after the flip; 1.85 module while it is over the top. The arm never comes closer than 0.208 module. All clearances scale with the module and do not change with step_count. In rack coordinates the pivot and tip stay between -(2+2*step_count) and -0.17 pitches, so the pawl is always over the bar, whose line runs from -(4+2*step_count) to +7 pitches."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "The input is a linear reciprocating carrier, and the output is a bar that moves in whole-tooth steps and dwells between them (linear_intermittent). The pawl flip is a second, selector-type input. This agrees with dof 2, the 2 degrees of freedom the solver reports on every frame, and with actuator_count 2."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values first. Pitch = pi*m = 6.2832 mm at the default m = 2. Bar stroke = 2 strokes * 1 tooth * pitch = 12.566 mm, net 0 per cycle. Carrier travel runs from -0.2 pitch to (s+0.2) pitch, so its stroke is (s+0.4)*pitch = 8.796 mm. Tip geometry: half tooth width 1.4765 mm, face at x = -1.1125 mm at mid-addendum, tip centre at -2.3895 mm, tangent to the flank (perpendicular distance r = 1.2 mm). Pawl lean 36.8 deg, length 6.50 mm, lift turn 29.6 deg. The lifted tip clears the tooth tips by 0.2 module. Computed values: bar 0 to 12.5664 mm, carrier -1.2566 to 7.5398 mm (stroke 8.7965 mm), cycle closes. Bar stroke matches 2*s*pi*m at every corner I ran: m 1/2/3 with s 1, 2 and 3 (6.28, 12.57, 18.85, 25.13, 37.70, 56.55 mm). Carrier stroke matches (s+0.4)*pi*m in every case. The 0.2 module lift clearance matches what I measured. All three check formulas are correct, and each check note describes its formula correctly."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "The summary and README match the model: whole-tooth steps, the strut action with the tip leading the pivot, slipping over the teeth on the return, the flip to reverse, and the fifth of a pitch of overtravel so the pawl drops behind the next tooth. The README states plainly what the drawing leaves out: the holding pawl, the pawl springs, and the teeth lifting the pawl (the drawing lifts it on a schedule instead). The safety remark about switching under load and the remarks on whole-tooth positions and worn teeth are correct. Traits fit: backlash true (positions are quantised to whole teeth), backdrivable false, and self_locking null, as in the rotary sibling. part_count 4 (frame, bar, carrier, pawl) is right. The text reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The drawing reverses the pawl by swinging it about 286 deg over the top. Real reversible jacks usually rock a double-ended or spring-centred pawl with a selector lever. The README only says 'a switch flips the pawl'; a line noting that the over-the-top swing is a drawing simplification would help.",
+    "The smallest idle clearance outside the post-stroke back-off is 0.066 module, where the pawl lands after the flip. This is fine, but it is the tightest point in the schedule.",
+    "The bar's back edge (-3.75 module) sits 0.55 module above the top of the lower frame rail (-4.3 module), so the bar appears to float over its guide. This is cosmetic only.",
+    "'Gives large travel from short strokes' is true over many strokes. Per stroke, the bar moves no farther than the driving part of the carrier stroke (1:1 here); in a jack the force gain comes from the handle lever, which is not drawn.",
+    "During the flip, the forward one-way coupling stays active until halfway through the swing while the carrier moves forward. The schedule keeps the carrier short of contact (at most about -0.015 pitch at mid-flip), so the bar does not move. This holds by timing, with little margin in carrier position."
+  ]
+}

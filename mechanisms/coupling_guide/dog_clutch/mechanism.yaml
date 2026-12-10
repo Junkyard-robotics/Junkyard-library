@@ -1,0 +1,41 @@
+id: coupling_guide.dog_clutch
+schema_version: 1.0.0
+canonical_name: "Dog clutch"
+aliases:
+  en: ["dog clutch", "sliding dog clutch", "jaw clutch", "positive clutch", "key clutch"]
+  fr: ["crabot", "embrayage à crabots", "accouplement à griffes"]
+  de: ["Klauenkupplung", "Schaltklauenkupplung"]
+family: coupling_guide
+subfamily: clutch
+functions: [engage_disengage, couple_shafts]
+input_motion: rotary_continuous
+output_motion: rotary_intermittent
+dof: 2
+compliant: none
+solver: event
+summary: "A sliding dog on the output hub drops into a gap between lugs on a turning input ring, locking the two together until the dog is drawn back."
+params:
+  - {name: ring_radius_mm, unit: mm, default: 40, range: [25, 60], description: "Inner radius of the input ring, at the roots of the lugs."}
+  - {name: dog_width_mm, unit: mm, default: 6, range: [4, 9], description: "Width of the dog and of each lug."}
+hero_params: [ring_radius_mm, dog_width_mm]
+traits:
+  backlash: true
+  backdrivable: true
+  self_locking: null
+  actuator_count: 2
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: coupling_guide.slip_clutch
+    prefer_when: The drive must survive jams or engage smoothly at any speed difference.
+    trade_off: Engages anywhere and limits torque, but slips, wears and does not hold an exact angle.
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.hub_turn_deg.net_per_cycle
+    formula: "360"
+    note: "Engaged for half of the two input turns of a cycle, the hub makes exactly one turn and stands for the rest."
+  - quantity: outputs.dog_shift_mm.stroke
+    formula: "0.3 * ring_radius_mm"
+    note: "The dog travels from flush with the hub to just short of the ring."
+review_status: unreviewed
+updated_at: 2026-12-10

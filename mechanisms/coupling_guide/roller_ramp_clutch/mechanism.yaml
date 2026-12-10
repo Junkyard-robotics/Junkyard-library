@@ -1,0 +1,44 @@
+id: coupling_guide.roller_ramp_clutch
+schema_version: 1.0.0
+canonical_name: "Roller overrunning clutch"
+aliases:
+  en: ["roller clutch", "ramp roller clutch", "overrunning clutch", "freewheel clutch", "roller freewheel"]
+  fr: ["roue libre à rouleaux", "embrayage à roue libre"]
+  de: ["Klemmrollenfreilauf", "Rollenfreilauf"]
+family: coupling_guide
+subfamily: clutch
+functions: [one_way_clutch, lock_one_way]
+input_motion: rotary_oscillating
+output_motion: rotary_intermittent
+dof: 1
+compliant: none
+solver: event
+summary: "Rollers in wedge-shaped gaps between a ramped hub and a round race lock the two together when the race turns one way and let it run free the other way."
+params:
+  - {name: race_radius_mm, unit: mm, default: 30, range: [20, 40], description: "Inner radius of the outer race."}
+  - {name: roller_mm, unit: mm, default: 8, range: [6, 10], description: "Roller diameter."}
+  - {name: stroke_flats_count, unit: count, default: 2, range: [1, 6], description: "Forward swing of the race on each stroke, in flats of the hub (sixths of a turn); the hub advances by the same angle."}
+hero_params: [race_radius_mm, roller_mm]
+traits:
+  backlash: false
+  backdrivable: false
+  self_locking: null
+  actuator_count: 1
+  part_count: 9
+  monolithic: false
+alternatives:
+  - target: cam_intermittent.ratchet_and_pawl
+    prefer_when: The output must stop at fixed positions or the parts must be simple to make.
+    trade_off: Steps of one tooth and a click on every return stroke, but no hardened, precise surfaces.
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.hub_turn_deg.net_per_cycle
+    formula: "60 * stroke_flats_count"
+    note: "The hub is carried through every degree of the forward stroke and keeps all of it on the way back."
+  - quantity: outputs.hub_turn_deg.stroke
+    formula: "60 * stroke_flats_count"
+    note: "The hub never turns back, so its range over a cycle equals its advance."
+  - quantity: outputs.lever_turn_deg.stroke
+    formula: "60 * stroke_flats_count"
+review_status: unreviewed
+updated_at: 2026-12-10

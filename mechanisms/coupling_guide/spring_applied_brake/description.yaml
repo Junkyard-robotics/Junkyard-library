@@ -1,0 +1,93 @@
+derived:
+  pad_mm: 0.2 * drum_radius_mm
+  # Each shoe arm stands this far left or right of the drum centre.
+  arm_x_mm: drum_radius_mm + pad_mm + 0.07 * drum_radius_mm
+  low_mm: -1.1 * drum_radius_mm
+  top_mm: 1.9 * drum_radius_mm
+  slot_mm: 0.3 * drum_radius_mm
+points:
+  O: [0, 0]
+  PL: [-arm_x_mm, low_mm]
+  PR: [arm_x_mm, low_mm]
+  TL: [-arm_x_mm, top_mm]
+  TR: [arm_x_mm, top_mm]
+  # Brake pads, their inner faces on the drum in the reference (applied) pose.
+  AL: [-drum_radius_mm - pad_mm / 2, -0.45 * drum_radius_mm]
+  BL: [-drum_radius_mm - pad_mm / 2, 0.45 * drum_radius_mm]
+  AR: [drum_radius_mm + pad_mm / 2, -0.45 * drum_radius_mm]
+  BR: [drum_radius_mm + pad_mm / 2, 0.45 * drum_radius_mm]
+  # Plunger: lifted by the solenoid, pushed down by the spring. Its slots slant
+  # up and inwards, so lifting it spreads the tops of the arms.
+  C: [0, top_mm]
+  CU: [0, top_mm + 1]
+  SL0: [-arm_x_mm - 1.5 * slot_mm, top_mm - 1.5 * slot_mm]
+  SL1: [-arm_x_mm + slot_mm, top_mm + slot_mm]
+  SR0: [arm_x_mm + 1.5 * slot_mm, top_mm - 1.5 * slot_mm]
+  SR1: [arm_x_mm - slot_mm, top_mm + slot_mm]
+  KL00: [x(SL0) + -1 * 0.2 * drum_radius_mm, y(SL0) + 0 * 0.2 * drum_radius_mm]
+  KL01: [x(SL0) + 1 * 0.2 * drum_radius_mm, y(SL0) + 0 * 0.2 * drum_radius_mm]
+  KL02: [x(SL0) + 0 * 0.2 * drum_radius_mm, y(SL0) + -1 * 0.2 * drum_radius_mm]
+  KL03: [x(SL0) + 0 * 0.2 * drum_radius_mm, y(SL0) + 1 * 0.2 * drum_radius_mm]
+  KL10: [x(SL1) + -1 * 0.2 * drum_radius_mm, y(SL1) + 0 * 0.2 * drum_radius_mm]
+  KL11: [x(SL1) + 1 * 0.2 * drum_radius_mm, y(SL1) + 0 * 0.2 * drum_radius_mm]
+  KL12: [x(SL1) + 0 * 0.2 * drum_radius_mm, y(SL1) + -1 * 0.2 * drum_radius_mm]
+  KL13: [x(SL1) + 0 * 0.2 * drum_radius_mm, y(SL1) + 1 * 0.2 * drum_radius_mm]
+  KR00: [x(SR0) + -1 * 0.2 * drum_radius_mm, y(SR0) + 0 * 0.2 * drum_radius_mm]
+  KR01: [x(SR0) + 1 * 0.2 * drum_radius_mm, y(SR0) + 0 * 0.2 * drum_radius_mm]
+  KR02: [x(SR0) + 0 * 0.2 * drum_radius_mm, y(SR0) + -1 * 0.2 * drum_radius_mm]
+  KR03: [x(SR0) + 0 * 0.2 * drum_radius_mm, y(SR0) + 1 * 0.2 * drum_radius_mm]
+  KR10: [x(SR1) + -1 * 0.2 * drum_radius_mm, y(SR1) + 0 * 0.2 * drum_radius_mm]
+  KR11: [x(SR1) + 1 * 0.2 * drum_radius_mm, y(SR1) + 0 * 0.2 * drum_radius_mm]
+  KR12: [x(SR1) + 0 * 0.2 * drum_radius_mm, y(SR1) + -1 * 0.2 * drum_radius_mm]
+  KR13: [x(SR1) + 0 * 0.2 * drum_radius_mm, y(SR1) + 1 * 0.2 * drum_radius_mm]
+bodies:
+  - {id: ground, fixed: true, shape: {bar: [PL, PR], width_mm: 0.18 * drum_radius_mm}}
+  - id: drum
+    role: input
+    layer: 1
+    shape: {disc: {center: O, radius_mm: drum_radius_mm}}
+  - id: left_shoe
+    role: moving
+    layer: 3
+    shapes:
+      - {bar: [PL, TL], width_mm: 0.16 * drum_radius_mm}
+      - {bar: [AL, BL], width_mm: pad_mm}
+  - id: right_shoe
+    role: moving
+    layer: 3
+    shapes:
+      - {bar: [PR, TR], width_mm: 0.16 * drum_radius_mm}
+      - {bar: [AR, BR], width_mm: pad_mm}
+  - id: plunger
+    role: input
+    layer: 2
+    shapes:
+      - {plate: [KL00, KL01, KL02, KL03, KL10, KL11, KL12, KL13, KR00, KR01, KR02, KR03, KR10, KR11, KR12, KR13], width_mm: 0.05 * drum_radius_mm}
+      - {slot: {line: [SL0, SL1], width_mm: 0.14 * drum_radius_mm}}
+      - {slot: {line: [SR0, SR1], width_mm: 0.14 * drum_radius_mm}}
+joints:
+  - {id: motor_shaft, type: revolute, between: [ground, drum], at: O}
+  - {type: revolute, between: [ground, left_shoe], at: PL}
+  - {type: revolute, between: [ground, right_shoe], at: PR}
+  - {id: solenoid, type: prismatic, between: [ground, plunger], at: C, axis: [C, CU]}
+  - {type: pin_in_slot, between: [plunger, left_shoe], at: TL, axis: [SL0, SL1]}
+  - {type: pin_in_slot, between: [plunger, right_shoe], at: TR, axis: [SR0, SR1]}
+drivers:
+  # Lift, hold the load with the brake, lower, hold again. The motor only turns
+  # while the solenoid holds the shoes off the drum.
+  - joint: motor_shaft
+    range_deg: [0, lift_deg]
+    wave: keyframes
+    keyframes: [[0, 0], [0.15, 0], [0.4, 1], [0.6, 1], [0.85, 0], [1, 0]]
+    name: drum_turn_deg
+  - joint: solenoid
+    range_mm: [0, release_mm]
+    wave: keyframes
+    keyframes: [[0, 0], [0.05, 0], [0.12, 1], [0.42, 1], [0.48, 0], [0.52, 0], [0.58, 1], [0.87, 1], [0.93, 0], [1, 0]]
+    name: release_mm
+trace:
+  - {point: BL, body: left_shoe, name: pad}
+outputs:
+  - {name: shoe_swing_deg, kind: rotation, body: left_shoe, primary: true}
+  - {name: drum_turn_deg, kind: rotation, body: drum}
+  - {name: plunger_lift_mm, kind: travel, body: plunger, point: C, axis: [C, CU]}

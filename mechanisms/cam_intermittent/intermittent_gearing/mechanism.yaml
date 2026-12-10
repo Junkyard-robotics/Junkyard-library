@@ -1,0 +1,41 @@
+id: cam_intermittent.intermittent_gearing
+schema_version: 1.0.0
+canonical_name: "Intermittent gearing"
+aliases:
+  en: ["intermittent gearing", "mutilated gear", "intermittent gear", "partial gear drive", "segment gear indexer"]
+  fr: ["engrenage intermittent", "roue dentée partielle", "engrenage à secteur denté"]
+  de: ["Lückenzahnrad", "Teilzahnrad", "Zahnlückengetriebe"]
+family: cam_intermittent
+subfamily: indexing
+functions: [index_intermittent_rotation]
+input_motion: rotary_continuous
+output_motion: rotary_intermittent
+dof: 1
+compliant: none
+solver: event
+summary: "A gear with teeth over only part of its rim turns a full gear while those teeth mesh and leaves it standing for the rest of each turn."
+params:
+  - {name: mesh_teeth_count, unit: count, default: 6, range: [3, 12], description: "Teeth on the driver's toothed arc; each turn moves the driven gear by as many of its 24 teeth."}
+  - {name: module_mm, unit: mm, default: 2, range: [1, 3], description: "Tooth size of both gears."}
+hero_params: [mesh_teeth_count, module_mm]
+traits:
+  backlash: true
+  backdrivable: false
+  self_locking: null
+  actuator_count: 1
+  part_count: 3
+  monolithic: false
+alternatives:
+  - target: cam_intermittent.geneva_drive
+    prefer_when: The driven wheel must start and stop gently and be locked between steps.
+    trade_off: Smooth acceleration and positive locking, but a fixed number of stations and a larger wheel.
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.driven_turn_deg.net_per_cycle
+    formula: "-360 * mesh_teeth_count / 24"
+    note: "Each turn of the driver moves the driven gear, the other way, by the teeth on its toothed arc."
+  - quantity: outputs.driven_turn_deg.stroke
+    formula: "360 * mesh_teeth_count / 24"
+    note: "The driven gear never turns back, so its range over a cycle equals its step."
+review_status: unreviewed
+updated_at: 2026-12-10

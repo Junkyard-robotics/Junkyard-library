@@ -127,7 +127,9 @@ def build_variant(entry: Entry, name: str, overrides: dict[str, float], publishe
         variant.gates = _fail_all(f"cannot be assembled: {exc}", "closure")
         return variant
     except SolveError as exc:
-        gate = {"branch_jump": "continuity", "reference_pose": "closure"}.get(exc.code, "cycle")
+        gate = {"branch_jump": "continuity", "reference_pose": "closure", "event": "closure"}.get(
+            exc.code, "cycle"
+        )
         variant.gates = _fail_all(exc.message, gate)
         return variant
     variant.result = result

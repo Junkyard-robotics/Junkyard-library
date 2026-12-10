@@ -1,0 +1,44 @@
+id: coupling_guide.slip_clutch
+schema_version: 1.0.0
+canonical_name: "Friction slip clutch"
+aliases:
+  en: ["slip clutch", "friction torque limiter", "torque limiter", "friction clutch", "overload clutch"]
+  fr: ["limiteur de couple à friction", "embrayage à glissement"]
+  de: ["Rutschkupplung", "Drehmomentbegrenzer"]
+family: coupling_guide
+subfamily: clutch
+functions: [limit_torque, couple_shafts]
+input_motion: rotary_oscillating
+output_motion: rotary_oscillating
+dof: 1
+compliant: none
+solver: event
+summary: "Spring-pressed friction plates carry the output round with the input until the output meets a stop or an overload, then let the input slip past while the output holds."
+params:
+  - {name: disc_radius_mm, unit: mm, default: 25, range: [15, 40], description: "Outer radius of the friction disc."}
+  - {name: stop_span_deg, unit: deg, default: 80, range: [40, 120], description: "Angle between the two end stops of the output arm."}
+  - {name: input_swing_deg, unit: deg, default: 180, range: [130, 300], description: "Swing of the input on each stroke; more than the stop span, so the clutch slips at both ends."}
+hero_params: [stop_span_deg, input_swing_deg]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: null
+  actuator_count: 1
+  part_count: 6
+  monolithic: false
+alternatives:
+  - target: coupling_guide.dog_clutch
+    prefer_when: The two shafts must be either fully joined or fully apart, with no slip at any load.
+    trade_off: Positive drive and no wear while engaged, but no protection against overload and it must be shifted when the dogs line up.
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.arm_turn_deg.stroke
+    formula: "stop_span_deg"
+    note: "The arm runs from stop to stop: whatever the input does beyond that is taken up by slip."
+  - quantity: outputs.input_turn_deg.stroke
+    formula: "input_swing_deg"
+  - quantity: outputs.arm_turn_deg.net_per_cycle
+    formula: "0"
+    note: "After the first stroke the arm settles into the same stop-to-stop swing every cycle."
+review_status: unreviewed
+updated_at: 2026-12-10

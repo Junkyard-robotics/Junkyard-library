@@ -1,0 +1,89 @@
+derived:
+  lug_mm: 0.2 * ring_radius_mm
+  hub_r_mm: 0.65 * ring_radius_mm
+  travel_mm: 0.3 * ring_radius_mm
+  dog_len_mm: 0.4 * ring_radius_mm
+  rim_mm: 0.14 * ring_radius_mm
+  inner_mm: ring_radius_mm - lug_mm
+  band_mm: ring_radius_mm + 0.6 * rim_mm
+  face_mm: 0.55 * dog_width_mm
+points:
+  O: [0, 0]
+  # Dog, centred so its outer end is flush with the hub when drawn back.
+  D: polar(O, hub_r_mm - dog_len_mm / 2, 90)
+  T: polar(O, ring_radius_mm, 90)
+  # Six lugs on the inside of the ring. Their side faces run parallel to the dog,
+  # 5 % of its width clear on each side; the gaps are centred on 90 deg and every 60.
+  L0A: polar(O, inner_mm, -30 + asind(face_mm / inner_mm))
+  L0B: polar(O, band_mm, -30 + asind(face_mm / band_mm))
+  L0C: polar(O, band_mm, 30 - asind(face_mm / band_mm))
+  L0D: polar(O, inner_mm, 30 - asind(face_mm / inner_mm))
+  L0M: polar(O, band_mm, 0)
+  L1A: polar(O, inner_mm, 30 + asind(face_mm / inner_mm))
+  L1B: polar(O, band_mm, 30 + asind(face_mm / band_mm))
+  L1C: polar(O, band_mm, 90 - asind(face_mm / band_mm))
+  L1D: polar(O, inner_mm, 90 - asind(face_mm / inner_mm))
+  L1M: polar(O, band_mm, 60)
+  L2A: polar(O, inner_mm, 90 + asind(face_mm / inner_mm))
+  L2B: polar(O, band_mm, 90 + asind(face_mm / band_mm))
+  L2C: polar(O, band_mm, 150 - asind(face_mm / band_mm))
+  L2D: polar(O, inner_mm, 150 - asind(face_mm / inner_mm))
+  L2M: polar(O, band_mm, 120)
+  L3A: polar(O, inner_mm, 150 + asind(face_mm / inner_mm))
+  L3B: polar(O, band_mm, 150 + asind(face_mm / band_mm))
+  L3C: polar(O, band_mm, 210 - asind(face_mm / band_mm))
+  L3D: polar(O, inner_mm, 210 - asind(face_mm / inner_mm))
+  L3M: polar(O, band_mm, 180)
+  L4A: polar(O, inner_mm, 210 + asind(face_mm / inner_mm))
+  L4B: polar(O, band_mm, 210 + asind(face_mm / band_mm))
+  L4C: polar(O, band_mm, 270 - asind(face_mm / band_mm))
+  L4D: polar(O, inner_mm, 270 - asind(face_mm / inner_mm))
+  L4M: polar(O, band_mm, 240)
+  L5A: polar(O, inner_mm, 270 + asind(face_mm / inner_mm))
+  L5B: polar(O, band_mm, 270 + asind(face_mm / band_mm))
+  L5C: polar(O, band_mm, 330 - asind(face_mm / band_mm))
+  L5D: polar(O, inner_mm, 330 - asind(face_mm / inner_mm))
+  L5M: polar(O, band_mm, 300)
+bodies:
+  - {id: ground, fixed: true, shape: {disc: {center: O, radius_mm: 0.12 * ring_radius_mm}}}
+  - id: input_ring
+    role: input
+    layer: 1
+    symmetry_count: 6
+    shapes:
+      - {ring: {center: O, outer_mm: ring_radius_mm + rim_mm, inner_mm: ring_radius_mm}}
+      - {plate: [L0A, L0B, L0M, L0C, L0D], width_mm: 0.02 * ring_radius_mm}
+      - {plate: [L1A, L1B, L1M, L1C, L1D], width_mm: 0.02 * ring_radius_mm}
+      - {plate: [L2A, L2B, L2M, L2C, L2D], width_mm: 0.02 * ring_radius_mm}
+      - {plate: [L3A, L3B, L3M, L3C, L3D], width_mm: 0.02 * ring_radius_mm}
+      - {plate: [L4A, L4B, L4M, L4C, L4D], width_mm: 0.02 * ring_radius_mm}
+      - {plate: [L5A, L5B, L5M, L5C, L5D], width_mm: 0.02 * ring_radius_mm}
+  - id: output_hub
+    role: output
+    layer: 2
+    shape: {disc: {center: O, radius_mm: hub_r_mm}}
+  - id: dog
+    role: moving
+    layer: 3
+    shape: {block: [D, T], length_mm: dog_len_mm, width_mm: dog_width_mm}
+joints:
+  - {id: input_shaft, type: revolute, between: [ground, input_ring], at: O}
+  - {type: revolute, between: [ground, output_hub], at: O}
+  - {id: dog_slide, type: prismatic, between: [output_hub, dog], at: D, axis: [O, T]}
+  - type: clutch
+    between: [input_ring, output_hub]
+    dogs: 6
+    when: {joint: dog_slide, min_mm: travel_mm / 2}
+drivers:
+  - {joint: input_shaft, range_deg: [0, 720], wave: linear, name: input_turn_deg}
+  # The dog is pushed out just before a gap comes round, and drawn back as the hub
+  # completes one turn (it is half out at cycle fraction 0.75).
+  - joint: dog_slide
+    range_mm: [0, travel_mm]
+    wave: keyframes
+    keyframes: [[0, 0], [0.2, 0], [0.29, 1], [0.705, 1], [0.795, 0], [1, 0]]
+    name: dog_shift_mm
+outputs:
+  - {name: hub_turn_deg, kind: rotation, body: output_hub, primary: true}
+  - {name: input_turn_deg, kind: rotation, body: input_ring}
+  - {name: dog_shift_mm, kind: distance, body: dog, points: [D, O], other: output_hub}

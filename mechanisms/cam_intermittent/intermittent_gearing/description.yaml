@@ -1,0 +1,30 @@
+derived:
+  pitch_deg: 360 / 24
+points:
+  O: [0, 0]
+  # 24 teeth each, so the centres are 24 modules apart.
+  O2: [24 * module_mm, 0]
+  H: polar(O, 6 * module_mm, 180)
+  H2: polar(O2, 6 * module_mm, 0)
+bodies:
+  - id: ground
+    fixed: true
+    shape: {bar: [H, H2], width_mm: 2 * module_mm}
+  - id: driver
+    role: input
+    layer: 1
+    # Teeth only over the arc that meshes; the leading tooth stands on the line of centres.
+    shape: {gear: {center: O, teeth: 24, module_mm: module_mm, teeth_from_deg: -(mesh_teeth_count - 0.5) * pitch_deg, teeth_to_deg: 0.5 * pitch_deg}}
+  - id: driven
+    role: output
+    layer: 2
+    shape: {gear: {center: O2, teeth: 24, module_mm: module_mm}}
+joints:
+  - {id: drive_shaft, type: revolute, between: [ground, driver], at: O}
+  - {type: revolute, between: [ground, driven], at: O2}
+  - {type: intermittent_mesh, between: [driver, driven], at: [O, O2], teeth: [24, 24], mesh_teeth: mesh_teeth_count}
+drivers:
+  - {joint: drive_shaft, range_deg: [0, 360], wave: linear, name: driver_turn_deg}
+outputs:
+  - {name: driven_turn_deg, kind: rotation, body: driven, primary: true}
+  - {name: driver_turn_deg, kind: rotation, body: driver}

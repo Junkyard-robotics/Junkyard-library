@@ -202,13 +202,27 @@ class System:
     meshes: list[MeshInfo] = field(default_factory=list)
     belts: list[BeltInfo] = field(default_factory=list)
     belt_loops: list[BeltLoopInfo] = field(default_factory=list)
-    stateful: list[tuple[object, Measure]] = field(default_factory=list)
+    #: Couplings with memory: each has commit(layout, q), snapshot(), restore(state), reset().
+    stateful: list[object] = field(default_factory=list)
+    #: Grips collected per follower coordinate, turned into one equation each after the joints.
+    grips: dict[tuple, list] = field(default_factory=dict)
+    #: A coupling whose speed jumps (intermittent gearing): continuation must not expect smoothness.
+    nonsmooth: bool = False
     joint_constraint_count: list[int] = field(default_factory=list)
     outputs: list[tuple[Output, Callable[[np.ndarray], float]]] = field(default_factory=list)
     traces: list[tuple[str, int, np.ndarray]] = field(default_factory=list)
 
     def index(self, body: str) -> int:
         return self.body_ids.index(body)
+
+    @property
+    def stepping(self) -> bool:
+        """Moves in phases (memory, pawls or speed jumps): smoothness tests do not apply."""
+        return (
+            bool(self.stateful)
+            or self.nonsmooth
+            or any(j.type == "pawl" for j in self.description.joints)
+        )
 
     def point(self, name: str) -> np.ndarray:
         try:
@@ -332,6 +346,7 @@ def compile_system(
         sys_.joint_constraint_count.append(sum(c.rows for c in sys_.constraints[before:]))
 
     _drop_redundant_belt_rows(sys_)
+    _compile_grip_groups(sys_)
 
     for d, driver in enumerate(description.drivers):
         _compile_driver(sys_, d, driver, index, spin_of)
@@ -352,7 +367,7 @@ def _shape_points(shape) -> list[str]:
         return list(value)
     if kind == "plate":
         return list(value)
-    if kind in ("disc", "pulley", "gear", "ratchet"):
+    if kind in ("disc", "pulley", "gear", "ratchet", "ring"):
         return [value.center]
     if kind in ("rack", "slot", "screw"):
         return list(value.line)
@@ -639,12 +654,31 @@ def _compile_joint(sys_: System, n: int, joint, label: str, index: dict[str, int
         sys_.genevas.append(GenevaInfo(joint.id or f"joint_{n}", a, b, cd, cw, pin, geneva, alpha0))
     elif kind == "ratchet":
         c = index[joint.carrier]
-        coupling = eventlib.RatchetCoupling(
-            sys_.whole(joint.teeth, f"{label} teeth"), joint.direction
-        )
+        try:
+            coupling = eventlib.OneWayCoupling.ratchet(
+                sys_.whole(joint.teeth, f"{label} teeth"), joint.direction
+            )
+        except eventlib.EventError as exc:
+            raise CompileError(f"{label}: {exc}") from exc
         source = Rot(a, c)
         add(Scalar([(1.0, Rot(b, c))], scale=L, function=coupling, source=source, label=label))
-        sys_.stateful.append((coupling, source))
+        sys_.stateful.append(_Remembered(coupling, source))
+    elif kind in ("one_way", "slip", "clutch"):
+        _collect_grip(sys_, n, joint, label, a, b, index)
+    elif kind == "intermittent_mesh":
+        c = index[joint.carrier]
+        z1, z2 = (sys_.whole(t, f"{label} teeth") for t in joint.teeth)
+        present = sys_.whole(joint.mesh_teeth, f"{label} mesh_teeth")
+        if not 0 < present < z1:
+            raise CompileError(f"{label}: mesh_teeth must be between 1 and {z1 - 1}")
+        p1, p2 = sys_.point(joint.at[0]), sys_.point(joint.at[1])
+        try:
+            mesh = eventlib.IntermittentMesh(z1 / z2, 2 * math.pi * present / z1)
+        except eventlib.EventError as exc:
+            raise CompileError(f"{label}: {exc}") from exc
+        add(Scalar([(1.0, Rot(b, c))], scale=L, function=mesh, source=Rot(a, c), label=label))
+        sys_.nonsmooth = True
+        sys_.meshes.append(MeshInfo("gear", a, b, p1, p2, z1, z2))
     elif kind == "pawl":
         wheel = index[joint.wheel]
         fn = eventlib.pawl_lift(
@@ -655,6 +689,123 @@ def _compile_joint(sys_: System, n: int, joint, label: str, index: dict[str, int
         add(Scalar([(1.0, Rot(b, a))], scale=L, function=fn, source=Rot(wheel, a), label=label))
     else:  # pragma: no cover - the model's discriminator rules this out
         raise CompileError(f"{label}: joint type {kind!r} is not supported yet")
+
+
+@dataclass
+class _Remembered:
+    """A coupling with memory that reads one measure (a ratchet), in the stateful protocol."""
+
+    fn: object
+    source: Measure
+
+    def commit(self, lay, q) -> None:
+        self.fn.commit(self.source.value(lay, q))
+
+    def snapshot(self):
+        return self.fn.snapshot()
+
+    def restore(self, state) -> None:
+        self.fn.restore(state)
+
+    def reset(self) -> None:
+        self.fn.reset()
+
+
+def _joint_coordinate(sys_: System, ref, index: dict[str, int], label: str) -> tuple[Measure, str]:
+    """The natural coordinate of a revolute, flexure or prismatic joint, and its unit."""
+    n = _joint_index(sys_.description, ref)
+    joint = sys_.description.joints[n]
+    a, b = (index[x] for x in joint.between)
+    if joint.type in ("revolute", "flexure"):
+        return Rot(b, a), "deg"
+    if joint.type == "prismatic":
+        p = sys_.point(joint.at)
+        u = _unit(sys_.point(joint.axis[1]) - sys_.point(joint.axis[0]), f"{label} control axis")
+        return Proj(a, b, p, p, u), "mm"
+    raise CompileError(f"{label}: 'when' needs a revolute or prismatic joint, not {joint.type}")
+
+
+def _collect_grip(sys_: System, n: int, joint, label: str, a: int, b: int, index) -> None:
+    """Note one grip on its follower coordinate; the equation is written once all are known."""
+    c = index[joint.carrier]
+    if joint.axis is None:
+        unit, u, p = "deg", None, None
+        driver, follower = Rot(a, c), Rot(b, c)
+    else:
+        unit = "mm"
+        p = sys_.point(joint.axis[0])
+        u = _unit(sys_.point(joint.axis[1]) - p, f"{label} axis")
+        driver, follower = Proj(c, a, p, p, u), Proj(c, b, p, p, u)
+    to_internal = math.radians if unit == "deg" else float
+
+    def number(value, name: str) -> float:
+        return to_internal(sys_.num(value)) if value is not None else None
+
+    try:
+        if joint.type == "one_way":
+            pitch_given = joint.pitch_deg if unit == "deg" else joint.pitch_mm
+            other = joint.pitch_mm if unit == "deg" else joint.pitch_deg
+            if other is not None:
+                raise CompileError(
+                    f"{label}: a {'turning' if unit == 'deg' else 'straight'} grip takes pitch_{unit}"
+                )
+            grip = eventlib.OneWay(
+                eventlib.OneWayCoupling(number(pitch_given, "pitch") or 0.0, joint.direction)
+            )
+        elif joint.type == "slip":
+            stops = joint.stops_deg if unit == "deg" else joint.stops_mm
+            if stops is None:
+                raise CompileError(
+                    f"{label}: a {'turning' if unit == 'deg' else 'straight'} slip grip takes stops_{unit}"
+                )
+            grip = eventlib.Slip(number(stops[0], "stop"), number(stops[1], "stop"))
+        else:
+            if joint.dogs is not None and unit != "deg":
+                raise CompileError(f"{label}: dogs belong to a turning clutch (omit axis)")
+            dogs = sys_.whole(joint.dogs, f"{label} dogs") if joint.dogs is not None else 0
+            grip = eventlib.Follow(2 * math.pi / dogs if dogs else 0.0)
+    except eventlib.EventError as exc:
+        raise CompileError(f"{label}: {exc}") from exc
+    window = None
+    if joint.when is not None:
+        control, cunit = _joint_coordinate(sys_, joint.when.joint, index, label)
+        lo = joint.when.min_deg if cunit == "deg" else joint.when.min_mm
+        hi = joint.when.max_deg if cunit == "deg" else joint.when.max_mm
+        if lo is None and hi is None:
+            raise CompileError(
+                f"{label}: 'when' on a {cunit} joint takes min_{cunit} or max_{cunit}"
+            )
+        conv = math.radians if cunit == "deg" else float
+        window = eventlib.Window(
+            control,
+            None if lo is None else conv(sys_.num(lo)),
+            None if hi is None else conv(sys_.num(hi)),
+        )
+    key = (b, c, unit)
+    entries = sys_.grips.setdefault(key, [])
+    if entries and unit == "mm":
+        first_u = entries[0][3]
+        if abs(abs(float(first_u @ u)) - 1.0) > 1e-9:
+            raise CompileError(f"{label}: every grip on one follower must use the same slide line")
+    entries.append((n, eventlib.GripEntry(grip, driver, window, label), follower, u))
+
+
+def _compile_grip_groups(sys_: System) -> None:
+    """One equation per follower coordinate that grips act on."""
+    for (b, _c, unit), entries in sys_.grips.items():
+        first_joint, _, follower, _u = entries[0]
+        scale = sys_.scale if unit == "deg" else 1.0
+        tol = 1e-6 if unit == "deg" else 1e-6 * sys_.scale
+        group = eventlib.GripGroup(
+            follower,
+            [e for _, e, _, _ in entries],
+            scale,
+            tol,
+            f"grips on {sys_.body_ids[b]}",
+        )
+        sys_.constraints.append(group)
+        sys_.stateful.append(group)
+        sys_.joint_constraint_count[first_joint] += 1
 
 
 def _compile_cam(

@@ -63,11 +63,15 @@ The reference pose must satisfy every joint: build closed loops with
 **Roles** colour the bodies: `input`, `output`, `moving`, `flexible`; the
 ground is drawn as fixed. **Shapes** only draw; they never change the motion:
 `bar: [P, Q]`, `plate: [P, Q, R, …]`, `polygon`, `disc` and `pulley`
-(`center`, `radius_mm`), `gear` (`center`, `teeth`, `module_mm`, `internal`,
-`rim_mm`), `rack` (`line`, `module_mm`, `side`), `slot` (`line`, `width_mm`),
+(`center`, `radius_mm`), `ring` (`center`, `outer_mm`, `inner_mm`), `gear`
+(`center`, `teeth`, `module_mm`, `internal`, `rim_mm`, and `teeth_from_deg`
+with `teeth_to_deg` for teeth over part of the rim), `rack` (`line`, `module_mm`, `side`), `slot` (`line`, `width_mm`),
 `block: [P, towards]` with `length_mm` and `width_mm`, `screw` (`line`,
 `diameter_mm`, `lead_mm`), `cam`, `geneva`, `ratchet`. Use `shapes: [...]` for
-several, `layer: n` to draw a body nearer the viewer.
+several, `layer: n` to draw a body nearer the viewer. `symmetry_count: n` on
+a body says it looks the same after 1/n of a turn about its pivot (a hexagonal
+hub: 6), so the cycle gate accepts a turn of 1/n; the gate checks the claim
+against the points of the drawing.
 
 **Joints**
 
@@ -87,6 +91,10 @@ several, `layer: n` to draw a body nearer the viewer.
 | `cam_contact` | disc cam (first) and translating follower (second, which also needs a `prismatic` joint) | `at`, `tip`, `follower`, `base_radius_mm`, `roller_radius_mm`, `segments` |
 | `geneva_slot` | crank pin (first) steps a slotted wheel (second) | `at: [A, B]`, `slots`, `pin`; centre distance must be crank radius / sin(180/slots) |
 | `ratchet`, `pawl` | one-way stepping | see `cam_intermittent/ratchet_and_pawl` |
+| `one_way` | the driver (first) moves the follower one way only: a roller clutch, or with `pitch_deg` / `pitch_mm` a ratchet | `direction`, `axis`, `carrier`, `when` |
+| `slip` | the follower moves with the driver between two stops; at a stop the driver slips | `stops_deg` or `stops_mm`, `axis`, `carrier`, `when` |
+| `clutch` | the follower moves with the driver while `when` holds; with `dogs: n` it locks only on a dog gap, waiting for the next one | `when`, `dogs`, `axis`, `carrier` |
+| `intermittent_mesh` | a gear with teeth over part of its rim (first) steps a full gear | `at: [A, B]`, `teeth: [na, nb]`, `mesh_teeth` |
 | `flexure` | pivot with a spring and a strain limit | `at`, `model`, `thickness_mm`, `width_mm`, `length_mm` or `radius_mm`, `modulus_mpa`, `max_strain_percent`, `strips` |
 
 **Drivers.** One per degree of freedom, on a `revolute`, `prismatic`
@@ -148,6 +156,26 @@ mechanism was found, and none of the words "tested", "proven", "validated",
 - `junkyard simulate` answers only for mechanisms that have built; use
   `junkyard build --only <id>` to see why one fails.
 - The 150 to 300 words count the section bodies, not the headings.
+
+## Notes from step 2C: events
+
+- **Grips.** `one_way`, `slip` and `clutch` are grips: the first body drives
+  the second, turning about a common axis, or along `axis` for a straight
+  one. Several grips may name the same follower; the first in the file whose
+  `when` holds moves it, and with none it stays where it is (a brake, a
+  closed clamp in the housing). `when` names a revolute or prismatic joint and
+  limits in its unit (`min_mm`, `max_deg`, …), from the reference pose.
+- **Schedules.** Drive the controls with `wave: keyframes`. Two closed
+  `clutch` grips that pull the follower different ways are refused (the
+  closure gate fails): close one, open the other, and only then move. A grip
+  closes at the first step where its control passes the limit, so put the
+  crossing in the middle of a ramp, where nothing else moves.
+- **Seamless loops.** A record whose output keeps advancing needs a cycle that
+  brings it back, or a body that looks the same after its step: reverse it
+  (the linear ratchet and the inchworm walk out and back), give the body
+  `symmetry_count`, or step a gear by whole teeth.
+- **Dogs.** A `clutch` with `dogs` closed out of line holds the follower until
+  the driver brings the next gap round, then locks without a jump.
 - **`backdrivable`** is `true` when pushing the output moves the input over
   most of the cycle; dead points are a caveat for the README, not a reason
   for `false`. Use `false` only where the mechanism locks (worm, ratchet,

@@ -1,0 +1,43 @@
+derived:
+  arm_w_mm: 0.16 * disc_radius_mm
+  peg_r_mm: 0.14 * disc_radius_mm
+  peg_at_mm: 1.7 * disc_radius_mm
+  # Angle the arm turns, from the middle, before its side meets a peg.
+  peg_gap_deg: asind((arm_w_mm / 2 + peg_r_mm) / peg_at_mm)
+points:
+  O: [0, 0]
+  A: polar(O, 2.1 * disc_radius_mm, 90)
+  # A handle on the input disc, so its turn shows.
+  N0: polar(O, 0.9 * disc_radius_mm, 270)
+  N1: polar(O, 1.5 * disc_radius_mm, 270)
+  P1: polar(O, peg_at_mm, 90 + stop_span_deg / 2 + peg_gap_deg)
+  P2: polar(O, peg_at_mm, 90 - stop_span_deg / 2 - peg_gap_deg)
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {disc: {center: P1, radius_mm: peg_r_mm}}
+      - {disc: {center: P2, radius_mm: peg_r_mm}}
+  - id: input_disc
+    role: input
+    layer: 1
+    shapes:
+      - {ring: {center: O, outer_mm: disc_radius_mm, inner_mm: 0.75 * disc_radius_mm}}
+      - {bar: [N0, N1], width_mm: 0.16 * disc_radius_mm}
+  - id: output_arm
+    role: output
+    layer: 2
+    shapes:
+      - {disc: {center: O, radius_mm: 0.75 * disc_radius_mm}}
+      - {bar: [O, A], width_mm: arm_w_mm}
+joints:
+  - {id: input_shaft, type: revolute, between: [ground, input_disc], at: O}
+  - {type: revolute, between: [ground, output_arm], at: O}
+  - {type: slip, between: [input_disc, output_arm], stops_deg: [-stop_span_deg / 2, stop_span_deg / 2]}
+drivers:
+  - {joint: input_shaft, range_deg: [-input_swing_deg / 2, input_swing_deg / 2], wave: sine, name: input_turn_deg}
+trace:
+  - {point: A, body: output_arm, name: arm_tip}
+outputs:
+  - {name: arm_turn_deg, kind: rotation, body: output_arm, primary: true}
+  - {name: input_turn_deg, kind: rotation, body: input_disc}

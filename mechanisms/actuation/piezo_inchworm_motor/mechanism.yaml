@@ -1,0 +1,42 @@
+id: actuation.piezo_inchworm_motor
+schema_version: 1.0.0
+canonical_name: "Inchworm motor"
+aliases:
+  en: ["inchworm motor", "piezo inchworm", "piezoelectric inchworm actuator", "clamp and extend motor", "walking piezo motor"]
+  fr: ["moteur inchworm", "moteur piézoélectrique pas à pas à pinces"]
+  de: ["Inchworm-Motor", "Piezo-Schreitantrieb"]
+family: actuation
+subfamily: smart_material
+functions: [precision_positioning, linear_actuation]
+input_motion: electrical
+output_motion: linear_intermittent
+dof: 3
+compliant: none
+solver: event
+summary: "Two clamps and a stack that lengthens between them walk a rod along like a caterpillar: grip with the front, release the rear, stretch, grip with the rear, release the front, shrink, and repeat."
+params:
+  - {name: step_mm, unit: mm, default: 2, range: [1, 3], description: "Stretch of the stack on each step, drawn enlarged: real piezo stacks give a few micrometres."}
+  - {name: rod_mm, unit: mm, default: 6, range: [4, 8], description: "Diameter of the rod the clamps grip."}
+hero_params: [step_mm, rod_mm]
+traits:
+  backlash: false
+  backdrivable: false
+  self_locking: null
+  actuator_count: 3
+  part_count: 5
+  monolithic: false
+alternatives:
+  - target: flexible_drive.lead_screw
+    prefer_when: Travel and speed matter more than resolution, and a motor and screw fit the space.
+    trade_off: Fast, simple and cheap, but backlash and friction limit how small a move can be.
+scale_classes: [micro]
+checks:
+  - quantity: outputs.rod_travel_mm.stroke
+    formula: "2 * step_mm"
+    note: "Two forward steps of one stack stretch each, then two back."
+  - quantity: outputs.rod_travel_mm.net_per_cycle
+    formula: "0"
+  - quantity: outputs.stack_extension_mm.stroke
+    formula: "step_mm"
+review_status: unreviewed
+updated_at: 2026-12-10

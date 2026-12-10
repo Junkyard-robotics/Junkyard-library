@@ -1,0 +1,29 @@
+{
+  "id": "coupling_guide.spring_applied_brake",
+  "checked_on": "2026-12-10",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "In the reference pose the plunger is down and both pads touch the drum: I measured a gap of 0.000 mm and no overlap. Lifting the plunger slides the arm-top pins down and outwards in the 45 deg slots. The left arm turns counter-clockwise, the right arm mirrors it, and the pads open by about 1.5 mm at R=30, h=4. Lowering the plunger closes them again. The drum turns 270 deg only while the shoes are held open (solenoid fully up 0.12-0.42 and 0.58-0.87, motor 0.15-0.40 and 0.60-0.85). It stops before the shoes close and stays still while they are on. That is the expected motion of a spring-applied, solenoid-released shoe brake. I checked the drawing at R=20/h=6, R=30/h=4 and R=45/h=2: no pad passes into the drum, and the pins stay inside the drawn slots. The arms and plunger plate overlap in the view, but they are on different layers (pin-in-slot through a stacked plate), which is acceptable."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Input: the solenoid plunger moves up and down (linear_reciprocating). Primary output: the shoe swings a few degrees and back (rotary_oscillating). The drum is a second, scheduled input, so dof 2 and actuator_count 2 (motor and solenoid) fit."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values: arm length pivot-to-pin L = 1.9R + 1.1R = 3R = 90 mm. The pin keeps x - y constant minus the lift h on the 45 deg slot, so sin(theta) + cos(theta) = 1 + h/L and theta = asin((1+h/L)/sqrt2) - 45 = asin(1.04444/1.41421) - 45 = 47.6067 - 45 = 2.6067 deg. Computed: 2.60666 deg. At R=20, h=6 I get asin(1.1/1.41421) - 45 = 6.0612 deg; computed 6.06118. Pad lift-off at the pad centre is about 1.1R*theta = 1.5 mm (default). Drum 270 deg and plunger 4 mm match lift_deg and release_mm. The shoe-swing formula and its note are right."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "The sentences on what the spring does, what the slots do and what the solenoid does match the drawing. The README plainly says the spring, solenoid, rope and load are not drawn, that no friction is computed, and that the drum is still only because its motor is scheduled to stop. The holding-torque sentence holds for this geometry. With spring force F, each 45 deg slot pushes a pin inwards with F/2. The arm multiplies that by L/a = 3R/1.1R = 2.7 at the pad, and two shoes give T = mu*F*R*(L/a)*tan(45) = mu*F*R*(L/a). The text reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The holding-torque sentence leaves out the self-energising and de-energising effect of friction on pivoted shoes. One shoe is helped and the other opposed, depending on the direction of turning. One clause on this would make it complete. 'Multiplied up by ... the slope of the slots, here 45 degrees' could also say that a 45 deg slope gives a factor of 1, and that steeper slots give more.",
+    "The drum_turn_deg and plunger_lift_mm checks only restate the driver ranges (lift_deg, release_mm). Only the shoe-swing check guards the geometry.",
+    "part_count 6 against five drawn bodies (ground, drum, two shoes, plunger) presumably counts the spring. It is worth confirming that this is the convention.",
+    "The alias 'drum brake' is broader than this mechanism, since most drum brakes are not spring-applied. It may pull unrelated searches here.",
+    "'The solenoid must overcome the full spring force' is right. Slot friction adds to that force on release, which could be mentioned."
+  ]
+}
