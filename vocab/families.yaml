@@ -2,7 +2,7 @@
 # (`linkage.four_bar_crank_rocker`). Functions (functions.yaml) are the other
 # axis: what a mechanism does. `target_count` is the planned size of the family.
 schema_version: 1.0.0
-updated_at: 2026-12-08
+updated_at: 2026-12-10
 families:
   - id: linkage
     label: Linkages
@@ -50,6 +50,7 @@ families:
     target_count: 90
     subfamilies:
       - {id: disc_cam, label: Disc cams}
+      - {id: cylindrical_cam, label: Cylindrical (barrel) cams}
       - {id: geneva, label: Geneva drives}
       - {id: ratchet, label: Ratchets}
       - {id: escapement, label: Escapements}
@@ -72,6 +73,7 @@ families:
       - {id: latch, label: Latches}
       - {id: detent, label: Detents}
       - {id: over_centre, label: Over-centre devices}
+      - {id: coupler, label: Quick couplers and tool changers}
   - id: compliant_joint
     label: Compliant joints
     description: Flexure hinges and guides that allow motion by bending instead of sliding.
@@ -104,6 +106,7 @@ families:
       - {id: parallel_jaw, label: Parallel-jaw grippers}
       - {id: angular_jaw, label: Angular-jaw grippers}
       - {id: underactuated, label: Underactuated fingers and hands}
+      - {id: chuck, label: Chucks and collets}
       - {id: special, label: Special-principle grippers}
   - id: actuation
     label: Actuation principles and drivetrains

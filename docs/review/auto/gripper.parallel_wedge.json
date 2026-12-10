@@ -1,0 +1,28 @@
+{
+  "id": "gripper.parallel_wedge",
+  "checked_on": "2026-12-10",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Piston rises 0 to stroke_mm; the two faces of the V groove close in on the rollers and the jaws slide inward symmetrically on their guide (gap 21.28 to 14.00 mm at the defaults). Both rollers stay in contact (spring clearances within 2e-9 mm at all 601 frames, defaults and the four range corners) and follow the wedge back out, as springs would push them. Fits a wedge-closed, spring-opened parallel gripper. No roller, leg or finger overlaps the wedge at any sampled frame (every 3rd of 600); the only drawn overlap is the fixed jaw-guide bar crossing the fingers (see notes)."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "linear_stroke in (piston) and linear_stroke out (jaws) fit."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values: each jaw moves s*tan(w), so the gap changes by 2 s tan w. Defaults 7.279 (computed 7.2794); 10 deg/5 mm 1.763 (1.7633); 10/16 5.642 (5.6425); 35/5 7.002 (7.0021); 35/16 22.407 (22.4066). Closed gap 14.000 at every corner, as open_x_mm = 9 + close_mm gives. Piston stroke equals stroke_mm. Check formulas are the right ones. Traits now backdrivable true and self_locking false, correct for rollers on 10 to 35 deg faces (earlier issue 3 resolved). part_count 6 = frame, wedge, two jaws, two rollers, which fits the vocabulary."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Earlier issue 1 resolved: the summary now says the rollers sit in a V groove and the slanted faces squeeze them together, matching drawing and motion. Earlier issue 2 resolved: the README now says that with rollers there is little friction, so the jaws push the piston back and the grip needs the piston held; 'Watch out for' repeats it. The rest is correct and freshly written; it says the springs are not drawn. Aliases fit."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The fixed jaw-guide bar is drawn straight across both fingers (overlap about 2 mm, the finger half-width, at every corner). It reads as jaw carriages wrapping a rail, but a rail drawn behind the jaws or a slotted cover would avoid the look of a collision.",
+    "Force gain: with frictionless rollers each jaw gets F/(2 tan w) and the two together F/tan w. 'about one over the tangent' is right for the total; saying so would avoid confusion.",
+    "Function tag motion_amplification is allowed by its definition (scale up or down), but the useful effect here is force multiplication with motion reduction.",
+    "The rollers are drawn as discs fixed to the jaws; the model does not show them turning, which does not change the jaw motion."
+  ]
+}

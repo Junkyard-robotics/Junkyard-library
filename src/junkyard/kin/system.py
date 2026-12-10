@@ -17,6 +17,7 @@ import numpy as np
 from junkyard import expr
 from junkyard.kin import belt as beltlib
 from junkyard.kin import cam as camlib
+from junkyard.kin import contact as contactlib
 from junkyard.kin import event as eventlib
 from junkyard.kin import flexure as flexlib
 from junkyard.kin.constraints import (
@@ -133,6 +134,14 @@ class CamInfo:
 
 
 @dataclass
+class BarrelInfo:
+    joint_id: str
+    spin: int  # index in System.spins
+    follower: int
+    law: camlib.MotionLaw
+
+
+@dataclass
 class GenevaInfo:
     joint_id: str
     driver: int
@@ -202,6 +211,7 @@ class System:
     meshes: list[MeshInfo] = field(default_factory=list)
     belts: list[BeltInfo] = field(default_factory=list)
     belt_loops: list[BeltLoopInfo] = field(default_factory=list)
+    barrels: list[BarrelInfo] = field(default_factory=list)
     #: Couplings with memory: each has commit(layout, q), snapshot(), restore(state), reset().
     stateful: list[object] = field(default_factory=list)
     #: Grips collected per follower coordinate, turned into one equation each after the joints.
@@ -605,6 +615,90 @@ def _compile_joint(sys_: System, n: int, joint, label: str, index: dict[str, int
                 label=label,
             )
         )
+    elif kind == "barrel_cam":
+        spin = spin_of.get(a)
+        if spin is None:
+            raise CompileError(
+                f"{label}: the first body must be a spin body (add a 'spin' joint for it)"
+            )
+        u = _unit(spin.end - spin.start, f"{label} axis")
+        guide = next(
+            (
+                j
+                for j in sys_.description.joints
+                if j.type == "prismatic" and {index[x] for x in j.between} == {spin.carrier, b}
+            ),
+            None,
+        )
+        if guide is None:
+            raise CompileError(
+                f"{label}: the follower needs a prismatic joint to the drum's carrier"
+            )
+        gu = _unit(sys_.point(guide.axis[1]) - sys_.point(guide.axis[0]), f"{label} guide axis")
+        if abs(abs(float(gu @ u)) - 1.0) > 1e-9:
+            raise CompileError(f"{label}: the follower must slide parallel to the drum axis")
+        if any(seg.lift_deg is not None for seg in joint.segments):
+            raise CompileError(f"{label}: a barrel cam takes lift_mm, not lift_deg")
+        try:
+            law = camlib.MotionLaw.build(
+                [
+                    (
+                        sys_.num(seg.until_deg),
+                        seg.law,
+                        None if seg.lift_mm is None else sys_.num(seg.lift_mm),
+                    )
+                    for seg in joint.segments
+                ]
+            )
+        except camlib.CamError as exc:
+            raise CompileError(f"{label}: {exc}") from exc
+        add(
+            Scalar(
+                [(1.0, Proj(spin.carrier, b, spin.start, spin.start, u))],
+                function=law,
+                source=SpinTurn(spin.index),
+                label=label,
+            )
+        )
+        sys_.barrels.append(BarrelInfo(joint.id or label, spin.index, b, law))
+    elif kind == "scroll":
+        c = index[joint.carrier]
+        centre = sys_.point(joint.at)
+        guide = next(
+            (
+                j
+                for j in sys_.description.joints
+                if j.type == "prismatic" and {index[x] for x in j.between} == {c, b}
+            ),
+            None,
+        )
+        if guide is None:
+            raise CompileError(f"{label}: the jaw needs a prismatic joint to {joint.carrier!r}")
+        p0 = sys_.point(guide.axis[0])
+        u = _unit(sys_.point(guide.axis[1]) - p0, f"{label} jaw axis")
+        miss = float(np.array([-u[1], u[0]]) @ (centre - p0))
+        if abs(miss) > 1e-6 * L:
+            raise CompileError(
+                f"{label}: the jaw must slide on a line through the scroll centre "
+                f"(it passes {abs(miss):.3f} mm away)"
+            )
+        jaw = sys_.point(guide.at)
+        out = u if float(u @ (jaw - centre)) >= 0 else -u
+        lead = sys_.num(joint.lead_mm)
+        if lead <= 0:
+            raise CompileError(f"{label}: lead_mm must be positive")
+        # Radial travel outwards = -hand * lead * turn / (2 pi).
+        add(
+            Scalar(
+                [
+                    (1.0, Proj(c, b, centre, centre, out)),
+                    (joint.hand * lead / (2 * math.pi), Rot(a, c)),
+                ],
+                label=label,
+            )
+        )
+    elif kind == "pressed":
+        _compile_pressed(sys_, joint, label, a, b, index)
     elif kind == "worm_mesh":
         spin = spin_of.get(a)
         if spin is None:
@@ -790,6 +884,72 @@ def _collect_grip(sys_: System, n: int, joint, label: str, a: int, b: int, index
     entries.append((n, eventlib.GripEntry(grip, driver, window, label), follower, u))
 
 
+def _compile_pressed(sys_: System, joint, label: str, c: int, f: int, index) -> None:
+    if f == GROUND_INDEX:
+        raise CompileError(f"{label}: the follower (second body) cannot be the ground")
+    guide = next(
+        (
+            j
+            for j in sys_.description.joints
+            if j.type in ("revolute", "flexure", "prismatic")
+            and {index[x] for x in j.between} == {c, f}
+        ),
+        None,
+    )
+    if guide is None:
+        raise CompileError(
+            f"{label}: the follower needs a revolute, flexure or prismatic joint to "
+            f"{joint.between[0]!r}"
+        )
+    turning = guide.type != "prismatic"
+    if turning != (joint.travel_deg is not None):
+        raise CompileError(
+            f"{label}: a {'turning' if turning else 'sliding'} follower takes "
+            f"travel_{'deg' if turning else 'mm'}"
+        )
+    at = sys_.point(guide.at)
+    if turning:
+        measure: Measure = Rot(f, c)
+        axis = None
+        low, high = (math.radians(sys_.num(v)) for v in joint.travel_deg)
+        scale = sys_.scale
+    else:
+        axis = _unit(sys_.point(guide.axis[1]) - sys_.point(guide.axis[0]), f"{label} axis")
+        measure = Proj(c, f, at, at, axis)
+        low, high = (sys_.num(v) for v in joint.travel_mm)
+        scale = 1.0
+    touches = []
+    for t in joint.contacts:
+        other = index[t.other.body]
+        if other == f:
+            raise CompileError(f"{label}: 'other' must be a body other than the follower")
+        touches.append(
+            contactlib.Touch(
+                contactlib.Chain(
+                    f,
+                    np.array([sys_.point(p) for p in t.follower.points]),
+                    sys_.num(t.follower.radius_mm),
+                    t.follower.closed,
+                ),
+                contactlib.Chain(
+                    other,
+                    np.array([sys_.point(p) for p in t.other.points]),
+                    sys_.num(t.other.radius_mm),
+                    t.other.closed,
+                ),
+            )
+        )
+    try:
+        eq = contactlib.Pressed(
+            f, c, measure, turning, at, axis, joint.direction, low, high, touches, scale, label
+        )
+    except eventlib.EventError as exc:
+        raise CompileError(str(exc)) from exc
+    sys_.constraints.append(eq)
+    sys_.stateful.append(eq)
+    sys_.nonsmooth = True
+
+
 def _compile_grip_groups(sys_: System) -> None:
     """One equation per follower coordinate that grips act on."""
     for (b, _c, unit), entries in sys_.grips.items():
@@ -838,7 +998,11 @@ def _compile_cam(
     try:
         law = camlib.MotionLaw.build(
             [
-                (sys_.num(s.until_deg), s.law, None if s.lift_mm is None else sys_.num(s.lift_mm))
+                (
+                    sys_.num(s.until_deg),
+                    s.law,
+                    None if s.lift_mm is None else sys_.num(s.lift_mm),
+                )
                 for s in joint.segments
             ]
         )
@@ -1114,6 +1278,15 @@ def _output_fn(
     p = sys_.point(out.point)
     if kind == "travel":
         u = _unit(sys_.point(out.axis[1]) - sys_.point(out.axis[0]), f"output {out.name} axis")
+        if out.relative_to:
+            base = index[out.relative_to]
+
+            def travel(q: np.ndarray) -> float:
+                c, s = math.cos(lay.theta(q, base)), math.sin(lay.theta(q, base))
+                d = lay.world(q, body, p) - lay.world(q, base, p)
+                return float(u @ np.array([c * d[0] + s * d[1], -s * d[0] + c * d[1]]))
+
+            return travel
         return lambda q: float(u @ (lay.world(q, body, p) - p))
     axis = 0 if kind == "x" else 1
     return lambda q: float(lay.world(q, body, p)[axis])

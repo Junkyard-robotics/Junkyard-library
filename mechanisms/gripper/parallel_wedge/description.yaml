@@ -1,0 +1,102 @@
+derived:
+  close_mm: stroke_mm * tand(wedge_deg)
+  roller_mm: 3
+  margin_mm: 0.25 * stroke_mm + 2
+  # Roller centres with the jaws open (piston down) and the guide height.
+  open_x_mm: 9 + close_mm
+  guide_y_mm: margin_mm + stroke_mm + 8
+  # A wedge face, in the reference pose: the line the roller rolls on.
+  face_x_mm: open_x_mm + roller_mm / cosd(wedge_deg)
+  low_y_mm: -stroke_mm - margin_mm
+  outer_mm: face_x_mm + margin_mm * tand(wedge_deg) + 6
+points:
+  O: [0, 0]
+  U: [0, 1]
+  X: [1, 0]
+  # Right and left wedge faces, low end and high end.
+  FR0: [face_x_mm + low_y_mm * tand(wedge_deg), low_y_mm]
+  FR1: [face_x_mm + margin_mm * tand(wedge_deg), margin_mm]
+  FL0: [-(face_x_mm + low_y_mm * tand(wedge_deg)), low_y_mm]
+  FL1: [-(face_x_mm + margin_mm * tand(wedge_deg)), margin_mm]
+  PB0: [-outer_mm, low_y_mm - 10]
+  PB1: [outer_mm, low_y_mm - 10]
+  PR: [outer_mm, margin_mm]
+  PL: [-outer_mm, margin_mm]
+  RB: [0, low_y_mm - 10]
+  RD: [0, low_y_mm - 22]
+  # Jaws: roller, leg up to the guide, finger.
+  RR: [open_x_mm, 0]
+  GR: [open_x_mm, guide_y_mm]
+  FR: [open_x_mm - 2, guide_y_mm]
+  TR: [open_x_mm - 2, guide_y_mm + 16]
+  RL: [-open_x_mm, 0]
+  GL: [-open_x_mm, guide_y_mm]
+  FL: [-open_x_mm + 2, guide_y_mm]
+  TL: [-open_x_mm + 2, guide_y_mm + 16]
+  # Frame: piston bore walls and the jaw guide.
+  HW0: [-outer_mm - 4, low_y_mm - 24]
+  HW1: [-outer_mm - 1, low_y_mm - 24]
+  HW2: [-outer_mm - 1, margin_mm + stroke_mm + 2]
+  HW3: [-outer_mm - 4, margin_mm + stroke_mm + 2]
+  HE0: [outer_mm + 1, low_y_mm - 24]
+  HE1: [outer_mm + 4, low_y_mm - 24]
+  HE2: [outer_mm + 4, margin_mm + stroke_mm + 2]
+  HE3: [outer_mm + 1, margin_mm + stroke_mm + 2]
+  K0: [-outer_mm - 4, guide_y_mm + 3]
+  K1: [outer_mm + 4, guide_y_mm + 3]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {polygon: [HW0, HW1, HW2, HW3]}
+      - {polygon: [HE0, HE1, HE2, HE3]}
+      - {bar: [K0, K1], width_mm: 2.5}
+  - id: wedge
+    role: input
+    layer: 1
+    shapes:
+      - {polygon: [PB0, PB1, PR, FR1, FR0, FL0, FL1, PL]}
+      - {bar: [RB, RD], width_mm: 5}
+  - id: jaw_right
+    role: output
+    layer: 2
+    shapes:
+      - {bar: [RR, GR], width_mm: 3}
+      - {bar: [GR, FR], width_mm: 4}
+      - {bar: [FR, TR], width_mm: 4}
+      - {disc: {center: RR, radius_mm: roller_mm}}
+  - id: jaw_left
+    role: output
+    layer: 2
+    shapes:
+      - {bar: [RL, GL], width_mm: 3}
+      - {bar: [GL, FL], width_mm: 4}
+      - {bar: [FL, TL], width_mm: 4}
+      - {disc: {center: RL, radius_mm: roller_mm}}
+joints:
+  - {id: piston, type: prismatic, between: [ground, wedge], at: O, axis: [O, U]}
+  - {type: prismatic, between: [ground, jaw_right], at: GR, axis: [O, X]}
+  - {type: prismatic, between: [ground, jaw_left], at: GL, axis: [O, X]}
+  - id: right_spring
+    type: pressed
+    between: [ground, jaw_right]
+    direction: 1
+    travel_mm: [-close_mm - 2, 2]
+    contacts:
+      - follower: {points: [RR], radius_mm: roller_mm}
+        other: {body: wedge, points: [FR0, FR1]}
+  - id: left_spring
+    type: pressed
+    between: [ground, jaw_left]
+    direction: -1
+    travel_mm: [-2, close_mm + 2]
+    contacts:
+      - follower: {points: [RL], radius_mm: roller_mm}
+        other: {body: wedge, points: [FL0, FL1]}
+drivers:
+  - {joint: piston, range_mm: [0, stroke_mm], wave: sine, name: piston_travel_mm}
+trace:
+  - {point: TR, body: jaw_right, name: right_tip}
+outputs:
+  - {name: jaw_gap_mm, kind: distance, body: jaw_right, points: [TR, TL], other: jaw_left, primary: true}
+  - {name: piston_travel_mm, kind: travel, body: wedge, point: O, axis: [O, U]}

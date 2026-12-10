@@ -1,0 +1,94 @@
+derived:
+  pin_r_mm: 3
+  tip_r_mm: 2.5
+  push_y_mm: 14
+  # Release: the button tip starts 1 mm clear of the hook shank (x = -3).
+  start_x_mm: -3 - tip_r_mm - 1
+  end_x_mm: start_x_mm + release_mm
+  # Nose underside: an arc about the hook pivot, 0.5 mm above the closed pin.
+  arc_r_mm: hypot(9, 20.5) + pin_r_mm + 0.5
+  release_deg: atan2d(push_y_mm, -end_x_mm) - acosd((3 + tip_r_mm) / hypot(end_x_mm, push_y_mm))
+points:
+  P: [0, 0]
+  # Hook outline: shank, bevel on top of the nose, nose underside (an arc about P).
+  Q0: [3, -3]
+  Q1: [3, 34]
+  Q2: [-4, 34]
+  Q3: [-14, 26]
+  Q4: [-14, sqrt(arc_r_mm * arc_r_mm - 196)]
+  QA: [-11, sqrt(arc_r_mm * arc_r_mm - 121)]
+  QB: [-8, sqrt(arc_r_mm * arc_r_mm - 64)]
+  QC: [-5, sqrt(arc_r_mm * arc_r_mm - 25)]
+  Q5: [-3, sqrt(arc_r_mm * arc_r_mm - 9)]
+  Q6: [-3, -3]
+  # Lid: hinge, arm and the striker pin under it (closed pose).
+  H: [-70, 38.5]
+  L1: [-4, 38.5]
+  S: [-9, 20.5]
+  S1: [-9, 38.5]
+  # Release button.
+  B: [start_x_mm, push_y_mm]
+  B0: [-34, push_y_mm]
+  BX: [-33, push_y_mm]
+  # Frame: post behind the hook, button guide, lid hinge block.
+  F0: [-6, -12]
+  F1: [8, -12]
+  F2: [8, 2]
+  F3: [-6, 2]
+  G0: [-40, push_y_mm + 4]
+  G1: [-20, push_y_mm + 4]
+  G2: [-40, push_y_mm - 4]
+  G3: [-20, push_y_mm - 4]
+  HB0: [-76, 30]
+  HB1: [-64, 30]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {polygon: [F0, F1, F2, F3]}
+      - {bar: [G0, G1], width_mm: 2}
+      - {bar: [G2, G3], width_mm: 2}
+      - {bar: [HB0, HB1], width_mm: 4}
+  - id: lid
+    role: input
+    layer: 2
+    shapes:
+      - {bar: [H, L1], width_mm: 5}
+      - {bar: [S, S1], width_mm: 3}
+      - {disc: {center: S, radius_mm: pin_r_mm}}
+  - id: hook
+    role: output
+    layer: 1
+    shapes:
+      - {polygon: [Q0, Q1, Q2, Q3, Q4, QA, QB, QC, Q5, Q6]}
+  - id: button
+    role: input
+    layer: 2
+    shapes:
+      - {bar: [B0, B], width_mm: 3}
+      - {disc: {center: B, radius_mm: tip_r_mm}}
+joints:
+  - {id: lid_hinge, type: revolute, between: [ground, lid], at: H}
+  - {type: revolute, between: [ground, hook], at: P}
+  - {id: button_guide, type: prismatic, between: [ground, button], at: B, axis: [B0, BX]}
+  - id: hook_spring
+    type: pressed
+    between: [ground, hook]
+    direction: 1
+    travel_deg: [-40, 0]
+    contacts:
+      - follower: {points: [Q0, Q1, Q2, Q3, Q4, QA, QB, QC, Q5, Q6], closed: true}
+        other: {body: lid, points: [S], radius_mm: pin_r_mm}
+      - follower: {points: [Q0, Q1, Q2, Q3, Q4, QA, QB, QC, Q5, Q6], closed: true}
+        other: {body: button, points: [B], radius_mm: tip_r_mm}
+drivers:
+  # Shut and latched; the button frees the hook, the lid opens, the button is let go,
+  # and the lid swings shut again, pushing the hook aside until it snaps over the pin.
+  - {joint: lid_hinge, range_deg: [0, lid_open_deg], wave: keyframes, keyframes: [[0, 0], [0.25, 0], [0.45, 1], [0.6, 1], [0.9, 0], [1, 0]], name: lid_angle_deg}
+  - {joint: button_guide, range_mm: [0, release_mm], wave: keyframes, keyframes: [[0, 0], [0.08, 0], [0.2, 1], [0.48, 1], [0.58, 0], [1, 0]], name: button_travel_mm}
+trace:
+  - {point: S, body: lid, name: striker}
+outputs:
+  - {name: hook_swing_deg, kind: rotation, body: hook, primary: true}
+  - {name: lid_angle_deg, kind: rotation, body: lid}
+  - {name: button_travel_mm, kind: travel, body: button, point: B, axis: [B0, BX]}

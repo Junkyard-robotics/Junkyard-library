@@ -1,0 +1,154 @@
+derived:
+  ball_r_mm: 3
+  narrow_r_mm: 4
+  full_r_mm: narrow_r_mm + ball_out_mm
+  collar_r_mm: narrow_r_mm + 2 * ball_r_mm
+  bore_r_mm: collar_r_mm + 0.5
+  # Locked ball centre, and the groove's upper face: at 45 degrees, touching the ball.
+  lock_x_mm: full_r_mm + ball_r_mm
+  groove_r_mm: lock_x_mm + ball_r_mm * sqrt(2)
+  face_top_mm: -8 + ball_r_mm * sqrt(2) + lock_x_mm - bore_r_mm
+  # Piston: the cone from the narrow neck to the full diameter, at 30 degrees from the axis.
+  cone_top_mm: -5 + ball_out_mm / tand(30)
+  stroke_mm: cone_top_mm + 11 + 1
+  rise_mm: 30
+points:
+  O: [0, 0]
+  OD: [0, -1]
+  OU: [0, 1]
+  OX: [1, 0]
+  # Piston outline (piston retracted).
+  PT0: [-full_r_mm, 30]
+  PT1: [full_r_mm, 30]
+  PT2: [full_r_mm, cone_top_mm]
+  PT3: [narrow_r_mm, -5]
+  PT4: [narrow_r_mm, -12]
+  PT5: [-narrow_r_mm, -12]
+  PT6: [-narrow_r_mm, -5]
+  PT7: [-full_r_mm, cone_top_mm]
+  # Balls in the collar.
+  BR: [narrow_r_mm + ball_r_mm, -8]
+  BL: [-narrow_r_mm - ball_r_mm, -8]
+  # Master housing, right and left halves, with the collar cut at the ball hole.
+  MR0: [0, 44]
+  MR1: [30, 44]
+  MR2: [30, 0]
+  MR3: [collar_r_mm, 0]
+  MR4: [collar_r_mm, -8 + ball_r_mm + 0.2]
+  MR5: [full_r_mm + 0.2, -8 + ball_r_mm + 0.2]
+  MR6: [full_r_mm + 0.2, 36]
+  MR7: [0, 36]
+  MC0: [full_r_mm + 0.2, -8 - ball_r_mm - 0.2]
+  MC1: [collar_r_mm, -8 - ball_r_mm - 0.2]
+  MC2: [collar_r_mm, -14]
+  MC3: [full_r_mm + 0.2, -14]
+  ML0: [0, 44]
+  ML1: [0, 36]
+  ML2: [-full_r_mm - 0.2, 36]
+  ML3: [-full_r_mm - 0.2, -8 + ball_r_mm + 0.2]
+  ML4: [-collar_r_mm, -8 + ball_r_mm + 0.2]
+  ML5: [-collar_r_mm, 0]
+  ML6: [-30, 0]
+  ML7: [-30, 44]
+  MD0: [-full_r_mm - 0.2, -14]
+  MD1: [-collar_r_mm, -14]
+  MD2: [-collar_r_mm, -8 - ball_r_mm - 0.2]
+  MD3: [-full_r_mm - 0.2, -8 - ball_r_mm - 0.2]
+  W0: [0, 44]
+  W1: [0, 62]
+  # Tool plate halves, bore with the ring groove the balls lock into.
+  TR0: [bore_r_mm, 0]
+  TR1: [40, 0]
+  TR2: [40, -28]
+  TR3: [bore_r_mm, -28]
+  TR4: [bore_r_mm, -11.5]
+  TR5: [groove_r_mm, -10]
+  TR6: [groove_r_mm, -8]
+  TR7: [bore_r_mm, face_top_mm]
+  TL0: [-bore_r_mm, 0]
+  TL1: [-bore_r_mm, face_top_mm]
+  TL2: [-groove_r_mm, -8]
+  TL3: [-groove_r_mm, -10]
+  TL4: [-bore_r_mm, -11.5]
+  TL5: [-bore_r_mm, -28]
+  TL6: [-40, -28]
+  TL7: [-40, 0]
+  TT0: [-30, -28]
+  TT1: [-30, -44]
+  TT2: [30, -44]
+  TT3: [30, -28]
+  # Tool stand.
+  S0: [-46, -29.6]
+  S1: [-34, -29.6]
+  S2: [34, -29.6]
+  S3: [46, -29.6]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {bar: [S0, S1], width_mm: 3}
+      - {bar: [S2, S3], width_mm: 3}
+  - id: master
+    role: input
+    layer: 2
+    shapes:
+      - {polygon: [MR0, MR1, MR2, MR3, MR4, MR5, MR6, MR7]}
+      - {polygon: [MC0, MC1, MC2, MC3]}
+      - {polygon: [ML0, ML1, ML2, ML3, ML4, ML5, ML6, ML7]}
+      - {polygon: [MD0, MD1, MD2, MD3]}
+      - {bar: [W0, W1], width_mm: 12}
+  - id: piston
+    role: input
+    layer: 1
+    shapes:
+      - {polygon: [PT0, PT1, PT2, PT3, PT4, PT5, PT6, PT7]}
+  - id: ball_right
+    role: moving
+    layer: 3
+    shapes:
+      - {disc: {center: BR, radius_mm: ball_r_mm}}
+  - id: ball_left
+    role: moving
+    layer: 3
+    shapes:
+      - {disc: {center: BL, radius_mm: ball_r_mm}}
+  - id: tool
+    role: output
+    layer: 1
+    shapes:
+      - {polygon: [TR0, TR1, TR2, TR3, TR4, TR5, TR6, TR7]}
+      - {polygon: [TL0, TL1, TL2, TL3, TL4, TL5, TL6, TL7]}
+      - {polygon: [TT0, TT1, TT2, TT3]}
+joints:
+  - {id: arm, type: prismatic, between: [ground, master], at: O, axis: [O, OU]}
+  - {id: lock_piston, type: prismatic, between: [master, piston], at: O, axis: [O, OD]}
+  - {type: prismatic, between: [master, ball_right], at: BR, axis: [O, OX]}
+  - {type: prismatic, between: [master, ball_left], at: BL, axis: [O, OX]}
+  - {type: prismatic, between: [ground, tool], at: O, axis: [O, OU]}
+  - id: right_ball_on_piston
+    type: pressed
+    between: [master, ball_right]
+    direction: -1
+    travel_mm: [-1, ball_out_mm + 1]
+    contacts:
+      - follower: {points: [BR], radius_mm: ball_r_mm}
+        other: {body: piston, points: [PT0, PT1, PT2, PT3, PT4, PT5, PT6, PT7], closed: true}
+  - id: left_ball_on_piston
+    type: pressed
+    between: [master, ball_left]
+    direction: 1
+    travel_mm: [-ball_out_mm - 1, 1]
+    contacts:
+      - follower: {points: [BL], radius_mm: ball_r_mm}
+        other: {body: piston, points: [PT0, PT1, PT2, PT3, PT4, PT5, PT6, PT7], closed: true}
+  # The tool goes with the master only while the piston holds the balls out.
+  - {type: clutch, between: [master, tool], axis: [O, OU], when: {joint: lock_piston, min_mm: 0.95 * stroke_mm}}
+drivers:
+  # Down onto the tool, lock, lift it and put it back, unlock, leave.
+  - {joint: arm, range_mm: [0, rise_mm], wave: keyframes, keyframes: [[0, 1], [0.2, 0], [0.4, 0], [0.52, 0.7], [0.6, 0.7], [0.72, 0], [0.9, 0], [1, 1]], name: master_height_mm}
+  - {joint: lock_piston, range_mm: [0, stroke_mm], wave: keyframes, keyframes: [[0, 0], [0.22, 0], [0.34, 1], [0.76, 1], [0.86, 0], [1, 0]], name: piston_travel_mm}
+outputs:
+  - {name: tool_lift_mm, kind: travel, body: tool, point: O, axis: [O, OU], primary: true}
+  - {name: ball_out_mm, kind: travel, body: ball_right, relative_to: master, point: BR, axis: [O, OX]}
+  - {name: master_height_mm, kind: travel, body: master, point: O, axis: [O, OU]}
+  - {name: piston_travel_mm, kind: travel, body: piston, relative_to: master, point: O, axis: [O, OD]}

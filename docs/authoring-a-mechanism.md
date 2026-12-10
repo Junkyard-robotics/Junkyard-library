@@ -67,7 +67,10 @@ ground is drawn as fixed. **Shapes** only draw; they never change the motion:
 (`center`, `teeth`, `module_mm`, `internal`, `rim_mm`, and `teeth_from_deg`
 with `teeth_to_deg` for teeth over part of the rim), `rack` (`line`, `module_mm`, `side`), `slot` (`line`, `width_mm`),
 `block: [P, towards]` with `length_mm` and `width_mm`, `screw` (`line`,
-`diameter_mm`, `lead_mm`), `cam`, `geneva`, `ratchet`. Use `shapes: [...]` for
+`diameter_mm`, `lead_mm`), `cam`, `geneva`, `ratchet`, `spiral` (the groove of a
+scroll plate: `center`, `lead_mm`, `inner_mm`, `outer_mm`, `width_mm`, `hand`),
+`groove` (a barrel cam's groove, redrawn each frame on the near half of the
+drum: `joint`, `pin`, `radius_mm`, `width_mm`). Use `shapes: [...]` for
 several, `layer: n` to draw a body nearer the viewer. `symmetry_count: n` on
 a body says it looks the same after 1/n of a turn about its pivot (a hexagonal
 hub: 6), so the cycle gate accepts a turn of 1/n; the gate checks the claim
@@ -95,6 +98,9 @@ against the points of the drawing.
 | `slip` | the follower moves with the driver between two stops; at a stop the driver slips | `stops_deg` or `stops_mm`, `axis`, `carrier`, `when` |
 | `clutch` | the follower moves with the driver while `when` holds; with `dogs: n` it locks only on a dog gap, waiting for the next one | `when`, `dogs`, `axis`, `carrier` |
 | `intermittent_mesh` | a gear with teeth over part of its rim (first) steps a full gear | `at: [A, B]`, `teeth: [na, nb]`, `mesh_teeth` |
+| `barrel_cam` | a groove round a drum (first, a `spin` body) slides a follower (second, on a `prismatic` joint parallel to the drum) by a motion law | `segments` with `lift_mm` |
+| `scroll` | a scroll plate (first, turning about `at`) moves a jaw (second, on a `prismatic` joint through the centre) by `lead_mm` per turn | `at`, `lead_mm`, `hand`, `carrier` |
+| `pressed` | a spring or gravity pushes the follower (second, on its `revolute`, `flexure` or `prismatic` joint to the first) one way; outlines of other bodies push it back | `direction`, `travel_deg` or `travel_mm`, `contacts` (each `follower` and `other`: `points`, `radius_mm`, `closed`; `other` also `body`) |
 | `flexure` | pivot with a spring and a strain limit | `at`, `model`, `thickness_mm`, `width_mm`, `length_mm` or `radius_mm`, `modulus_mpa`, `max_strain_percent`, `strips` |
 
 **Drivers.** One per degree of freedom, on a `revolute`, `prismatic`
@@ -105,7 +111,7 @@ there and back. Use `wave: sine` to go there and back over whole turns.
 body must be back where it started (a gear may have turned by whole teeth).
 
 **Outputs**: `rotation` (turn since the reference pose; `relative_to`
-optional), `direction` (absolute direction of `points`), `travel` (`point`
+optional; also on `travel`, to measure along an axis fixed in a moving body), `direction` (absolute direction of `points`), `travel` (`point`
 along `axis`), `x`, `y`, `distance`, `spin`. Names end in `_deg` or `_mm`.
 
 ## What the build computes
@@ -181,6 +187,23 @@ mechanism was found, and none of the words "tested", "proven", "validated",
   for `false`. Use `false` only where the mechanism locks (worm, ratchet,
   Geneva wheel at rest, cams with dwells) and `null` where it depends on
   friction or lead (screws).
+## Notes from step 2C: cams and latches
+
+- **`pressed`.** The follower moves as far towards `direction` as it can
+  without overlapping any of its `contacts`, starting from where it was: a
+  ball drops into a notch, a hook rides up a bevel and snaps back, jaws close
+  on a part. Outlines are chains of named points thickened by `radius_mm`:
+  one point is a disc, two a rounded bar. Give solid parts a `closed` outline;
+  two bare open lines can pass through each other between steps. The joint
+  remembers where the follower was, so its record steps (no smoothness test).
+- **One part per contact.** Two `pressed` followers that push on each other
+  have no defined answer (which one gives way?). Let one of them be driven,
+  or carry a payload with a `clutch` gated by the joint that locks it, as the
+  tool changer and the grapple do.
+- **Exact checks.** When a follower tilts as it is pushed (collet fingers,
+  latch hooks, jaws on a cam), the contact moves to a corner and the
+  textbook formula is off by several percent. Solve the triangle in
+  `derived` and check against that; the build publishes the formula.
 - **Tooth counts.** A standard 20 degree pinion undercuts below 17 teeth; say
   so when a default is smaller.
 - A `plate` is drawn as the convex hull of its points: build an L or a fork

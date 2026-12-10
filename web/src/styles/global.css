@@ -63,6 +63,7 @@ footer.site-foot .wrap { display: flex; gap: 8px 24px; flex-wrap: wrap; justify-
 .jy-trace { fill: none; stroke: var(--jy-trace); stroke-width: calc(var(--sw) * 1.3); stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: calc(var(--sw) * 1.2) calc(var(--sw) * 2.6); }
 .jy-tracer { fill: var(--jy-trace); stroke: var(--jy-bg); stroke-width: calc(var(--sw) * .8); }
 .jy-flex { fill: none; stroke: var(--jy-flexible); stroke-linecap: round; stroke-linejoin: round; }
+.jy-groove { fill: none; stroke: var(--jy-bg); stroke-linecap: round; stroke-linejoin: round; }
 .jy-flexedge { fill: none; stroke: var(--jy-ink); stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
 .jy-thread { stroke: var(--jy-ink); stroke-width: calc(var(--sw) * .9); opacity: .75; }
 .jy-label { display: none; fill: var(--jy-text); font-family: var(--mono); paint-order: stroke; stroke: var(--jy-bg); stroke-width: calc(var(--sw) * 3); }

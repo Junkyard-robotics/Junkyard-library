@@ -1,0 +1,29 @@
+{
+  "id": "gripper.scroll_chuck",
+  "checked_on": "2026-12-10",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Scroll plate turns about the centre, three jaws 120 deg apart slide in radial slots, all at the same radius at every frame (jaw 3 measured separately: same 18..24 mm as jaws 1 and 2). Positive scroll turn moves the jaws in, which agrees with the drawn spiral (hand +1, groove under a fixed direction moves inwards on a CCW turn). Jaw faces reach radius 18 mm at the closed end of the cycle, exactly the drawn bar radius, so they touch it without overlap at every parameter corner. Mobility 1, no redundant constraints. That is a three-jaw scroll chuck."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Key/scroll turned back and forth (rotary_oscillating) in, radial jaw stroke (linear_stroke) out; functions grip_three_point, rotary_to_linear, hold_position fit."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values before running: stroke = lead x turn / 360 = 6 mm at default (6 x 360/360), 2 mm at (4, 180), 15 mm at (10, 540), 5 mm at (10, 180), 6 mm at (4, 540); jaws run from 18 + stroke down to 18 mm; velocity ratio lead/360 = 0.01667 mm/deg at default. Computed at 600 frames: 6.0, 2.0, 15.0, 5.0, 6.0 mm, range 18..24 mm at default, 0.0166667 mm/deg, scroll stroke 360 deg. The check formulas are the right ones. Lead 4..10 mm and a spiral lead angle of about 3 deg at 20 mm radius are realistic; self_locking true, backdrivable false, backlash true and part_count 6 (body, scroll, pinion, three jaws) are reasonable."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "README and summary are correct: the spiral, the radial slots, one pitch per turn, the bevel pinion and the ring of teeth on the back of the scroll, the jaw teeth offset by a third of a pitch (hence numbered jaws), self-locking of a fine scroll, centring to a few hundredths at best. It says plainly that the drawing turns the scroll directly instead of through the pinion, shows the scroll face-on with the body cut away, and leaves out the jaw teeth. Reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The parameter is called key_turn_deg but it is the scroll's turn (its description says so, and the driven joint is the scroll). In a real chuck the key turns several times more than the scroll through the bevel pinion; scroll_turn_deg would be a clearer name, or the README could give the usual pinion ratio.",
+    "At lead_mm 10 and key_turn_deg 540 the open jaws span radius 33..53 mm while the drawn spiral stops at 41 mm and the plate at 44 mm, so each jaw sits over less than one turn of the groove and is drawn over the body rim out to its outer edge. Not a collision in a real chuck (the jaws run in front of the body), but a real jaw would barely be engaged; a larger plate_r_mm, or capping the opening against the plate, would look more like a real chuck at that corner.",
+    "Only jaw_1 and jaw_2 have outputs and checks; jaw_3 moves identically (measured), so a third check would only be for completeness.",
+    "'drill chucks of a similar idea' is loose: a keyed drill chuck closes inclined jaws with a threaded ring, not a face scroll. Saying 'drill chucks, which use a threaded ring instead' would be exact.",
+    "Many three-jaw chucks have three pinion sockets rather than one; part_count 6 assumes one."
+  ]
+}

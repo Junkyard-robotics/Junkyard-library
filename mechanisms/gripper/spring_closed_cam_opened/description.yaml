@@ -1,0 +1,103 @@
+derived:
+  cam_r_mm: 6
+  roller_r_mm: 4
+  # Roller centre with the jaws closed on the part: 1 mm clear of the cam's flat side.
+  roller_x_mm: cam_r_mm + roller_r_mm + 1
+  pivot_drop_mm: 22
+  # The arms run outside the circle the cam sweeps; the rollers sit on stubs inside them.
+  arm_x_mm: cam_half_mm + cam_r_mm + 4
+  tip_y_mm: 30
+  tip_r_mm: 2.5
+  # Widest opening: when an end of the cam points straight at the roller, the
+  # roller centre is cam_half + cam_r + roller_r from the cam centre.
+  reach_mm: cam_half_mm + cam_r_mm + roller_r_mm
+  pivot_far_mm: hypot(roller_x_mm, pivot_drop_mm)
+  open_deg: 90 - atan2d(pivot_drop_mm, -roller_x_mm) + acosd((pivot_drop_mm**2 + pivot_far_mm**2 - reach_mm**2) / (2 * pivot_drop_mm * pivot_far_mm))
+points:
+  O: [0, 0]
+  K0: [0, -cam_half_mm]
+  K1: [0, cam_half_mm]
+  W: [0, tip_y_mm]
+  PR: [roller_x_mm, -pivot_drop_mm]
+  RR: [roller_x_mm, 0]
+  ER: [arm_x_mm, -12]
+  AR: [arm_x_mm, 0]
+  QR: [arm_x_mm, tip_y_mm]
+  TR: [part_r_mm + tip_r_mm, tip_y_mm]
+  PL: [-roller_x_mm, -pivot_drop_mm]
+  RL: [-roller_x_mm, 0]
+  EL: [-arm_x_mm, -12]
+  AL: [-arm_x_mm, 0]
+  QL: [-arm_x_mm, tip_y_mm]
+  TL: [-part_r_mm - tip_r_mm, tip_y_mm]
+  KM: polar(O, cam_half_mm, 90)
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {disc: {center: W, radius_mm: part_r_mm}}
+  - id: cam
+    role: input
+    layer: 1
+    shapes:
+      - {bar: [K0, K1], width_mm: 2 * cam_r_mm}
+  - id: jaw_right
+    role: output
+    layer: 2
+    shapes:
+      - {bar: [PR, ER], width_mm: 4}
+      - {bar: [ER, QR], width_mm: 4}
+      - {bar: [RR, AR], width_mm: 4}
+      - {bar: [QR, TR], width_mm: 4}
+      - {disc: {center: TR, radius_mm: tip_r_mm}}
+      - {disc: {center: RR, radius_mm: roller_r_mm}}
+  - id: jaw_left
+    role: output
+    layer: 2
+    shapes:
+      - {bar: [PL, EL], width_mm: 4}
+      - {bar: [EL, QL], width_mm: 4}
+      - {bar: [RL, AL], width_mm: 4}
+      - {bar: [QL, TL], width_mm: 4}
+      - {disc: {center: TL, radius_mm: tip_r_mm}}
+      - {disc: {center: RL, radius_mm: roller_r_mm}}
+joints:
+  - {id: cam_shaft, type: revolute, between: [ground, cam], at: O}
+  - {type: revolute, between: [ground, jaw_right], at: PR}
+  - {type: revolute, between: [ground, jaw_left], at: PL}
+  - id: right_spring
+    type: pressed
+    between: [ground, jaw_right]
+    direction: 1
+    travel_deg: [-open_deg - 5, 3]
+    contacts:
+      - follower: {points: [RR], radius_mm: roller_r_mm}
+        other: {body: cam, points: [K0, K1], radius_mm: cam_r_mm}
+      - follower: {points: [PR, ER, QR], radius_mm: 2}
+        other: {body: cam, points: [K0, K1], radius_mm: cam_r_mm}
+      - follower: {points: [RR, AR], radius_mm: 2}
+        other: {body: cam, points: [K0, K1], radius_mm: cam_r_mm}
+      - follower: {points: [TR], radius_mm: tip_r_mm}
+        other: {body: ground, points: [W], radius_mm: part_r_mm}
+  - id: left_spring
+    type: pressed
+    between: [ground, jaw_left]
+    direction: -1
+    travel_deg: [-3, open_deg + 5]
+    contacts:
+      - follower: {points: [RL], radius_mm: roller_r_mm}
+        other: {body: cam, points: [K0, K1], radius_mm: cam_r_mm}
+      - follower: {points: [PL, EL, QL], radius_mm: 2}
+        other: {body: cam, points: [K0, K1], radius_mm: cam_r_mm}
+      - follower: {points: [RL, AL], radius_mm: 2}
+        other: {body: cam, points: [K0, K1], radius_mm: cam_r_mm}
+      - follower: {points: [TL], radius_mm: tip_r_mm}
+        other: {body: ground, points: [W], radius_mm: part_r_mm}
+drivers:
+  - {joint: cam_shaft, range_deg: [0, 360], wave: linear, name: cam_turn_deg}
+trace:
+  - {point: TR, body: jaw_right, name: right_tip}
+outputs:
+  - {name: jaw_swing_deg, kind: rotation, body: jaw_right, primary: true}
+  - {name: tip_gap_mm, kind: distance, body: jaw_right, points: [TR, TL], other: jaw_left}
+  - {name: cam_turn_deg, kind: rotation, body: cam}

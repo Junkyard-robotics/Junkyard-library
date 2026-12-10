@@ -1,0 +1,73 @@
+derived:
+  face_r_mm: 18 + lead_mm * key_turn_deg / 360
+  jaw_len_mm: 20
+  jaw_w_mm: 11
+  # The scroll reaches past the outer end of the jaws when they are fully open.
+  plate_r_mm: max(44, face_r_mm + jaw_len_mm + 3)
+points:
+  O: [0, 0]
+  # Jaw 1 points straight up; jaws 2 and 3 are the same, turned 120 and 240 degrees.
+  A0: [-jaw_w_mm / 2, face_r_mm]
+  A1: [jaw_w_mm / 2, face_r_mm]
+  A2: [jaw_w_mm / 2, face_r_mm + jaw_len_mm]
+  A3: [-jaw_w_mm / 2, face_r_mm + jaw_len_mm]
+  AF: [0, face_r_mm]
+  AU: [0, face_r_mm + 1]
+  B0: rot(A0, O, 120)
+  B1: rot(A1, O, 120)
+  B2: rot(A2, O, 120)
+  B3: rot(A3, O, 120)
+  BF: rot(AF, O, 120)
+  BU: rot(AU, O, 120)
+  C0: rot(A0, O, 240)
+  C1: rot(A1, O, 240)
+  C2: rot(A2, O, 240)
+  C3: rot(A3, O, 240)
+  CF: rot(AF, O, 240)
+  CU: rot(AU, O, 240)
+  K: polar(O, plate_r_mm - 6, 300)
+bodies:
+  - id: ground
+    layer: 2
+    fixed: true
+    shapes:
+      - {ring: {center: O, outer_mm: plate_r_mm + 9, inner_mm: plate_r_mm + 1}}
+      # The bar the jaws close on.
+      - {ring: {center: O, outer_mm: face_r_mm - lead_mm * key_turn_deg / 360, inner_mm: 0.35 * (face_r_mm - lead_mm * key_turn_deg / 360)}}
+  - id: scroll
+    role: input
+    layer: 1
+    shapes:
+      - {disc: {center: O, radius_mm: plate_r_mm}}
+      - {spiral: {center: O, lead_mm: lead_mm, inner_mm: 6, outer_mm: plate_r_mm - 3, width_mm: 0.4 * lead_mm}}
+  - id: jaw_1
+    role: output
+    layer: 3
+    shapes:
+      - {polygon: [A0, A1, A2, A3]}
+  - id: jaw_2
+    role: output
+    layer: 3
+    shapes:
+      - {polygon: [B0, B1, B2, B3]}
+  - id: jaw_3
+    role: output
+    layer: 3
+    shapes:
+      - {polygon: [C0, C1, C2, C3]}
+joints:
+  - {id: key, type: revolute, between: [ground, scroll], at: O}
+  - {type: prismatic, between: [ground, jaw_1], at: AF, axis: [O, AU]}
+  - {type: prismatic, between: [ground, jaw_2], at: BF, axis: [O, BU]}
+  - {type: prismatic, between: [ground, jaw_3], at: CF, axis: [O, CU]}
+  - {type: scroll, between: [scroll, jaw_1], at: O, lead_mm: lead_mm}
+  - {type: scroll, between: [scroll, jaw_2], at: O, lead_mm: lead_mm}
+  - {type: scroll, between: [scroll, jaw_3], at: O, lead_mm: lead_mm}
+drivers:
+  - {joint: key, range_deg: [0, key_turn_deg], wave: sine, name: scroll_turn_deg}
+trace:
+  - {point: K, body: scroll, name: scroll_mark}
+outputs:
+  - {name: jaw_1_radius_mm, kind: distance, body: jaw_1, points: [AF, O], other: ground, primary: true}
+  - {name: jaw_2_radius_mm, kind: distance, body: jaw_2, points: [BF, O], other: ground}
+  - {name: scroll_turn_deg, kind: rotation, body: scroll}

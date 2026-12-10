@@ -1,0 +1,42 @@
+id: lock.tool_changer
+schema_version: 1.0.0
+canonical_name: "Ball-lock robot tool changer"
+aliases:
+  en: ["tool changer", "robot tool changer", "automatic tool changer", "quick-change coupler", "ball-lock coupling", "master and tool plate"]
+  fr: ["changeur d'outil", "changeur d'outil robot", "attache rapide à billes"]
+  de: ["Werkzeugwechsler", "Roboter-Werkzeugwechsler", "Schnellwechselsystem"]
+family: lock
+subfamily: coupler
+functions: [hold_position, mount]
+input_motion: linear_stroke
+output_motion: linear_stroke
+dof: 2
+compliant: none
+solver: event
+summary: "A master plate on the robot sinks its collar into the bore of a tool plate; a piston drives balls out of the collar into a ring groove, and the tool is lifted with the robot until the piston draws back."
+params:
+  - {name: ball_out_mm, unit: mm, default: 3, range: [2, 3], description: "How far each ball stands out of the collar when locked, set by the step between the piston's neck and its full diameter."}
+hero_params: [ball_out_mm]
+traits:
+  backlash: false
+  backdrivable: false
+  self_locking: true
+  actuator_count: 2
+  part_count: 6
+  monolithic: false
+alternatives:
+  - target: lock.latching_end_effector
+    prefer_when: The robot cannot place the tool accurately, or the payload only needs a knob to be picked up by.
+    trade_off: Hooks capture from further off line and need only a knob on the payload, but hold less stiffly and pass no air or power across.
+scale_classes: [mid, industrial]
+checks:
+  - quantity: outputs.ball_out_mm.stroke
+    formula: "ball_out_mm"
+    note: "Each ball rides up the piston's cone from the neck to the full diameter."
+  - quantity: outputs.tool_lift_mm.stroke
+    formula: "0.7 * rise_mm"
+    note: "The tool rises only while locked: the robot lifts it 70 % of the approach height and puts it back."
+  - quantity: outputs.tool_lift_mm.net_per_cycle
+    formula: "0"
+review_status: unreviewed
+updated_at: 2026-12-10

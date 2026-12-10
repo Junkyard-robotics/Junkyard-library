@@ -51,6 +51,7 @@ def _style(theme: str, size: float) -> str:
         + f".trace{{fill:none;stroke:var(--jy-trace);stroke-width:{_f(sw * 1.3)};stroke-linejoin:round;stroke-dasharray:{_f(sw * 1.2)} {_f(sw * 2.6)};stroke-linecap:round}}"
         + f".tracer{{fill:var(--jy-trace);stroke:var(--jy-bg);stroke-width:{_f(sw * 0.8)}}}"
         + ".flex{fill:none;stroke:var(--jy-flexible);stroke-linecap:round;stroke-linejoin:round}"
+        + ".groove{fill:none;stroke:var(--jy-bg);stroke-linecap:round;stroke-linejoin:round}"
         + ".flexedge{fill:none;stroke:var(--jy-ink);stroke-linecap:round;stroke-linejoin:round;opacity:.9}"
         + f".thread{{stroke:var(--jy-ink);stroke-width:{_f(sw * 0.9)};opacity:.75}}"
         + f".pivot{{fill:var(--jy-bg);stroke:var(--jy-ink);stroke-width:{_f(sw)};stroke-linejoin:round}}"
@@ -136,6 +137,7 @@ def plate_svg(doc: dict, *, animated: bool = False, theme: str = "auto", pixels:
 
     belts = [c for c in doc.get("connectors", []) if c["kind"] == "belt"]
     strips = [c for c in doc.get("connectors", []) if c["kind"] == "strip"]
+    grooves = [c for c in doc.get("connectors", []) if c["kind"] == "groove"]
 
     def body_group(i: int, body: dict) -> str:
         moving = len(body["a"]) > 1
@@ -198,6 +200,20 @@ def plate_svg(doc: dict, *, animated: bool = False, theme: str = "auto", pixels:
         if "frames" in belt:
             # Pulleys on moving bodies: the belt is drawn over the bodies, like a strip.
             out.append(_belt(belt, animated, seconds, sw, frame, step))
+    for groove in grooves:
+        frames = groove["frames"]
+        d0 = _polyline(frames[frame if not animated else 0])
+        motion = (
+            _anim("d", _values([_polyline(f) for f in frames], step), seconds, transform=False)
+            if animated
+            else ""
+        )
+        out.append(
+            f'<path class="flexedge" stroke-width="{_f(groove["width"] + 2 * sw)}" d="{d0}">{motion}</path>'
+        )
+        out.append(
+            f'<path class="groove" stroke-width="{_f(groove["width"])}" d="{d0}">{motion}</path>'
+        )
     for strip in strips:
         frames = strip["frames"]
         width = max(strip["width"], sw * 2.2)

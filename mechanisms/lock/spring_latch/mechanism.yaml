@@ -1,0 +1,42 @@
+id: lock.spring_latch
+schema_version: 1.0.0
+canonical_name: "Spring latch (hook and striker)"
+aliases:
+  en: ["spring latch", "hook latch", "catch", "snap latch", "self-latching catch", "push-to-close latch"]
+  fr: ["loquet à ressort", "verrou à crochet", "loqueteau"]
+  de: ["Schnappverschluss", "Federriegel", "Hakenverschluss"]
+family: lock
+subfamily: latch
+functions: [hold_position]
+input_motion: rotary_oscillating
+output_motion: rotary_oscillating
+dof: 2
+compliant: none
+solver: event
+summary: "Closing the lid drives a striker pin down the bevel of a spring-held hook, which swings aside and snaps back over the pin; a push button swings the hook clear to let the lid open."
+params:
+  - {name: lid_open_deg, unit: deg, default: 25, range: [18, 35], description: "How far the lid opens about its hinge."}
+  - {name: release_mm, unit: mm, default: 8, range: [7, 10], description: "Travel of the release button against the hook shank."}
+hero_params: [lid_open_deg, release_mm]
+traits:
+  backlash: true
+  backdrivable: false
+  self_locking: true
+  actuator_count: 2
+  part_count: 6
+  monolithic: false
+alternatives:
+  - target: lock.toggle_clamp
+    prefer_when: The lid must also be pulled down hard against a seal, not just held from opening.
+    trade_off: Clamps with a large force and shows plainly whether it is locked, but has to be closed by hand; it does not catch by itself.
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.hook_swing_deg.stroke
+    formula: "release_deg"
+    note: "The button swings the hook further than the striker does on the way in: its round tip, on the shank 14 mm above the pivot, sets the widest angle."
+  - quantity: outputs.lid_angle_deg.stroke
+    formula: "lid_open_deg"
+  - quantity: outputs.button_travel_mm.stroke
+    formula: "release_mm"
+review_status: unreviewed
+updated_at: 2026-12-10

@@ -1,0 +1,116 @@
+derived:
+  rise_mm: 40
+  # The hook bars (3 mm wide) are raised until the knob (radius 7) rests on their tips.
+  hook_y_mm: -30 - sqrt(8.5**2 - 25)
+  link_k_mm: 8 - rod_mm
+  # Jaw swing with the rod pushed rod_mm down: the link C-A keeps its length
+  # while A turns on its 8 mm arm about the jaw pivot.
+  open_deg: acosd((192 + link_k_mm**2) / hypot(256, 16 * link_k_mm)) - atan2d(16 * link_k_mm, 256)
+points:
+  O: [0, 0]
+  OD: [0, -1]
+  OU: [0, 1]
+  C: [0, 4]
+  RT: [0, 30]
+  # Right jaw (closed): pivot, lever arm, arm down to the hook.
+  JR: [16, -4]
+  AR: [8, -4]
+  KR: [12, hook_y_mm]
+  HR: [5, hook_y_mm]
+  JL: [-16, -4]
+  AL: [-8, -4]
+  KL: [-12, hook_y_mm]
+  HL: [-5, hook_y_mm]
+  # Effector housing and pivot lugs.
+  E0: [-24, 6]
+  E1: [24, 6]
+  E2: [24, 24]
+  E3: [-24, 24]
+  LR0: [16, 6]
+  LL0: [-16, 6]
+  W0: [0, 24]
+  W1: [0, 44]
+  # Grapple fixture on the payload: knob on a stem, base plate.
+  N: [0, -30]
+  N1: [0, -52]
+  B0: [-22, -52]
+  B1: [22, -52]
+  B2: [22, -58]
+  B3: [-22, -58]
+  S0: [-32, -59.6]
+  S1: [-18, -59.6]
+  S2: [18, -59.6]
+  S3: [32, -59.6]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {bar: [S0, S1], width_mm: 3}
+      - {bar: [S2, S3], width_mm: 3}
+  - id: effector
+    role: input
+    layer: 1
+    shapes:
+      - {polygon: [E0, E1, E2, E3]}
+      - {bar: [LR0, JR], width_mm: 5}
+      - {bar: [LL0, JL], width_mm: 5}
+      - {bar: [W0, W1], width_mm: 12}
+  - id: rod
+    role: input
+    layer: 0
+    shapes:
+      - {bar: [C, RT], width_mm: 4}
+  - id: link_right
+    role: moving
+    layer: 3
+    shapes:
+      - {bar: [C, AR], width_mm: 3}
+  - id: link_left
+    role: moving
+    layer: 3
+    shapes:
+      - {bar: [C, AL], width_mm: 3}
+  - id: jaw_right
+    role: output
+    layer: 2
+    shapes:
+      - {bar: [AR, JR], width_mm: 4}
+      - {bar: [JR, KR], width_mm: 4}
+      - {bar: [KR, HR], width_mm: 3}
+  - id: jaw_left
+    role: output
+    layer: 2
+    shapes:
+      - {bar: [AL, JL], width_mm: 4}
+      - {bar: [JL, KL], width_mm: 4}
+      - {bar: [KL, HL], width_mm: 3}
+  - id: payload
+    role: output
+    layer: 1
+    shapes:
+      - {disc: {center: N, radius_mm: 7}}
+      - {bar: [N, N1], width_mm: 5}
+      - {polygon: [B0, B1, B2, B3]}
+joints:
+  - {id: arm, type: prismatic, between: [ground, effector], at: O, axis: [O, OU]}
+  - {id: rod_slide, type: prismatic, between: [effector, rod], at: C, axis: [O, OD]}
+  - {type: revolute, between: [effector, jaw_right], at: JR}
+  - {type: revolute, between: [effector, jaw_left], at: JL}
+  - {type: revolute, between: [rod, link_right], at: C}
+  - {type: revolute, between: [rod, link_left], at: C}
+  - {type: revolute, between: [link_right, jaw_right], at: AR}
+  - {type: revolute, between: [link_left, jaw_left], at: AL}
+  - {type: prismatic, between: [ground, payload], at: N, axis: [O, OU]}
+  # The payload goes with the effector only while the hooks are shut under the knob.
+  - {type: clutch, between: [effector, payload], axis: [O, OU], when: {joint: rod_slide, max_mm: 0.05 * rod_mm}}
+drivers:
+  # Come down with the hooks open, close them under the knob, lift, put back, open, leave.
+  - {joint: arm, range_mm: [0, rise_mm], wave: keyframes, keyframes: [[0, 1], [0.25, 0], [0.4, 0], [0.54, 0.6], [0.6, 0.6], [0.74, 0], [0.88, 0], [1, 1]], name: effector_height_mm}
+  - {joint: rod_slide, range_mm: [0, rod_mm], wave: keyframes, keyframes: [[0, 1], [0.28, 1], [0.37, 0], [0.77, 0], [0.86, 1], [1, 1]], name: rod_travel_mm}
+trace:
+  - {point: HR, body: jaw_right, name: hook_tip}
+outputs:
+  - {name: jaw_swing_deg, kind: rotation, body: jaw_right, relative_to: effector, primary: true}
+  - {name: payload_lift_mm, kind: travel, body: payload, point: N, axis: [O, OU]}
+  - {name: effector_height_mm, kind: travel, body: effector, point: O, axis: [O, OU]}
+  - {name: rod_travel_mm, kind: travel, body: rod, relative_to: effector, point: C, axis: [O, OD]}

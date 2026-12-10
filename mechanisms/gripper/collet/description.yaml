@@ -1,0 +1,119 @@
+derived:
+  t_ratio: tand(taper_deg)
+  mouth_mm: 14
+  cone_len_mm: 20
+  bore_mm: 4.5
+  body_r_mm: mouth_mm - cone_len_mm * t_ratio - 1
+  # Hinge (middle of the leaf) and the rear corner of the finger's tapered face,
+  # which stays on the cone as the finger tilts in.
+  hx_mm: 23
+  hy_mm: (body_r_mm + bore_mm) / 2
+  f1x_mm: 14
+  f1y_mm: mouth_mm - f1x_mm * t_ratio
+  a_mm: (f1y_mm - hy_mm) + t_ratio * (f1x_mm - hx_mm)
+  b_mm: (f1x_mm - hx_mm) - t_ratio * (f1y_mm - hy_mm)
+  # Finger tilt with the collet drawn in by draw_mm (corner on the shifted cone).
+  bend_deg: atan2d(b_mm, a_mm) + acosd((a_mm - draw_mm * t_ratio) / hypot(a_mm, b_mm))
+  # The bore is cut to that tilt, so it lies flat on the bar when closed.
+  b0y_mm: bore_mm + (f1x_mm - 2) * tand(bend_deg)
+  bar_r_mm: hy_mm + (18 - hx_mm) * sind(bend_deg) + (bore_mm - 4 * tand(bend_deg) - hy_mm) * cosd(bend_deg)
+  tip_close_mm: (hx_mm - 2) * sind(bend_deg) - (hy_mm - b0y_mm) * (1 - cosd(bend_deg))
+points:
+  O: [0, 0]
+  X: [1, 0]
+  # Cone in the nose of the spindle (upper and lower edge of the section).
+  N0: [0, mouth_mm]
+  N1: [cone_len_mm, mouth_mm - cone_len_mm * t_ratio]
+  N0b: [0, -mouth_mm]
+  N1b: [cone_len_mm, -(mouth_mm - cone_len_mm * t_ratio)]
+  # Upper finger: tapered face F0-F1, step down, leaf root, bore B1-B0.
+  F0: [2, mouth_mm - 2 * t_ratio]
+  F1: [f1x_mm, f1y_mm]
+  G1: [f1x_mm, body_r_mm]
+  G2: [18, body_r_mm]
+  B1: [18, bore_mm - 4 * tand(bend_deg)]
+  B0: [2, b0y_mm]
+  H: [hx_mm, hy_mm]
+  S0: [18, hy_mm]
+  S1: [28, hy_mm]
+  # Lower finger, mirrored.
+  F0b: [2, -(mouth_mm - 2 * t_ratio)]
+  F1b: [f1x_mm, -f1y_mm]
+  G1b: [f1x_mm, -body_r_mm]
+  G2b: [18, -body_r_mm]
+  B1b: [18, -(bore_mm - 4 * tand(bend_deg))]
+  B0b: [2, -b0y_mm]
+  Hb: [hx_mm, -hy_mm]
+  S0b: [18, -hy_mm]
+  S1b: [28, -hy_mm]
+  # Collet body and draw bar.
+  C0: [28, body_r_mm]
+  C1: [50, body_r_mm]
+  C2: [50, -body_r_mm]
+  C3: [28, -body_r_mm]
+  D0: [50, 0]
+  D1: [68, 0]
+  # Spindle nose around the cone.
+  K0: [0, mouth_mm + 8]
+  K1: [56, mouth_mm + 8]
+  K2: [56, body_r_mm + 1]
+  K3: [cone_len_mm, body_r_mm + 1]
+  K0b: [0, -(mouth_mm + 8)]
+  K1b: [56, -(mouth_mm + 8)]
+  K2b: [56, -(body_r_mm + 1)]
+  K3b: [cone_len_mm, -(body_r_mm + 1)]
+  # The bar being gripped.
+  W0: [-24, bar_r_mm]
+  W1: [12, bar_r_mm]
+  W2: [12, -bar_r_mm]
+  W3: [-24, -bar_r_mm]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {polygon: [K0, K1, K2, K3, N1, N0]}
+      - {polygon: [K0b, N0b, N1b, K3b, K2b, K1b]}
+      # The bar being gripped, held still.
+      - {polygon: [W0, W1, W2, W3]}
+  - id: collet
+    role: input
+    layer: 1
+    shapes:
+      - {polygon: [C0, C1, C2, C3]}
+      - {bar: [D0, D1], width_mm: 5}
+  - id: finger_top
+    role: output
+    layer: 2
+    shapes:
+      - {polygon: [F0, F1, G1, G2, B1, B0]}
+  - id: finger_bottom
+    role: output
+    layer: 2
+    shapes:
+      - {polygon: [F0b, B0b, B1b, G2b, G1b, F1b]}
+joints:
+  - {id: draw, type: prismatic, between: [ground, collet], at: O, axis: [O, X]}
+  - {type: flexure, between: [collet, finger_top], at: H, model: leaf, length_mm: 10, thickness_mm: 1, width_mm: 8, modulus_mpa: 200000, max_strain_percent: 0.7, strips: [[S1, S0]]}
+  - {type: flexure, between: [collet, finger_bottom], at: Hb, model: leaf, length_mm: 10, thickness_mm: 1, width_mm: 8, modulus_mpa: 200000, max_strain_percent: 0.7, strips: [[S1b, S0b]]}
+  - id: top_spring
+    type: pressed
+    between: [collet, finger_top]
+    direction: -1
+    travel_deg: [-1, 2 * bend_deg + 2]
+    contacts:
+      - follower: {points: [F0, F1, G1, G2, B1, B0], closed: true}
+        other: {body: ground, points: [K0, K1, K2, K3, N1, N0], closed: true}
+  - id: bottom_spring
+    type: pressed
+    between: [collet, finger_bottom]
+    direction: 1
+    travel_deg: [-2 * bend_deg - 2, 1]
+    contacts:
+      - follower: {points: [F0b, B0b, B1b, G2b, G1b, F1b], closed: true}
+        other: {body: ground, points: [K0b, N0b, N1b, K3b, K2b, K1b], closed: true}
+drivers:
+  - {joint: draw, range_mm: [0, draw_mm], wave: sine, name: draw_travel_mm}
+outputs:
+  - {name: finger_bend_deg, kind: rotation, body: finger_top, relative_to: collet, primary: true}
+  - {name: tip_gap_mm, kind: distance, body: finger_top, points: [B0, B0b], other: finger_bottom}
+  - {name: draw_travel_mm, kind: travel, body: collet, point: O, axis: [O, X]}

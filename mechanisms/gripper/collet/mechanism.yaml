@@ -1,0 +1,42 @@
+id: gripper.collet
+schema_version: 1.0.0
+canonical_name: "Draw-in collet"
+aliases:
+  en: ["collet", "collet chuck", "draw-in collet", "draw-bar collet", "spring collet", "slotted collet"]
+  fr: ["pince de serrage", "pince à tirer"]
+  de: ["Spannzange", "Zugspannzange"]
+family: gripper
+subfamily: chuck
+functions: [grip, hold_position]
+input_motion: linear_stroke
+output_motion: rotary_oscillating
+dof: 1
+compliant: lumped
+solver: event
+summary: "A draw bar pulls a slit sleeve into a conical seat; the cone presses its springy fingers in, so they close evenly round a bar, and they spring open when it is pushed back."
+params:
+  - {name: taper_deg, unit: deg, default: 10, range: [6, 15], description: "Half-angle of the cone and of the collet's outer taper."}
+  - {name: draw_mm, unit: mm, default: 2, range: [1, 3], description: "How far the draw bar pulls the collet into the cone."}
+hero_params: [taper_deg, draw_mm]
+traits:
+  backlash: false
+  backdrivable: null
+  self_locking: null
+  actuator_count: 1
+  part_count: 3
+  monolithic: false
+alternatives:
+  - target: gripper.parallel_twin_thread_screw
+    prefer_when: The parts vary widely in size, or are not round.
+    trade_off: Opens over a long stroke and holds any shape between flat jaws, but grips at two lines instead of all round, and is slower to close.
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.finger_bend_deg.stroke
+    formula: "bend_deg"
+    note: "The rear corner of each finger's taper stays on the cone while the collet is drawn in, which fixes the tilt about the leaf."
+  - quantity: outputs.tip_gap_mm.stroke
+    formula: "2 * tip_close_mm"
+  - quantity: outputs.draw_travel_mm.stroke
+    formula: "draw_mm"
+review_status: unreviewed
+updated_at: 2026-12-10

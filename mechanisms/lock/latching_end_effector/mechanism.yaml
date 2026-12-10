@@ -1,0 +1,41 @@
+id: lock.latching_end_effector
+schema_version: 1.0.0
+canonical_name: "Hook grapple (latching end effector)"
+aliases:
+  en: ["latching end effector", "grapple", "grapple end effector", "hook grapple", "knob grapple", "capture latch"]
+  fr: ["effecteur à verrouillage", "grappin à crochets"]
+  de: ["Greifkupplung", "Hakengreifer", "Andockverriegelung"]
+family: lock
+subfamily: coupler
+functions: [grip, hold_position]
+input_motion: linear_stroke
+output_motion: rotary_oscillating
+dof: 2
+compliant: none
+solver: event
+summary: "Two hooked jaws on the robot close under the knob of a grapple fixture as a central rod draws two links up; the payload then rises with the robot until the rod pushes the hooks open again."
+params:
+  - {name: rod_mm, unit: mm, default: 2, range: [1.8, 2.6], description: "How far the rod pushes down to open the jaws; the short links turn a small stroke into a wide swing."}
+hero_params: [rod_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 2
+  part_count: 6
+  monolithic: false
+alternatives:
+  - target: lock.tool_changer
+    prefer_when: The tool sits in a known place and must be held stiffly with air or power passed across.
+    trade_off: Locks rigidly with balls in a groove, but the collar must enter its bore almost exactly on line.
+scale_classes: [mid, industrial]
+checks:
+  - quantity: outputs.jaw_swing_deg.stroke
+    formula: "open_deg"
+    note: "The link from the rod pin to the 8 mm lever arm keeps its length; solving that triangle gives the jaw angle for the rod travel."
+  - quantity: outputs.payload_lift_mm.stroke
+    formula: "0.6 * rise_mm"
+  - quantity: outputs.payload_lift_mm.net_per_cycle
+    formula: "0"
+review_status: unreviewed
+updated_at: 2026-12-10

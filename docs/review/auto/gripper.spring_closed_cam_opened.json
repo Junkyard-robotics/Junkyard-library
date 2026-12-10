@@ -1,0 +1,30 @@
+{
+  "id": "gripper.spring_closed_cam_opened",
+  "checked_on": "2026-12-10",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Two jaws pivot at the bottom and are pressed inwards. With the cam upright, the tips rest on the part and the rollers are 1 mm off the cam's flat sides. Turning the cam spreads both jaws, widest twice per turn, when an end points at a roller. This is a spring-closed, cam-opened gripper built as a real one is. Measured at 600 frames at the default (7, 4) and the four corners (cam_half 4/10, part_r 3/7), for every drawn shape of each jaw against the cam, the part and the other jaw. The cam touches only the rollers (minimum gap 0.000). The arms stay at least 5.87 mm clear (default), 4.32 mm (cam_half 4) and 5.50 mm (cam_half 10). The roller stubs stay 2.0 mm clear. The tip discs rest on the part (gap 0) and never overlap it. The free gap between the tips is never less than the part diameter (6, 8 or 14 mm), and the jaws never meet. Both pressed clearances stay at or above -5e-15. Drawings at cam_half 4, part_r 7 (frames 0, 15 and 30 of 120) show the tips closed on the part, then the rollers alone carrying the jaws open on the cam's rounded ends, with the cranked arms outside the cam."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Continuous cam rotation in, jaw swing back and forth out (rotary_continuous to rotary_oscillating). grip_angular, grip and hold_position fit, and so does subfamily angular_jaw."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values, worked out before running. The roller centre lies on a circle of radius cam_half + 6 + 4 about the cam centre and on a circle of radius 22 about the pivot (11, -22). Solving that triangle gives a swing of 7.8335, 15.7720 and 23.8938 deg at cam_half 4, 7 and 10, whatever part_r is. Simulated strokes: 7.8334, 15.7718 and 23.8938 at both part sizes. open_deg in derived is the same triangle, so the check is exact. cam_turn_deg net 360 per cycle. Tip-centre distance at the default: 13 mm closed, 41.54 mm open. Traits are reasonable. backlash false. self_locking false and backdrivable true: the springs turn the cam back through most of the opening. One actuator. part_count 6 holds if the rollers are not counted separately."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "The previous issue is fixed. The cam_half_mm description now reads 'how far it spreads the jaws', with no mention of tails. The summary ('an oval cam between the jaws, below their tips') matches the model. So does the README's 'arms bend out round the cam, so only the rollers meet it', as the clearances above show. The rest of the README is freshly written and correct. The grip holds with the power off. The springs set both the grip force and the force needed to open. Grip force varies with part size. Rollers near the pivots trade cam force for tip travel. The README says the springs are not drawn and that the model finds each jaw from contact alone."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "tip_gap_mm is the distance between the tip centres (13 mm closed at the default), not the free gap between the tips (8 mm, the part diameter). Renaming it tip_centres_mm, or measuring between the tip surfaces, would avoid a misleading number.",
+    "'If the drive stops or loses power, the jaws stay closed' is right when they are already closed. If power fails while they are open, the springs turn the cam back and close them. The exception is the dead point, where an end points straight at a roller: there the push passes through the cam centre and the jaws stay open. Half a sentence on this would make the fail-safe claim complete.",
+    "'The drive only has to work while opening' leaves out that the drive must also hold torque to keep the jaws part-way open, everywhere except at the widest point.",
+    "'Drops the part if power is lost' (in alternatives and the README) holds for a pneumatic angular gripper without check valves, but not for one driven through a self-locking screw. 'May drop' would be safer.",
+    "The 600-frame strokes lie 0.0001 to 0.0002 deg under the closed-form peak because of sampling. This is harmless.",
+    "Simulation is slow: about 3 minutes per parameter set at 600 frames."
+  ]
+}

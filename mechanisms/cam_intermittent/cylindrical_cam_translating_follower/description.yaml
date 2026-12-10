@@ -1,0 +1,49 @@
+derived:
+  # Drum radius: large enough that the groove's steepest slope is 35 degrees (cycloidal peak slope 2 h / beta).
+  drum_r_mm: ceil(max(20, 360 * stroke_mm / (pi * rise_deg * tand(35))))
+  drum_len_mm: stroke_mm + 36
+  groove_w_mm: 5
+points:
+  O: [0, 0]
+  D0: [-0.5 * stroke_mm - 18, 0]
+  D1: [0.5 * stroke_mm + 18, 0]
+  # The follower pin enters the groove at the top of the drum.
+  G: [-0.5 * stroke_mm, drum_r_mm]
+  G1: [-0.5 * stroke_mm, drum_r_mm + 10]
+  GX: [-0.5 * stroke_mm + 1, drum_r_mm + 10]
+  R0: [-0.5 * stroke_mm - 26, drum_r_mm + 17]
+  R1: [0.5 * stroke_mm + 26, drum_r_mm + 17]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {bar: [R0, R1], width_mm: 3}
+  - id: drum
+    role: input
+    shapes:
+      - {block: [O, D1], length_mm: drum_len_mm, width_mm: 2 * drum_r_mm}
+      - {groove: {joint: track, pin: G, radius_mm: drum_r_mm, width_mm: groove_w_mm}}
+  - id: follower
+    role: output
+    layer: 3
+    shapes:
+      - {block: [G1, GX], length_mm: 16, width_mm: 10}
+      - {bar: [G, G1], width_mm: 0.8 * groove_w_mm}
+joints:
+  - {id: drum_shaft, type: spin, between: [ground, drum], axis: [D0, D1]}
+  - {type: prismatic, between: [ground, follower], at: G1, axis: [D0, D1]}
+  - id: track
+    type: barrel_cam
+    between: [drum, follower]
+    segments:
+      - {until_deg: rise_deg, law: cycloidal, lift_mm: stroke_mm}
+      - {until_deg: 180, law: dwell}
+      - {until_deg: 180 + rise_deg, law: cycloidal, lift_mm: 0}
+      - {until_deg: 360, law: dwell}
+drivers:
+  - {joint: drum_shaft, range_deg: [0, 360], name: drum_turn_deg}
+trace:
+  - {point: G, body: follower, name: pin}
+outputs:
+  - {name: follower_travel_mm, kind: travel, body: follower, point: G1, axis: [D0, D1], primary: true}
+  - {name: drum_turn_deg, kind: spin, body: drum}

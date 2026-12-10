@@ -1,0 +1,28 @@
+{
+  "id": "lock.latching_end_effector",
+  "checked_on": "2026-12-10",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "The effector comes down 40 mm with the jaws open, the rod draws up and the hooks swing in under the knob head, the payload rises 24 mm and is set back on its stand, the jaws open and the effector leaves. This is how a hook grapple captures, carries and releases a payload. Measured at 600 frames at rod_mm 1.8, 2 and 2.6: the hook bars now sit at y = -30 - sqrt(8.5^2 - 25) = -36.874, so the closed hook tips touch the knob's underside (gap between -3e-14 and +1e-14 mm on every carried frame at all three strokes). The payload no longer floats while carried. As the jaws close, the tips come in and rise 1.63 mm (from y -38.50 to -36.87), and their gap to the knob falls steadily to 0 with no overlap on the way. While the jaws are open the hooks clear the knob by at least 3.13 mm (rod 1.8), 3.72 mm (rod 2) and 4.79 mm (rod 2.6). The jaw arms stay 3.74 mm off the knob and the hook tips 1.0 mm off the stem. All other drawn overlaps are at pins (C, A, J) or the rod inside the housing. The drawings at frames 0, 120, 180, 230 and 330 (rod 2) and 140 and 230 (rod 1.8) show this: when lifted, the knob sits on both hook tips."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Arm and rod strokes are the inputs (dof 2, two actuators). The primary output is the jaw swing, measured relative to the effector (linear_stroke to rotary_oscillating). rod_travel_mm is relative to the effector and reads 0 to rod_mm. Family lock, subfamily coupler, functions grip and hold_position all fit."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values, worked out before running. Link C-A = hypot(8, 8). With C lowered by d and A on its 8 mm arm about J, 256 cos(t) - 16 k sin(t) = 192 + k^2 (k = 8 - d), which gives t = 11.7478 deg at 1.8 mm, 12.9406 at 2.0 and 16.4111 at 2.6. Lift is 0.6 x 40 = 24 mm, net 0. Closed hook to knob: hypot(5, 6.874) - 7 - 1.5 = 0. Computed: 11.74784, 12.9406 and 16.4111 deg; 24.0 mm; net 0 at every stroke. open_deg in derived is the same triangle, so the check is exact. Traits: backlash false now fits, because the payload has no free vertical play with the inputs held. backdrivable true and self_locking false fit too: the weight on the hooks pushes the jaws open through the links to the rod. part_count 6 (effector, rod, two links, two jaws) leaves out the payload fixture, which is reasonable."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "The previous issue is fixed: the hooks were raised (description.yaml derived hook_y_mm, with a comment saying why) and the payload now hangs on them. The README's 'the payload hangs on them while it is moved' is true in the drawing. The other README statements are correct. The closed pose is the same for every stroke. A stroke of about 2 mm swings each jaw more than ten degrees (11.7 to 16.4). The load tends to open the jaws, so the rod's drive or a lock must hold it. The payload can swing on its round knob. The README says the model carries the payload with a clutch and does not compute the load on the hooks. The summary matches the motion. Freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The payload's base plate (bottom y = -58) sits 0.1 mm above the stand bars (top y = -59.6 + 1.5 = -58.1) whenever it rests on them. It cannot be seen at plate scale, but setting S0 to S3 at y = -59.5 would make the base touch its stand, as the hooks now touch the knob.",
+    "The closed tips now meet the round knob about 36 deg from the vertical (atan(5 / 6.874)), so the load pushes each jaw outwards with roughly 0.73 times its share of the weight. The README's warning gives the direction; giving the size too would help someone sizing the rod drive.",
+    "'Captures with the hooks well clear of the knob, so the payload need not be placed exactly': the open hooks clear the head by 3.1 to 4.8 mm, but when shut the tips are 1.0 mm from the stem. So the knob must be within about 1 mm of centre, unless the closing hooks push it over. A word on how much misplacement it accepts would make this exact.",
+    "'Latching end effector' is best known as the snare-wire effector of space-station arms, which works differently. The canonical name 'Hook grapple' is right; that alias and the German 'Andockverriegelung' fit loosely."
+  ]
+}

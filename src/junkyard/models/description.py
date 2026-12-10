@@ -41,6 +41,31 @@ class Role(StrEnum):
 # Display geometry only. Shapes never change the motion.
 
 
+class SpiralShape(Record):
+    """The spiral groove of a scroll plate, seen face on."""
+
+    center: PointName
+    lead_mm: Expr = Field(description="Radial pitch between turns.")
+    inner_mm: Expr
+    outer_mm: Expr
+    width_mm: Expr
+    hand: Literal[1, -1] = Field(
+        default=1,
+        description="1: the radius grows counter-clockwise (as in a scroll joint of hand 1).",
+    )
+
+
+class GrooveShape(Record):
+    """The groove of a barrel cam, drawn on the visible half of the drum each frame."""
+
+    joint: Snake = Field(description="Id of the barrel_cam joint.")
+    pin: PointName = Field(
+        description="The follower pin in the reference pose, on the top of the drum."
+    )
+    radius_mm: Expr
+    width_mm: Expr
+
+
 class RingShape(Record):
     """An annulus: a race, a rim, a brake drum seen face on."""
 
@@ -116,6 +141,8 @@ class Shape(Record):
     polygon: list[PointExpr] | None = Field(default=None, min_length=3)
     disc: DiscShape | None = None
     ring: RingShape | None = None
+    spiral: SpiralShape | None = None
+    groove: GrooveShape | None = None
     pulley: DiscShape | None = None
     gear: GearShape | None = None
     rack: RackShape | None = None
@@ -147,7 +174,7 @@ class Shape(Record):
 
 SHAPE_KINDS = (
     "bar", "plate", "polygon", "disc", "pulley", "gear", "rack", "slot", "screw", "cam", "geneva",
-    "ratchet", "block", "ring",
+    "ratchet", "block", "ring", "spiral", "groove",
 )  # fmt: skip
 
 
@@ -361,6 +388,27 @@ class CamContact(_Joint):
     carrier: BodyId = GROUND
 
 
+class BarrelCam(_Joint):
+    """A drum (first body, a ``spin`` body) with a groove round it slides a follower
+    (second body) along the drum axis by a motion law of the drum turn."""
+
+    type: Literal["barrel_cam"]
+    segments: list[CamSegment] = Field(min_length=1)
+
+
+class Scroll(_Joint):
+    """A scroll plate (first body, turning about ``at``) moves a jaw (second body)
+    along a straight line through the centre: ``lead_mm`` of travel per turn."""
+
+    type: Literal["scroll"]
+    at: PointName
+    lead_mm: Expr
+    hand: Literal[1, -1] = Field(
+        default=1, description="1: turning the plate counter-clockwise draws the jaw in."
+    )
+    carrier: BodyId = GROUND
+
+
 class GenevaSlot(_Joint):
     """A crank pin (first body) steps a slotted wheel (second body) and locks it in between."""
 
@@ -477,6 +525,46 @@ class IntermittentMeshJoint(_Joint):
     carrier: BodyId = GROUND
 
 
+class ContactChain(Record):
+    """Points joined in order and thickened by ``radius_mm``: one point is a disc,
+    two a rounded bar, more a rounded outline (``closed`` joins the last to the first)."""
+
+    points: list[PointName] = Field(min_length=1)
+    radius_mm: Expr = 0
+    closed: bool = False
+
+
+class OtherChain(ContactChain):
+    body: BodyId
+
+
+class PressedContact(Record):
+    follower: ContactChain = Field(description="The outline on the follower that touches.")
+    other: OtherChain = Field(description="The outline on another body that pushes it back.")
+
+
+class Pressed(_Joint):
+    """A spring or gravity presses the follower (second body, on its revolute or
+    prismatic joint to the first) one way; the outlines it meets push it back.
+
+    It moves as far as it can towards ``direction`` without overlapping any
+    ``contacts``, starting from where it was: so it falls into a notch, rides
+    up a ramp, rests on a cam or closes on an object.
+    """
+
+    type: Literal["pressed"]
+    direction: Literal[1, -1] = Field(description="The way the spring pushes the coordinate.")
+    travel_deg: tuple[Expr, Expr] | None = None
+    travel_mm: tuple[Expr, Expr] | None = None
+    contacts: list[PressedContact] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _one_travel(self):
+        if (self.travel_deg is None) == (self.travel_mm is None):
+            raise ValueError("give travel_deg (a turning follower) or travel_mm (a sliding one)")
+        return self
+
+
 class FlexureModel(StrEnum):
     leaf = "leaf"
     notch_circular = "notch_circular"
@@ -506,14 +594,14 @@ class Flexure(_Joint):
 Joint = Annotated[
     Revolute | Prismatic | PinInSlot | Fixed | Spin | GearMesh | RackMesh | Belt | BeltLoop | Screw
     | WormMesh | CamContact | GenevaSlot | Ratchet | Pawl | Flexure | OneWay | SlipGrip
-    | ClutchGrip | IntermittentMeshJoint,
+    | ClutchGrip | IntermittentMeshJoint | BarrelCam | Scroll | Pressed,
     Field(discriminator="type"),
 ]  # fmt: skip
 
 JOINT_TYPES = (
     "revolute", "prismatic", "pin_in_slot", "fixed", "spin", "gear_mesh", "rack_mesh", "belt",
     "belt_loop", "screw", "worm_mesh", "cam_contact", "geneva_slot", "ratchet", "pawl", "flexure",
-    "one_way", "slip", "clutch", "intermittent_mesh",
+    "one_way", "slip", "clutch", "intermittent_mesh", "barrel_cam", "scroll", "pressed",
 )  # fmt: skip
 
 
@@ -585,7 +673,8 @@ class Output(Record):
     kind: OutputKind
     body: BodyId | None = None
     relative_to: BodyId | None = Field(
-        default=None, description="Measure a rotation relative to this body."
+        default=None,
+        description="Measure a rotation, or a travel along an axis fixed in this body, relative to this body.",
     )
     point: PointName | None = None
     points: tuple[PointName, PointName] | None = None
