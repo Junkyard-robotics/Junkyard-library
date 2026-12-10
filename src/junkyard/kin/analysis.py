@@ -261,8 +261,9 @@ def compute(
             # A keyframed input passes the same value several times: say when, not only where.
             first_min = rest_min if rest_min is not None else kmin
             first_max = rest_max if rest_max is not None else kmax
-            entry["at_min_cycle_percent"] = _round(100.0 * first_min / frames)
-            entry["at_max_cycle_percent"] = _round(100.0 * first_max / frames)
+            # The last frame is the same instant as the first: report it as 0 %, not 100 %.
+            entry["at_min_cycle_percent"] = _round(100.0 * (first_min % frames) / frames)
+            entry["at_max_cycle_percent"] = _round(100.0 * (first_max % frames) / frames)
         vel = output_velocity(system, solution, n)
         if vel is not None:
             v = vel[:frames] if cyclic or not mirrored else vel[: half + 1]
