@@ -1,0 +1,184 @@
+# Held-out need-to-mechanism questions. Written separately from the search,
+# from the mechanism names only, by an author who did not see the search code
+# or the README text. Do not adjust the search to these questions: tune on
+# need_to_mechanism.yaml and use this file to measure. `expect: []` marks a
+# need the library cannot answer; the search should mark it `match: weak`.
+# kind: application, motion, constraint or out_of_scope.
+questions:
+  - {need: "robot joint pulled in both directions by two cords so I can raise its stiffness by tensioning both at once", expect: [actuation.antagonistic_tendon_joint, flexible_drive.tendon_antagonistic_pair], kind: motion}
+  - {need: "robot hand digit driven by two opposing cords from motors mounted back in the forearm", expect: [flexible_drive.tendon_antagonistic_pair, actuation.antagonistic_tendon_joint], kind: application}
+  - {need: "move an RC plane aileron to a commanded angle from a 50 Hz PWM signal", expect: [actuation.hobby_servo], kind: application}
+  - {need: "cheap tiny geared motor with built-in angle feedback for an Arduino project", expect: [actuation.hobby_servo], kind: constraint}
+  - {need: "push boxes off a conveyor with shop air", expect: [actuation.pneumatic_cylinder], kind: application}
+  - {need: "fast straight 50 mm stroke driven by compressed air, end-stop to end-stop only, no positioning in between", expect: [actuation.pneumatic_cylinder], kind: motion}
+  - {need: "flip a part over 180 degrees using compressed air", expect: [actuation.pneumatic_rotary_actuator, actuation.rotary_vane_actuator], kind: application}
+  - {need: "compact quarter-turn for a process valve where a paddle inside a sealed chamber is pushed round by fluid pressure, swing limited to under 300 degrees", expect: [actuation.rotary_vane_actuator, actuation.pneumatic_rotary_actuator], kind: motion}
+  - {need: "put a spring between the gearmotor and the output link so I can measure torque from its deflection and survive impacts", expect: [actuation.series_elastic_actuator], kind: constraint}
+  - {need: "legged robot joint that must be safe to bump into people and do force control", expect: [actuation.series_elastic_actuator], kind: constraint}
+  - {need: "pitch and roll at the end of a robot forearm from two motors mounted back at the elbow, both motors sharing the load on each axis", expect: [arm.differential_wrist], kind: motion}
+  - {need: "boom, stick and bucket for digging, moved by oil rams", expect: [arm.excavator_arm], kind: application}
+  - {need: "backhoe attachment for a compact tractor", expect: [arm.excavator_arm], kind: application}
+  - {need: "move silicon discs radially in and out of process chambers inside a vacuum cluster tool, with a rotating hub and two symmetric linked arms", expect: [arm.frog_leg_arm, arm.scara], kind: application}
+  - {need: "desk lamp arm that stays wherever you let go of it", expect: [arm.gravity_balanced_arm], kind: constraint}
+  - {need: "springs cancel the weight of a camera boom at every pose so small motors only fight inertia, not the load", expect: [arm.gravity_balanced_arm], kind: constraint}
+  - {need: "stack cartons in layers at the end of a packing line; the tool plate must stay horizontal without a dedicated motor", expect: [arm.palletizing_parallelogram_arm], kind: application}
+  - {need: "keyhole surgery tool that pivots about the incision point without stressing the skin", expect: [arm.parallelogram_remote_centre_of_motion, linkage.remote_centre_of_motion], kind: application}
+  - {need: "instrument shaft must rotate about a fixed point in space where there is no physical bearing", expect: [arm.parallelogram_remote_centre_of_motion, linkage.remote_centre_of_motion], kind: motion}
+  - {need: "open-chain arm with shoulder, elbow and wrist hinges all in one vertical plane to place and orient a pen tip", expect: [arm.planar_3r_serial], kind: motion}
+  - {need: "fast flat x-y-rotation positioning of a small triangular platform with all three motors fixed to the base", expect: [arm.planar_3rrr], kind: motion}
+  - {need: "fast pick and place on a PCB line, stiff vertically but compliant sideways", expect: [arm.scara], kind: application}
+  - {need: "four-axis robot that drives screws from above into boards on a table, two horizontal elbow joints plus a vertical quill", expect: [arm.scara], kind: application}
+  - {need: "long reach from a compact stowed length using nested sections", expect: [arm.telescoping_arm], kind: constraint}
+  - {need: "boom that extends and retracts straight out like a crane jib", expect: [arm.telescoping_arm], kind: motion}
+  - {need: "lobe on a shaft lifts a mushroom tappet to open an engine valve", expect: [cam_intermittent.disc_cam_flat_follower], kind: application}
+  - {need: "spinning profile pushes a pivoted lever with a little wheel on it to make a custom rocking motion", expect: [cam_intermittent.disc_cam_oscillating_follower], kind: motion}
+  - {need: "plunger must rise, wait, then drop on an exact timing profile once per revolution of the main shaft", expect: [cam_intermittent.disc_cam_roller_follower, cam_intermittent.disc_cam_flat_follower], kind: motion}
+  - {need: "custom lift profile on a straight pushrod with low friction contact, from a constantly turning shaft", expect: [cam_intermittent.disc_cam_roller_follower], kind: motion}
+  - {need: "smooth sinusoidal push on a plate from an off-centre round disc on the shaft", expect: [cam_intermittent.eccentric_cam, linkage.scotch_yoke], kind: motion}
+  - {need: "small diaphragm pump plunger driven by an off-center circle on the motor shaft", expect: [cam_intermittent.eccentric_cam, linkage.eccentric_and_strap], kind: application}
+  - {need: "turn continuous rotation into quarter turns with a locked pause between each", expect: [cam_intermittent.geneva_drive], kind: motion}
+  - {need: "rotary indexing table stopping precisely at six stations, driven by a motor that never stops", expect: [cam_intermittent.geneva_drive], kind: application}
+  - {need: "advance film one frame at a time in a projector", expect: [cam_intermittent.geneva_drive], kind: application}
+  - {need: "let a shaft turn one way only and lock it against reversing", expect: [cam_intermittent.ratchet_and_pawl], kind: constraint}
+  - {need: "advance a toothed wheel one tooth per stroke of a reciprocating lever", expect: [cam_intermittent.ratchet_and_pawl], kind: motion}
+  - {need: "one-piece plastic part that snaps between two stable positions with no pins", expect: [compliant.bistable_switch], kind: constraint}
+  - {need: "flexible snap-through latch that stays open or closed with zero energy", expect: [compliant.bistable_switch], kind: constraint}
+  - {need: "magnify the tiny stroke of a piezo stack about ten times in a monolithic frame", expect: [compliant.bridge_amplifier], kind: motion}
+  - {need: "show a few tenths of a millimetre of plunger travel as a big gauge-hand swing, no play, hinges are thin bending strips", expect: [compliant.dial_indicator], kind: motion}
+  - {need: "one printed piece whose tip traces a specific loop shape when driven, no bearings at all", expect: [compliant.path_generator], kind: motion}
+  - {need: "let a peg self-align into a chamfered hole during robotic insertion despite a little lateral and angular misalignment", expect: [compliant.remote_centre_compliance], kind: application}
+  - {need: "rotation into back-and-forth push, printed as one part with flexing joints instead of pins", expect: [compliant.slider_crank], kind: motion}
+  - {need: "bearing-free rotation point with fairly large rotation and good axial stiffness, blades crossing at the center like spokes", expect: [compliant_joint.cartwheel_hinge, compliant_joint.cross_strip_pivot], kind: constraint}
+  - {need: "frictionless fulcrum for a precision balance made from two thin steel bands arranged in an X", expect: [compliant_joint.cross_strip_pivot, compliant_joint.cartwheel_hinge], kind: application}
+  - {need: "in-plane spring to hold the proof mass of a MEMS accelerometer while relieving residual stress", expect: [compliant_joint.folded_beam_suspension], kind: application}
+  - {need: "simple bending fulcrum: a thin piece of spring steel clamped between two parts", expect: [compliant_joint.leaf_hinge, compliant_joint.cross_strip_pivot], kind: motion}
+  - {need: "polypropylene box lid that folds thousands of times, molded in one shot", expect: [compliant_joint.living_hinge], kind: application}
+  - {need: "flip-top cap on a shampoo bottle", expect: [compliant_joint.living_hinge], kind: application}
+  - {need: "precision pivot made by drilling two holes very close together in an aluminium block", expect: [compliant_joint.notch_hinge_circular], kind: constraint}
+  - {need: "nanopositioning table wire-EDM cut from a single block that translates without tilting", expect: [compliant_joint.notch_hinge_parallelogram, compliant_joint.parallel_leaf_guide, compliant_joint.compound_parallelogram_guide], kind: application}
+  - {need: "straight travel over a couple of millimetres using two thin flexing sheets, no rolling elements, no friction", expect: [compliant_joint.parallel_leaf_guide, compliant_joint.compound_parallelogram_guide, compliant_joint.notch_hinge_parallelogram], kind: constraint}
+  - {need: "bending-blade translation stage that cancels the small arc error of a simple blade pair, symmetric nested layout", expect: [compliant_joint.compound_parallelogram_guide], kind: constraint}
+  - {need: "why does my gearbox output have a few degrees of slop when the motor reverses", expect: [concept.backlash], kind: motion}
+  - {need: "remove play in an instrument gear mesh so reversals are crisp", expect: [gear.anti_backlash_split_gear, gear.strain_wave_gear], kind: constraint}
+  - {need: "my crank mechanism jams at one spot every turn when the links line up", expect: [concept.dead_point_toggle], kind: motion}
+  - {need: "two different sets of angles put my two-link arm on the same target; which should I pick", expect: [concept.elbow_up_elbow_down], kind: motion}
+  - {need: "robot tool sweeps a curved arc between waypoints instead of going directly; how do I force a direct Cartesian path", expect: [concept.joint_vs_linear_moves], kind: motion}
+  - {need: "iterative algorithm to find angles for a long chain of links so its tip touches a target", expect: [concept.numerical_ik_ccd], kind: motion}
+  - {need: "why do my motor speeds explode when the arm is fully stretched out", expect: [concept.singularity_serial_arm], kind: motion}
+  - {need: "map all positions the tip of my two-link arm can get to", expect: [concept.workspace], kind: motion}
+  - {need: "support a spinning shaft with low friction in a housing", expect: [coupling_guide.ball_bearing], kind: motion}
+  - {need: "keep wires and air hoses tidy on a moving axis without kinking or rubbing", expect: [coupling_guide.cable_carrier], kind: application}
+  - {need: "connect motor to pump and damp shock with a rubber spider", expect: [coupling_guide.jaw_coupling], kind: constraint}
+  - {need: "carriage riding a profiled rail on recirculating rolling elements for a CNC axis", expect: [coupling_guide.linear_guide], kind: application}
+  - {need: "part must slide along a straight track with only one degree of freedom", expect: [coupling_guide.linear_guide, linkage.sliding_joint], kind: motion}
+  - {need: "join two shafts that are side by side but slightly offset sideways, using a sliding middle disc", expect: [coupling_guide.oldham_coupling], kind: constraint}
+  - {need: "tolerate a bit of misalignment between motor and leadscrew", expect: [coupling_guide.oldham_coupling, coupling_guide.jaw_coupling], kind: constraint}
+  - {need: "clamp a motor spindle solidly to a perfectly aligned leadscrew with zero torsional give", expect: [coupling_guide.rigid_coupling], kind: constraint}
+  - {need: "precise high-efficiency conversion of motor rotation into straight travel, rolling elements recirculating in the nut", expect: [flexible_drive.ball_screw], kind: motion}
+  - {need: "low-friction preloaded spindle for a CNC mill axis with micron repeatability", expect: [flexible_drive.ball_screw, flexible_drive.lead_screw], kind: application}
+  - {need: "make the driven pulley spin opposite to the driver using a band twisted into a figure eight", expect: [flexible_drive.belt_drive_crossed], kind: motion}
+  - {need: "transmit power between two far-apart side-by-side shafts, same direction, quiet and cheap, slip is OK", expect: [flexible_drive.belt_drive_open, flexible_drive.chain_drive], kind: constraint}
+  - {need: "keep a long drive loop taut as it stretches over time", expect: [flexible_drive.belt_tensioner], kind: constraint}
+  - {need: "operate a bike brake from the handlebar lever through a sheathed wire", expect: [flexible_drive.bowden_cable], kind: application}
+  - {need: "keep the heavy extruder motor on the frame and push filament to the hot end through a long PTFE tube", expect: [flexible_drive.bowden_cable], kind: application}
+  - {need: "zero-play high-ratio reduction by wrapping a steel wire around a drum, very backdrivable for a haptic joystick", expect: [flexible_drive.capstan_drive], kind: constraint}
+  - {need: "sprocket drive for a go-kart rear axle", expect: [flexible_drive.chain_drive], kind: application}
+  - {need: "3D printer where both motors stay fixed on the frame and the head moves in X and Y via two long toothed loops", expect: [flexible_drive.corexy], kind: application}
+  - {need: "light moving mass XY plotter, no motor riding on any axis", expect: [flexible_drive.corexy, linkage.five_bar], kind: constraint}
+  - {need: "cheap threaded rod and nut to raise a printer bed that won't drop when power is cut", expect: [flexible_drive.lead_screw], kind: constraint}
+  - {need: "slow self-locking vertical adjustment of a small table", expect: [flexible_drive.lead_screw, gear.worm_drive, linkage.scissor_lift], kind: constraint}
+  - {need: "gear down a NEMA 17 stepper 3:1 with GT2 toothed band, no slip", expect: [flexible_drive.timing_belt_reduction], kind: application}
+  - {need: "haul a load up by winding rope onto a drum", expect: [flexible_drive.winch], kind: motion}
+  - {need: "pull a boat onto its trailer", expect: [flexible_drive.winch], kind: application}
+  - {need: "turn the drive 90 degrees between intersecting shafts like in a hand drill", expect: [gear.bevel_pair], kind: motion}
+  - {need: "corner drive for a lawn mower deck spindle, cone-shaped teeth", expect: [gear.bevel_pair], kind: application}
+  - {need: "100:1 reduction using several cascaded meshes of toothed wheels on intermediate shafts", expect: [gear.compound_train, gear.reverted_compound_train, gear.planetary_multi_stage], kind: motion}
+  - {need: "very high ratio in a single stage that shrugs off shock loads, lobed disc rolling inside a ring of pins", expect: [gear.cycloidal_drive], kind: constraint}
+  - {need: "compact rugged reducer for a robot elbow, 30 to 100 to one, must survive impacts", expect: [gear.cycloidal_drive, gear.strain_wave_gear, gear.planetary_multi_stage], kind: application}
+  - {need: "move a pair of toothed bars contrary ways by equal amounts from one central gear to centre a workpiece", expect: [gear.double_rack_opposed, gripper.parallel_rack_pinion], kind: motion}
+  - {need: "quieter replacement for straight-cut gears at high speed on side-by-side shafts", expect: [gear.helical_pair], kind: constraint}
+  - {need: "make the output spin the same way as the input without changing the ratio", expect: [gear.idler_train, flexible_drive.belt_drive_open, flexible_drive.chain_drive], kind: motion}
+  - {need: "small pinion meshing inside a ring with inward teeth, compact and same rotation direction", expect: [gear.internal_pair], kind: motion}
+  - {need: "coaxial input and output with high torque density using a sun, ring and carrier", expect: [gear.planetary_set, gear.planetary_multi_stage], kind: constraint}
+  - {need: "combine two motor inputs into one output, like a hybrid car power split", expect: [gear.planetary_set], kind: application}
+  - {need: "inline 300:1 gearbox the same diameter as a small DC motor", expect: [gear.planetary_multi_stage], kind: constraint}
+  - {need: "turn motor rotation into long straight travel along a toothed bar for a sliding gate", expect: [gear.rack_and_pinion], kind: application}
+  - {need: "car steering wheel to side-to-side tie rod travel", expect: [gear.rack_and_pinion], kind: application}
+  - {need: "speed reducer with two meshes in cascade where input and output share one axis, like the hands of a clock", expect: [gear.reverted_compound_train, gear.planetary_set, gear.planetary_multi_stage], kind: constraint}
+  - {need: "simplest pair of toothed wheels to halve speed between two neighbouring shafts", expect: [gear.spur_pair, gear.helical_pair], kind: motion}
+  - {need: "zero-play 100:1 in a flat pancake package for a collaborative robot joint, flexspline", expect: [gear.strain_wave_gear], kind: constraint}
+  - {need: "huge reduction at right angles that can't be back-driven, for a gate opener", expect: [gear.worm_drive], kind: constraint}
+  - {need: "guitar tuning peg", expect: [gear.worm_drive], kind: application}
+  - {need: "fingers that pivot open like a beak, cheap, for grabbing parts from the side", expect: [gripper.angular_jaw, gripper.gear_sector_claw, gripper.worm_twin_wheel], kind: motion}
+  - {need: "two fingers each on a toothed segment meshing together, so one small motor swings both symmetrically", expect: [gripper.gear_sector_claw], kind: motion}
+  - {need: "pick up fabric, foam or carbon-fibre plies that suction cups can't hold", expect: [gripper.needle], kind: application}
+  - {need: "long-stroke two-finger grabber where each finger is clamped to opposite runs of one toothed loop", expect: [gripper.parallel_belt], kind: motion}
+  - {need: "two-finger end effector whose fingers stay square to each other to grip boxes of different widths", expect: [gripper.parallel_jaw, gripper.parallel_rack_pinion, gripper.parallel_twin_thread_screw, gripper.parallel_belt, gripper.parallelogram_link], kind: application}
+  - {need: "pneumatic two-finger grabber with flat fingers that close straight toward each other", expect: [gripper.parallel_jaw, gripper.parallel_rack_pinion], kind: application}
+  - {need: "one central gear drives a pair of toothed slides so the fingers close symmetrically", expect: [gripper.parallel_rack_pinion, gear.double_rack_opposed], kind: motion}
+  - {need: "single rod cut with opposite-handed helices on each half so two nuts approach each other and clamp", expect: [gripper.parallel_twin_thread_screw], kind: motion}
+  - {need: "self-centring grip that keeps holding the part if power is lost", expect: [gripper.parallel_twin_thread_screw, gripper.worm_twin_wheel], kind: constraint}
+  - {need: "fingertips swing on an arc but keep their orientation, each finger carried by a pair of equal-length bars", expect: [gripper.parallelogram_link], kind: motion}
+  - {need: "robot hand digit with several phalanges that curls around irregular objects using one motor and rigid bars", expect: [gripper.underactuated_linkage_finger, gripper.underactuated_tendon_finger], kind: application}
+  - {need: "soft adaptive grasp: a single cord pulls the segments closed and return springs open them", expect: [gripper.underactuated_tendon_finger], kind: motion}
+  - {need: "one screw-like shaft between two toothed wheels turns them in opposite directions to swing two claws, holds without power", expect: [gripper.worm_twin_wheel], kind: constraint}
+  - {need: "make two cranks turn in opposite directions using only bars, crossed four-link loop with equal opposite sides", expect: [linkage.antiparallelogram], kind: motion}
+  - {need: "redirect a push-pull rod motion through 90 degrees around a corner", expect: [linkage.bell_crank], kind: motion}
+  - {need: "rotating input gives a D-shaped tip path with a long flat bottom, for a walking toy", expect: [linkage.chebyshev_lambda, linkage.hoecken_straight_line], kind: motion}
+  - {need: "point that moves along an almost linear path using only pin-jointed bars, no slides", expect: [linkage.chebyshev_straight_line, linkage.watt_straight_line, linkage.roberts_straight_line, linkage.hoecken_straight_line, linkage.peaucellier_lipkin], kind: constraint}
+  - {need: "approximate linear path from two crossed rocking links of equal length and a short coupler", expect: [linkage.chebyshev_straight_line], kind: motion}
+  - {need: "metal planing ram: slow forward cutting pass, rapid backstroke", expect: [linkage.crank_shaper_quick_return, linkage.whitworth_quick_return], kind: application}
+  - {need: "fast backstroke with a fully rotating slotted lever driven by a crank pin", expect: [linkage.whitworth_quick_return], kind: motion}
+  - {need: "keep a tray horizontal while it swings up on links", expect: [linkage.parallelogram, linkage.double_parallelogram], kind: motion}
+  - {need: "steam engine valve gear: offset disc on the axle with a ring around it driving a rod", expect: [linkage.eccentric_and_strap], kind: application}
+  - {need: "draw ovals with a stick whose ends slide in two crossed grooves", expect: [linkage.elliptic_trammel], kind: motion}
+  - {need: "two base-mounted motors drive a pen in XY through a closed loop of four links for a drawing robot", expect: [linkage.five_bar], kind: application}
+  - {need: "continuous motor rotation into a back-and-forth rocking of a lever, like a windshield wiper", expect: [linkage.four_bar_crank_rocker, cam_intermittent.disc_cam_oscillating_follower], kind: motion}
+  - {need: "input and output members both rotate fully round but the output speed varies within each turn", expect: [linkage.four_bar_double_crank], kind: motion}
+  - {need: "neither side link can turn all the way around, both only swing, e.g. retracting landing gear", expect: [linkage.four_bar_double_rocker], kind: motion}
+  - {need: "wind-powered multi-limbed beach walker with a smooth foot path", expect: [linkage.jansen_leg, linkage.klann_leg], kind: application}
+  - {need: "spider-like crawler with crank-driven limbs that lift high to step over obstacles", expect: [linkage.klann_leg, linkage.jansen_leg], kind: application}
+  - {need: "toy steam engine where the piston housing rocks on a trunnion so no valves are needed", expect: [linkage.oscillating_cylinder], kind: application}
+  - {need: "oil-powered ram hinged at its base to raise a boom", expect: [linkage.oscillating_cylinder, arm.excavator_arm], kind: motion}
+  - {need: "copy a drawing at twice the scale", expect: [linkage.pantograph], kind: application}
+  - {need: "mathematically exact linear path from pure rotation with no slider", expect: [linkage.peaucellier_lipkin], kind: constraint}
+  - {need: "connect two bars so they can only rotate relative to each other about one axis", expect: [linkage.pin_joint], kind: motion}
+  - {need: "approximate linear path traced by the apex of a triangular coupler between two equal rockers", expect: [linkage.roberts_straight_line], kind: motion}
+  - {need: "raise a work platform on crossed links that fold flat when lowered", expect: [linkage.scissor_lift], kind: application}
+  - {need: "accordion-style extender to push something far out from a compact folded size", expect: [linkage.scissor_lift, arm.telescoping_arm], kind: motion}
+  - {need: "pure sinusoidal reciprocation from a crank pin running in a slotted crosshead", expect: [linkage.scotch_yoke], kind: motion}
+  - {need: "point moves perpendicular to a guide, from a link half-length pinned to a block that slides along that guide", expect: [linkage.scott_russell, linkage.elliptic_trammel], kind: motion}
+  - {need: "output must pause for part of each cycle while the motor keeps turning, only pinned links, no profile machining", expect: [linkage.six_bar_dwell_coupler_curve], kind: constraint}
+  - {need: "piston engine: turn the reciprocating piston into rotation of the main shaft", expect: [linkage.slider_crank, linkage.slider_crank_offset], kind: application}
+  - {need: "air compressor piston driven by an electric motor", expect: [linkage.slider_crank], kind: application}
+  - {need: "piston axis displaced from the main shaft centre to get unequal forward and back strokes", expect: [linkage.slider_crank_offset], kind: motion}
+  - {need: "prismatic pair: one link translates along another, one degree of freedom", expect: [linkage.sliding_joint, coupling_guide.linear_guide], kind: motion}
+  - {need: "huge force near the end of the stroke for a stone crusher or punch press", expect: [linkage.toggle_linkage], kind: application}
+  - {need: "keep a car rear axle centred sideways while it moves up and down", expect: [linkage.watt_straight_line], kind: application}
+  - {need: "distribute one pull evenly among several attachment points, like harnessing a team of horses", expect: [linkage.whiffletree], kind: application}
+  - {need: "spread wiper blade pressure evenly along the glass", expect: [linkage.whiffletree], kind: application}
+  - {need: "hold a workpiece on a jig with a quick hand lever that snaps over centre and stays shut", expect: [lock.toggle_clamp], kind: application}
+  - {need: "latch that stays shut by pushing its bars just past fully straight", expect: [lock.toggle_clamp, linkage.toggle_linkage, concept.dead_point_toggle], kind: constraint}
+  - {need: "car-like robot geometry so the inner front wheel turns more sharply than the outer", expect: [mobility.ackermann_steering], kind: constraint}
+  - {need: "dog-like robot limb with both motors stacked on one shaft at the hip and a closed loop of links down to the foot", expect: [mobility.coaxial_five_bar_leg], kind: application}
+  - {need: "two independently powered wheels plus a caster for a robot vacuum", expect: [mobility.differential_drive], kind: application}
+  - {need: "tank-style turn in place", expect: [mobility.differential_drive], kind: motion}
+  - {need: "warehouse cart that can move sideways in tight aisles on four wheels with angled rollers", expect: [mobility.mecanum_drive, mobility.omni_wheel_drive], kind: application}
+  - {need: "three-wheeled holonomic soccer robot", expect: [mobility.omni_wheel_drive], kind: application}
+  - {need: "six-wheel rover that keeps every wheel on the ground over boulders with no springs", expect: [mobility.rocker_bogie], kind: constraint}
+  - {need: "simple robot limb with a thigh motor and a shin motor in series", expect: [mobility.two_dof_hip_knee_leg], kind: motion}
+  - {need: "design a PCB for a brushless motor driver", expect: [], kind: out_of_scope}
+  - {need: "choose an epoxy to bond aluminium to carbon fibre", expect: [], kind: out_of_scope}
+  - {need: "write a PID loop in Python for a drone", expect: [], kind: out_of_scope}
+  - {need: "battery chemistry with the best cycle life for a mower robot", expect: [], kind: out_of_scope}
+  - {need: "heat exchanger to cool hydraulic oil", expect: [], kind: out_of_scope}
+  - {need: "detect people in camera images for a security robot", expect: [], kind: out_of_scope}
+  - {need: "waterproof enclosure rating for an outdoor sensor box", expect: [], kind: out_of_scope}
+  - {need: "propeller pitch for a quadcopter carrying 2 kg", expect: [], kind: out_of_scope}
+  - {need: "electroplating process to harden a steel shaft surface", expect: [], kind: out_of_scope}
+  - {need: "wireless protocol to stream telemetry from a rover", expect: [], kind: out_of_scope}
+  - {need: "centrifugal pump impeller to move water through a pipe", expect: [], kind: out_of_scope}
+  - {need: "torque converter fluid coupling for an automatic car gearbox", expect: [], kind: out_of_scope}
+  - {need: "spring-loaded fluid damper for a car suspension", expect: [], kind: out_of_scope}
+  - {need: "tune a stepper driver current to stop missed steps", expect: [], kind: out_of_scope}
+  - {need: "laser cutter settings for 3 mm plywood", expect: [], kind: out_of_scope}

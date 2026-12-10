@@ -42,7 +42,7 @@ def test_search_finds_by_need_name_and_filter():
     assert "linkage.slider_crank" in [r["id"] for r in linear["results"]]
     assert "gear.spur_pair" not in [r["id"] for r in linear["results"]]
     assert lib.search_mechanisms("zzzz")["results"] == []
-    assert lib.search_mechanisms("reduce speed")["resolution"]["words"] == ["reduce", "speed"]
+    assert lib.search_mechanisms("reduce speed")["resolution"]["words"] == ["reduc", "speed"]
 
 
 def test_simulate_rejects_bad_parameters_and_reports_computed_values():

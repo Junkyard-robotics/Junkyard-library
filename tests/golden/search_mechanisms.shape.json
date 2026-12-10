@@ -8,6 +8,14 @@
   "functions": [
    "string"
   ],
+  "motions": {
+   "input": [
+    "string"
+   ],
+   "output": [
+    "string"
+   ]
+  },
   "words": [
    "string"
   ]
@@ -18,6 +26,8 @@
    "family": "string",
    "id": "string",
    "input_motion": "string",
+   "match": "string",
+   "match_percent": "number",
    "matched": [
     "string"
    ],

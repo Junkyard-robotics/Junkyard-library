@@ -41,9 +41,9 @@ jobs:
         run: uv run junkyard build --strict
       - name: Tests (including invariants)
         run: uv run pytest
-      - name: Need-to-mechanism benchmark
+      - name: Search benchmark (needs in words, sketched motions)
         run: |
-          uv run junkyard benchmark --minimum 0.85
+          uv run junkyard benchmark --minimum 0.80 --motion-minimum 0.85
           cat dist/benchmark-report.md >> "$GITHUB_STEP_SUMMARY"
 
   web:

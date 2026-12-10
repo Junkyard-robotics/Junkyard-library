@@ -214,15 +214,19 @@ def search(
         _print_json(result)
         return
     r = result["resolution"]
+    motions = "; ".join(f"{side}: {', '.join(c)}" for side, c in r["motions"].items())
     understood = [
         f"functions: {', '.join(r['functions'])}" if r["functions"] else "",
+        f"motions ({motions})" if motions else "",
         f"filters: {r['filters']}" if r["filters"] else "",
     ]
     typer.echo("understood as  " + ("; ".join(u for u in understood if u) or "free text only"))
     for hit in result["results"]:
-        typer.echo(f"  {hit['score']:6.2f}  {hit['id']:<44} {hit['summary']}")
+        typer.echo(f"  {hit['match'] or '':<8} {hit['id']:<44} {hit['summary']}")
     if not result["results"]:
         typer.echo("  no match")
+    if "note" in result:
+        typer.echo(result["note"])
 
 
 @app.command()
@@ -273,7 +277,8 @@ def vocab(kind: Annotated[str, typer.Argument(help="functions, families, motions
 @app.command("search-motion")
 def search_motion(
     path: Annotated[
-        str | None, typer.Option(help="Closed curve as JSON: '[[x, y], ...]', or @file.json.")
+        str | None,
+        typer.Option(help="Path as JSON: '[[x, y], ...]', or @file.json. Open or closed."),
     ] = None,
     profile: Annotated[
         str | None,
@@ -281,6 +286,15 @@ def search_motion(
     ] = None,
     input_motion: Annotated[str | None, typer.Option(help="Motion id of the input.")] = None,
     output_motion: Annotated[str | None, typer.Option(help="Motion id of the output.")] = None,
+    like: Annotated[
+        str | None, typer.Option(help="Mechanism id: find others whose motion has its shape.")
+    ] = None,
+    closed: Annotated[
+        bool | None,
+        typer.Option(
+            "--closed/--open", help="Read the path as closed or open (default: from its ends)."
+        ),
+    ] = None,
     limit: Annotated[int, typer.Option(help="Number of results.")] = 10,
     root: RootOption = REPO_ROOT,
     as_json: JsonOption = False,
@@ -299,15 +313,20 @@ def search_motion(
             _fail(f"cannot read {value[:40]!r} as JSON: {exc}")
 
     result = api.Library(root).search_by_motion(
-        read(path), read(profile), input_motion, output_motion, limit
+        read(path), read(profile), input_motion, output_motion, limit, closed, like
     )
     if as_json or "error" in result:
         _print_json(result)
         if "error" in result:
             raise typer.Exit(1)
         return
+    flips = ("reversed", "mirrored", "inverted")
     for hit in result["results"]:
-        typer.echo(f"  {hit['distance']:<9g} {hit['id']:<44} {hit['canonical_name']}")
+        note = ", ".join(f for f in flips if hit.get(f))
+        typer.echo(
+            f"  {'-' if hit['distance'] is None else format(hit['distance'], 'g'):<9} {hit['id']:<44} {hit['canonical_name']}"
+            + (f"  ({note})" if note else "")
+        )
     typer.echo(DISCLAIMER)
 
 
@@ -323,31 +342,50 @@ def mcp(root: RootOption = REPO_ROOT) -> None:
 def benchmark(
     questions: Annotated[
         Path | None,
-        typer.Option(help="Question file (default: benchmarks/need_to_mechanism.yaml)."),
+        typer.Option(help="Folder of the question files (default: benchmarks/)."),
     ] = None,
     out: Annotated[
         Path | None, typer.Option(help="Folder for the report (default: dist/).")
     ] = None,
     minimum: Annotated[
-        float, typer.Option(help="Exit 1 if the share of answers in the first three is below this.")
+        float,
+        typer.Option(
+            help="Exit 1 if, in any question set, the share of answers in the first three is below this."
+        ),
     ] = 0.0,
+    motion_minimum: Annotated[
+        float,
+        typer.Option(
+            help="Exit 1 if, for any change of a path or curve, the share of right answers in the first three is below this."
+        ),
+    ] = 0.0,
+    motion: Annotated[bool, typer.Option(help="Run the motion benchmark too.")] = True,
     root: RootOption = REPO_ROOT,
 ) -> None:
-    """Ask the need-to-mechanism questions and write the benchmark report."""
+    """Ask the need-to-mechanism questions, search sketched motions, and write the benchmark report."""
     from junkyard import api
     from junkyard.benchmark import run, write_report
 
-    report = run(api.Library(root), questions or root / "benchmarks" / "need_to_mechanism.yaml")
+    report = run(api.Library(root), questions or root / "benchmarks", motion=motion)
     folder = out or root / "dist"
     write_report(report, folder)
-    s = report["summary"]
-    typer.echo(
-        f"{s['asked_count']} questions ({s['skipped_count']} skipped: expected mechanism not built yet): "
-        f"first answer right {s['top1_percent']} %, in the first three {s['top3_percent']} %, "
-        f"in the first ten {s['top10_percent']} %; report in {folder}"
-    )
-    if s["top3_percent"] < 100 * minimum:
-        _fail(f"below the required {100 * minimum:g} % in the first three")
+    failures = []
+    for name, t in report["text"].items():
+        s = t["summary"]
+        typer.echo(
+            f"{name}: {s['asked_count']} questions, first answer right {s['top1_percent']} %, "
+            f"in the first three {s['top3_percent']} %, in the first ten {s['top10_percent']} %, "
+            f"out of scope flagged {s['out_of_scope_flagged_percent']} %"
+        )
+        if s["top3_percent"] < 100 * minimum:
+            failures.append(f"{name}: {s['top3_percent']} % in the first three")
+    for test, s in report.get("motion", {}).items():
+        typer.echo(f"motion {test}: first {s['top1_percent']} %, first three {s['top3_percent']} %")
+        if s["top3_percent"] < 100 * motion_minimum:
+            failures.append(f"motion {test}: {s['top3_percent']} % in the first three")
+    typer.echo(f"report in {folder}")
+    if failures:
+        _fail("below the required share: " + "; ".join(failures))
 
 
 @app.command("review-pack")

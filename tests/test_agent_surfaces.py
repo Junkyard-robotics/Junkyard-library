@@ -132,9 +132,8 @@ def test_search_by_motion_finds_shapes(library):
     assert library.search_by_motion(path=circle, limit=1)["results"][0]["distance"] < 0.01
     # The same shape moved, turned and scaled is the same query.
     moved = [[5 - 3 * y, -2 + 3 * x] for x, y in line]
-    assert library.search_by_motion(path=moved, limit=6)["resolution"][
-        "descriptor"
-    ] == pytest.approx(straight["resolution"]["descriptor"], abs=1e-4)
+    again = library.search_by_motion(path=moved, limit=6)["results"]
+    assert [r["id"] for r in again] == [r["id"] for r in straight["results"][:6]]
     sine = [math.sin(k / 60 * math.tau) for k in range(60)]
     hits = library.search_by_motion(profile=sine, output_motion="linear_reciprocating", limit=2)
     assert {r["id"] for r in hits["results"]} == {"linkage.scotch_yoke", "cam_intermittent.eccentric_cam"}  # fmt: skip
@@ -149,10 +148,14 @@ def test_answers_are_deterministic(library):
         assert a == json.dumps(getattr(again, tool)(*_positional(tool)), sort_keys=True)
 
 
-def test_benchmark_runs_and_search_is_good_enough(library, tmp_path):
-    report = run_benchmark(library, REPO / "benchmarks" / "need_to_mechanism.yaml")
-    s = report["summary"]
-    assert s["question_count"] == 100
-    assert s["asked_count"] >= 90, "most questions should have their mechanism in the library"
-    assert s["top3_percent"] >= 85, report["questions"]
+def test_benchmark_runs_and_search_is_good_enough(library):
+    report = run_benchmark(library, REPO / "benchmarks", motion=False)
+    tuning, held_out = report["text"]["tuning"]["summary"], report["text"]["held_out"]["summary"]
+    assert tuning["question_count"] == 100 and held_out["asked_count"] >= 150
+    assert tuning["top3_percent"] >= 85, report["text"]["tuning"]["questions"]
+    assert held_out["top3_percent"] >= 80
+    assert held_out["out_of_scope_count"] >= 10 and held_out["out_of_scope_flagged_percent"] >= 80
+    # The match label means something: strong first answers are right more often than weak ones.
+    by = held_out["first_answer_by_match"]
+    assert by["strong"]["first_right_percent"] > by["weak"]["first_right_percent"]
     assert report["disclaimer"] == DISCLAIMER
