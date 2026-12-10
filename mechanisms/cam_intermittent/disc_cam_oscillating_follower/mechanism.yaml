@@ -1,0 +1,58 @@
+id: cam_intermittent.disc_cam_oscillating_follower
+schema_version: 1.0.0
+canonical_name: "Disc cam with oscillating (swinging) roller follower"
+aliases:
+  en: ["cam with swinging roller follower", "cam and rocker follower", "disc cam with pivoted follower", "cam and oscillating follower"]
+  fr: ["came disque à suiveur oscillant", "came à levier à galet"]
+  de: ["Kurvenscheibe mit Rollenhebel", "Kurvenscheibe mit Schwinghebel"]
+family: cam_intermittent
+subfamily: disc_cam
+functions: [cam_profile_motion, rotary_to_oscillating]
+input_motion: rotary_continuous
+output_motion: rotary_oscillating
+dof: 1
+compliant: none
+solver: cam
+summary: "A shaped disc turns and swings a pivoted arm that rides on it with a roller: rise, rest, return, rest."
+params:
+  - {name: swing_deg, unit: deg, default: 20, range: [8, 28], description: "Angle the follower arm swings between its two rests."}
+  - {name: base_radius_mm, unit: mm, default: 36, range: [28, 46], description: "Radius of the cam where the follower is at its low rest."}
+  - {name: arm_mm, unit: mm, default: 70, range: [55, 90], description: "Length of the follower arm from its pivot to the roller centre."}
+  - {name: roller_radius_mm, unit: mm, default: 7, range: [5, 9], description: "Radius of the follower roller."}
+hero_params: [swing_deg, base_radius_mm]
+traits:
+  backlash: false
+  backdrivable: false
+  self_locking: false
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: cam_intermittent.disc_cam_roller_follower
+    prefer_when: "The output should move in a straight line."
+    trade_off: "The sliding guide of the follower takes side load and wears; a pivot does not."
+  - target: linkage.four_bar_crank_rocker
+    prefer_when: "A rocking motion without rests is enough and pins only are wanted."
+    trade_off: "Positive drive both ways and no spring, but the motion law cannot be chosen freely."
+  - target: cam_intermittent.eccentric_cam
+    prefer_when: "A plain sine motion of a sliding follower is wanted."
+    trade_off: "A round disc is easy to make, but a flat face slides on it instead of rolling."
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.follower_swing_deg.stroke
+    formula: "swing_deg"
+    note: "The arm swings by the lift of the motion law."
+  - quantity: cams.0.dwell_fraction
+    formula: "(60 + 60) / 360"
+    note: "The two rests of the law take 60 degrees of the turn each."
+  - quantity: cams.0.profile_radius_max_mm
+    formula: "sqrt(frame_mm**2 + arm_mm**2 - 2 * frame_mm * arm_mm * cosd(rest_deg + swing_deg)) - roller_radius_mm"
+    note: "At the high rest the cam is a circular arc. Law of cosines in the triangle cam centre, follower pivot, roller centre, whose angle at the pivot has grown by the swing; less the roller radius."
+  - quantity: cams.0.profile_radius_min_mm
+    formula: "sqrt(frame_mm**2 + arm_mm**2 - 2 * frame_mm * arm_mm * cosd(rest_deg)) - roller_radius_mm"
+    note: "At the low rest the same triangle gives the base radius."
+  - quantity: outputs.roller_centre_radius_mm.max
+    formula: "sqrt(frame_mm**2 + arm_mm**2 - 2 * frame_mm * arm_mm * cosd(rest_deg + swing_deg))"
+    note: "The solved roller centre at the high rest, from the same triangle."
+review_status: unreviewed
+updated_at: 2026-12-09

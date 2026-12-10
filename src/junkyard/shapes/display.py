@@ -65,7 +65,10 @@ def _extent(system: System) -> float:
                 continue
             pts += [c + np.array([r, r]), c - np.array([r, r])]
     for info in system.cams:
-        r = info.base_radius + info.law.max_lift
+        if info.motion == "oscillating":
+            r = float(np.linalg.norm(info.profile, axis=1).max())
+        else:
+            r = info.base_radius + info.law.max_lift
         pts += [info.centre + np.array([r, r]), info.centre - np.array([r, r])]
     for info in system.genevas:
         r = info.geneva.wheel_radius
@@ -371,6 +374,51 @@ def _rotated(points: np.ndarray, angle: float) -> np.ndarray:
 # --- motion document ----------------------------------------------------------
 
 
+def _belt_loop(loop, sol, lay, frames: int, unit: float, index_of: dict, grow) -> dict:
+    """A belt over several pulleys. With every axle on one body the path is drawn
+    once in that body; otherwise it is recomputed for each frame, in the plate."""
+    from junkyard.kin import belt as beltlib
+
+    rhos = [p.rho for p in loop.pulleys]
+    first = loop.pulleys[0]
+    ref = [p.centre for p in loop.pulleys]
+    gamma_ref = beltlib.departure_angle(ref, rhos)
+
+    def centres(k):
+        return [sol.world(k, p.body, p.centre) for p in loop.pulleys]
+
+    def feed(k, base: int) -> float:
+        # Belt that has left pulley 0, measured from the reference pose (mm).
+        gamma = beltlib.departure_angle(centres(k), rhos)
+        turn = gamma - gamma_ref
+        turn = (turn + math.pi) % (2 * math.pi) - math.pi
+        return first.rho * (lay.theta(sol.q[k], first.body) - lay.theta(sol.q[k], base) - turn)
+
+    entry = {"kind": "belt", "style": loop.style, "width": round(0.9 * unit, 4)}
+    if loop.rigid:
+        holder = loop.holders[0]
+        origin = lay.origins[holder]
+        path = beltlib.loop_path(ref, rhos)
+        travel = [feed(k, holder) for k in range(frames + 1)]
+        entry |= {"body": index_of[holder], "points": _pts(path - origin)}
+        grow(path, True)
+    else:
+        paths = [beltlib.loop_path(centres(k), rhos) for k in range(frames)]
+        for k, path in enumerate(paths):
+            grow(path, k == 0)
+        travel = [feed(k, GROUND_INDEX) for k in range(frames + 1)]
+        entry |= {
+            "body": index_of[GROUND_INDEX],
+            "points": _pts(paths[0]),
+            "frames": [_pts(path) for path in paths],
+        }
+    entry |= {
+        "travel": [_r(t) for t in travel[:frames]],
+        "net_travel": _r(travel[frames] - travel[0]),
+    }
+    return entry
+
+
 def _r(value: float, digits: int = 3) -> float:
     out = round(float(value), digits)
     return 0.0 if out == 0 else out
@@ -531,6 +579,8 @@ def motion_document(
             }
         )
         grow(belt["path"], True)
+    for loop in system.belt_loops:
+        connectors.append(_belt_loop(loop, sol, lay, frames, display.unit, index_of, grow))
     for strip in display.strips:
         per_frame = []
         for k in range(frames):

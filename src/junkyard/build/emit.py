@@ -195,8 +195,13 @@ def markdown_twin(doc: dict, envelope: dict) -> str:
     for name, r in computed.get("ratios", {}).items():
         lines.append(f"- Speed of `{name}` per unit input speed: {r['exact']} (exact).")
     for cam in computed.get("cams", []):
+        lift = (
+            f"swing {_fmt(cam['max_lift_deg'])} deg"
+            if "max_lift_deg" in cam
+            else f"lift {_fmt(cam['max_lift_mm'])} mm"
+        )
         lines.append(
-            f"- Cam: lift {_fmt(cam['max_lift_mm'])} mm, largest pressure angle {_fmt(cam['pressure_angle_max_deg'])} deg."
+            f"- Cam: {lift}, largest pressure angle {_fmt(cam['pressure_angle_max_deg'])} deg."
         )
     for g in computed.get("genevas", []):
         lines.append(

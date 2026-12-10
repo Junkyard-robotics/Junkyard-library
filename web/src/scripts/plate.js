@@ -72,7 +72,7 @@ export class Plate {
         }
       }
       belts.forEach((belt, b) => {
-        if (belt.body === i) inner.push(beltMarkup(belt, b, sw));
+        if (belt.body === i && !belt.frames) inner.push(beltMarkup(belt, b, sw));
       });
       for (const trace of doc.traces || [])
         if (trace.body === i)
@@ -82,6 +82,10 @@ export class Plate {
           ? ""
           : `<text class="jy-label" transform="scale(1,-1)" data-label="${i}" font-size="${f(size * 0.032)}" text-anchor="middle">${body.id.replace(/_/g, " ")}</text>`;
       parts.push(`<g data-body="${i}"><g data-rot="${i}">${inner.join("")}</g>${label}</g>`);
+    });
+    // Pulleys on moving bodies: the belt is drawn over the bodies, like a strip.
+    belts.forEach((belt, b) => {
+      if (belt.frames) parts.push(beltMarkup(belt, b, sw));
     });
     strips.forEach((strip, s) => {
       const width = Math.max(strip.width, sw * 2.2);
@@ -128,6 +132,15 @@ export class Plate {
       const el = svg.querySelector(`[data-belt="${b}"]`);
       if (el && new Set(belt.travel).size > 1)
         this.updaters.push((k, t) => el.setAttribute("stroke-dashoffset", f(-lerp(belt.travel, k, t, belt.net_travel || 0))));
+      if (belt.frames) {
+        // Pulleys on moving bodies: the path itself changes from frame to frame.
+        const els = svg.querySelectorAll(`[data-beltpath="${b}"]`);
+        const paths = belt.frames.map((pts) => line(pts, true));
+        this.updaters.push((k, t) => {
+          const d = paths[t > 0.5 ? (k + 1) % this.n : k];
+          for (const e of els) e.setAttribute("d", d);
+        });
+      }
     });
     strips.forEach((strip, s) => {
       const els = svg.querySelectorAll(`[data-strip="${s}"]`);
@@ -209,9 +222,9 @@ function beltMarkup(belt, index, sw) {
   const band = belt.style !== "cable" ? width : width * 0.45;
   const d = line(pts, true);
   return (
-    `<path class="jy-flexedge" stroke-width="${f(band + 2 * sw)}" d="${d}"/>` +
-    `<path class="jy-flex" stroke-width="${f(band)}" d="${d}"/>` +
-    `<path data-belt="${index}" fill="none" stroke="var(--jy-ink)" opacity=".55" stroke-width="${f(band * 0.5)}" ` +
+    `<path class="jy-flexedge" data-beltpath="${index}" stroke-width="${f(band + 2 * sw)}" d="${d}"/>` +
+    `<path class="jy-flex" data-beltpath="${index}" stroke-width="${f(band)}" d="${d}"/>` +
+    `<path data-belt="${index}" data-beltpath="${index}" fill="none" stroke="var(--jy-ink)" opacity=".55" stroke-width="${f(band * 0.5)}" ` +
     `stroke-dasharray="${f(mark * 0.45)} ${f(period - mark * 0.45)}" stroke-dashoffset="${f(-belt.travel[0])}" d="${d}"/>`
   );
 }

@@ -173,8 +173,8 @@ def plate_svg(doc: dict, *, animated: bool = False, theme: str = "auto", pixels:
             else:
                 parts.append(f'<path class="{style}" d="{d}"/>')
         for belt in belts:
-            if belt["body"] == i:
-                parts.append(_belt(belt, animated, seconds, sw, frame))
+            if belt["body"] == i and "frames" not in belt:
+                parts.append(_belt(belt, animated, seconds, sw, frame, step))
         for trace in doc.get("traces", []):
             if trace["body"] == i:
                 parts.append(
@@ -194,6 +194,10 @@ def plate_svg(doc: dict, *, animated: bool = False, theme: str = "auto", pixels:
 
     for i, body in enumerate(doc["bodies"]):
         out.append(body_group(i, body))
+    for belt in belts:
+        if "frames" in belt:
+            # Pulleys on moving bodies: the belt is drawn over the bodies, like a strip.
+            out.append(_belt(belt, animated, seconds, sw, frame, step))
     for strip in strips:
         frames = strip["frames"]
         width = max(strip["width"], sw * 2.2)
@@ -211,8 +215,9 @@ def plate_svg(doc: dict, *, animated: bool = False, theme: str = "auto", pixels:
     return "".join(out)
 
 
-def _belt(belt: dict, animated: bool, seconds: float, sw: float, frame: int) -> str:
-    pts = belt["points"]
+def _belt(belt: dict, animated: bool, seconds: float, sw: float, frame: int, step: int = 1) -> str:
+    frames = belt.get("frames")
+    pts = frames[min(frame, len(frames) - 1)] if frames and not animated else belt["points"]
     length = sum(
         math.hypot(pts[(i + 1) % len(pts)][0] - p[0], pts[(i + 1) % len(pts)][1] - p[1])
         for i, p in enumerate(pts)
@@ -233,9 +238,18 @@ def _belt(belt: dict, animated: bool, seconds: float, sw: float, frame: int) -> 
         motion = f'<animate attributeName="stroke-dashoffset" values="{";".join(vals)}" dur="{_f(seconds)}s" repeatCount="indefinite"/>'
     offset = -belt["travel"][min(frame, len(belt["travel"]) - 1)]
     band = width if style != "cable" else width * 0.45
+    shape = ""
+    if animated and frames:
+        # Pulleys on moving bodies: the path itself changes from frame to frame.
+        shape = _anim(
+            "d",
+            _values([_polyline(f, closed=True) for f in frames], step),
+            seconds,
+            transform=False,
+        )
     return (
-        f'<path class="flexedge" stroke-width="{_f(band + 2 * sw)}" d="{d}"/>'
-        f'<path class="flex" stroke-width="{_f(band)}" d="{d}"/>'
+        f'<path class="flexedge" stroke-width="{_f(band + 2 * sw)}" d="{d}">{shape}</path>'
+        f'<path class="flex" stroke-width="{_f(band)}" d="{d}">{shape}</path>'
         f'<path fill="none" stroke="var(--jy-ink)" opacity=".55" stroke-width="{_f(band * 0.5)}" stroke-dasharray="{_f(mark * 0.45)} {_f(period - mark * 0.45)}" '
-        f'stroke-dashoffset="{_f(offset)}" d="{d}">{motion}</path>'
+        f'stroke-dashoffset="{_f(offset)}" d="{d}">{motion}{shape}</path>'
     )

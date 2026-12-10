@@ -189,9 +189,12 @@ def compute(
             "frames": frames,
         },
     }
+    if program.wave == "keyframes":
+        computed["cycle"]["wave"] = "keyframes"
     if len(system.programs) > 1:
         computed["cycle"]["other_inputs"] = [
             {"input": p.name, "unit": p.unit, "from": _round(p.lo), "to": _round(p.hi)}
+            | ({"wave": "keyframes"} if p.wave == "keyframes" else {})
             for p in system.programs[1:]
         ]
 
@@ -254,6 +257,13 @@ def compute(
             if abs(y[frames] - y[0]) > 1e-6
             else 0.0,
         }
+        if program.wave == "keyframes":
+            # A keyframed input passes the same value several times: say when, not only where.
+            first_min = rest_min if rest_min is not None else kmin
+            first_max = rest_max if rest_max is not None else kmax
+            # The last frame is the same instant as the first: report it as 0 %, not 100 %.
+            entry["at_min_cycle_percent"] = _round(100.0 * (first_min % frames) / frames)
+            entry["at_max_cycle_percent"] = _round(100.0 * (first_max % frames) / frames)
         vel = output_velocity(system, solution, n)
         if vel is not None:
             v = vel[:frames] if cyclic or not mirrored else vel[: half + 1]
@@ -274,7 +284,12 @@ def compute(
                 # Steps and one-way drives are not a function of the input:
                 # count the frames in which the output actually changes.
                 change = np.abs(np.diff(y[: frames + 1]))
-                moving = change >= DWELL_THRESHOLD * float(change.max(initial=0.0))
+                if program.wave == "keyframes":
+                    # The input itself stops and starts smoothly; only a true
+                    # standstill of the output counts as a rest.
+                    moving = change > 1e-6 * float(np.ptp(y[: frames + 1]))
+                else:
+                    moving = change >= DWELL_THRESHOLD * float(change.max(initial=0.0))
                 moving = moving if change.max(initial=0.0) > 1e-12 else np.zeros(1, dtype=bool)
             entry["dwell_fraction"] = _round(_rest_share(moving, cyclic)) if peak > 1e-12 else 1.0
             if unit == program.unit:
@@ -349,18 +364,7 @@ def compute(
         }
 
     if system.cams:
-        computed["cams"] = [
-            {
-                "joint": info.joint_id,
-                "follower": info.kind,
-                "max_lift_mm": _round(info.law.max_lift),
-                "base_radius_mm": _round(info.base_radius),
-                "pressure_angle_max_deg": None
-                if info.kind == "flat"
-                else _round(camlib.pressure_angle_deg(info.law, info.tip - info.centre, info.axis)),
-            }
-            for info in system.cams
-        ]
+        computed["cams"] = [_cam(info, solution, frames, cyclic) for info in system.cams]
     if system.genevas:
         computed["genevas"] = [
             {
@@ -382,6 +386,47 @@ def compute(
             for name, path in traces.items()
         }
     return computed
+
+
+def _cam(info, solution: Solution, frames: int, cyclic: bool) -> dict:
+    if info.motion == "oscillating":
+        tip0, pivot0 = info.tip - info.centre, info.pivot - info.centre
+        radius = np.linalg.norm(info.profile, axis=1)
+        entry = {
+            "joint": info.joint_id,
+            "follower": info.kind,
+            "motion": "oscillating",
+            "max_lift_deg": _round(math.degrees(info.law.max_lift)),
+            "base_radius_mm": _round(info.base_radius),
+            "arm_mm": _round(float(np.linalg.norm(info.tip - info.pivot))),
+            "profile_radius_min_mm": _round(float(radius.min())),
+            "profile_radius_max_mm": _round(float(radius.max())),
+            "pitch_curve_min_radius_mm": _round(info.pitch_min_radius)
+            if math.isfinite(info.pitch_min_radius)
+            else None,
+            "pressure_angle_max_deg": _round(
+                camlib.pressure_angle_oscillating_deg(info.law, tip0, pivot0, info.sign)
+            ),
+        }
+    else:
+        entry = {
+            "joint": info.joint_id,
+            "follower": info.kind,
+            "max_lift_mm": _round(info.law.max_lift),
+            "base_radius_mm": _round(info.base_radius),
+            "pressure_angle_max_deg": None
+            if info.kind == "flat"
+            else _round(camlib.pressure_angle_deg(info.law, info.tip - info.centre, info.axis)),
+        }
+    if cyclic and info.measure is not None:
+        # Share of the turn in which the follower stands still: frame steps over
+        # which its position does not change.
+        lay = solution.system.layout
+        y = np.array([info.measure.value(lay, q) for q in solution.q[: frames + 1]])
+        span = float(y.max() - y.min())
+        still = np.abs(np.diff(y)) <= 1e-6 * span if span > 0 else np.ones(frames, dtype=bool)
+        entry["dwell_fraction"] = _round(float(np.count_nonzero(still)) / frames)
+    return entry
 
 
 def _transmission(system: System, solution: Solution, fb, frames: int) -> dict:

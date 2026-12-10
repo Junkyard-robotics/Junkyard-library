@@ -89,11 +89,13 @@ Write a mechanism folder completely before it appears under `mechanisms/`
 
 ## Status
 
-Steps 0, 1, 2A, 2B, 3A, 2D and the tooling of step 4 are done. 126 mechanisms
-are ready (waves of 50, 45 and 31), each with an accepted independent check.
-Every id of the private build order that the existing solvers can show is
-built; the rest waits for step 2C (oscillating cam followers and events, a
-belt over several pulleys, then beam, then spatial) or has no solver planned.
+Steps 0, 1, 2A, 2B, 3A, 2D and the tooling of step 4 are done. 129 mechanisms
+are ready (waves of 50, 45 and 31; step 2C added the oscillating cam follower,
+the belt tensioner and CoreXY), each with an accepted independent check.
+Step 2C so far: oscillating cam followers, keyframed drivers, belts over
+several pulleys. Still to come: events (clutches, latches, detents), then
+beam, then spatial. Supplement A of the build order (37 compliant ids for the
+flexure solver that exists) is not built yet.
 After each batch: independent check (`docs/review/auto/`), `junkyard
 benchmark`, `junkyard review-pack`, and the similarity check in `research`.
 The preview deployment waits for the owner (see `docs/human-tasks.md`).

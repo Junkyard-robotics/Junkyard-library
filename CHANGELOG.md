@@ -5,6 +5,28 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (Phase 1: step 2C, part 2)
+
+- `belt_loop` joint: a belt, chain or cable over any number of pulleys, with
+  back-side idlers, clamps, and pulleys on moving bodies. The belt neither
+  slips nor stretches.
+- Belts whose pulleys move are drawn with their path recomputed for each
+  frame, over the bodies.
+- `flexible_drive.belt_tensioner` and `flexible_drive.corexy` (129 in total).
+
+### Added (Phase 1: step 2C, part 1)
+
+- Oscillating followers in the cam solver: a swinging roller or knife
+  follower on a pivot; the motion law gives the arm angle.
+- Keyframed drivers (`wave:`): cycle and range fractions joined by cycloidal
+  or 3-4-5 segments; each driver reports its `ease`.
+- `cam_intermittent.disc_cam_oscillating_follower` (127 in total).
+
+### Changed
+
+- `concept.numerical_ik_ccd` uses keyframed drivers instead of three hidden
+  cam-and-rack timers.
+
 ### Added (Phase 1: step 3B, third wave)
 
 - 31 mechanisms (126 in total): ten flexure mechanisms (guides, amplifier,

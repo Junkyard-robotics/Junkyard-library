@@ -1,0 +1,29 @@
+{
+  "id": "cam_intermittent.disc_cam_oscillating_follower",
+  "checked_on": "2026-12-10",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Arm swing goes from 0 to 20 deg with zero net per cycle. It reaches the top at 120 deg, holds to 180 deg, returns by 300 deg and holds to 360 deg. The cam dwell fraction is 0.3333, mobility is 1, and the roller stays on the profile (largest gap 1.9e-14 mm). That is a disc cam swinging a pivoted roller follower through rise, rest, return, rest."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous in and rotary_oscillating out. This agrees with a 360 deg shaft turn and an arm angle that rises and returns to its start. The functions cam_profile_motion and rotary_to_oscillating fit."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values: prime radius 36 + 7 = 43 mm; frame distance hypot(70, 43) = 82.1523 against 82.152298; rest angle atan(43/70) = 31.5618 deg against 31.561812. Law of cosines at the low rest gives sqrt(82.1523^2 + 70^2 - 2*82.1523*70*cos 31.5618) = 43.000, so the profile min is 36.000, against 43.0 and 36.0. At the high rest the angle is 51.5618 deg, which gives 67.0744 and a profile max of 60.0744, against 67.0744 and 60.0744. Roller-centre stroke 24.0744 against 24.0744. Dwell fraction (60 + 60)/360 = 0.3333 against 0.333333. Peak cycloidal speed 2*20/120 = 0.3333 deg/deg against 0.333333, so the least mechanical advantage is 3.0 against 3.0. I computed the pressure angle numerically from the pitch curve and the arm's velocity direction: 30.466 deg against 30.4655. The smallest pitch-curve radius of curvature is 40.03 mm against 40.0319, well above the 7 mm roller. The declared check formulas are correct."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "These statements are correct: the arm stands still where the profile is an arc centred on the shaft; the profile is the inner envelope of the roller positions; the pressure angle is defined as the angle between the cam's push and the roller's path, and a larger base radius lowers it; to avoid undercutting, the roller must be smaller than the tightest curve of the pitch curve; closure needs a spring or a groove; changing the motion means making a new cam. The README says the model leaves out the return spring and loss of contact. Seven sections, 274 words per the text gate. No banned words appear (text gate and my own search agree). Traits: part_count 4 (frame, cam, arm, roller); backdrivable false and self_locking false, which match the sibling disc_cam_roller_follower. The three alternatives exist and their trade-offs are correct. The wording reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The README says 'about 30 degrees is a common limit', but the default design runs to a 30.47 deg pressure angle, slightly over its own guideline. Oscillating followers are often allowed 35 to 45 deg, so the text could say that or the default could be eased a little.",
+    "The output dwell_fraction of 0.383333 for follower_swing_deg and roller_centre_radius_mm is a sampling artefact: frames next to the dwells barely move under the cycloidal law. The cam-level 0.333333 is the right figure. The output min of -7.20596e-24 deg is float noise shown in the markdown.",
+    "'The roller must be smaller than the tightest curve of the path of its centre' holds only for convex parts of the pitch curve. Concave parts have no such limit. The default cam appears to have no concave stretch, so it does no harm here.",
+    "Choosing parameters does not say what arm_mm does. A longer arm gives more roller travel for the same swing, which raises the pressure angle and enlarges the cam.",
+    "The README's Alternatives section names two of the three linked alternatives. The eccentric cam is listed only in the record."
+  ]
+}

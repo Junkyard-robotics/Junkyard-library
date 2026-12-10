@@ -244,6 +244,46 @@ class Belt(_Joint):
     carrier: BodyId = GROUND
 
 
+class BeltPulley(Record):
+    """One pulley of a belt loop: the body that turns with it, its axle and radius."""
+
+    body: BodyId
+    at: PointName = Field(
+        description="Axle, where a revolute joint holds the pulley body. Without one the "
+        "pulley is a clamp: the belt is fixed to the body there."
+    )
+    radius_mm: Expr
+    side: Literal["inside", "outside"] = Field(
+        default="inside",
+        description="'inside': the pulley is inside the loop and the belt bends round it the "
+        "same way as round the first pulley; 'outside': a back-side idler, bent the other way.",
+    )
+
+
+class BeltLoop(Record):
+    """A belt, chain or cable over pulleys in the order it meets them.
+
+    Pulleys may sit on moving bodies (a tensioner arm, a gantry): the belt
+    neither slips nor stretches, so spans that grow take length from others.
+    """
+
+    type: Literal["belt_loop"]
+    id: Snake | None = None
+    pulleys: list[BeltPulley] = Field(min_length=2)
+    style: Literal["belt", "chain", "cable"] = "belt"
+
+    @model_validator(mode="after")
+    def _distinct(self) -> BeltLoop:
+        bodies = [p.body for p in self.pulleys]
+        if len(set(bodies)) != len(bodies):
+            raise ValueError("each pulley of a belt loop is its own body")
+        return self
+
+    @property
+    def between(self) -> tuple[str, str]:
+        return (self.pulleys[0].body, self.pulleys[1].body)
+
+
 class Screw(_Joint):
     """A screw (first body, a ``spin`` body) drives a nut (second body) along its axis."""
 
@@ -358,14 +398,14 @@ class Flexure(_Joint):
 
 
 Joint = Annotated[
-    Revolute | Prismatic | PinInSlot | Fixed | Spin | GearMesh | RackMesh | Belt | Screw | WormMesh
-    | CamContact | GenevaSlot | Ratchet | Pawl | Flexure,
+    Revolute | Prismatic | PinInSlot | Fixed | Spin | GearMesh | RackMesh | Belt | BeltLoop | Screw
+    | WormMesh | CamContact | GenevaSlot | Ratchet | Pawl | Flexure,
     Field(discriminator="type"),
 ]  # fmt: skip
 
 JOINT_TYPES = (
     "revolute", "prismatic", "pin_in_slot", "fixed", "spin", "gear_mesh", "rack_mesh", "belt",
-    "screw", "worm_mesh", "cam_contact", "geneva_slot", "ratchet", "pawl", "flexure",
+    "belt_loop", "screw", "worm_mesh", "cam_contact", "geneva_slot", "ratchet", "pawl", "flexure",
 )  # fmt: skip
 
 
@@ -382,15 +422,33 @@ class Driver(Record):
     joint: Snake | int
     range_deg: tuple[Expr, Expr] | Literal["auto"] | None = None
     range_mm: tuple[Expr, Expr] | None = None
-    wave: Literal["linear", "sine"] = "linear"
-    phase_deg: float = 0.0
+    wave: Literal["linear", "sine", "keyframes"] = "linear"
+    phase_deg: float = Field(default=0.0, description="Phase of a sine wave.")
     cycles: int = Field(default=1, ge=1, le=8)
+    keyframes: list[tuple[Expr, Expr]] | None = Field(
+        default=None,
+        min_length=3,
+        description="For wave 'keyframes': (fraction of the cycle, fraction of the range) pairs, "
+        "from cycle fraction 0 to 1, ending at the value they start with. Equal neighbours hold.",
+    )
+    ease: Literal["cycloidal", "poly345"] = Field(
+        default="cycloidal",
+        description="Law joining two keyframes; both start and end at rest.",
+    )
     name: Snake | None = None
 
     @model_validator(mode="after")
     def _one_range(self) -> Driver:
         if (self.range_deg is None) == (self.range_mm is None):
             raise ValueError("a driver needs exactly one of range_deg and range_mm")
+        if (self.wave == "keyframes") != (self.keyframes is not None):
+            raise ValueError("'keyframes' go with wave: keyframes, and only with it")
+        if self.wave == "keyframes" and self.range_deg == "auto":
+            raise ValueError("a keyframed driver needs a stated range, not 'auto'")
+        if self.phase_deg != 0 and self.wave != "sine":
+            raise ValueError(
+                f"phase_deg has no effect on wave: {self.wave}; use wave: sine, or keyframes"
+            )
         return self
 
 
@@ -500,6 +558,7 @@ class Description(Record):
         for n, joint in enumerate(self.joints):
             for body in (
                 *joint.between,
+                *(p.body for p in getattr(joint, "pulleys", [])),
                 getattr(joint, "carrier", GROUND),
                 getattr(joint, "wheel", GROUND),
             ):

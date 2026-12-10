@@ -10,10 +10,12 @@ from __future__ import annotations
 import math
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from itertools import pairwise
 
 import numpy as np
 
 from junkyard import expr
+from junkyard.kin import belt as beltlib
 from junkyard.kin import cam as camlib
 from junkyard.kin import event as eventlib
 from junkyard.kin import flexure as flexlib
@@ -51,6 +53,8 @@ class DriverProgram:
     phase_deg: float = 0.0
     cycles: int = 1
     auto: bool = False
+    keyframes: tuple[tuple[float, float], ...] = ()  # (fraction of cycle, fraction of range)
+    ease: str = "cycloidal"
 
     def values(self, frames: int = FRAMES) -> np.ndarray:
         """``frames + 1`` input values; the last closes the cycle."""
@@ -60,9 +64,27 @@ class DriverProgram:
         if self.wave == "sine":
             mid, amp = (self.lo + self.hi) / 2, (self.hi - self.lo) / 2
             return mid + amp * np.sin(2 * np.pi * self.cycles * k + math.radians(self.phase_deg))
+        if self.wave == "keyframes":
+            t = (k * self.cycles) % 1.0
+            t[-1] = 0.0
+            return self.lo + (self.hi - self.lo) * np.array([self.keyed(float(x))[0] for x in t])
         tri = 1 - np.abs(1 - 2 * ((k * self.cycles) % 1.0))
         tri[-1] = 0.0
         return self.lo + (self.hi - self.lo) * tri
+
+    def keyed(self, t: float) -> tuple[float, float]:
+        """Fraction of the range, and its rate per cycle, at cycle fraction ``t`` in [0, 1].
+
+        Neighbouring keyframes are joined by a cam law that starts and ends at
+        rest, so the speed is continuous and zero at every keyframe.
+        """
+        for (t0, f0), (t1, f1) in pairwise(self.keyframes):
+            if t <= t1:
+                if f0 == f1:
+                    return f0, 0.0
+                f, df = camlib.law_value(self.ease, (t - t0) / (t1 - t0))
+                return f0 + (f1 - f0) * f, (f1 - f0) * df / (t1 - t0)
+        return self.keyframes[-1][1], 0.0
 
     def to_internal(self, value):
         return np.radians(value) if self.unit == "deg" else value
@@ -103,6 +125,11 @@ class CamInfo:
     base_radius: float
     law: camlib.MotionLaw
     profile: np.ndarray  # cam frame, relative to the centre
+    motion: str = "translating"  # translating | oscillating
+    pivot: np.ndarray | None = None  # arm pivot of an oscillating follower
+    sign: float = 1.0  # +1: a counter-clockwise swing of the arm is a positive lift
+    measure: Measure | None = None  # follower position: travel in mm, or swing in radians
+    pitch_min_radius: float = math.inf  # tightest convex curve of the pitch curve, mm
 
 
 @dataclass
@@ -146,6 +173,16 @@ class BeltInfo:
 
 
 @dataclass
+class BeltLoopInfo:
+    pulleys: list[beltlib.Pulley]
+    holders: list[int]  # body carrying each axle
+    style: str
+    rigid: bool  # every axle on one body: the path is fixed in that body
+    rows: list = field(default_factory=list)  # its equations
+    joint: int = 0  # index in the description
+
+
+@dataclass
 class System:
     record: MechanismRecord
     description: Description
@@ -164,6 +201,7 @@ class System:
     genevas: list[GenevaInfo] = field(default_factory=list)
     meshes: list[MeshInfo] = field(default_factory=list)
     belts: list[BeltInfo] = field(default_factory=list)
+    belt_loops: list[BeltLoopInfo] = field(default_factory=list)
     stateful: list[tuple[object, Measure]] = field(default_factory=list)
     joint_constraint_count: list[int] = field(default_factory=list)
     outputs: list[tuple[Output, Callable[[np.ndarray], float]]] = field(default_factory=list)
@@ -293,6 +331,8 @@ def compile_system(
         _compile_joint(sys_, n, joint, label, index, spin_of)
         sys_.joint_constraint_count.append(sum(c.rows for c in sys_.constraints[before:]))
 
+    _drop_redundant_belt_rows(sys_)
+
     for d, driver in enumerate(description.drivers):
         _compile_driver(sys_, d, driver, index, spin_of)
 
@@ -326,6 +366,113 @@ def _joint_index(description: Description, ref) -> int:
         if joint.id == ref:
             return n
     raise CompileError(f"unknown joint {ref!r}")
+
+
+def _compile_belt_loop(sys_: System, joint, label: str, index: dict[str, int]) -> None:
+    pulleys, holders = [], []
+    for k, p in enumerate(joint.pulleys):
+        holder = next(
+            (
+                other
+                for j in sys_.description.joints
+                if j.type == "revolute" and j.at == p.at and p.body in j.between
+                for other in j.between
+                if other != p.body
+            ),
+            None,
+        )
+        clamp = holder is None
+        if clamp:
+            holder = p.body  # no axle: a clamp, the belt is fixed to this body
+        radius = sys_.num(p.radius_mm)
+        if radius < 0 or (radius == 0 and not clamp):
+            raise CompileError(
+                f"{label}: pulley radii must be positive (zero only for a clamp, "
+                "a pulley without an axle)"
+            )
+        sign = 1.0 if p.side == "inside" else -1.0
+        if k == 0 and (sign < 0 or radius == 0):
+            raise CompileError(f"{label}: the first pulley must be a pulley inside the loop")
+        pulleys.append(beltlib.Pulley(index[p.body], sys_.point(p.at), sign * radius))
+        holders.append(index[holder])
+    centres = [p.centre for p in pulleys]
+    rhos = [p.rho for p in pulleys]
+    for i in range(len(pulleys)):
+        for j in range(i + 1, len(pulleys)):
+            gap = float(np.linalg.norm(centres[j] - centres[i]))
+            if gap < abs(rhos[i]) + abs(rhos[j]) - 1e-9:
+                names = joint.pulleys[i].body, joint.pulleys[j].body
+                raise CompileError(f"{label}: pulleys {names[0]!r} and {names[1]!r} overlap")
+    try:
+        spans = beltlib.loop_geometry(centres, rhos)
+    except beltlib.BeltError as exc:
+        raise CompileError(f"{label}: {exc}") from exc
+    for p, wrap in zip(joint.pulleys, beltlib.wraps(rhos, spans), strict=True):
+        if p.side == "outside" and wrap > math.pi:
+            raise CompileError(
+                f"{label}: pulley {p.body!r} is outside the loop but does not press on a span; "
+                "move it into the span it should deflect"
+            )
+    crossing = beltlib.crossing_spans(centres, rhos)
+    if crossing is not None:
+        raise CompileError(
+            f"{label}: spans {crossing[0] + 1} and {crossing[1] + 1} cross; list the pulleys "
+            "counter-clockwise, in the order the belt meets them"
+        )
+    # The loop runs counter-clockwise round the pulleys inside it.
+    path = beltlib.loop_path(centres, rhos)
+    x, y = path[:, 0], path[:, 1]
+    if float(np.sum(x * np.roll(y, -1) - np.roll(x, -1) * y)) <= 0:
+        raise CompileError(
+            f"{label}: list the pulleys counter-clockwise, in the order the belt meets them"
+        )
+    rigid = len(set(holders)) == 1
+    m = len(pulleys)
+    q0 = np.zeros(sys_.layout.size)
+    measures = []
+    for k in range(m):
+        measure = beltlib.SpanLength(pulleys[k], pulleys[(k + 1) % m], spans[k][0])
+        measure.offset = measure.value(sys_.layout, q0)
+        measures.append(measure)
+    # The equations add up to the length of the loop. With every axle on one body
+    # that length is constant by geometry and one equation is redundant; other
+    # layouts are tested once all joints are known (``_drop_redundant_belt_rows``).
+    if rigid:
+        measures.pop()
+    rows = [
+        Scalar([(1.0, measure)], label=f"{label}: span {k + 1}")
+        for k, measure in enumerate(measures)
+    ]
+    sys_.constraints.extend(rows)
+    sys_.belt_loops.append(BeltLoopInfo(pulleys, holders, joint.style, rigid, rows))
+
+
+def _drop_redundant_belt_rows(sys_: System) -> None:
+    """Leave out the last equation of a loop whose length the other joints already
+    keep constant: runs that lengthen as others shorten, as in a CoreXY gantry."""
+    lay = sys_.layout
+    q0 = np.zeros(lay.size)
+    s0 = np.zeros(max(len(sys_.drivers), 1))
+    weights = np.ones(lay.size)
+    for body in range(1, lay.n_bodies):
+        weights[lay.base(body) + 2] = sys_.scale
+
+    def rank(constraints) -> int:
+        if not constraints:
+            return 0
+        jac = np.vstack([c.jacobian(lay, q0, s0) for c in constraints]) / weights
+        return int(np.linalg.matrix_rank(jac, tol=1e-9 * max(1.0, float(np.abs(jac).max()))))
+
+    for loop in sys_.belt_loops:
+        if loop.rigid:
+            continue
+        full = rank(sys_.constraints)
+        last = loop.rows[-1]
+        rest = [c for c in sys_.constraints if c is not last]
+        if rank(rest) == full:
+            sys_.constraints = rest
+            loop.rows.pop()
+            sys_.joint_constraint_count[loop.joint] -= 1
 
 
 def _compile_joint(sys_: System, n: int, joint, label: str, index: dict[str, int], spin_of) -> None:
@@ -422,6 +569,9 @@ def _compile_joint(sys_: System, n: int, joint, label: str, index: dict[str, int
                 c,
             )
         )
+    elif kind == "belt_loop":
+        _compile_belt_loop(sys_, joint, label, index)
+        sys_.belt_loops[-1].joint = n
     elif kind == "screw":
         spin = spin_of.get(a)
         if spin is None:
@@ -512,15 +662,24 @@ def _compile_cam(
 ) -> None:
     carrier = index[joint.carrier]
     centre, tip = sys_.point(joint.at), sys_.point(joint.tip)
-    guide = None
+    guide = pivot = None
     for other in sys_.description.joints:
-        if other.type == "prismatic" and {index[x] for x in other.between} == {carrier, follower}:
+        if {index[x] for x in other.between} != {carrier, follower}:
+            continue
+        if other.type == "prismatic":
             guide = other
+        elif other.type == "revolute":
+            pivot = other
+    if guide is None and pivot is not None:
+        _compile_swinging_cam(sys_, joint, label, cam, follower, carrier, pivot)
+        return
     if guide is None:
         raise CompileError(
-            f"{label}: the follower needs a prismatic joint to {joint.carrier!r} "
-            "(oscillating followers are not supported yet)"
+            f"{label}: the follower needs a prismatic joint (translating follower) or a "
+            f"revolute joint (oscillating follower) to {joint.carrier!r}"
         )
+    if any(s.lift_deg is not None for s in joint.segments):
+        raise CompileError(f"{label}: a translating follower takes lift_mm, not lift_deg")
     u = _unit(sys_.point(guide.axis[1]) - sys_.point(guide.axis[0]), f"{label} guide axis")
     tip0 = tip - centre
     if float(u @ tip0) < 0:
@@ -572,13 +731,9 @@ def _compile_cam(
             raise CompileError(
                 f"{label}: a flat follower needs a convex cam; increase base_radius_mm"
             )
+    measure = Proj(carrier, follower, tip, tip, u)
     sys_.constraints.append(
-        Scalar(
-            [(1.0, Proj(carrier, follower, tip, tip, u))],
-            function=law,
-            source=Rot(cam, carrier),
-            label=label,
-        )
+        Scalar([(1.0, measure)], function=law, source=Rot(cam, carrier), label=label)
     )
     sys_.cams.append(
         CamInfo(
@@ -594,6 +749,102 @@ def _compile_cam(
             base,
             law,
             outline,
+            measure=measure,
+        )
+    )
+
+
+def _compile_swinging_cam(
+    sys_: System, joint, label: str, cam: int, follower: int, carrier: int, pivot_joint
+) -> None:
+    """A roller (or knife) follower on an arm pivoted on the carrier: the law gives the arm angle."""
+    centre, tip, pivot = sys_.point(joint.at), sys_.point(joint.tip), sys_.point(pivot_joint.at)
+    if joint.follower == "flat":
+        raise CompileError(f"{label}: an oscillating follower is a roller or a knife, not a flat")
+    if any(s.lift_mm is not None for s in joint.segments):
+        raise CompileError(f"{label}: an oscillating follower takes lift_deg, not lift_mm")
+    try:
+        law = camlib.MotionLaw.build(
+            [
+                (
+                    sys_.num(s.until_deg),
+                    s.law,
+                    None if s.lift_deg is None else math.radians(sys_.num(s.lift_deg)),
+                )
+                for s in joint.segments
+            ]
+        )
+    except camlib.CamError as exc:
+        raise CompileError(f"{label}: {exc}") from exc
+    base = sys_.num(joint.base_radius_mm)
+    roller = sys_.num(joint.roller_radius_mm) if joint.roller_radius_mm is not None else 0.0
+    if joint.follower == "roller" and roller <= 0:
+        raise CompileError(f"{label}: a roller follower needs roller_radius_mm")
+    if joint.follower != "roller":
+        roller = 0.0
+    tip0, pivot0 = tip - centre, pivot - centre
+    arm = tip - pivot
+    length = float(np.linalg.norm(arm))
+    if length < 1e-9:
+        raise CompileError(f"{label}: the roller centre coincides with the follower pivot")
+    got, wanted = float(np.linalg.norm(tip0)), base + roller
+    if abs(got - wanted) > 1e-6 * max(wanted, 1.0):
+        raise CompileError(
+            f"{label}: in the reference pose the roller centre must sit {wanted:.4f} mm from the cam centre "
+            f"(lift 0), but it is at {got:.4f} mm"
+        )
+    # A positive lift swings the roller away from the cam centre.
+    away = float(arm[0] * tip0[1] - arm[1] * tip0[0])
+    if abs(away) < 1e-9 * length * wanted:
+        raise CompileError(
+            f"{label}: the follower arm points at the cam centre, so it cannot be lifted"
+        )
+    sign = 1.0 if away > 0 else -1.0
+    frame = float(np.linalg.norm(pivot0))
+    lo = min(min(s.lift0, s.lift1) for s in law.segments)
+    start = math.acos(
+        max(-1.0, min(1.0, (frame**2 + length**2 - wanted**2) / (2 * frame * length)))
+    )
+    if start + lo <= 0 or start + law.max_lift >= math.pi:
+        raise CompileError(
+            f"{label}: the lift swings the follower arm through the line from the cam centre to its pivot"
+        )
+    pitch = camlib.profile_oscillating(law, tip0, pivot0, sign)
+    tightest = camlib.min_curvature_radius(pitch)
+    if joint.follower == "roller" and tightest <= roller:
+        raise CompileError(
+            f"{label}: the roller is larger than the tightest curve of the pitch curve (undercut)"
+        )
+    outline = camlib.profile_oscillating(law, tip0, pivot0, sign, roller)
+    measure = Rot(follower, carrier)
+    sys_.constraints.append(
+        Scalar(
+            [(sign, measure)],
+            scale=sys_.scale,
+            function=law,
+            source=Rot(cam, carrier),
+            label=label,
+        )
+    )
+    sys_.cams.append(
+        CamInfo(
+            joint.id or label,
+            cam,
+            follower,
+            carrier,
+            centre,
+            tip,
+            _unit(np.array([-arm[1], arm[0]]) * sign, f"{label} arm"),
+            joint.follower,
+            roller,
+            base,
+            law,
+            outline,
+            motion="oscillating",
+            pivot=pivot,
+            sign=sign,
+            measure=measure,
+            pitch_min_radius=tightest,
         )
     )
 
@@ -642,6 +893,25 @@ def _compile_driver(sys_: System, d: int, driver: Driver, index: dict[str, int],
         raise CompileError(
             f"driver {d}: range 'auto' needs at least one flexure joint to set the limit"
         )
+    keyframes: list[tuple[float, float]] = []
+    if driver.wave == "keyframes":
+        keyframes = [(sys_.num(t), sys_.num(f)) for t, f in driver.keyframes]
+        times = [t for t, _ in keyframes]
+        if abs(times[0]) > 1e-12 or abs(times[-1] - 1.0) > 1e-12:
+            raise CompileError(f"driver {d}: keyframes run from cycle fraction 0 to 1")
+        keyframes[0], keyframes[-1] = (0.0, keyframes[0][1]), (1.0, keyframes[-1][1])
+        if any(t1 - t0 < 1e-9 for t0, t1 in pairwise(times)):
+            raise CompileError(f"driver {d}: keyframe times must increase")
+        if any(not -1e-12 <= f <= 1 + 1e-12 for _, f in keyframes):
+            raise CompileError(
+                f"driver {d}: keyframe values are fractions of the range, between 0 and 1"
+            )
+        if abs(keyframes[0][1] - keyframes[-1][1]) > 1e-12:
+            raise CompileError(
+                f"driver {d}: the last keyframe must return to the value of the first"
+            )
+        if len({round(f, 12) for _, f in keyframes}) < 2:
+            raise CompileError(f"driver {d}: the keyframes never move the input")
     span = hi - lo
     whole_turns = unit == "deg" and not auto and abs(span / 360 - round(span / 360)) < 1e-9
     rotate = whole_turns and driver.wave == "linear"
@@ -649,7 +919,17 @@ def _compile_driver(sys_: System, d: int, driver: Driver, index: dict[str, int],
     sys_.drivers.append(con)
     sys_.programs.append(
         DriverProgram(
-            name, unit, lo, hi, rotate, driver.wave, driver.phase_deg, driver.cycles, auto
+            name,
+            unit,
+            lo,
+            hi,
+            rotate,
+            driver.wave,
+            driver.phase_deg,
+            driver.cycles,
+            auto,
+            tuple(keyframes),
+            driver.ease,
         )
     )
 

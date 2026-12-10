@@ -1,0 +1,39 @@
+id: flexible_drive.corexy
+schema_version: 1.0.0
+canonical_name: "CoreXY belt gantry"
+aliases:
+  en: ["CoreXY", "core XY", "two-motor XY belt gantry", "H-frame XY gantry with two belts"]
+  fr: ["CoreXY", "portique XY à courroies croisées"]
+  de: ["CoreXY", "CoreXY-Riemenantrieb"]
+family: flexible_drive
+subfamily: belt
+functions: [transmit_belt]
+input_motion: rotary_oscillating
+output_motion: planar_general
+dof: 2
+compliant: none
+solver: ratio
+summary: "Two fixed motors and two belts move a carriage in X and Y: turning both motors together moves it in X, against each other in Y."
+params:
+  - {name: width_mm, unit: mm, default: 220, range: [180, 280], description: "Distance between the left and right pulley axles."}
+  - {name: height_mm, unit: mm, default: 180, range: [150, 240], description: "Distance between the front and back pulley axles."}
+  - {name: side_mm, unit: mm, default: 50, range: [30, 70], description: "Side of the square the carriage is driven round."}
+  - {name: pulley_radius_mm, unit: mm, default: 8, range: [6, 10], description: "Pitch radius of the two motor pulleys and the first belt's corner pulleys."}
+hero_params: [side_mm, pulley_radius_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 2
+  part_count: 14
+  monolithic: false
+scale_classes: [desktop, mid]
+checks:
+  - quantity: outputs.carriage_x_mm.stroke
+    formula: "side_mm"
+    note: "The motors are turned by (y - x) and -(x + y) over the pulley radius for the corners of the square; the carriage must reach a travel of side in x."
+  - quantity: outputs.carriage_y_mm.stroke
+    formula: "side_mm"
+    note: "The same law gives a travel of side in y at the opposite corners."
+review_status: unreviewed
+updated_at: 2026-12-10
