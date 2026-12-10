@@ -65,6 +65,7 @@
   "drivers": [
    {
     "cycles": "number",
+    "ease": "string",
     "joint": "number",
     "name": "string",
     "phase_deg": "number",

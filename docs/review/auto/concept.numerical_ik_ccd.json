@@ -1,27 +1,29 @@
 {
   "id": "concept.numerical_ik_ccd",
-  "checked_on": "2026-12-09",
+  "checked_on": "2026-12-10",
   "motion_matches_name": {
     "pass": true,
-    "note": "Three-link arm starting straight; wrist turns 116.04 deg, then elbow 29.44 deg, then shoulder 14.69 deg, and the tip-to-target distance falls from 160.9 to 40.7 mm. That is one sweep of cyclic coordinate descent, last joint first."
+    "note": "A three-link arm starts straight. The wrist turns 116.04 deg (done at 20.8% of the cycle), then the elbow 29.44 deg (37.5%), then the shoulder 14.69 deg (54.2%). The tip-to-target distance falls from 160.9 to 40.7 mm. The plate then undoes the steps shoulder, elbow, wrist and the cycle closes. That is one sweep of cyclic coordinate descent, last joint first."
   },
   "io_types_match": {
     "pass": true,
-    "note": "rotary_oscillating in (each joint turns and is turned back to close the cycle), planar_general out for the tip path. dof 3, mobility 3 and actuator_count 3 agree with the text; the cycle inputs are three hidden timing clocks, which the text names as stand-ins for the program."
+    "note": "rotary_oscillating in and planar_general out for the tip path. The drivers are now three keyframed joint commands (wrist_command_deg, elbow_command_deg, shoulder_command_deg), each going out and back. dof 3, mobility 3, actuator_count 3 and part_count 4 (ground plus three links) agree. No cam or rack remains: the contact gate reports 'no cam in this mechanism', and computed.cams is gone."
   },
   "numbers_plausible": {
     "pass": true,
-    "note": "I stepped the sweep with coordinates: target (65, 112.583), tip (180, 0), start distance 160.935 against 160.935. Wrist at (120, 0): atan2(112.583, -55) = 116.037 deg against 116.037. Tip then (93.66, 53.91); elbow sees it at 58.02 deg and the target at 87.457 deg, turn 29.439 against 29.4387. Tip then (62.82, 63.50); shoulder turn 60 - 45.31 = 14.69 against 14.6938; remaining distance 130 - 89.32 = 40.68 against 40.6805. Declared formulas (isosceles half-angle, law of cosines) are right."
+    "note": "I ran the sweep with complex numbers: target (65, 112.583), start distance 160.935 against 160.935. Wrist turn arg((T - P2)/(E - P2)) = 116.0368 against 116.037. Elbow turn 29.4387 against 29.4387, which also equals 87.457 - 116.037/2. Shoulder turn 14.6938 against 14.6938. Shoulder-to-tip distance after two steps 89.3195 against reach_mm 89.319459, so the final distance 130 - 89.3195 = 40.6805 against 40.6805. The keyframe slots (wrist 15 to 75 deg of the cycle, elbow 75 to 135, shoulder 135 to 195, hold, then shoulder, elbow, wrist back) match the at_max_cycle_percent values 20.83, 37.5 and 54.17. reach_mm is now listed in check_symbols, so the tip_to_target_mm.min check can be evaluated from the record."
   },
   "text_accurate_original": {
     "pass": true,
-    "note": "Correct: each step puts the tip on the joint-to-target line and cannot increase the distance; convergence slows near the target; result depends on start pose and joint order; tip direction is not controlled; the chain tends to curl at its end. The README states plainly that the plate undoes the steps to close its cycle, that hidden cams stand in for the program, and that later sweeps, joint limits and the stopping test are left out. Reads as freshly written."
+    "note": "These statements are correct: each step puts the tip on the joint-to-target line and cannot increase the distance; progress slows near the target; the result depends on the start pose and joint order; the tip's direction is not controlled; the chain tends to curl at its end. The README now describes the drivers correctly: 'Each joint is driven directly in its own time slot and holds in between; these timed inputs stand in for the program.' It says the plate undoes the steps to close its cycle and that later sweeps, joint limits and the stopping test are left out. 285 words per the text gate. No banned words appear (text gate and my own search agree), and the cam and rack timers are gone from the text and the data. The wording reads as freshly written."
   },
   "verdict": "pass",
   "issues": [],
   "notes": [
-    "The check for tip_to_target_mm.min uses reach_mm, which is not a param; the note describes how to get it but the formula cannot be evaluated from the record alone.",
-    "computed.cams reports a 39.8 deg pressure angle for the hidden wrist timing cam; it is an artefact of the stand-in and may confuse readers of the data.",
-    "The alternative text 'a closed formula exists only for simple arms' is loose; many six-axis arms with a spherical wrist also have one."
+    "The alternative trade-off 'a closed formula exists only for simple arms' and the README line 'A closed formula serves arms with two or three joints' are too narrow. Many six-axis arms with a spherical wrist also have a closed-form solution.",
+    "The cycle is labelled mode 'there_and_back' with wrist_command_deg as its input, but the keyframes already close the cycle. The at_max and at_min fields are given in wrist-command degrees (for example shoulder_turn_deg at_min 116.037), which tells the reader nothing because the wrist holds 116.037 through most of the cycle. The *_cycle_percent fields are the useful ones.",
+    "tip_to_target_mm at_min_cycle_percent is 53.33 (frame 64), one frame before the shoulder step ends at 54.17%. The two frames agree to 1e-5 mm, so this is a near-tie in sampling and the reported value is still right.",
+    "No check covers shoulder_turn_deg.max, although check_symbols already holds the pieces (target_deg minus the atan2 of the post-elbow tip).",
+    "Choosing parameters talks only about joint order and says nothing about link_mm, target_mm or target_deg. For example, a target near full reach makes the first sweep end much closer."
   ]
 }

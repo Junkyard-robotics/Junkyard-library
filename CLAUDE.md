@@ -89,8 +89,9 @@ Write a mechanism folder completely before it appears under `mechanisms/`
 
 ## Status
 
-Steps 0, 1, 2A, 2B, 3A, 2D and the tooling of step 4 are done. 126 mechanisms
-are ready (waves of 50, 45 and 31), each with an accepted independent check.
+Steps 0, 1, 2A, 2B, 3A, 2D and the tooling of step 4 are done. 127 mechanisms
+are ready (waves of 50, 45 and 31, plus the oscillating cam follower of step
+2C part 1), each with an accepted independent check.
 Every id of the private build order that the existing solvers can show is
 built; the rest waits for step 2C (oscillating cam followers and events, a
 belt over several pulleys, then beam, then spatial) or has no solver planned.

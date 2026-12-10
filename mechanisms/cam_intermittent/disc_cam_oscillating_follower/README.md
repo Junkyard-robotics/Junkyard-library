@@ -8,15 +8,15 @@ A disc with a non-circular edge turns on the shaft. An arm pivoted on the frame 
 
 ## Typical uses
 
-Valve rockers in engines, and feed and clamp levers in packaging and textile machines.
+Engine valve rockers; feed and clamp levers in packaging and textile machines.
 
 ## Choosing parameters
 
-The swing is the lift of the law. A larger base radius lowers the pressure angle, the angle between the push of the cam and the path of the roller; about 30 degrees is a common limit. The roller must be smaller than the tightest curve of the path of its centre.
+The swing is the lift of the law. A larger base radius lowers the pressure angle, the angle between the push of the cam and the path of the roller; swinging followers often accept 35 to 45 degrees. A longer arm turns the same lift at the roller into a smaller swing. Where the cam bulges, the roller must be smaller than the tightest curve of its centre's path.
 
 ## Strengths
 
-Any motion law, including true rests, from one turning part. A pivot replaces the sliding guide of a translating follower, so there is less friction and nothing to jam under side load.
+Any motion law, including true rests, from one turning part. A pivot replaces a sliding guide, so there is less friction and nothing to jam.
 
 ## Watch out for
 
@@ -24,4 +24,4 @@ A spring or a grooved cam must keep the roller on the profile, and the roller ca
 
 ## Alternatives
 
-A translating roller follower gives straight travel. A crank-rocker linkage gives a swing without rests, with pins only.
+A translating roller follower gives straight travel. A crank-rocker linkage gives a swing without rests, with pins only. An eccentric cam under a sliding flat follower gives a plain sine motion from a round disc.
