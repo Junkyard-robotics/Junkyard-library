@@ -14,6 +14,7 @@ import numpy as np
 
 from junkyard import expr
 from junkyard.kin import ratio as ratiolib
+from junkyard.kin import spatial
 from junkyard.kin.simulate import SimResult
 from junkyard.kin.system import System
 
@@ -431,8 +432,107 @@ def contact(result: SimResult) -> GateResult:
     )
 
 
+def spatial_continuity(result: SimResult) -> GateResult:
+    """As ``continuity``, on translations and turn rates in space."""
+    system, sol = result.system, result.solution
+    if len(system.programs) != 1:
+        return GateResult(
+            "continuity",
+            True,
+            "solved by continuation; direction test skipped for multi-input motion",
+        )
+    weights = np.ones(system.layout.tsize)
+    for body in range(1, system.layout.n_bodies):
+        weights[6 * (body - 1) + 3 : 6 * body] = system.scale
+    v = sol.tangent[: sol.frames + 1] * weights
+    norms = np.linalg.norm(v, axis=1)
+    worst, at = 1.0, 0
+    for k in range(sol.frames):
+        if norms[k] < 1e-12 or norms[k + 1] < 1e-12:
+            continue
+        if system.programs[0].rotate is False and k + 1 == sol.frames // 2 + 1:
+            continue  # the input itself reverses here
+        cos = float(v[k] @ v[k + 1] / (norms[k] * norms[k + 1]))
+        if cos < worst:
+            worst, at = cos, k
+    if worst < 0.5:
+        return GateResult(
+            "continuity",
+            False,
+            f"the motion changes direction abruptly between frames {at} and {at + 1} (branch flip)",
+        )
+    return GateResult(
+        "continuity", True, f"no jump between consecutive frames ({sol.halvings} step halvings)"
+    )
+
+
+def spatial_cycle(result: SimResult) -> GateResult:
+    """The cycle closes in space: every body is back where it started, and every
+    point it is drawn with lands on a point it is drawn with (so a wheel with
+    four spokes may come back a quarter turn on)."""
+    system, sol = result.system, result.solution
+    lay = system.layout
+    first, last = sol.q[0], sol.q[sol.frames]
+    tol = 1e-6 * system.scale
+    for body in system.description.bodies:
+        index = system.index(body.id)
+        if index == 0:
+            continue
+        if float(np.linalg.norm(lay.t(last, index) - lay.t(first, index))) > tol:
+            return GateResult(
+                "cycle",
+                False,
+                f"body '{body.id}' does not return to its starting position after one cycle",
+            )
+        groups: dict[str, list[np.ndarray]] = {}
+        for shape in body.all_shapes():
+            kind = shape.kind
+            value = getattr(shape, kind)
+            if kind in ("bar", "plate"):
+                groups.setdefault(kind, []).extend(system.point(n) for n in value)
+            elif value.axis is not None and value.spokes:
+                centre = system.point(value.center)
+                axis = system.point(value.axis[1]) - system.point(value.axis[0])
+                e1, e2 = spatial.perpendiculars(axis / np.linalg.norm(axis))
+                radius = system.num(value.radius_mm)
+                groups.setdefault(f"disc:{radius:.6g}", []).extend(
+                    centre + radius * (math.cos(a) * e1 + math.sin(a) * e2)
+                    for a in 2 * math.pi * np.arange(value.spokes) / value.spokes
+                )
+        for pts in groups.values():
+            start = np.array([lay.world(first, index, p) for p in pts])
+            end = np.array([lay.world(last, index, p) for p in pts])
+            for p in end:
+                if float(np.min(np.linalg.norm(start - p, axis=1))) > tol:
+                    return GateResult(
+                        "cycle",
+                        False,
+                        f"body '{body.id}' does not come back onto itself after one cycle; "
+                        "change the input range so the loop is seamless",
+                    )
+    for name, path in result.extra.get("paths", {}).items():
+        if float(np.linalg.norm(path[sol.frames] - path[0])) > tol:
+            return GateResult("cycle", False, f"traced path '{name}' is not closed")
+    program = system.programs[0]
+    what = (
+        f"full {abs(program.hi - program.lo):g} deg rotation completed"
+        if program.rotate
+        else "there-and-back cycle completed"
+    )
+    return GateResult("cycle", True, f"{what}; every body and traced path closes")
+
+
 def kinematic_gates(result: SimResult) -> list[GateResult]:
     """The gates that need only the solved motion."""
+    if getattr(result.system, "spatial", False):
+        return [
+            mobility(result),
+            closure(result),
+            spatial_continuity(result),
+            spatial_cycle(result),
+            closed_form(result),
+            GateResult("contact", True, "no cam in this mechanism"),
+        ]
     return [
         mobility(result),
         closure(result),

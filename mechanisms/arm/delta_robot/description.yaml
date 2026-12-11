@@ -1,0 +1,86 @@
+# Base on top (z = 0), arms hanging down. In the reference pose every upper arm
+# droops 25 degrees below the horizontal. A positive shoulder angle lowers the arm.
+derived:
+  half_mm: 0.45 * platform_mm
+points:
+  O: [0, 0, 0]
+  C: "[0, 0, -upper_mm * sind(25) - sqrt(rod_mm**2 - (base_mm + upper_mm * cosd(25) - platform_mm)**2)]"
+  C_up: offset(C, 0, 0, 10)
+  Sa: polar(O, base_mm, 90)
+  Sa1: polar(Sa, half_mm, 180)
+  Sa2: polar(Sa, half_mm, 0)
+  Ea: offset(polar(O, base_mm + upper_mm * cosd(25), 90), 0, 0, -upper_mm * sind(25))
+  Ea1: polar(Ea, half_mm, 180)
+  Ea2: polar(Ea, half_mm, 0)
+  Pa: polar(C, platform_mm, 90)
+  Pa1: polar(Pa, half_mm, 180)
+  Pa2: polar(Pa, half_mm, 0)
+  Ba: polar(O, base_mm + 14, 150)
+  Sb: polar(O, base_mm, 210)
+  Sb1: polar(Sb, half_mm, 300)
+  Sb2: polar(Sb, half_mm, 120)
+  Eb: offset(polar(O, base_mm + upper_mm * cosd(25), 210), 0, 0, -upper_mm * sind(25))
+  Eb1: polar(Eb, half_mm, 300)
+  Eb2: polar(Eb, half_mm, 120)
+  Pb: polar(C, platform_mm, 210)
+  Pb1: polar(Pb, half_mm, 300)
+  Pb2: polar(Pb, half_mm, 120)
+  Bb: polar(O, base_mm + 14, 270)
+  Sc: polar(O, base_mm, 330)
+  Sc1: polar(Sc, half_mm, 420)
+  Sc2: polar(Sc, half_mm, 240)
+  Ec: offset(polar(O, base_mm + upper_mm * cosd(25), 330), 0, 0, -upper_mm * sind(25))
+  Ec1: polar(Ec, half_mm, 420)
+  Ec2: polar(Ec, half_mm, 240)
+  Pc: polar(C, platform_mm, 330)
+  Pc1: polar(Pc, half_mm, 420)
+  Pc2: polar(Pc, half_mm, 240)
+  Bc: polar(O, base_mm + 14, 390)
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {plate: [Sa2, Sa1, Sb2, Sb1, Sc2, Sc1]}
+  - id: arm_a
+    role: input
+    shapes:
+      - {bar: [Sa, Ea], width_mm: 7}
+      - {bar: [Ea1, Ea2], width_mm: 4}
+  - id: arm_b
+    role: input
+    shapes:
+      - {bar: [Sb, Eb], width_mm: 7}
+      - {bar: [Eb1, Eb2], width_mm: 4}
+  - id: arm_c
+    role: input
+    shapes:
+      - {bar: [Sc, Ec], width_mm: 7}
+      - {bar: [Ec1, Ec2], width_mm: 4}
+  - id: platform
+    role: output
+    shapes:
+      - {plate: [Pa1, Pa2, Pc1, Pc2, Pb1, Pb2]}
+      - {bar: [C, C_up], width_mm: 5}
+joints:
+  - {id: shoulder_a, type: revolute, between: [ground, arm_a], at: Sa, axis: [Sa2, Sa1]}
+  - {id: rod_a1, type: rod, between: [arm_a, platform], at: [Ea1, Pa1], width_mm: 2.4}
+  - {id: rod_a2, type: rod, between: [arm_a, platform], at: [Ea2, Pa2], width_mm: 2.4}
+  - {id: shoulder_b, type: revolute, between: [ground, arm_b], at: Sb, axis: [Sb2, Sb1]}
+  - {id: rod_b1, type: rod, between: [arm_b, platform], at: [Eb1, Pb1], width_mm: 2.4}
+  - {id: rod_b2, type: rod, between: [arm_b, platform], at: [Eb2, Pb2], width_mm: 2.4}
+  - {id: shoulder_c, type: revolute, between: [ground, arm_c], at: Sc, axis: [Sc2, Sc1]}
+  - {id: rod_c1, type: rod, between: [arm_c, platform], at: [Ec1, Pc1], width_mm: 2.4}
+  - {id: rod_c2, type: rod, between: [arm_c, platform], at: [Ec2, Pc2], width_mm: 2.4}
+drivers:
+  - {joint: shoulder_a, range_deg: [-swing_deg, swing_deg], wave: keyframes, keyframes: [[0, 0.5], [0.1, 1], [0.2, 0.5], [0.3, 0], [0.4, 0.5], [0.5, 0], [0.6, 0.5], [1, 0.5]], name: arm_a_angle_deg}
+  - {joint: shoulder_b, range_deg: [-swing_deg, swing_deg], wave: keyframes, keyframes: [[0, 0.5], [0.1, 1], [0.2, 0.5], [0.3, 0], [0.4, 0.5], [0.6, 0.5], [0.7, 0], [0.8, 0.5], [1, 0.5]], name: arm_b_angle_deg}
+  - {joint: shoulder_c, range_deg: [-swing_deg, swing_deg], wave: keyframes, keyframes: [[0, 0.5], [0.1, 1], [0.2, 0.5], [0.3, 0], [0.4, 0.5], [0.8, 0.5], [0.9, 0], [1, 0.5]], name: arm_c_angle_deg}
+trace:
+  - {point: C, body: platform, name: platform_centre}
+outputs:
+  - {name: platform_z_mm, kind: z, body: platform, point: C, primary: true}
+  - {name: platform_x_mm, kind: x, body: platform, point: C}
+  - {name: platform_y_mm, kind: y, body: platform, point: C}
+  - {name: heading_deg, kind: angle, body: platform, points: [Pa, Pb], axis: [Sa, Sc]}
+  - {name: upright_deg, kind: angle, body: platform, points: [C, C_up], axis: [Sa, Sb]}
+view: {azimuth_deg: -48, elevation_deg: 20}

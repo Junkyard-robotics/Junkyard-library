@@ -1,0 +1,94 @@
+# Reference pose: carriage at mid travel on a track along y. The arm lies in
+# the xz plane, across the track: the upper arm rises at 70 degrees and the
+# forearm is level, so the two links are 70 degrees apart.
+derived:
+  rail_mm: track_mm / 2 + 46
+points:
+  # Track: two rails on the floor.
+  L1: [-24, -rail_mm, 0]
+  L2: [-24, rail_mm, 0]
+  R1: [24, -rail_mm, 0]
+  R2: [24, rail_mm, 0]
+  # Carriage plate.
+  P1: [-34, -32, 8]
+  P2: [34, -32, 8]
+  P3: [34, 32, 8]
+  P4: [-34, 32, 8]
+  C: [0, 0, 8]
+  Cy: [0, 40, 8]
+  # Arm.
+  O1: [0, 0, 16]
+  S: [0, 0, base_mm]
+  Sy: [0, 30, base_mm]
+  E: "[upper_mm * cosd(70), 0, base_mm + upper_mm * sind(70)]"
+  Ey: offset(E, 0, 30, 0)
+  W: offset(E, fore_mm, 0, 0)
+  Q: lerp(E, W, 0.45)
+  Wy: offset(W, 0, 30, 0)
+  F: along(W, Q, -0.45 * tool_mm)
+  T: along(W, Q, -tool_mm)
+  # A cross bar on the flange, so its roll shows.
+  G1: offset(F, 0, 8, 0)
+  G2: offset(F, 0, -8, 0)
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {bar: [L1, L2], width_mm: 6}
+      - {bar: [R1, R2], width_mm: 6}
+  - id: carriage
+    role: input
+    shapes:
+      - {plate: [P1, P2, P3, P4]}
+  - id: turret
+    role: moving
+    shapes:
+      - {bar: [O1, S], width_mm: 15}
+      - {disc: {center: O1, radius_mm: 19, axis: [C, S], spokes: 3}}
+  - id: upper_arm
+    role: input
+    shapes:
+      - {bar: [S, E], width_mm: 10}
+  - id: elbow
+    role: input
+    shapes:
+      - {bar: [E, Q], width_mm: 9}
+  - id: forearm
+    role: moving
+    shapes:
+      - {bar: [Q, W], width_mm: 7}
+  - id: wrist
+    role: moving
+    shapes:
+      - {bar: [W, F], width_mm: 6}
+  - id: flange
+    role: output
+    shapes:
+      - {bar: [F, T], width_mm: 4}
+      - {bar: [G1, G2], width_mm: 4}
+joints:
+  - {id: track, type: prismatic, between: [ground, carriage], at: C, axis: [C, Cy]}
+  - {id: waist, type: revolute, between: [carriage, turret], at: C, axis: [C, S]}
+  - {id: shoulder, type: revolute, between: [turret, upper_arm], at: S, axis: [S, Sy]}
+  - {id: elbow_joint, type: revolute, between: [upper_arm, elbow], at: E, axis: [E, Ey]}
+  - {id: forearm_roll, type: revolute, between: [elbow, forearm], at: Q, axis: [E, W]}
+  - {id: wrist_bend, type: revolute, between: [forearm, wrist], at: W, axis: [W, Wy]}
+  - {id: flange_roll, type: revolute, between: [wrist, flange], at: F, axis: [W, T]}
+drivers:
+  - {joint: track, range_mm: [-track_mm / 2, track_mm / 2], wave: sine, name: carriage_travel_mm}
+  - {joint: waist, range_deg: [-40, 40], wave: sine, cycles: 2, phase_deg: 90, name: waist_angle_deg}
+  - {joint: shoulder, range_deg: [-15, 15], wave: sine, cycles: 2, name: shoulder_angle_deg}
+  - {joint: elbow_joint, range_deg: [-elbow_swing_deg, elbow_swing_deg], wave: sine, cycles: 3, name: elbow_angle_deg}
+  - {joint: forearm_roll, range_deg: [-50, 50], wave: sine, cycles: 3, phase_deg: 90, name: forearm_roll_deg}
+  - {joint: wrist_bend, range_deg: [-40, 40], wave: sine, cycles: 2, name: wrist_bend_deg}
+  - {joint: flange_roll, range_deg: [-90, 90], wave: sine, cycles: 3, name: flange_roll_deg}
+trace:
+  - {point: T, body: flange, name: tool_tip}
+outputs:
+  - {name: shoulder_y_mm, kind: y, body: turret, point: S, primary: true}
+  - {name: wrist_reach_mm, kind: distance, body: turret, points: [S, W], other: forearm}
+  - {name: tool_offset_mm, kind: distance, body: forearm, points: [W, T], other: flange}
+  - {name: tool_x_mm, kind: x, body: flange, point: T}
+  - {name: tool_y_mm, kind: y, body: flange, point: T}
+  - {name: tool_z_mm, kind: z, body: flange, point: T}
+view: {azimuth_deg: -35, elevation_deg: 26}

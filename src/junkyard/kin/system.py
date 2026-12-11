@@ -335,6 +335,10 @@ def compile_system(
                     f"point {name!r} has the same name as a parameter or derived value"
                 )
             p = expr.point(list(formula) if isinstance(formula, tuple) else formula, names)
+            if len(p) != 2:
+                raise CompileError(
+                    f"point {name!r} has three coordinates: that needs solver: spatial"
+                )
             names[name] = p
             points[name] = np.array(p)
     except expr.ExprError as exc:

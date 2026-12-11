@@ -1,0 +1,58 @@
+id: arm.seven_axis_redundant
+schema_version: 1.0.0
+canonical_name: "Seven-axis redundant arm"
+aliases:
+  en: ["7-axis robot arm", "7-DOF arm", "redundant manipulator", "kinematically redundant arm", "7R arm", "arm with elbow swivel"]
+  fr: ["bras redondant à sept axes", "robot sept axes"]
+  de: ["Siebenachsroboter", "redundanter Roboterarm"]
+family: arm
+subfamily: serial
+functions: [arm_segment, position]
+input_motion: rotary_continuous
+output_motion: spatial_general
+dof: 1
+compliant: none
+solver: spatial
+summary: "Seven turning joints, one more than a tool needs: here the hand is held still and the spare freedom swings the elbow round the line from shoulder to wrist."
+params:
+  - {name: reach_mm, unit: mm, default: 175, range: [150, 185], description: "Distance from the shoulder centre to the wrist centre while the hand is held."}
+  - {name: upper_mm, unit: mm, default: 120, range: [100, 140], description: "Upper arm length, from shoulder centre to elbow axis."}
+  - {name: fore_mm, unit: mm, default: 115, range: [100, 140], description: "Forearm length, from elbow axis to wrist centre."}
+  - {name: base_mm, unit: mm, default: 170, range: [155, 190], description: "Height of the shoulder centre, and of the held wrist centre, above the floor."}
+hero_params: [reach_mm, upper_mm]
+traits:
+  backlash: null
+  backdrivable: null
+  self_locking: null
+  actuator_count: 7
+  part_count: 8
+  monolithic: false
+alternatives:
+  - target: arm.six_axis_articulated
+    prefer_when: "Nothing stands in the way of the arm and one joint less saves cost and weight."
+    trade_off: "For a given tool pose the elbow has no freedom left to move aside."
+  - target: arm.scara
+    prefer_when: "The work is placing parts from above on a flat area."
+    trade_off: "Four freedoms only; the tool stays vertical."
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.elbow_radius_mm.max
+    formula: "sqrt(upper_mm**2 - ((upper_mm**2 + reach_mm**2 - fore_mm**2) / (2 * reach_mm))**2)"
+    note: "The elbow stays at the apex of the triangle shoulder, elbow, wrist; its distance from the shoulder-wrist line is that triangle's height."
+  - quantity: outputs.elbow_radius_mm.min
+    formula: "sqrt(upper_mm**2 - ((upper_mm**2 + reach_mm**2 - fore_mm**2) / (2 * reach_mm))**2)"
+    note: "The same height all the way round: the elbow path is a circle."
+  - quantity: traces.elbow.height_mm
+    formula: "2 * sqrt(upper_mm**2 - ((upper_mm**2 + reach_mm**2 - fore_mm**2) / (2 * reach_mm))**2)"
+    note: "Vertical extent of the elbow circle: its diameter, since the shoulder-wrist line is horizontal."
+  - quantity: traces.elbow.depth_mm
+    formula: "2 * sqrt(upper_mm**2 - ((upper_mm**2 + reach_mm**2 - fore_mm**2) / (2 * reach_mm))**2)"
+    note: "Sideways extent of the same circle."
+  - quantity: outputs.elbow_height_mm.max
+    formula: "base_mm + sqrt(upper_mm**2 - ((upper_mm**2 + reach_mm**2 - fore_mm**2) / (2 * reach_mm))**2)"
+    note: "Highest elbow position: straight above the shoulder-wrist line."
+  - quantity: traces.elbow.length_mm
+    formula: "2 * pi * sqrt(upper_mm**2 - ((upper_mm**2 + reach_mm**2 - fore_mm**2) / (2 * reach_mm))**2)"
+    note: "One full swing of the elbow is the circumference of that circle."
+review_status: unreviewed
+updated_at: 2026-12-11

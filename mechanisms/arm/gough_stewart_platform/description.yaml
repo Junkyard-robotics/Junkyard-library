@@ -1,0 +1,55 @@
+# Reference pose: platform level and centred above the base, all six legs
+# of length leg_mm. Base joints sit in pairs 20 degrees wide centred at 0,
+# 120 and 240 degrees; platform joints in pairs 20 degrees wide centred at
+# 60, 180 and 300 degrees. Each leg therefore spans 40 degrees round the axis.
+derived:
+  offset_mm: sqrt(base_radius_mm**2 + platform_radius_mm**2 - 2 * base_radius_mm * platform_radius_mm * cosd(40))
+  height_mm: sqrt(leg_mm**2 - offset_mm**2)
+points:
+  O: [0, 0, 0]
+  C: [0, 0, height_mm]
+  N: [0, 0, height_mm + 30]
+  B1: polar(O, base_radius_mm, 10)
+  B2: polar(O, base_radius_mm, 110)
+  P1: polar(C, platform_radius_mm, 50)
+  P2: polar(C, platform_radius_mm, 70)
+  B3: polar(O, base_radius_mm, 130)
+  B4: polar(O, base_radius_mm, 230)
+  P3: polar(C, platform_radius_mm, 170)
+  P4: polar(C, platform_radius_mm, 190)
+  B5: polar(O, base_radius_mm, 250)
+  B6: polar(O, base_radius_mm, 350)
+  P5: polar(C, platform_radius_mm, 290)
+  P6: polar(C, platform_radius_mm, 310)
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {plate: [B1, B2, B3, B4, B5, B6]}
+  - id: platform
+    role: output
+    shapes:
+      - {plate: [P1, P2, P3, P4, P5, P6]}
+      - {bar: [C, N], width_mm: 4}
+joints:
+  - {id: leg_1, type: rod, between: [ground, platform], at: [B1, P1], width_mm: 5}
+  - {id: leg_2, type: rod, between: [ground, platform], at: [B2, P2], width_mm: 5}
+  - {id: leg_3, type: rod, between: [ground, platform], at: [B3, P3], width_mm: 5}
+  - {id: leg_4, type: rod, between: [ground, platform], at: [B4, P4], width_mm: 5}
+  - {id: leg_5, type: rod, between: [ground, platform], at: [B5, P5], width_mm: 5}
+  - {id: leg_6, type: rod, between: [ground, platform], at: [B6, P6], width_mm: 5}
+drivers:
+  - {joint: leg_1, range_mm: [-stroke_mm, stroke_mm], wave: keyframes, keyframes: [[0, 0.5], [0.09, 1], [0.14, 1], [0.25, 0.5], [0.34, 0], [0.39, 0], [0.5, 0.5], [0.6, 0.8], [0.65, 0.8], [0.75, 0.5], [0.85, 0.7], [0.9, 0.7], [1, 0.5]], name: leg_1_stretch_mm}
+  - {joint: leg_2, range_mm: [-stroke_mm, stroke_mm], wave: keyframes, keyframes: [[0, 0.5], [0.09, 1], [0.14, 1], [0.25, 0.5], [0.34, 0], [0.39, 0], [0.5, 0.5], [0.6, 0.8], [0.65, 0.8], [0.75, 0.5], [0.85, 0.3], [0.9, 0.3], [1, 0.5]], name: leg_2_stretch_mm}
+  - {joint: leg_3, range_mm: [-stroke_mm, stroke_mm], wave: keyframes, keyframes: [[0, 0.5], [0.09, 1], [0.14, 1], [0.25, 0.5], [0.34, 0], [0.39, 0], [0.5, 0.5], [0.6, 0.5], [0.65, 0.5], [0.75, 0.5], [0.85, 0.7], [0.9, 0.7], [1, 0.5]], name: leg_3_stretch_mm}
+  - {joint: leg_4, range_mm: [-stroke_mm, stroke_mm], wave: keyframes, keyframes: [[0, 0.5], [0.09, 1], [0.14, 1], [0.25, 0.5], [0.34, 0], [0.39, 0], [0.5, 0.5], [0.6, 0.5], [0.65, 0.5], [0.75, 0.5], [0.85, 0.3], [0.9, 0.3], [1, 0.5]], name: leg_4_stretch_mm}
+  - {joint: leg_5, range_mm: [-stroke_mm, stroke_mm], wave: keyframes, keyframes: [[0, 0.5], [0.09, 1], [0.14, 1], [0.25, 0.5], [0.34, 0], [0.39, 0], [0.5, 0.5], [0.6, 0.25], [0.65, 0.25], [0.75, 0.5], [0.85, 0.7], [0.9, 0.7], [1, 0.5]], name: leg_5_stretch_mm}
+  - {joint: leg_6, range_mm: [-stroke_mm, stroke_mm], wave: keyframes, keyframes: [[0, 0.5], [0.09, 1], [0.14, 1], [0.25, 0.5], [0.34, 0], [0.39, 0], [0.5, 0.5], [0.6, 0.25], [0.65, 0.25], [0.75, 0.5], [0.85, 0.3], [0.9, 0.3], [1, 0.5]], name: leg_6_stretch_mm}
+trace:
+  - {point: C, body: platform, name: platform_centre}
+outputs:
+  - {name: platform_height_mm, kind: z, body: platform, point: C, primary: true}
+  - {name: platform_x_mm, kind: x, body: platform, point: C}
+  - {name: platform_y_mm, kind: y, body: platform, point: C}
+  - {name: leg_1_mm, kind: distance, body: ground, points: [B1, P1], other: platform}
+view: {azimuth_deg: -65, elevation_deg: 18}

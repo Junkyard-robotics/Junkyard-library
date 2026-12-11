@@ -1,0 +1,59 @@
+# Reference pose: the boom lies in the xz plane and rises at 35 degrees; its
+# slide line passes through the tilt axis at S.
+derived:
+  cx: cosd(35)
+  sz: sind(35)
+  tail_mm: extend_mm / 2 + 34
+points:
+  O: [0, 0, 0]
+  O1: [0, 0, 12]
+  Oz: [0, 0, 60]
+  S: [0, 0, base_mm]
+  Sy: [0, 30, base_mm]
+  # Fork of the turret: two uprights that carry the tilt axis.
+  U1: [0, 17, 12]
+  U2: [0, 17, base_mm]
+  V1: [0, -17, 12]
+  V2: [0, -17, base_mm]
+  # Cradle: a sleeve round the boom.
+  C1: "[-24 * cx, 0, base_mm - 24 * sz]"
+  C2: "[40 * cx, 0, base_mm + 40 * sz]"
+  # Boom: tail behind the cradle, tool point T.
+  R: "[-tail_mm * cx, 0, base_mm - tail_mm * sz]"
+  T: "[boom_mm * cx, 0, base_mm + boom_mm * sz]"
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {disc: {center: O, radius_mm: 40, axis: [O, Oz]}}
+  - id: turret
+    role: moving
+    shapes:
+      - {disc: {center: O1, radius_mm: 26, axis: [O, Oz], spokes: 3}}
+      - {bar: [U1, U2], width_mm: 8}
+      - {bar: [V1, V2], width_mm: 8}
+  - id: cradle
+    role: input
+    shapes:
+      - {bar: [C1, C2], width_mm: 16}
+  - id: boom
+    role: output
+    shapes:
+      - {bar: [R, T], width_mm: 7}
+      - {disc: {center: T, radius_mm: 6}}
+joints:
+  - {id: waist, type: revolute, between: [ground, turret], at: O, axis: [O, Oz]}
+  - {id: tilt, type: revolute, between: [turret, cradle], at: S, axis: [S, Sy]}
+  - {id: slide, type: prismatic, between: [cradle, boom], at: S, axis: [S, T]}
+drivers:
+  - {joint: waist, range_deg: [-waist_swing_deg, waist_swing_deg], wave: sine, name: waist_angle_deg}
+  - {joint: tilt, range_deg: [-pitch_swing_deg, pitch_swing_deg], wave: sine, phase_deg: 90, name: tilt_angle_deg}
+  - {joint: slide, range_mm: [-extend_mm / 2, extend_mm / 2], wave: sine, cycles: 2, phase_deg: 90, name: boom_travel_mm}
+trace:
+  - {point: T, body: boom, name: tool_tip}
+outputs:
+  - {name: reach_mm, kind: distance, body: turret, points: [S, T], other: boom, primary: true}
+  - {name: tool_x_mm, kind: x, body: boom, point: T}
+  - {name: tool_y_mm, kind: y, body: boom, point: T}
+  - {name: tool_z_mm, kind: z, body: boom, point: T}
+view: {azimuth_deg: -65, elevation_deg: 28}

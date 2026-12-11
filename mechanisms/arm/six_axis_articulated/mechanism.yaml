@@ -1,0 +1,51 @@
+id: arm.six_axis_articulated
+schema_version: 1.0.0
+canonical_name: "Six-axis articulated arm"
+aliases:
+  en: ["6-axis robot arm", "articulated robot", "anthropomorphic arm", "6R arm", "industrial robot arm"]
+  fr: ["robot six axes", "bras articulé six axes"]
+  de: ["Sechsachs-Knickarmroboter", "Knickarmroboter"]
+family: arm
+subfamily: serial
+functions: [arm_segment, position]
+input_motion: rotary_oscillating
+output_motion: spatial_general
+dof: 6
+compliant: none
+solver: spatial
+summary: "Six turning joints in a chain: waist, shoulder and elbow place the wrist in space, and three wrist joints aim the tool."
+params:
+  - {name: base_mm, unit: mm, default: 80, range: [60, 110], description: "Height of the shoulder axis above the mounting face; at full reach the tool can dip below that face, beside the base."}
+  - {name: upper_mm, unit: mm, default: 120, range: [95, 150], description: "Upper arm length, from shoulder axis to elbow axis."}
+  - {name: fore_mm, unit: mm, default: 110, range: [85, 135], description: "Forearm length, from elbow axis to the wrist centre."}
+  - {name: tool_mm, unit: mm, default: 34, range: [24, 46], description: "Distance from the wrist centre to the tool tip."}
+  - {name: shoulder_swing_deg, unit: deg, default: 22, range: [10, 30], description: "Amplitude of the shoulder swing about the reference pose."}
+  - {name: elbow_swing_deg, unit: deg, default: 30, range: [15, 40], description: "Amplitude of the elbow swing about the reference pose."}
+hero_params: [fore_mm, elbow_swing_deg]
+traits:
+  backlash: null
+  backdrivable: null
+  self_locking: null
+  actuator_count: 6
+  part_count: 7
+  monolithic: false
+alternatives:
+  - target: arm.scara
+    prefer_when: "The work is placing parts from above on a flat area, fast."
+    trade_off: "The tool stays vertical and the reach in height is a short slide."
+  - target: arm.planar_3r_serial
+    prefer_when: "The task lies in one plane and three joints are enough."
+    trade_off: "No motion out of the plane and no free aiming of the tool."
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.wrist_reach_mm.max
+    formula: "sqrt(upper_mm**2 + fore_mm**2 + 2 * upper_mm * fore_mm * cosd(80 - elbow_swing_deg))"
+    note: "Law of cosines in the triangle shoulder, elbow, wrist centre with the elbow at its straightest; only the elbow angle enters."
+  - quantity: outputs.wrist_reach_mm.min
+    formula: "sqrt(upper_mm**2 + fore_mm**2 + 2 * upper_mm * fore_mm * cosd(80 + elbow_swing_deg))"
+    note: "The same relation with the elbow at its most folded."
+  - quantity: outputs.tool_offset_mm.max
+    formula: "tool_mm"
+    note: "The tool tip stays on a sphere about the wrist centre, whatever the three wrist joints do."
+review_status: unreviewed
+updated_at: 2026-12-11

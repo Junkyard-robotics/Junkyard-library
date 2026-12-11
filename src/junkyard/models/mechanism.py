@@ -125,7 +125,7 @@ class MechanismRecord(Record):
     functions: list[VocabId] = Field(min_length=1)
     input_motion: VocabId
     output_motion: VocabId
-    dof: int = Field(ge=0, le=6)
+    dof: int = Field(ge=0, le=16)
     compliant: Compliance = Compliance.none
     solver: Solver
     summary: Text = Field(max_length=240)

@@ -5,6 +5,27 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (Phase 1: step 2C, part 6: spatial)
+
+- A spatial solver (`solver: spatial`): bodies move in three dimensions, joined
+  by `revolute` and `prismatic` joints with an axis, `spherical` and `fixed`
+  joints, `rod` (two points a set distance apart; drivable, or `free` for a
+  cable that follows), bevel `gear_mesh` (two axes and a pitch point),
+  `couple` (a weighted sum of joint coordinates stays zero) and `arc` (a
+  pre-curved tube fed and rolled from its base). Points take three
+  coordinates; outputs `z`, `angle` and `joint`. `dof` may be up to 16. The
+  model is described in `docs/kinematics/spatial.md`.
+- Spatial plates: a parallel projection chosen by `view`, with the drawing
+  order worked out for every frame, in the static and animated SVG, the PNG
+  thumbnail and the page's player; the 3D model is a true solid model.
+- Twenty-one mechanisms: universal joint, bevel gear differential, delta
+  robot, linear delta, Gough-Stewart platform, cable-driven parallel robot,
+  six-axis articulated arm, seven-axis redundant arm, spherical wrist,
+  cylindrical, spherical (polar) and Cartesian gantry arms, track-mounted
+  arm, dual arm, mobile manipulator, end-over-end walking arm, leader and
+  follower teleoperation, cable-coupled arm, snake arm, concentric-tube
+  robot, and the Denavit-Hartenberg joint frames.
+
 ### Added (Phase 1: step 2C, part 5: beams)
 
 - An elastic solver for slender strips: joint `beam` (straight, bowed, arc or

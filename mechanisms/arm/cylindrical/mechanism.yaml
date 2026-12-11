@@ -1,0 +1,53 @@
+id: arm.cylindrical
+schema_version: 1.0.0
+canonical_name: "Cylindrical arm"
+aliases:
+  en: ["cylindrical robot", "cylindrical coordinate robot", "RPP arm", "column and boom robot"]
+  fr: ["robot cylindrique", "bras cylindrique"]
+  de: ["Zylinderkoordinatenroboter", "Zylinderroboter"]
+family: arm
+subfamily: serial
+functions: [arm_segment, position]
+input_motion: linear_stroke
+output_motion: spatial_general
+dof: 3
+compliant: none
+solver: spatial
+summary: "A column turns about a vertical axis, a carriage slides up and down it and a boom slides in and out, so the tool is placed by an angle, a height and a radius."
+params:
+  - {name: column_mm, unit: mm, default: 200, range: [180, 240], description: "Height of the column above the floor."}
+  - {name: lift_mm, unit: mm, default: 90, range: [50, 110], description: "Full travel of the carriage along the column."}
+  - {name: boom_mm, unit: mm, default: 150, range: [120, 190], description: "Distance from the carriage to the tool end of the boom at mid travel."}
+  - {name: extend_mm, unit: mm, default: 80, range: [40, 100], description: "Full travel of the boom through the carriage."}
+  - {name: swing_deg, unit: deg, default: 60, range: [30, 90], description: "Amplitude of the column's turn to each side of the reference pose."}
+hero_params: [extend_mm, lift_mm]
+traits:
+  backlash: null
+  backdrivable: null
+  self_locking: null
+  actuator_count: 3
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: arm.scara
+    prefer_when: "Short, fast moves over a flat area matter more than a long vertical travel."
+    trade_off: "Straight radial moves need two joints working together, and the height travel is short."
+  - target: arm.six_axis_articulated
+    prefer_when: "The tool must also be aimed, or must reach round obstacles."
+    trade_off: "Six turning joints to drive and to compute, and less stiffness for the same reach."
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.boom_reach_mm.max
+    formula: "boom_mm + extend_mm / 2"
+    note: "The boom slides half its travel outwards from the mid position."
+  - quantity: outputs.boom_reach_mm.min
+    formula: "boom_mm - extend_mm / 2"
+    note: "And half its travel inwards."
+  - quantity: outputs.tool_z_mm.stroke
+    formula: "lift_mm"
+    note: "Only the carriage slide changes the height of the tool."
+  - quantity: outputs.tool_radius_mm.max
+    formula: "sqrt((boom_mm + extend_mm / 2)**2 + 20**2)"
+    note: "The boom runs 20 mm to one side of the column axis, so the radius is the hypotenuse of reach and side offset."
+review_status: unreviewed
+updated_at: 2026-12-11

@@ -1,0 +1,59 @@
+id: arm.delta_robot
+schema_version: 1.0.0
+canonical_name: "Delta robot"
+aliases:
+  en: ["delta parallel robot", "rotary delta", "spider robot", "delta picker"]
+  fr: ["robot delta", "robot parallèle delta"]
+  de: ["Delta-Roboter", "Deltakinematik"]
+family: arm
+subfamily: parallel
+functions: [parallel_delta, position]
+input_motion: rotary_oscillating
+output_motion: spatial_general
+dof: 3
+compliant: none
+solver: spatial
+summary: "Three arms on a fixed base each carry a pair of parallel rods to a small platform, which moves in three directions and always stays level."
+params:
+  - {name: base_mm, unit: mm, default: 60, range: [50, 66], description: "Distance from the base centre to each shoulder axis."}
+  - {name: platform_mm, unit: mm, default: 24, range: [18, 30], description: "Distance from the platform centre to the middle of each rod pair."}
+  - {name: upper_mm, unit: mm, default: 60, range: [50, 66], description: "Length of each driven upper arm."}
+  - {name: rod_mm, unit: mm, default: 140, range: [130, 160], description: "Length of the parallel rods."}
+  - {name: swing_deg, unit: deg, default: 22, range: [10, 28], description: "Amplitude of each shoulder about the reference pose, in which the arms droop 25 degrees."}
+hero_params: [rod_mm, swing_deg]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 3
+  part_count: 11
+  monolithic: false
+alternatives:
+  - target: arm.scara
+    prefer_when: "The loads are heavier or the area is wide and flat."
+    trade_off: "Motors ride on the arm, so it accelerates less quickly."
+  - target: arm.planar_3rrr
+    prefer_when: "The platform must also turn, and motion in one plane is enough."
+    trade_off: "No travel out of the plane."
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.platform_z_mm.min
+    formula: "-upper_mm * sind(25 + swing_deg) - sqrt(rod_mm**2 - (base_mm + upper_mm * cosd(25 + swing_deg) - platform_mm)**2)"
+    note: "All three arms lowered together: each rod spans the horizontal gap between elbow and platform joint, so its height follows from Pythagoras."
+  - quantity: outputs.platform_z_mm.max
+    formula: "-upper_mm * sind(25 - swing_deg) - sqrt(rod_mm**2 - (base_mm + upper_mm * cosd(25 - swing_deg) - platform_mm)**2)"
+    note: "The same relation with all three arms raised together."
+  - quantity: outputs.heading_deg.max
+    formula: "60"
+    note: "A platform edge keeps its 60 degree angle to a base edge: the platform does not turn about the vertical."
+  - quantity: outputs.heading_deg.min
+    formula: "60"
+    note: "The same angle at its smallest."
+  - quantity: outputs.upright_deg.max
+    formula: "90"
+    note: "The platform's normal stays square to a horizontal base edge: the platform does not tilt."
+  - quantity: outputs.upright_deg.min
+    formula: "90"
+    note: "The same angle at its smallest."
+review_status: unreviewed
+updated_at: 2026-12-11

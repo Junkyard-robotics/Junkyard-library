@@ -1,0 +1,28 @@
+{
+  "id": "arm.cartesian_gantry",
+  "checked_on": "2026-12-11",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Bridge on a prismatic along x, carriage on a prismatic along the bridge (y), ram on a vertical prismatic through the carriage: P-P-P at right angles, mobility 3 on every frame. Six frames show two rails on four legs, the bridge running along them, the carriage crossing and the ram going up and down just in front of the bridge (7 mm clear); the tool path is a closed space curve. By hand over the 32 corners: tool point never lower than 20 mm, carriage stays at least 9 mm inside the rails, ram top stays above the carriage."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Three linear inputs, actuator_count 3, dof 3: linear_stroke in, spatial_general out (the tool translates only, which the text makes clear). Four bodies with the frame. Family arm / serial and functions position, linear_actuation fit. The README says the two rails are modelled as one slide and that drives, belts or screws and any wrist are left out. Null backlash, backdrivable and self_locking are right without drives."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Own numpy (x = 16 + x_travel/2*sin t, y = y_travel/2*sin 2t, z = height - 30 - z_travel/2 + z_travel/2*cos 3t) against the library per frame for the default, 32 corners and 3 random sets: largest difference 3e-13 mm. Default: x -64 to 96 (width 160), y +-55 (depth 110), z 50 to 110 (height 60); z min = 140 - 30 - 60 = 50. The four checks are the right statements for three independent slides. Corners: 32 of 32 pass the gates."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "295 words in the sections, plain, reads as freshly written, no banned words. Box-shaped space, one coordinate per slide, 1:2:3 rhythm of the computed motion, racking of a bridge driven at one end, uses and the three alternatives are all correct; the alternative targets exist."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "'The same accuracy and stiffness everywhere in the box' is the ideal; the bridge gives most at mid span and the ram when fully down, as the Choosing parameters section itself hints. 'Nearly the same' would be safer.",
+    "'The ram needs clear height above the rails equal to its travel': in the model the ram top reaches height_mm + 22 + z_travel_mm, so travel plus a little.",
+    "The bridge ends are drawn at rail height, so bridge and rails overlap where they meet; it reads as a runner on a rail.",
+    "The tool point sits 16 mm in front of the bridge, so tool_x runs from -64 to 96 for a symmetric bridge travel."
+  ]
+}

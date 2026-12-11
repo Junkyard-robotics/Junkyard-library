@@ -1,0 +1,133 @@
+# Reference pose: the arm stands straight up. Six links; joint k sits at Jk
+# and is a small cross with a hinge about x to the link below (a) and a hinge
+# about y to the link above (b). Links 1 to 3 form the lower section, links 4
+# to 6 the upper one; inside a section the three a angles are equal and the
+# three b angles are equal (couple joints). The drawn cables constrain nothing.
+points:
+  O: [0, 0, 0]
+  Oz: [0, 0, 1]
+  J1: "[0, 0, 30]"
+  J2: "[0, 0, 30 + 1 * link_mm]"
+  J3: "[0, 0, 30 + 2 * link_mm]"
+  J4: "[0, 0, 30 + 3 * link_mm]"
+  J5: "[0, 0, 30 + 4 * link_mm]"
+  J6: "[0, 0, 30 + 5 * link_mm]"
+  J7: "[0, 0, 30 + 6 * link_mm]"
+  X1: offset(J1, 1, 0, 0)
+  Y1: offset(J1, 0, 1, 0)
+  D1: mid(J1, J2)
+  E1: offset(D1, 0, disc_radius_mm, 0)
+  G1: offset(D1, disc_radius_mm, 0, 0)
+  X2: offset(J2, 1, 0, 0)
+  Y2: offset(J2, 0, 1, 0)
+  D2: mid(J2, J3)
+  E2: offset(D2, 0, disc_radius_mm, 0)
+  G2: offset(D2, disc_radius_mm, 0, 0)
+  X3: offset(J3, 1, 0, 0)
+  Y3: offset(J3, 0, 1, 0)
+  D3: mid(J3, J4)
+  E3: offset(D3, 0, disc_radius_mm, 0)
+  G3: offset(D3, disc_radius_mm, 0, 0)
+  X4: offset(J4, 1, 0, 0)
+  Y4: offset(J4, 0, 1, 0)
+  D4: mid(J4, J5)
+  E4: offset(D4, 0, disc_radius_mm, 0)
+  G4: offset(D4, disc_radius_mm, 0, 0)
+  X5: offset(J5, 1, 0, 0)
+  Y5: offset(J5, 0, 1, 0)
+  D5: mid(J5, J6)
+  E5: offset(D5, 0, disc_radius_mm, 0)
+  G5: offset(D5, disc_radius_mm, 0, 0)
+  X6: offset(J6, 1, 0, 0)
+  Y6: offset(J6, 0, 1, 0)
+  D6: mid(J6, J7)
+  E6: offset(D6, 0, disc_radius_mm, 0)
+  G6: offset(D6, disc_radius_mm, 0, 0)
+  E0: [0, disc_radius_mm, 0]
+  G0: [disc_radius_mm, 0, 0]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {disc: {center: O, radius_mm: disc_radius_mm + 12, axis: [O, Oz]}}
+      - {bar: [O, J1], width_mm: 8}
+  - {id: cross_1, role: input, shape: {disc: {center: J1, radius_mm: 5}}}
+  - id: link_1
+    role: moving
+    shapes:
+      - {bar: [J1, J2], width_mm: 6}
+      - {disc: {center: D1, radius_mm: disc_radius_mm, axis: [J1, J2]}}
+  - {id: cross_2, role: moving, shape: {disc: {center: J2, radius_mm: 5}}}
+  - id: link_2
+    role: moving
+    shapes:
+      - {bar: [J2, J3], width_mm: 6}
+      - {disc: {center: D2, radius_mm: disc_radius_mm, axis: [J2, J3]}}
+  - {id: cross_3, role: moving, shape: {disc: {center: J3, radius_mm: 5}}}
+  - id: link_3
+    role: moving
+    shapes:
+      - {bar: [J3, J4], width_mm: 6}
+      - {disc: {center: D3, radius_mm: disc_radius_mm, axis: [J3, J4]}}
+  - {id: cross_4, role: input, shape: {disc: {center: J4, radius_mm: 5}}}
+  - id: link_4
+    role: moving
+    shapes:
+      - {bar: [J4, J5], width_mm: 6}
+      - {disc: {center: D4, radius_mm: disc_radius_mm, axis: [J4, J5]}}
+  - {id: cross_5, role: moving, shape: {disc: {center: J5, radius_mm: 5}}}
+  - id: link_5
+    role: moving
+    shapes:
+      - {bar: [J5, J6], width_mm: 6}
+      - {disc: {center: D5, radius_mm: disc_radius_mm, axis: [J5, J6]}}
+  - {id: cross_6, role: moving, shape: {disc: {center: J6, radius_mm: 5}}}
+  - id: link_6
+    role: output
+    shapes:
+      - {bar: [J6, J7], width_mm: 6}
+      - {disc: {center: D6, radius_mm: disc_radius_mm, axis: [J6, J7]}}
+joints:
+  - {id: a1, type: revolute, between: [ground, cross_1], at: J1, axis: [J1, X1]}
+  - {id: b1, type: revolute, between: [cross_1, link_1], at: J1, axis: [J1, Y1]}
+  - {id: a2, type: revolute, between: [link_1, cross_2], at: J2, axis: [J2, X2]}
+  - {id: b2, type: revolute, between: [cross_2, link_2], at: J2, axis: [J2, Y2]}
+  - {id: a3, type: revolute, between: [link_2, cross_3], at: J3, axis: [J3, X3]}
+  - {id: b3, type: revolute, between: [cross_3, link_3], at: J3, axis: [J3, Y3]}
+  - {id: a4, type: revolute, between: [link_3, cross_4], at: J4, axis: [J4, X4]}
+  - {id: b4, type: revolute, between: [cross_4, link_4], at: J4, axis: [J4, Y4]}
+  - {id: a5, type: revolute, between: [link_4, cross_5], at: J5, axis: [J5, X5]}
+  - {id: b5, type: revolute, between: [cross_5, link_5], at: J5, axis: [J5, Y5]}
+  - {id: a6, type: revolute, between: [link_5, cross_6], at: J6, axis: [J6, X6]}
+  - {id: b6, type: revolute, between: [cross_6, link_6], at: J6, axis: [J6, Y6]}
+  - {id: share_a1, type: couple, terms: [[a1, 1], [a2, -1]]}
+  - {id: share_a2, type: couple, terms: [[a2, 1], [a3, -1]]}
+  - {id: share_b1, type: couple, terms: [[b1, 1], [b2, -1]]}
+  - {id: share_b2, type: couple, terms: [[b2, 1], [b3, -1]]}
+  - {id: share_a4, type: couple, terms: [[a4, 1], [a5, -1]]}
+  - {id: share_a5, type: couple, terms: [[a5, 1], [a6, -1]]}
+  - {id: share_b4, type: couple, terms: [[b4, 1], [b5, -1]]}
+  - {id: share_b5, type: couple, terms: [[b5, 1], [b6, -1]]}
+  - {id: cable_y1, type: rod, between: [ground, link_1], at: [E0, E1], free: true, style: cable, width_mm: 2}
+  - {id: cable_y2, type: rod, between: [link_1, link_2], at: [E1, E2], free: true, style: cable, width_mm: 2}
+  - {id: cable_y3, type: rod, between: [link_2, link_3], at: [E2, E3], free: true, style: cable, width_mm: 2}
+  - {id: cable_x1, type: rod, between: [ground, link_1], at: [G0, G1], free: true, style: cable, width_mm: 2}
+  - {id: cable_x2, type: rod, between: [link_1, link_2], at: [G1, G2], free: true, style: cable, width_mm: 2}
+  - {id: cable_x3, type: rod, between: [link_2, link_3], at: [G2, G3], free: true, style: cable, width_mm: 2}
+  - {id: cable_x4, type: rod, between: [link_3, link_4], at: [G3, G4], free: true, style: cable, width_mm: 2}
+  - {id: cable_x5, type: rod, between: [link_4, link_5], at: [G4, G5], free: true, style: cable, width_mm: 2}
+  - {id: cable_x6, type: rod, between: [link_5, link_6], at: [G5, G6], free: true, style: cable, width_mm: 2}
+drivers:
+  - {joint: a1, range_deg: [-section_1_bend_deg / 3, section_1_bend_deg / 3], wave: keyframes, keyframes: [[0, 0.5], [0.1, 1.0], [0.14, 1.0], [0.24, 1.0], [0.28, 1.0], [0.42, 0.5], [0.56, 0.2], [0.7, 0.5], [0.85, 0.75], [1, 0.5]], name: section_1_pitch_deg}
+  - {joint: b1, range_deg: [-section_1_bend_deg / 3, section_1_bend_deg / 3], wave: keyframes, keyframes: [[0, 0.5], [0.1, 0.5], [0.14, 0.5], [0.24, 0.5], [0.28, 0.5], [0.42, 0.85], [0.56, 0.8], [0.7, 0.15], [0.85, 0.25], [1, 0.5]], name: section_1_roll_deg}
+  - {joint: a4, range_deg: [-section_2_bend_deg / 3, section_2_bend_deg / 3], wave: keyframes, keyframes: [[0, 0.5], [0.1, 0.5], [0.14, 0.5], [0.24, 1.0], [0.28, 1.0], [0.42, 0.15], [0.56, 0.8], [0.7, 0.85], [0.85, 0.25], [1, 0.5]], name: section_2_pitch_deg}
+  - {joint: b4, range_deg: [-section_2_bend_deg / 3, section_2_bend_deg / 3], wave: keyframes, keyframes: [[0, 0.5], [0.1, 0.5], [0.14, 0.5], [0.24, 0.5], [0.28, 0.5], [0.42, 0.5], [0.56, 0.8], [0.7, 0.25], [0.85, 0.75], [1, 0.5]], name: section_2_roll_deg}
+trace:
+  - {point: J7, body: link_6, name: tip}
+outputs:
+  - {name: section_1_chord_mm, kind: distance, body: ground, points: [J1, J4], other: link_3, primary: true}
+  - {name: section_2_chord_mm, kind: distance, body: link_3, points: [J4, J7], other: link_6}
+  - {name: tip_x_mm, kind: x, body: link_6, point: J7}
+  - {name: tip_y_mm, kind: y, body: link_6, point: J7}
+  - {name: tip_z_mm, kind: z, body: link_6, point: J7}
+view: {azimuth_deg: -25, elevation_deg: 18}

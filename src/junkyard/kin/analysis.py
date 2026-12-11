@@ -116,7 +116,7 @@ def output_series(system: System, solution: Solution) -> dict[str, np.ndarray]:
     series = {}
     for spec, fn in system.outputs:
         values = np.array([fn(q) for q in solution.q])
-        if spec.kind == "direction":
+        if spec.kind == "direction" or (spec.kind == "joint" and spec.name.endswith("_deg")):
             values = np.degrees(np.unwrap(np.radians(values)))
         series[spec.name] = values
     return series
@@ -132,7 +132,7 @@ def output_velocity(system: System, solution: Solution, index: int) -> np.ndarra
     eps = 1e-6
     for k, q in enumerate(solution.q):
         v = solution.velocity[k]
-        if spec.kind == "direction":
+        if spec.kind == "direction" or (spec.kind == "joint" and spec.name.endswith("_deg")):
             a, b = fn(q + eps * v), fn(q - eps * v)
             diff = (a - b + 180.0) % 360.0 - 180.0
         else:

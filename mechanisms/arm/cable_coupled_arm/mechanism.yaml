@@ -1,0 +1,57 @@
+id: arm.cable_coupled_arm
+schema_version: 1.0.0
+canonical_name: "Cable-coupled arm"
+aliases:
+  en: ["cable-driven arm with base-mounted motors", "tendon-coupled serial arm", "cable-routed arm", "remotely actuated cable arm"]
+  fr: ["bras à câbles à moteurs déportés", "bras à transmission par câbles"]
+  de: ["seilgetriebener Arm mit Motoren in der Basis", "Seilzugarm"]
+family: arm
+subfamily: serial
+functions: [transmit_cable_tendon, arm_segment]
+input_motion: rotary_oscillating
+output_motion: planar_general
+dof: 2
+compliant: none
+solver: spatial
+summary: "The motors stay on the base and pull the joints through cables over pulleys; the elbow's cable runs round the shoulder axis on its way, so the elbow angle depends on both motors."
+params:
+  - {name: motor_radius_mm, unit: mm, default: 12, range: [11, 13], description: "Radius of both motor pulleys."}
+  - {name: shoulder_radius_mm, unit: mm, default: 30, range: [28, 34], description: "Radius of the pulley fixed to the upper arm on the shoulder axis."}
+  - {name: idler_radius_mm, unit: mm, default: 18, range: [16, 20], description: "Radius of the free pulley on the shoulder axis that the elbow cable passes over."}
+  - {name: elbow_radius_mm, unit: mm, default: 20, range: [18, 24], description: "Radius of the pulley fixed to the forearm on the elbow axis."}
+  - {name: motor_1_turn_deg, unit: deg, default: 125, range: [100, 140], description: "Turn of the shoulder motor in the cycle."}
+  - {name: motor_2_turn_deg, unit: deg, default: 90, range: [60, 100], description: "Turn of the elbow motor in the cycle."}
+hero_params: [idler_radius_mm, motor_1_turn_deg]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 2
+  part_count: 6
+  monolithic: false
+alternatives:
+  - target: arm.planar_3r_serial
+    prefer_when: "Each motor may sit at its own joint and simple control matters more than a light arm."
+    trade_off: "The outer motors become moving mass that the inner ones must carry."
+  - target: arm.palletizing_parallelogram_arm
+    prefer_when: "Rigid links should bring the elbow drive down to the base."
+    trade_off: "The linkage limits the elbow range and adds bars beside the arm."
+  - target: flexible_drive.capstan_drive
+    prefer_when: "Only one joint needs a cable reduction, with nothing routed past another joint."
+    trade_off: "It drives a single axis; a chain of them still puts motors on the links."
+scale_classes: [desktop, mid]
+checks:
+  - quantity: outputs.shoulder_deg.max
+    formula: "motor_1_turn_deg * motor_radius_mm / shoulder_radius_mm"
+    note: "Cable 1 leaves the motor pulley and winds onto the shoulder pulley: equal cable lengths, so the angles are in the inverse ratio of the radii."
+  - quantity: outputs.elbow_deg.min
+    formula: "-motor_1_turn_deg * motor_radius_mm * idler_radius_mm / (shoulder_radius_mm * elbow_radius_mm)"
+    note: "The coupling term: with motor 2 held, raising the shoulder wraps cable 2 round the idler and turns the elbow back by shoulder angle times idler radius over elbow radius."
+  - quantity: outputs.elbow_deg.max
+    formula: "motor_2_turn_deg * motor_radius_mm / elbow_radius_mm"
+    note: "With the shoulder back at its start, motor 2 alone sets the elbow in the ratio of motor radius to elbow radius."
+  - quantity: outputs.elbow_deg.stroke
+    formula: "motor_radius_mm / elbow_radius_mm * (motor_2_turn_deg + motor_1_turn_deg * idler_radius_mm / shoulder_radius_mm)"
+    note: "Elbow angle = (motor 2 angle - motor 1 angle x idler radius / shoulder radius) x motor radius / elbow radius, taken between its two extremes."
+review_status: unreviewed
+updated_at: 2026-12-11

@@ -1,0 +1,27 @@
+{
+  "id": "gear.bevel_differential",
+  "checked_on": "2026-12-11",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "A cage on the axle line carries two bevel pinions on a cross pin; each meshes with both side gears, whose shafts carry the wheels. Pitch circles touch at the declared pitch points (side gear radius 25 mm at x = +-15, pinion radius 15 mm at z = +-25, cone apexes at the centre). Mobility 2 with one redundant equation (the second pinion). Over the cycle the cage makes one turn while the wheels run 36 deg ahead and behind in opposite senses; spokes show each part turning. The left side gear is partly hidden behind the ring disc in this view but the pinions and right gear read clearly."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Continuous rotation in and out, dof 2 (cage turn and the difference between the shafts), one actuator in the real machine. The model drives the pinion spin as a second input to stand for the road forcing the wheels apart, and the README says so in the last sentence of How it works. Backlash true, backdrivable, not self-locking fit a bevel gear set. Six parts (cage with ring, two pinions, two side gears with shafts, housing) is fair."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "No slip at the pitch point: side gear turn relative to cage = pinion turn * pinion_teeth / side_teeth, opposite sign on the two sides. Default 60 * 12 / 20 = 36 deg against 36.0; 24/10 teeth with 90 deg gives 37.5 against 37.5; 16/14 with 30 deg gives 26.25 against 26.25. From the series, left lead + right lead is zero on every frame (largest 5e-14 deg), so the two wheel turns sum to twice the cage's throughout, and both wheels net 360 deg per cycle. The checks are the right relations, not fitted. All 16 corners pass."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Mean of the shaft speeds equal to cage speed, equal torques, the one-wheel-on-ice behaviour, the pinion-to-side tooth ratio affecting only how far the shafts part, and the apex condition are all correct. Uses are real. 285 words, plain, reads as freshly written, no banned words."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "Equal torque split holds without friction; the README states it without that qualifier, which is the usual simplification.",
+    "The cage is drawn with arms on the ring side only and the left half shaft passes through the ring disc centre; a real ring gear is hollow there. Drawing only.",
+    "Tooth shapes are not modelled: the mesh is its pitch point, so backlash true is a statement about the real gears, not something computed."
+  ]
+}

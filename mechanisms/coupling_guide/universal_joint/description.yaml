@@ -1,0 +1,58 @@
+derived:
+  yoke_mm: 1.3 * fork_mm
+points:
+  O: [0, 0, 0]
+  # Input shaft along -x; its fork holds the cross pins that lie along z.
+  A: [-shaft_mm, 0, 0]
+  A0: [-shaft_mm - 8, 0, 0]
+  Ya: [-yoke_mm, 0, 0]
+  Ya1: [-yoke_mm, 0, fork_mm]
+  Ya2: [-yoke_mm, 0, -fork_mm]
+  P1: [0, 0, fork_mm]
+  P2: [0, 0, -fork_mm]
+  # Output shaft bent by bend_deg in the xy plane; its pins are square to it and to z.
+  B: "[shaft_mm * cosd(bend_deg), shaft_mm * sind(bend_deg), 0]"
+  B0: "[(shaft_mm + 8) * cosd(bend_deg), (shaft_mm + 8) * sind(bend_deg), 0]"
+  Yb: "[yoke_mm * cosd(bend_deg), yoke_mm * sind(bend_deg), 0]"
+  Q1: "[-fork_mm * sind(bend_deg), fork_mm * cosd(bend_deg), 0]"
+  Q2: "[fork_mm * sind(bend_deg), -fork_mm * cosd(bend_deg), 0]"
+  Yb1: "[yoke_mm * cosd(bend_deg) - fork_mm * sind(bend_deg), yoke_mm * sind(bend_deg) + fork_mm * cosd(bend_deg), 0]"
+  Yb2: "[yoke_mm * cosd(bend_deg) + fork_mm * sind(bend_deg), yoke_mm * sind(bend_deg) - fork_mm * cosd(bend_deg), 0]"
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {disc: {center: A, radius_mm: 9, axis: [A, O]}}
+      - {disc: {center: B, radius_mm: 9, axis: [O, B]}}
+  - id: input_shaft
+    role: input
+    shapes:
+      - {bar: [A0, Ya]}
+      - {bar: [Ya1, Ya2]}
+      - {bar: [Ya1, P1]}
+      - {bar: [Ya2, P2]}
+  - id: cross
+    role: moving
+    shapes:
+      - {bar: [P1, P2], width_mm: 4}
+      - {bar: [Q1, Q2], width_mm: 4}
+  - id: output_shaft
+    role: output
+    shapes:
+      - {bar: [Yb, B0]}
+      - {bar: [Yb1, Yb2]}
+      - {bar: [Yb1, Q1]}
+      - {bar: [Yb2, Q2]}
+joints:
+  - {id: input_bearing, type: revolute, between: [ground, input_shaft], at: A, axis: [A, O]}
+  - {id: input_pins, type: revolute, between: [input_shaft, cross], at: O, axis: [P2, P1]}
+  - {id: output_pins, type: revolute, between: [cross, output_shaft], at: O, axis: [Q2, Q1]}
+  - {id: output_bearing, type: revolute, between: [ground, output_shaft], at: B, axis: [O, B]}
+drivers:
+  - {joint: input_bearing, range_deg: [0, 360], name: input_angle_deg}
+trace:
+  - {point: Q1, body: cross, name: cross_pin}
+outputs:
+  - {name: output_angle_deg, kind: joint, joint: output_bearing, primary: true}
+  - {name: lead_deg, kind: joint, joint: output_bearing, minus: input_bearing}
+view: {azimuth_deg: -105, elevation_deg: 40}

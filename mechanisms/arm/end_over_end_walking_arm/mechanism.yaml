@@ -1,0 +1,59 @@
+id: arm.end_over_end_walking_arm
+schema_version: 1.0.0
+canonical_name: "End-over-end walking arm"
+aliases:
+  en: ["inchworm walking arm", "self-relocating arm", "double-ended walking manipulator", "end-effector-swapping arm", "symmetric walking arm"]
+  fr: ["bras marcheur symétrique", "bras auto-relocalisable"]
+  de: ["schreitender Roboterarm", "symmetrischer Kletterarm"]
+family: arm
+subfamily: serial
+functions: [arm_segment, locomote]
+input_motion: rotary_oscillating
+output_motion: spatial_general
+dof: 4
+compliant: none
+solver: spatial
+summary: "A symmetric arm with a gripping foot at each end: it holds on with one foot, swings the other to a new hold and sets it down flat, then the feet swap roles, so the arm walks across a structure."
+params:
+  - {name: link_mm, unit: mm, default: 110, range: [90, 130], description: "Length of each of the two equal links, from ankle axis to elbow axis."}
+  - {name: fold_deg, unit: deg, default: 60, range: [52, 68], description: "Angle of each link above the horizontal with both feet planted at the start."}
+  - {name: stretch_deg, unit: deg, default: 18, range: [8, 24], description: "How much flatter the links lie at the new hold, which makes the step longer."}
+  - {name: lift_deg, unit: deg, default: 22, range: [14, 30], description: "Angle the arm tips up about the held ankle to lift the free foot."}
+  - {name: turn_deg, unit: deg, default: 140, range: [100, 170], description: "Turn about the held foot's vertical axis that carries the free foot round."}
+hero_params: [turn_deg, stretch_deg]
+traits:
+  backlash: null
+  backdrivable: null
+  self_locking: null
+  actuator_count: 4
+  part_count: 5
+  monolithic: false
+alternatives:
+  - target: arm.mobile_manipulator
+    prefer_when: "There is a floor to roll on and the arm does not have to climb or cling."
+    trade_off: "Wheels need a continuous surface and gravity to stay on it."
+  - target: arm.six_axis_articulated
+    prefer_when: "One mounting point reaches all the work."
+    trade_off: "The working space is fixed once the base is bolted down."
+  - target: mobility.two_dof_hip_knee_leg
+    prefer_when: "A body must be carried along on several legs rather than the arm moving itself."
+    trade_off: "Several legs and a body are needed, and the legs do no handling."
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.foot_span_mm.min
+    formula: "2 * link_mm * cosd(fold_deg)"
+    note: "Planted at the start, the two equal links and the line between the ankles form an isosceles triangle."
+  - quantity: outputs.foot_span_mm.max
+    formula: "2 * link_mm * cosd(fold_deg - stretch_deg)"
+    note: "The same triangle at the new hold, with the links lying flatter."
+  - quantity: outputs.foot_lift_mm.max
+    formula: "2 * link_mm * cosd(fold_deg - stretch_deg) * sind(lift_deg)"
+    note: "Tipping the triangle about the held ankle raises the free foot by the span times the sine of the tip angle; the span is longest just before setting down."
+  - quantity: outputs.step_mm.max
+    formula: "2 * link_mm * sqrt(cosd(fold_deg)**2 + cosd(fold_deg - stretch_deg)**2 - 2 * cosd(fold_deg) * cosd(fold_deg - stretch_deg) * cosd(turn_deg))"
+    note: "Law of cosines between the old and the new hold of the free foot, seen from the held foot under the turn angle."
+  - quantity: outputs.foot_tilt_deg.min
+    formula: "90"
+    note: "The free ankle turns back by the sum of the held ankle and elbow angles, so the free foot's axis stays square to the floor through the whole step."
+review_status: unreviewed
+updated_at: 2026-12-11

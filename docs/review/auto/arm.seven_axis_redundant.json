@@ -1,0 +1,28 @@
+{
+  "id": "arm.seven_axis_redundant",
+  "checked_on": "2026-12-11",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Seven revolute joints: three whose axes meet at the shoulder centre S, one elbow hinge, three whose axes meet at the wrist centre W. The hand is welded to a ground post and the elbow runs a full circle about the line S-W while the hand does not move: the self-motion that defines a redundant arm. Mobility 1 on every frame, closure 8.6e-11 mm, zero step halvings. Six frames looked at: circle trace clear, post and hand readable, no parts crossing; lowest elbow at the corners is 36.8 mm above the floor."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "output spatial_general, actuator_count 7, part_count 8 (base plus seven links) fit the real arm. dof 1 and rotary_continuous describe the model, not the machine: only the upper-arm roll is driven through a full turn and the weld removes six freedoms. That follows the library rule that dof is the number of inputs, and both the summary and the README say that the hand is welded, that one joint is driven and that the other six follow, and that limits, collisions and forces are left out. Accepted on that basis; see notes."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "By hand: foot = (120^2+175^2-115^2)/350 = 90.857 mm, radius = sqrt(120^2-90.857^2) = 78.390 against 78.3899 (min and max); diameter 156.780 against trace height and depth 156.78; top 170+78.390 = 248.390 against 248.39; circumference 492.538 against 492.475 (polygon of 120 chords, 0.013 %). Independent of the declared checks: largest shoulder pan = atan(radius/foot) = 40.787 deg against 40.787. Own numpy: turned the triangle about S-W, split the upper-arm attitude into pan, lift and roll, and mapped the driven roll to the swivel angle; elbow y and z agree with the computed series to 3e-6 mm at the defaults and to 1.5e-5 mm at three corners (radius 90.283, 74.636, 37.997; pan 64.532, 32.216, 22.332 all matched). The roll is monotonic in the swivel angle with net 360 deg (slowest rate 0.43 at reach 150, upper 100, fore 140), so a full turn of the driver is one full elbow circle with no dead point. Checks are the triangle height and its multiples, correct for what they claim. All 16 corners pass."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "294 words in the section bodies, seven sections in order, none of the banned words. Seven joints against six numbers of a tool pose, triangle with fixed sides turning about its base, circle cut to an arc by limits on a real arm, extra motor and the need for a rule to choose the elbow position are correct. Circle shrinking to nothing as the arm straightens is correct; circle central for equal lengths is correct (foot = reach/2). Uses are real; alternatives exist and are sensible. Reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "dof 1 will hide this record from a search for seven freedoms; the aliases (7-DOF arm, 7-axis) carry that meaning instead. If the search reads dof, consider a remark in docs/decisions/auto.md.",
+    "'Largest when the wrist is near the shoulder' is loose: for unequal links the height peaks at reach = sqrt(|upper^2 - fore^2|) (34.3 mm at the defaults, radius 115), then falls to zero at reach = |upper - fore|. Inside the declared range (150 to 185) the radius falls steadily with reach, so the sentence holds there.",
+    "All six checks are multiples of one quantity that also places the elbow in the reference pose; the constant radius round the circle is the real content. A check of the shoulder pan amplitude, atand(radius/foot), would add an independent one.",
+    "The elbow does not go round at a steady rate, because the roll is driven uniformly and the roll rate per unit of swivel angle varies round the circle (it falls to about 0.76 at the defaults)."
+  ]
+}
