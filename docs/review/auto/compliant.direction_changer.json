@@ -1,0 +1,27 @@
+{
+  "id": "compliant.direction_changer",
+  "checked_on": "2026-12-11",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Two strips of length L cross at their midpoints at +/-45 deg under an L-shaped lever. A horizontal push at the top of the upright arm (sine, +/-h tan(swing)) turns the lever +/-6.03 deg, and the end of the side arm moves vertically from 3.99 to 10.29 mm. A sideways input comes out as up-and-down motion: a bell crank on a cross-strip pivot. Pushing right turns the lever clockwise and drops the output, as the check note says. I swept all 32 corners of input arm, output arm, strip length, swing and thickness: every one solves. The only overlap that grows is a sliver under 0.08 mm2 between the pusher's rod end and the lever arm at full swing. The PNG agrees."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Input linear_reciprocating (sine push) and output linear_reciprocating (output_lift_mm, the y of the side-arm tip) fit, as does the 90 deg change of direction. Primary output is right."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "c = 16/(2 sqrt 2) = 5.657 puts the crossing at mid-length. One strip turned by th about its midpoint is in pure bending, U = EI th^2/(2L), so the pivot has K = 2EI/L. EI = 2000*6*0.6^3/12 = 216 N mm2 (computed 216). At the input k = 2*216/16/20^2 = 0.0675 N/mm (computed 0.0675). The velocity ratio at rest is -30/20 = -1.5 (computed -1.5). Both checks are the right closed forms. Push amplitude is 20 tan 6 = 2.102 mm (computed 2.10208). The output tip at (30, 7.157) turned +/-6.03 deg gives y = 10.27 and 3.97 by hand (computed 10.29 and 3.99; the difference is the pivot drift). Strain by hand is (t/2)(th/L) = 0.3*0.1052/16 = 0.197 % (computed 0.2096 %). The worst corner (t 0.8, L 12, 8 deg) gives 0.465 % by hand and 0.508 % computed, far under the lowest limit of 2 %. The gain changes about 2.4 % over the stroke (velocity ratio -1.480 to -1.516), which matches the README's 'changes a little'."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Seven sections, 284 words, no banned words. The README is correct and plain: a bell crank on crossed strips that pass in separate layers, the gain set by the arm ratio, softer and lower strain with longer or thinner strips, a few degrees of swing, drift of the crossing, buckling under loads along the strips, and some input force lost to bending. It says that the pusher contact has no friction. Aliases, composed_of (compliant_joint.cross_strip_pivot) and the alternative (compliant.crimper) exist and fit. Traits are plausible: monolithic, backdrivable, no backlash."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The pusher is a pin in a slot of the lever, which holds both ways, and the drawing shows a pin. The comment in description.yaml ('bears on the lever ... and slides along it') and the README ('the pusher's rod end slides on the lever') describe a one-way push. On the negative half of the sine the pusher has to pull the lever past rest. Saying 'a pin on the pusher rides in a slot in the upright arm' would match the model.",
+    "In the reference pose the pusher's rounded rod end reaches 0.5 mm into the 3 mm upright arm (P1 at x = -2.5 with half-width 1.5, arm face at -1.5). The sliver is harmless next to the pin circle.",
+    "part_count 2 presumably counts the one-piece lever and base plus the pusher. Strips crossing 'in separate layers' are hard to make as a single planar piece; a word on how (printed or two-layer moulding) would help."
+  ]
+}

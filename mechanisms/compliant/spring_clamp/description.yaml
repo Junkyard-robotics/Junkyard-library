@@ -1,0 +1,66 @@
+derived:
+  arm_w_mm: 3
+  # Check: a semicircular spring loop of radius R, centred on the origin, loaded by a vertical
+  # push at the handle (x = -handle_mm): Castigliano over the loop, M = F (x_h - x).
+  loop_compliance: loop_radius_mm * (pi * handle_mm**2 - 4 * handle_mm * loop_radius_mm + pi * loop_radius_mm**2 / 2)
+  jaw_compliance: loop_radius_mm * (pi * handle_mm * jaw_mm + 2 * loop_radius_mm * (handle_mm - jaw_mm) - pi * loop_radius_mm**2 / 2)
+  ei_nmm2: modulus_mpa * 8 * thickness_mm**3 / 12
+points:
+  C: [0, 0]
+  S: [0, -loop_radius_mm]
+  E: [0, loop_radius_mm]
+  # Arms: handles behind the loop, jaws in front meeting at the tips.
+  HU: [-handle_mm, loop_radius_mm]
+  HL: [-handle_mm, -loop_radius_mm]
+  # Jaw tips just clear of each other at rest.
+  JU: [jaw_mm, arm_w_mm / 2 + 0.1]
+  JL: [jaw_mm, -arm_w_mm / 2 - 0.1]
+  # Round thumb tip resting on the handle's top face: its centre rides a line a tip
+  # radius above that face, so it stays tangent as the handle tilts.
+  P0: [-handle_mm, loop_radius_mm + arm_w_mm / 2 + 2]
+  P0x: [-handle_mm + 1, loop_radius_mm + arm_w_mm / 2 + 2]
+  P1: [-handle_mm, loop_radius_mm + arm_w_mm / 2 + 7]
+  G0: [-handle_mm - 6, -loop_radius_mm - 1.5]
+  G1: [-handle_mm - 6, -loop_radius_mm - 9]
+  G2: [-handle_mm + 6, -loop_radius_mm - 9]
+  G3: [-handle_mm + 6, -loop_radius_mm - 1.5]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {bar: [HL, S], width_mm: arm_w_mm}
+      - {bar: [S, JL], width_mm: arm_w_mm}
+      - {polygon: [G0, G1, G2, G3]}
+  - id: upper_arm
+    role: output
+    layer: 1
+    shapes:
+      - {bar: [HU, E], width_mm: arm_w_mm}
+      - {bar: [E, JU], width_mm: arm_w_mm}
+  - id: thumb
+    role: input
+    layer: 2
+    shapes:
+      - {disc: {center: P0, radius_mm: 2}}
+      - {bar: [P0, P1], width_mm: 4}
+joints:
+  - id: loop
+    type: beam
+    between: [ground, upper_arm]
+    start: S
+    end: E
+    sweep_deg: -180
+    thickness_mm: thickness_mm
+    width_mm: 8
+    modulus_mpa: modulus_mpa
+    max_strain_percent: max_strain_percent
+  - {id: press, type: prismatic, between: [ground, thumb], at: P0, axis: [P1, P0]}
+  # The thumb pushes straight down on the handle and slides on it.
+  - {id: thumb_on_handle, type: pin_in_slot, between: [thumb, upper_arm], at: P0, axis: [P0, P0x]}
+drivers:
+  - {joint: press, range_mm: [0, press_mm], name: handle_press_mm}
+trace:
+  - {point: JU, body: upper_arm, name: jaw_tip}
+outputs:
+  - {name: jaw_opening_mm, kind: y, body: upper_arm, point: JU, primary: true}
+  - {name: handle_press_mm, kind: travel, body: thumb, point: P0, axis: [P1, P0]}

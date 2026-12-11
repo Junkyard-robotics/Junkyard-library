@@ -1,0 +1,43 @@
+id: compliant.contact_aided_path_generator
+schema_version: 1.0.0
+canonical_name: "Contact-aided compliant path generator"
+aliases:
+  en: ["contact-aided compliant mechanism", "contact-aided path generator", "compliant mechanism with a stop", "flexure with contact stop"]
+  fr: ["mécanisme compliant à contact", "générateur de trajectoire compliant à butée"]
+  de: ["kontaktunterstützter nachgiebiger Mechanismus", "nachgiebiger Bahnerzeuger mit Anschlag"]
+family: compliant
+subfamily: contact_aided
+functions: [path_generation]
+input_motion: linear_reciprocating
+output_motion: path_open
+dof: 1
+compliant: distributed
+solver: beam
+summary: "A flexible upright strip whose tip is pushed from side to side; on one side its middle meets a stop that holds it sideways, so the strip bends as two shorter spans and the tip follows a different, steeper path than on the other side."
+params:
+  - {name: length_mm, unit: mm, default: 40, range: [34, 46], description: "Length of the strip, base to tip."}
+  - {name: node_mm, unit: mm, default: 20, range: [18, 24], description: "Height of the point that meets the stop."}
+  - {name: gap_mm, unit: mm, default: 0.8, range: [0.5, 0.8], description: "Gap between that point and the stop at rest."}
+  - {name: travel_mm, unit: mm, default: 5, range: [5, 6], description: "How far the tip is pushed either way."}
+  - {name: thickness_mm, unit: mm, default: 0.6, range: [0.5, 0.8], description: "Thickness of the strip."}
+  - {name: modulus_mpa, unit: mpa, default: 2000, range: [1000, 3000], description: "Young's modulus of the strip; the default describes a generic stiff plastic."}
+  - {name: max_strain_percent, unit: percent, default: 3, range: [2.5, 5], description: "Largest surface strain the strip may see."}
+hero_params: [node_mm, gap_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 3
+  monolithic: false
+alternatives:
+  - target: compliant.gripper_distributed
+    prefer_when: The aim is to grip, with bending spread evenly, rather than to shape a path.
+    trade_off: Smooth, symmetric motion, with no change of stiffness part way.
+scale_classes: [micro, desktop]
+checks:
+  - quantity: elastic.input_stiffness_n_per_mm
+    formula: "3 * ei_nmm2 / length_mm**3"
+    note: "At rest, before the stop is met, the strip is a cantilever pushed sideways at its free tip."
+review_status: unreviewed
+updated_at: 2026-12-11

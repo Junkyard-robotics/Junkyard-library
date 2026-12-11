@@ -1,0 +1,28 @@
+{
+  "id": "compliant.crimper",
+  "checked_on": "2026-12-11",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Pushing the knee from the right towards the line straightens the two-link toggle and drives the die down 0.443 mm at the defaults, slowing towards the end (velocity ratio 0.333 to 0.038), as a toggle crimper does. The four flexures bend, links stay straight, knee translates without turning (symmetric). Die enters the drawn sleeve by about 0.07 mm at the end of the stroke at the defaults; at offset 4 / flexure 3.5 corners it stops within 0.01 mm of the sleeve top (the sleeve is placed by the rigid-link drop, 1.024 mm, against a computed 0.919-0.937 mm). No overlaps of moving parts; all 16 geometry corners solve with the die still descending at the end."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "linear_stroke in (pusher) and out (die), as compliant.bridge_amplifier. Primary output die_travel_mm is the die's travel down its guide."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Velocity ratio at rest 2*3/18 = 0.3333 (0.333333). Stiffness: each link is a rigid bar between two 3 mm flexures with its ends held square, so each half is a cantilever flexible only over a: k = 3EI/(2(h^3-(h-a)^3)) with EI = 2000*8*0.5^3/12 = 166.7 N mm^2, h = 9.124, a = 3: 759.6 - 229.7 = 529.9, k = 0.4718 N/mm; the knee's motion perpendicular to a link is dx*link/span, so K = 2*0.4718*(18.248/18)^2 = 0.9698 N/mm (0.96981). The check is the right closed form. Rigid drop 2*(18.248-18.010) = 0.477 mm against the computed 0.443 (flexures bend rather than pivot, so the effective links are shorter); not checked, fine. Peak strain: the link body turns about 9.1 deg (rigid part 15.25 mm must bring the knee to 0.6 mm), kappa_peak = theta*h/(a(h-a/2)) gives 1.58 % against 1.556 %. Corners (span, offset, flexure length, thickness): all solve; worst 2.893 % at span 15, offset 4, flexure 2.8, 0.5 mm against the limit range [3, 4], so A57 holds."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Clear and fresh: links near in line, knee pushed towards the line, die moving less and less per millimetre of push so the force grows (computed ideal advantage 3 to 26), flexures carrying load in compression near straight, strain rising, snap-through past straight. Says what is left out (no crimping load; sleeve only drawn; pusher slides on the knee). 294 words, no banned words. Aliases right in all three languages; traits plausible."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "Strengths says 'one part with no pins: no play, no wear', but the model guides the die in a sliding guide on the frame and the pusher slides on the knee face; say the die guide is a slide (or a flexure in practice).",
+    "The sleeve sits by the rigid-link drop, so at offset 4 with flexure 3.5 the die stops about 0.005 mm short of it; placing it by a few hundredths lower drop would make the die reach it at every corner.",
+    "motion_amplification is defined as a fixed geometric ratio; a toggle's ratio varies from 0.33 to 0.04 over the stroke. force amplification is the point; acceptable, but a force-amplify function would fit better if the vocabulary has one.",
+    "The pusher_travel_mm output duplicates the input."
+  ]
+}

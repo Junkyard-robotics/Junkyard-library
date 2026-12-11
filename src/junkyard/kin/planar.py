@@ -53,6 +53,10 @@ class Solution:
     velocity: np.ndarray  # (frames + 1, size) dq / d(input 0), scaled coordinates
     halvings: int = 0
     notes: list[str] = field(default_factory=list)
+    #: Elastic solver only: generalised force on each input (N or N.mm/rad), per frame.
+    effort: np.ndarray | None = None
+    #: Elastic solver only: stored elastic energy per frame, N.mm.
+    energy: np.ndarray | None = None
 
     @property
     def frames(self) -> int:
@@ -86,9 +90,16 @@ def _weights(system: System) -> np.ndarray:
     return w
 
 
+def _active(system: System) -> list:
+    """The joint rows in force: all of them, less the contacts that are open."""
+    if not system.inactive:
+        return system.constraints
+    return [c for i, c in enumerate(system.constraints) if i not in system.inactive]
+
+
 def _assemble(system: System, q: np.ndarray, s: np.ndarray, with_drivers: bool = True):
     lay = system.layout
-    cons = system.constraints + (system.drivers if with_drivers else [])
+    cons = _active(system) + (system.drivers if with_drivers else [])
     r = np.concatenate([c.residual(lay, q, s) for c in cons]) if cons else np.zeros(0)
     jac = np.vstack([c.jacobian(lay, q, s) for c in cons]) if cons else np.zeros((0, lay.size))
     return r, jac
@@ -117,6 +128,303 @@ def _newton(system: System, q0: np.ndarray, s: np.ndarray, weights: np.ndarray, 
     return q, bool(np.max(np.abs(r), initial=0.0) < tol), first
 
 
+# --- elastic equilibrium ---------------------------------------------------------
+#
+# With beams, the joints leave the bodies free to move in more ways than there
+# are inputs; the pose is the one of least elastic energy. Lagrange: at an
+# equilibrium grad E + J^T lam = 0 and r = 0. Newton on both, with lam
+# (one multiplier per joint row and per input) as extra unknowns.
+
+
+def _energy(system: System, q: np.ndarray):
+    """(energy, gradient, Hessian) of the springs; every spring measure is linear in q."""
+    lay = system.layout
+    n = lay.size
+    e, g, h = 0.0, np.zeros(n), np.zeros((n, n))
+    for measure, k in system.springs:
+        m = measure.value(lay, q)
+        dm = measure.grad(lay, q)
+        e += 0.5 * k * m * m
+        g += k * m * dm
+        h += k * np.outer(dm, dm)
+    return e, g, h
+
+
+def _curvature(system: System, q: np.ndarray, s: np.ndarray, mu: np.ndarray) -> np.ndarray:
+    """sum_i mu_i * second derivative of joint row i, with respect to q."""
+    lay = system.layout
+    n = lay.size
+    out = np.zeros((n, n))
+    row = 0
+    for c in _active(system) + system.drivers:
+        m = mu[row : row + c.rows]
+        row += c.rows
+        if not np.any(m):
+            continue
+        if c.curvature is not None:
+            c.curvature(lay, q, s, m, out)
+            continue
+        jac = c.jacobian(lay, q, s)
+        for j in np.flatnonzero(np.any(jac != 0, axis=0)):
+            step = 1e-6 * (system.scale if j < 3 * (lay.n_bodies - 1) and j % 3 != 2 else 1.0)
+            qp, qm = q.copy(), q.copy()
+            qp[j] += step
+            qm[j] -= step
+            out[:, j] += m @ (c.jacobian(lay, qp, s) - c.jacobian(lay, qm, s)) / (2 * step)
+    return 0.5 * (out + out.T)
+
+
+def _open_contacts(system: System) -> None:
+    """Contacts with a gap in the reference pose start open."""
+    q = np.zeros(system.layout.size)
+    s = np.zeros(len(system.drivers))
+    system.inactive = frozenset(
+        i
+        for i, c in enumerate(system.constraints)
+        if getattr(c, "one_sided", False)
+        and float(c.residual(system.layout, q, s)[0]) > 1e-9 * system.scale
+    )
+
+
+def _elastic_scale(system: System, weights: np.ndarray) -> float:
+    _, _, h = _energy(system, np.zeros(system.layout.size))
+    d = np.diag(h) / weights**2
+    return float(d.max()) if d.size and d.max() > 0 else 1.0
+
+
+def _multipliers(jac_scaled: np.ndarray, grad_scaled: np.ndarray) -> np.ndarray:
+    return np.linalg.lstsq(jac_scaled.T, -grad_scaled, rcond=None)[0]
+
+
+def _newton_elastic(system: System, q0: np.ndarray, s: np.ndarray, weights: np.ndarray):
+    """Returns (q, converged, first iterate), like ``_newton``.
+
+    With contacts (one-sided rows), an open contact closes where the pin would
+    cross its profile, and a closed one opens where it would pull; the
+    equilibrium is solved again until the set of closed contacts settles. The
+    set found is left in ``system.pending_inactive`` for the caller to commit.
+    """
+    committed = system.inactive
+    contacts = [i for i, c in enumerate(system.constraints) if getattr(c, "one_sided", False)]
+    inactive = set(committed)
+    tol = TOLERANCE * system.scale
+    q, ok, first = q0, False, None
+    try:
+        for _ in range(2 * len(contacts) + 2):
+            system.inactive = frozenset(inactive)
+            q, ok, first0 = _newton_elastic_once(system, q, s, weights)
+            first = first if first is not None else first0
+            if not ok or not contacts:
+                break
+            lay = system.layout
+            changed = False
+            for i in contacts:
+                c = system.constraints[i]
+                if i in inactive and float(c.residual(lay, q, s)[0]) < -tol:
+                    inactive.discard(i)
+                    changed = True
+            if not changed:
+                _, jac = _assemble(system, q, s)
+                _, g, _ = _energy(system, q)
+                mu = _multipliers(jac / weights, g / weights / system.elastic_scale)
+                row = 0
+                for i, c in enumerate(system.constraints):
+                    if i in inactive:
+                        continue
+                    if i in contacts and mu[row] > 1e-7 * system.scale:
+                        inactive.add(i)  # it would pull: the contact opens
+                        changed = True
+                    row += c.rows
+            if not changed:
+                break
+        else:
+            ok = False
+        system.inactive = frozenset(inactive)
+        if ok:
+            settled = _settle(system, q, s, weights)
+            if settled is not None:
+                # The shape snapped to a stable one: a jump by nature, not a branch error.
+                q = first = settled
+        system.pending_inactive = system.inactive
+    finally:
+        system.inactive = committed
+    return q, ok, first
+
+
+def _unstable_modes(system: System, q: np.ndarray, s: np.ndarray, weights: np.ndarray):
+    """Eigenvalues and directions (in q) of the stiffness on the motions the joints allow."""
+    kscale = system.elastic_scale
+    _, jac = _assemble(system, q, s)
+    _, g, h = _energy(system, q)
+    jt = jac / weights
+    mu = _multipliers(jt, g / weights / kscale)
+    ht = h / np.outer(weights, weights) / kscale + _curvature(system, q, s, mu) / np.outer(
+        weights, weights
+    )
+    if jt.size:
+        _, sv, vt = np.linalg.svd(jt)
+        free = vt[int(np.sum(sv > RANK_TOLERANCE * max(sv[0], 1e-300))) :].T
+    else:
+        free = np.eye(len(q))
+    if not free.shape[1]:
+        return np.zeros(0), np.zeros((len(q), 0))
+    eig, vec = np.linalg.eigh(free.T @ ht @ free)
+    return eig, (free @ vec) / weights[:, None]
+
+
+def _settle(system: System, q: np.ndarray, s: np.ndarray, weights: np.ndarray):
+    """If the equilibrium is unstable, the pose a nudge along the softest mode falls to.
+
+    Both directions are tried and the stable pose of least energy is kept (the
+    first, on a tie). Returns None when the pose was already stable.
+    """
+    eig, vec = _unstable_modes(system, q, s, weights)
+    if not eig.size or eig[0] >= -1e-9 * max(float(np.max(np.abs(eig))), 1.0):
+        return None
+    best = None
+    for _ in range(6):
+        mode = vec[:, 0] / max(float(np.max(np.abs(vec[:, 0] * weights))), 1e-300)
+        found = []
+        for sign in (1.0, -1.0):
+            trial, ok, _ = _newton_elastic_once(
+                system,
+                q + sign * 0.02 * system.scale * mode,
+                s,
+                weights,
+                max_iter=400,
+                shift=-2 * float(eig[0]),
+            )
+            if ok:
+                trial, ok, _ = _newton_elastic_once(system, trial, s, weights)
+            if ok:
+                found.append((_energy(system, trial)[0], sign, trial))
+        if not found:
+            return best
+        found.sort(key=lambda f: (round(f[0], 9), -f[1]))
+        q = found[0][2]
+        best = q
+        eig, vec = _unstable_modes(system, q, s, weights)
+        if not eig.size or eig[0] >= -1e-9 * max(float(np.max(np.abs(eig))), 1.0):
+            return best
+    return best
+
+
+def _newton_elastic_once(
+    system: System,
+    q0: np.ndarray,
+    s: np.ndarray,
+    weights: np.ndarray,
+    max_iter: int = 40,
+    shift: float = 0.0,
+):
+    n = system.layout.size
+    kscale = system.elastic_scale
+    tol = TOLERANCE * system.scale
+    cap = 0.5 * system.scale
+    q = q0.copy()
+    first = None
+    mu = None
+    for _ in range(max_iter):
+        r, jac = _assemble(system, q, s)
+        _, g, h = _energy(system, q)
+        if not np.all(np.isfinite(r)):
+            return q, False, first
+        jt = jac / weights
+        gt = g / weights / kscale
+        if mu is None:
+            mu = _multipliers(jt, gt)
+        f1 = gt + jt.T @ mu
+        if max(np.max(np.abs(r), initial=0.0), 10 * np.max(np.abs(f1), initial=0.0)) < tol:
+            return q, True, (q if first is None else first)
+        ht = h / np.outer(weights, weights) / kscale
+        ht += _curvature(system, q, s, mu) / np.outer(weights, weights)
+        if shift:
+            ht += shift * np.eye(n)  # a descent step: it cannot climb to a saddle
+        m = len(r)
+        kkt = np.zeros((n + m, n + m))
+        kkt[:n, :n] = ht
+        kkt[:n, n:] = jt.T
+        kkt[n:, :n] = jt
+        rhs = -np.concatenate([f1, r])
+        if not (np.all(np.isfinite(kkt)) and np.all(np.isfinite(rhs))):
+            return q, False, first
+        try:
+            step = np.linalg.lstsq(kkt, rhs, rcond=None)[0]
+        except np.linalg.LinAlgError:
+            return q, False, first
+        dq = step[:n]
+        biggest = float(np.max(np.abs(dq), initial=0.0))
+        if biggest > cap:
+            step *= cap / biggest
+            dq = step[:n]
+        q = q + dq / weights
+        mu = mu + step[n:]
+        if first is None:
+            first = q.copy()
+    r, jac = _assemble(system, q, s)
+    _, g, _ = _energy(system, q)
+    jt = jac / weights
+    gt = g / weights / kscale
+    f1 = gt + jt.T @ _multipliers(jt, gt)
+    ok = max(np.max(np.abs(r), initial=0.0), 10 * np.max(np.abs(f1), initial=0.0)) < tol
+    return q, bool(ok), first
+
+
+def _elastic_diagnostics(system: System, q: np.ndarray, s: np.ndarray, weights: np.ndarray):
+    """(residual, mobility, conditioning, velocity, effort per input, energy) at an equilibrium.
+
+    Mobility counts the inputs that move something plus the ways the bodies
+    could move that no spring resists (or that would lower the energy: an
+    unstable pose). A well-made compliant mechanism has exactly one per input.
+    """
+    lay = system.layout
+    n = lay.size
+    kscale = system.elastic_scale
+    r_all, j_all = _assemble(system, q, s)
+    _, j_rigid = _assemble(system, q, s, with_drivers=False)
+    energy, g, h = _energy(system, q)
+    jt = j_all / weights
+    gt = g / weights / kscale
+    mu = _multipliers(jt, gt)
+    ht = h / np.outer(weights, weights) / kscale + _curvature(system, q, s, mu) / np.outer(
+        weights, weights
+    )
+    rank_all = _rank(jt)
+    inputs = rank_all - _rank(j_rigid / weights)
+    # Motions the joints and inputs allow, and the stiffness along them.
+    if jt.size:
+        _, sv, vt = np.linalg.svd(jt)
+        free = vt[int(np.sum(sv > RANK_TOLERANCE * max(sv[0], 1e-300))) :].T
+    else:
+        free = np.eye(n)
+    soft = 0
+    if free.shape[1]:
+        eig = np.linalg.eigvalsh(free.T @ ht @ free)
+        soft = int(np.sum(eig <= 1e-9 * max(float(np.max(np.abs(eig))), 1.0)))
+    mobility = inputs + soft
+    m = len(r_all)
+    kkt = np.zeros((n + m, n + m))
+    kkt[:n, :n] = ht
+    kkt[:n, n:] = jt.T
+    kkt[n:, :n] = jt
+    rhs = np.zeros(n + m)
+    velocity = np.zeros(n)
+    rows = sum(c.rows for c in _active(system))
+    if system.drivers:
+        rhs[n + rows] = system.drivers[0].scale
+        velocity = np.linalg.lstsq(kkt, rhs, rcond=None)[0][:n] / weights
+    lam = mu * kscale
+    effort = np.array([-lam[rows + d] * drv.scale for d, drv in enumerate(system.drivers)])
+    return (
+        float(np.max(np.abs(r_all), initial=0.0)),
+        mobility,
+        1.0,
+        velocity,
+        effort,
+        energy,
+    )
+
+
 def _snapshot(system: System):
     return [m.snapshot() for m in system.stateful]
 
@@ -141,7 +449,8 @@ def _advance(
         h = min(h, 1.0 - t)
         s = s0 + (t + h) * (s1 - s0)
         try:
-            new, ok, first = _newton(system, q, s, weights)
+            newton = _newton_elastic if system.elastic else _newton
+            new, ok, first = newton(system, q, s, weights)
         except EventError as exc:
             raise SolveError("event", str(exc)) from exc
         if ok:
@@ -153,6 +462,8 @@ def _advance(
                 ok = corrected <= 0.6 * predicted + 1e-9 * system.scale
         if ok:
             q = new
+            if system.elastic:
+                system.inactive = system.pending_inactive
             try:
                 _commit(system, q)
             except EventError as exc:
@@ -165,7 +476,9 @@ def _advance(
         h /= 2.0
         if h < 2.0**-MAX_HALVINGS:
             raise SolveError(
-                "no_solution" if not _newton(system, q, s, weights)[1] else "branch_jump",
+                "no_solution"
+                if not (_newton_elastic if system.elastic else _newton)(system, q, s, weights)[1]
+                else "branch_jump",
                 "the joints cannot follow the input here (a limit position, or the mechanism would jump to another assembly)",
             )
     return q, halvings
@@ -204,6 +517,11 @@ def reference_errors(system: System) -> list[tuple[str, float]]:
     s = np.zeros(len(system.drivers))
     out = []
     for c in system.constraints:
+        if getattr(c, "one_sided", False):
+            err = max(0.0, -float(c.residual(system.layout, q, s)[0]))
+            if err > 1e-6 * system.scale:
+                out.append((c.label, err))
+            continue
         err = float(np.max(np.abs(c.residual(system.layout, q, s))))
         if err > 1e-6 * system.scale:
             out.append((c.label, err))
@@ -260,6 +578,9 @@ def solve(system: System, frames: int = FRAMES) -> Solution:
             "check the points that joint uses",
         )
     smooth = not system.stepping
+    if system.elastic:
+        system.elastic_scale = _elastic_scale(system, weights)
+        _open_contacts(system)
     _resolve_auto(system, weights)
     for m in system.stateful:
         m.reset()
@@ -290,6 +611,8 @@ def solve(system: System, frames: int = FRAMES) -> Solution:
     mobility = np.zeros(frames + 1, dtype=int)
     conditioning = np.zeros(frames + 1)
     velocity = np.zeros((frames + 1, system.layout.size))
+    effort = np.zeros((frames + 1, len(system.drivers))) if system.elastic else None
+    energy = np.zeros(frames + 1) if system.elastic else None
     for k in range(frames + 1):
         if k:
             try:
@@ -305,10 +628,31 @@ def solve(system: System, frames: int = FRAMES) -> Solution:
                 ) from exc
             total_halvings += h
         qs[k] = q
+        if system.elastic:
+            (
+                residual[k],
+                mobility[k],
+                conditioning[k],
+                velocity[k],
+                effort[k],
+                energy[k],
+            ) = _elastic_diagnostics(system, q, internal[k] + shift, weights)
+            continue
         residual[k], mobility[k], conditioning[k], velocity[k] = _frame_diagnostics(
             system, q, internal[k] + shift, weights
         )
-    return Solution(system, user, qs, residual, mobility, conditioning, velocity, total_halvings)
+    return Solution(
+        system,
+        user,
+        qs,
+        residual,
+        mobility,
+        conditioning,
+        velocity,
+        total_halvings,
+        effort=effort,
+        energy=energy,
+    )
 
 
 def _describe(system: System, values: np.ndarray) -> str:
@@ -318,6 +662,9 @@ def _describe(system: System, values: np.ndarray) -> str:
 def solve_static(system: System, inputs: dict[int, float] | None = None) -> np.ndarray:
     """Pose at given input values (user units), reached from the reference pose."""
     weights = _weights(system)
+    if system.elastic:
+        system.elastic_scale = _elastic_scale(system, weights)
+        _open_contacts(system)
     s1 = np.zeros(len(system.drivers))
     for d, value in (inputs or {}).items():
         s1[d] = system.programs[d].to_internal(value)
@@ -325,3 +672,28 @@ def solve_static(system: System, inputs: dict[int, float] | None = None) -> np.n
         system, np.zeros(system.layout.size), np.zeros(len(system.drivers)), s1, weights, True
     )
     return q
+
+
+def input_stiffness(system: System, q: np.ndarray, s: np.ndarray) -> float:
+    """d(effort on input 0) / d(input 0) at an equilibrium (N/mm or N.mm/rad)."""
+    weights = _weights(system)
+    n = system.layout.size
+    kscale = system.elastic_scale
+    r, jac = _assemble(system, q, s)
+    _, g, h = _energy(system, q)
+    jt = jac / weights
+    mu = _multipliers(jt, g / weights / kscale)
+    ht = h / np.outer(weights, weights) / kscale + _curvature(system, q, s, mu) / np.outer(
+        weights, weights
+    )
+    m = len(r)
+    kkt = np.zeros((n + m, n + m))
+    kkt[:n, :n] = ht
+    kkt[:n, n:] = jt.T
+    kkt[n:, :n] = jt
+    rhs = np.zeros(n + m)
+    row = n + sum(c.rows for c in _active(system))
+    driver = system.drivers[0]
+    rhs[row] = driver.scale
+    dmu = np.linalg.lstsq(kkt, rhs, rcond=None)[0][n:]
+    return float(-dmu[row - n] * kscale * driver.scale)

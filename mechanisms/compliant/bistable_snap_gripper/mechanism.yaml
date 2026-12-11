@@ -1,0 +1,38 @@
+id: compliant.bistable_snap_gripper
+schema_version: 1.0.0
+canonical_name: "Bistable snap gripper"
+aliases:
+  en: ["bistable gripper", "snap-through gripper", "self-closing bistable gripper", "passive snap gripper"]
+  fr: ["préhenseur bistable", "pince à basculement bistable"]
+  de: ["bistabiler Greifer", "Schnappgreifer mit Durchschlag"]
+family: compliant
+subfamily: bistable
+functions: [grip, hold_position, store_energy_spring]
+input_motion: linear_stroke
+output_motion: rotary_oscillating
+dof: 1
+compliant: distributed
+solver: beam
+summary: "A shuttle held by two curved beams has two resting positions; a push on it from the object, past a hump of force, snaps it over to the other one, swinging two fingers shut, and it stays shut with no power."
+params:
+  - {name: span_mm, unit: mm, default: 20, range: [20, 26], description: "Horizontal length of each curved beam, from its anchor to the shuttle."}
+  - {name: rise_mm, unit: mm, default: 2, range: [1.6, 2.2], description: "How far the shuttle end of each beam stands above its anchor at rest."}
+  - {name: finger_mm, unit: mm, default: 28, range: [22, 34], description: "Height of each finger above its pivot."}
+  - {name: thickness_mm, unit: mm, default: 0.6, range: [0.5, 0.65], description: "Thickness of the curved beams."}
+  - {name: modulus_mpa, unit: mpa, default: 2000, range: [1000, 3000], description: "Young's modulus of the beams; the default describes a generic stiff plastic."}
+  - {name: max_strain_percent, unit: percent, default: 3, range: [3, 5], description: "Largest surface strain the beams may see."}
+hero_params: [rise_mm, span_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: null
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+scale_classes: [micro, desktop]
+checks:
+  - quantity: outputs.finger_angle_deg.stroke
+    formula: "atand(2 * rise_mm / lever_mm)"
+    note: "Each finger's tail is a slot through its pivot; the shuttle's pin, lever_mm from the pivot, drops by twice the rise."
+review_status: unreviewed
+updated_at: 2026-12-11

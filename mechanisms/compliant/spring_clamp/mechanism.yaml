@@ -1,0 +1,42 @@
+id: compliant.spring_clamp
+schema_version: 1.0.0
+canonical_name: "One-piece spring clamp"
+aliases:
+  en: ["spring clip", "one-piece clip", "bag clip", "chip clip", "loop-spring clamp", "monolithic spring clamp"]
+  fr: ["pince à ressort monobloc", "pince à sachet", "pince-clip"]
+  de: ["einteilige Federklammer", "Beutelklammer", "Klemmclip"]
+family: compliant
+subfamily: clamp
+functions: [grip, hold_position, store_energy_spring]
+input_motion: linear_stroke
+output_motion: rotary_oscillating
+dof: 1
+compliant: distributed
+solver: beam
+summary: "Two arms joined by a curled spring loop: squeezing the handles behind the loop bends it and opens the jaws in front; letting go, the loop closes the jaws on whatever lies between them."
+params:
+  - {name: loop_radius_mm, unit: mm, default: 6, range: [5, 8], description: "Radius of the semicircular spring loop."}
+  - {name: handle_mm, unit: mm, default: 30, range: [25, 35], description: "Distance from the loop's centre to where the handle is pressed."}
+  - {name: jaw_mm, unit: mm, default: 30, range: [25, 35], description: "Distance from the loop's centre to the jaw tips."}
+  - {name: press_mm, unit: mm, default: 5, range: [3, 6], description: "How far the handle is pressed."}
+  - {name: thickness_mm, unit: mm, default: 1.5, range: [1.2, 1.8], description: "Thickness of the loop in the direction it bends."}
+  - {name: modulus_mpa, unit: mpa, default: 1500, range: [1000, 2500], description: "Young's modulus of the clamp; the default describes polypropylene."}
+  - {name: max_strain_percent, unit: percent, default: 3, range: [2, 5], description: "Largest surface strain the loop may see."}
+hero_params: [press_mm, loop_radius_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 1
+  monolithic: true
+scale_classes: [desktop, mid]
+checks:
+  - quantity: elastic.input_stiffness_n_per_mm
+    formula: "ei_nmm2 / loop_compliance"
+    note: "Small-deflection push per millimetre at the handle: a semicircular loop bent by a vertical force whose line lies handle_mm behind its centre (Castigliano)."
+  - quantity: outputs.jaw_opening_mm.velocity_ratio.max
+    formula: "jaw_compliance / loop_compliance"
+    note: "At rest, jaw rise per millimetre of handle press, from the same integral with the unit load moved to the jaw tip."
+review_status: unreviewed
+updated_at: 2026-12-11

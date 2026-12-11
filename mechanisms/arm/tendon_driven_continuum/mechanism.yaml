@@ -1,0 +1,47 @@
+id: arm.tendon_driven_continuum
+schema_version: 1.0.0
+canonical_name: "Tendon-driven continuum arm"
+aliases:
+  en: ["continuum robot", "tendon-driven continuum robot", "cable-driven continuum arm", "bending backbone arm", "elephant trunk arm"]
+  fr: ["robot continu à tendons", "bras continu actionné par câbles"]
+  de: ["sehnengetriebener Kontinuumsroboter", "Kontinuumsarm mit Seilzug"]
+family: arm
+subfamily: continuum
+functions: [soft_bending_actuation, transmit_cable_tendon, position]
+input_motion: linear_reciprocating
+output_motion: deformation
+dof: 1
+compliant: distributed
+solver: beam
+summary: "A springy backbone threaded through spacer discs bends into a smooth arc when a tendon running through the discs, off to one side, is pulled."
+params:
+  - {name: length_mm, unit: mm, default: 100, range: [80, 140], description: "Length of the bending backbone, from the base to the tip plate."}
+  - {name: offset_mm, unit: mm, default: 8, range: [6, 12], description: "Distance of each tendon from the backbone."}
+  - {name: bend_deg, unit: deg, default: 90, range: [45, 120], description: "Largest bend of the tip, either way."}
+  - {name: thickness_mm, unit: mm, default: 0.5, range: [0.4, 0.6], description: "Thickness of the backbone strip in the direction it bends."}
+  - {name: modulus_mpa, unit: mpa, default: 200000, range: [60000, 210000], description: "Young's modulus of the backbone; the default describes spring steel."}
+  - {name: max_strain_percent, unit: percent, default: 0.8, range: [0.8, 6], description: "Largest surface strain the backbone may see; superelastic nickel-titanium allows several percent."}
+hero_params: [bend_deg, offset_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 8
+  monolithic: false
+scale_classes: [micro, desktop, mid]
+checks:
+  - quantity: outputs.tip_angle_deg.stroke
+    formula: "2 * bend_deg"
+    note: "The tip turns by the tendon travel over the offset, in radians."
+  - quantity: outputs.tip_x_mm.max
+    formula: "length_mm * (1 - cosd(bend_deg)) / (bend_deg * pi / 180)"
+    note: "Tip of a circular arc of the backbone's length turning by the bend (constant curvature)."
+  - quantity: elastic.input_stiffness_n_per_mm
+    formula: "modulus_mpa * 4 * thickness_mm**3 / 12 / (length_mm * offset_mm**2)"
+    note: "Tendon pull per millimetre: bending stiffness over length times offset squared."
+  - quantity: elastic.beams.0.peak_strain_percent
+    formula: "100 * thickness_mm * (bend_deg * pi / 180) / (2 * length_mm)"
+    note: "A uniform bend: surface strain is half the thickness times the curvature."
+review_status: unreviewed
+updated_at: 2026-12-11

@@ -1,0 +1,74 @@
+derived:
+  ei_nmm2: modulus_mpa * 6 * thickness_mm**3 / 12
+  half_t_mm: thickness_mm / 2
+points:
+  # An upright strip: base A, node N (where it may touch the stop), tip T.
+  A: [0, 0]
+  N: [0, node_mm]
+  T: [0, length_mm]
+  Tx: [1, length_mm]
+  Ty: [0, length_mm + 1]
+  # Stop on the right of the node, a gap away from the strip's face.
+  E: [half_t_mm + 0.8 + gap_mm, node_mm]
+  Ey: [half_t_mm + 0.8 + gap_mm, node_mm + 1]
+  St0: [half_t_mm + 0.8 + gap_mm, node_mm - 3]
+  St1: [half_t_mm + 0.8 + gap_mm + 3, node_mm - 3]
+  # The stop face reaches only just above the collar, clear of the strip above it.
+  St2: [half_t_mm + 0.8 + gap_mm + 3, node_mm + 1.1]
+  St3: [half_t_mm + 0.8 + gap_mm, node_mm + 1.1]
+  Sp0: [half_t_mm + 0.8 + gap_mm + 3, node_mm - 1]
+  Sp1: [10, node_mm - 1]
+  Sp2: [10, -4]
+  # Node collar and tip pin.
+  NR: [0.8 + half_t_mm, node_mm]
+  # Input slider above the tip with a vertical slot for the tip's pin.
+  H0: [-4, length_mm + 6]
+  H1: [4, length_mm + 6]
+  H2: [4, length_mm + 9]
+  H3: [-4, length_mm + 9]
+  V0: [0, length_mm - 4]
+  V1: [0, length_mm + 6]
+  G0: [-6, 0]
+  G1: [12, 0]
+  G2: [12, -4]
+  G3: [-6, -4]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {polygon: [G0, G1, G2, G3]}
+      - {polygon: [St0, St1, St2, St3]}
+      - {bar: [Sp0, Sp1], width_mm: 2}
+      - {bar: [Sp1, Sp2], width_mm: 2}
+  - id: node
+    role: moving
+    layer: 1
+    shapes:
+      - {disc: {center: N, radius_mm: 0.8 + half_t_mm}}
+  - id: tip
+    role: output
+    layer: 1
+    shapes:
+      - {disc: {center: T, radius_mm: 1.2}}
+  - id: slider
+    role: input
+    layer: 2
+    shapes:
+      - {polygon: [H0, H1, H2, H3]}
+      - {slot: {line: [V0, V1], width_mm: 2.6}}
+joints:
+  - {id: lower_strip, type: beam, between: [ground, node], start: A, end: N, thickness_mm: thickness_mm, width_mm: 6, modulus_mpa: modulus_mpa, max_strain_percent: max_strain_percent}
+  - {id: upper_strip, type: beam, between: [node, tip], start: N, end: T, thickness_mm: thickness_mm, width_mm: 6, modulus_mpa: modulus_mpa, max_strain_percent: max_strain_percent}
+  - {id: drive, type: prismatic, between: [ground, slider], at: Ty, axis: [T, Tx]}
+  # The tip's pin rides a vertical slot in the slider: it follows the slider sideways only.
+  - {type: pin_in_slot, between: [slider, tip], at: T, axis: [T, Ty]}
+  # The node's collar meets the stop and is held there while pressed.
+  - {id: stop, type: profile, between: [ground, node], at: NR, line: [E, Ey], points: [[-20, 0], [20, 0]], one_sided: true}
+drivers:
+  - {joint: drive, range_mm: [-travel_mm, travel_mm], wave: sine, name: slider_travel_mm}
+trace:
+  - {point: T, body: tip, name: tip}
+outputs:
+  - {name: tip_height_mm, kind: y, body: tip, point: T, primary: true}
+  - {name: slider_travel_mm, kind: travel, body: slider, point: Ty, axis: [T, Tx]}
+  - {name: node_shift_mm, kind: x, body: node, point: N}

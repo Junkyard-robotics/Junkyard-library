@@ -1,0 +1,43 @@
+id: compliant.gripper_distributed
+schema_version: 1.0.0
+canonical_name: "Monolithic distributed-compliance gripper"
+aliases:
+  en: ["distributed compliant gripper", "monolithic compliant gripper", "fully compliant gripper", "one-piece flexible gripper"]
+  fr: ["préhenseur monolithique à compliance distribuée", "pince compliante monobloc"]
+  de: ["monolithischer nachgiebiger Greifer", "Greifer mit verteilter Nachgiebigkeit"]
+family: compliant
+subfamily: compliant_gripper
+functions: [grip, grip_fragile_irregular, comply]
+input_motion: linear_stroke
+output_motion: linear_stroke
+dof: 1
+compliant: distributed
+solver: beam
+summary: "A gripper made of slender bending members only: pulling a central shuttle draws a link on each side that bends both fingers inwards, so the jaws close gently with no hinge anywhere."
+params:
+  - {name: knee_mm, unit: mm, default: 20, range: [17, 24], description: "Height of the point where each link meets its finger."}
+  - {name: finger_mm, unit: mm, default: 25, range: [20, 30], description: "Length of each finger above that point."}
+  - {name: link_y_mm, unit: mm, default: 12, range: [9, 14], description: "Height of the shuttle at rest; the links run from it up to the fingers."}
+  - {name: pull_mm, unit: mm, default: 2, range: [1.5, 2.2], description: "How far the shuttle is pulled down."}
+  - {name: thickness_mm, unit: mm, default: 0.8, range: [0.6, 1], description: "Thickness of every member."}
+  - {name: modulus_mpa, unit: mpa, default: 2000, range: [1000, 3000], description: "Young's modulus of the material; the default describes a generic stiff plastic."}
+  - {name: max_strain_percent, unit: percent, default: 3, range: [3, 5], description: "Largest surface strain the members may see."}
+hero_params: [pull_mm, link_y_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 1
+  monolithic: true
+alternatives:
+  - target: compliant.passive_snap_fit_gripper
+    prefer_when: Parts of one known size must be held with no actuator at all.
+    trade_off: Needs no power or control, but cannot release on command or adapt to other sizes.
+scale_classes: [micro, desktop]
+checks:
+  - quantity: outputs.node_travel_mm.velocity_ratio.start
+    formula: "(knee_mm - link_y_mm) / (a_mm - sx_mm)"
+    note: "At rest every member keeps its length: the node moves square to its lower beam and square to its link, which fixes its speed for a given pull."
+review_status: unreviewed
+updated_at: 2026-12-11

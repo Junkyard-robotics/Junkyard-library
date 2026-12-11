@@ -102,6 +102,9 @@ against the points of the drawing.
 | `scroll` | a scroll plate (first, turning about `at`) moves a jaw (second, on a `prismatic` joint through the centre) by `lead_mm` per turn | `at`, `lead_mm`, `hand`, `carrier` |
 | `pressed` | a spring or gravity pushes the follower (second, on its `revolute`, `flexure` or `prismatic` joint to the first) one way; outlines of other bodies push it back | `direction`, `travel_deg` or `travel_mm`, `contacts` (each `follower` and `other`: `points`, `radius_mm`, `closed`; `other` also `body`) |
 | `flexure` | pivot with a spring and a strain limit | `at`, `model`, `thickness_mm`, `width_mm`, `length_mm` or `radius_mm`, `modulus_mpa`, `max_strain_percent`, `strips` |
+| `beam` | a slender elastic strip clamped to the first body at `start` and to the second at `end` (or pinned there with `tip: pinned`); solved for its bent shape of least energy | `start`, `end`, `tip`, one of `rise_mm`, `sweep_deg`, `tangents_deg`, `thickness_mm`, `width_mm`, `modulus_mpa`, `max_strain_percent`, `segments` |
+| `profile` | a pin of the second body stays on a profile of the first: a height over a `line` or a radius about a `center`, through `points` joined smoothly; `one_sided: true` makes it a contact that pushes but never pulls (beam mechanisms only) | `at`, `line` or `center`, `points`, `period_deg`, `one_sided` |
+| `tendon` | a puller (second body, on a `prismatic` joint) moves by `offset_mm` times the turn of `between[1]` relative to `between[0]`; `route` draws the cord as a cable through (body, point) pairs | `puller`, `at`, `axis`, `offset_mm`, `route` |
 
 **Drivers.** One per degree of freedom, on a `revolute`, `prismatic`
 (`range_mm`) or `spin` joint, named by index or `id`. A range of whole turns
@@ -122,7 +125,10 @@ along `axis`), `x`, `y`, `distance`, `spin`. Names end in `_deg` or `_mm`.
 per input radian), `quick_return_ratio`, `four_bar.class`,
 `transmission_angle_deg.min|max`, `traces.<name>.length_mm|width_mm|height_mm|
 straight_fraction`, `cams.0.max_lift_mm`, `genevas.0.step_deg`,
-`flexures.0.…`. Angles of `at_min`/`at_max` are input values counted from the
+`flexures.0.…`, `elastic.beams.0.peak_strain_percent`,
+`elastic.input_stiffness_n_per_mm`, `elastic.input_effort_n.max`,
+`outputs.<name>.velocity_ratio.start` (output speed per input speed in the
+reference pose). Angles of `at_min`/`at_max` are input values counted from the
 reference pose.
 
 ## Gates
@@ -218,3 +224,34 @@ mechanism was found, and none of the words "tested", "proven", "validated",
   pulleys must keep its length by geometry or leave a body free to take it up
   (a tensioner arm). See `flexible_drive/belt_tensioner` and
   `flexible_drive/corexy`.
+
+## Notes from step 2C: beams
+
+- **Beams** are cut into `segments` rigid pieces joined by hinge springs (EI
+  over the piece length) and solved for the shape of least stored energy, in
+  the strip's own length (the strip does not stretch). The hidden pieces are
+  not bodies you can name; give each strip's ends their own bodies. A beam
+  must be slender (thickness at most a quarter of its length). The model and
+  its error are in `docs/kinematics/beams.md`.
+- **Mobility** of a beam mechanism counts the inputs plus every way the
+  bodies could move that no spring resists. Mount every free body on at least
+  two beams, or on one beam and a joint.
+- **Exact checks** for beams: in the reference pose, strips that keep their
+  length fix the velocities, so `velocity_ratio.start` has a closed form
+  (crossed strips, the trailing edge, the distributed gripper); stiffness at
+  rest (`elastic.input_stiffness_*`) follows small-deflection beam theory to
+  about 1/(4 N²). Strain and stroke checks at large deflection need the
+  corrections written out in `derived` (see the snap-fit and the snap-fit
+  gripper).
+- **Snap-through** under a driven input is followed while an equilibrium
+  exists nearby: a bistable beam driven by its centre passes its hump, and an
+  unstable equilibrium is never kept. A shape that ceases to exist (a pawl
+  slipping off a tooth face) stops the solve. The continuity gate judges only
+  the named bodies.
+- **Contacts.** `profile` with `one_sided: true` needs beams. Extremes of
+  outputs of such mechanisms are taken at the sampled frames, not fitted:
+  keep a short flat (a land on a tooth) where a check reads a maximum.
+- **Drivers turn counter-clockwise** and slide towards larger values: a
+  `range_deg` must go from low to high, so mirror the design if the free
+  direction is clockwise.
+

@@ -1,0 +1,47 @@
+id: compliant.direction_changer
+schema_version: 1.0.0
+canonical_name: "Direction-changing compliant mechanism"
+aliases:
+  en: ["compliant direction changer", "compliant bell crank", "flexure bell crank", "compliant motion redirector", "90-degree compliant transmission"]
+  fr: ["renvoi d'angle compliant", "levier coudé à pivot flexible"]
+  de: ["nachgiebiger Umlenkhebel", "Festkörper-Winkelhebel"]
+family: compliant
+subfamily: direction_changer
+functions: [convert_motion, motion_amplification, transmit]
+input_motion: linear_reciprocating
+output_motion: linear_reciprocating
+dof: 1
+compliant: lumped
+solver: beam
+summary: "A one-piece bell crank on two crossed flexible strips: a sideways push at the top of the lever comes out as an up-and-down movement of its other arm, scaled by the ratio of the arms."
+params:
+  - {name: input_arm_mm, unit: mm, default: 20, range: [16, 26], description: "Height of the input point above the crossing of the strips."}
+  - {name: output_arm_mm, unit: mm, default: 30, range: [24, 40], description: "Distance of the output point from the crossing, sideways."}
+  - {name: beam_mm, unit: mm, default: 16, range: [12, 20], description: "Length of each crossed strip."}
+  - {name: swing_deg, unit: deg, default: 6, range: [3, 8], description: "Largest turn of the lever, either way."}
+  - {name: thickness_mm, unit: mm, default: 0.6, range: [0.4, 0.8], description: "Thickness of the strips."}
+  - {name: modulus_mpa, unit: mpa, default: 2000, range: [1000, 3000], description: "Young's modulus of the strips; the default describes a generic stiff plastic."}
+  - {name: max_strain_percent, unit: percent, default: 3, range: [2, 5], description: "Largest surface strain the strips may see."}
+hero_params: [output_arm_mm, swing_deg]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 2
+  monolithic: true
+composed_of: [compliant_joint.cross_strip_pivot]
+alternatives:
+  - target: compliant.crimper
+    prefer_when: A large force over a short stroke is wanted in line, not a change of direction.
+    trade_off: Amplifies force strongly near the end of its stroke, but along one line only.
+scale_classes: [micro, desktop]
+checks:
+  - quantity: outputs.output_lift_mm.velocity_ratio.start
+    formula: "-output_arm_mm / input_arm_mm"
+    note: "At rest the strips keep their length, so the lever turns about their crossing: output arm over input arm (the output drops as the input moves right)."
+  - quantity: elastic.input_stiffness_n_per_mm
+    formula: "2 * ei_nmm2 / beam_mm / input_arm_mm**2"
+    note: "A cross-strip pivot crossing at mid-length turns under a moment with stiffness 2EI/L; seen at the input arm."
+review_status: unreviewed
+updated_at: 2026-12-11

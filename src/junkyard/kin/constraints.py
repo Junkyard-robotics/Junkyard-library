@@ -12,6 +12,7 @@ own derivative, so the solver never differentiates numerically.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
@@ -153,6 +154,53 @@ class Proj(Measure):
         return g
 
 
+@dataclass
+class Radius(Measure):
+    """Distance from ``c`` (fixed in ``base``) to ``p`` (fixed in ``body``), in mm."""
+
+    base: int
+    body: int
+    c: np.ndarray
+    p: np.ndarray
+
+    def value(self, lay, q):
+        return float(
+            np.linalg.norm(lay.world(q, self.body, self.p) - lay.world(q, self.base, self.c))
+        )
+
+    def grad(self, lay, q):
+        wb, jb = lay.world_jac(q, self.body, self.p)
+        wc, jc = lay.world_jac(q, self.base, self.c)
+        d = wb - wc
+        return (d / max(float(np.linalg.norm(d)), 1e-12)) @ (jb - jc)
+
+
+@dataclass
+class Bearing(Measure):
+    """Angle of ``p`` (in ``body``) about ``c`` (in ``base``), seen from ``base``, in radians,
+    counted from ``a0``; wrapped to (-pi, pi]."""
+
+    base: int
+    body: int
+    c: np.ndarray
+    p: np.ndarray
+    a0: float = 0.0
+
+    def value(self, lay, q):
+        d = lay.world(q, self.body, self.p) - lay.world(q, self.base, self.c)
+        a = math.atan2(d[1], d[0]) - lay.theta(q, self.base) - self.a0
+        return math.remainder(a, 2 * math.pi)
+
+    def grad(self, lay, q):
+        wb, jb = lay.world_jac(q, self.body, self.p)
+        wc, jc = lay.world_jac(q, self.base, self.c)
+        d = wb - wc
+        g = (np.array([-d[1], d[0]]) / max(float(d @ d), 1e-24)) @ (jb - jc)
+        if self.base != GROUND_INDEX:
+            g[lay.base(self.base) + 2] -= 1.0
+        return g
+
+
 # --- constraints ---------------------------------------------------------------
 
 
@@ -165,6 +213,10 @@ class Constraint:
 
     def jacobian(self, lay: Layout, q: np.ndarray, s: np.ndarray) -> np.ndarray:
         raise NotImplementedError
+
+    #: ``curvature(lay, q, s, mu, out)`` adds sum_i mu_i * d2 r_i / dq2 to ``out``; a
+    #: constraint without it is differentiated numerically (only the elastic solver asks).
+    curvature = None
 
 
 @dataclass
@@ -183,6 +235,16 @@ class Coincide(Constraint):
     def jacobian(self, lay, q, s):
         return lay.world_jac(q, self.a, self.p)[1] - lay.world_jac(q, self.b, self.p)[1]
 
+    def curvature(self, lay, q, s, mu, out):
+        # world() is linear in the displacement; its second derivative in theta is -R(theta) v.
+        for body, sign in ((self.a, 1.0), (self.b, -1.0)):
+            if body == GROUND_INDEX:
+                continue
+            k = lay.base(body) + 2
+            out[k, k] -= sign * float(
+                mu @ (lay.world(q, body, self.p) - lay.origins[body] - q[k - 2 : k])
+            )
+
 
 @dataclass
 class Scalar(Constraint):
@@ -200,6 +262,8 @@ class Scalar(Constraint):
     label: str = ""
     rows: int = 1
     is_driver: bool = field(default=False)
+    #: Contact: only ``residual >= 0`` is required, and the row pushes, never pulls.
+    one_sided: bool = False
 
     def residual(self, lay, q, s):
         r = sum(c * m.value(lay, q) for c, m in self.terms)

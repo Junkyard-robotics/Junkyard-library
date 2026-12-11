@@ -1,0 +1,106 @@
+derived:
+  knee_mm: 6
+  link_mm: sqrt(offset_mm**2 + span_mm**2)
+  die_y_mm: -2 * span_mm - knee_mm
+  push_mm: offset_mm - 0.6
+  # Drop of the die with the knee pushed to 0.6 mm from the line (links taken as rigid);
+  # the sleeve stands so that the die just enters it at the end of the stroke.
+  drop_mm: 2 * (link_mm - sqrt(span_mm**2 + 0.6**2))
+  sleeve_top_mm: die_y_mm - 3 - drop_mm + 0.1
+  # Small-deflection stiffness of one link: rigid bar between two short flexures, ends held
+  # square (fixed-guided), sheared sideways.
+  half_mm: link_mm / 2
+  link_n_per_mm: 3 * modulus_mpa * 8 * flexure_t_mm**3 / 12 / (2 * (half_mm**3 - (half_mm - flexure_mm)**3))
+points:
+  G: [0, 0]
+  # Upper link: flexure, bar, flexure, down to the knee.
+  U1: along(G, [offset_mm, -span_mm], flexure_mm)
+  Ku: [offset_mm, -span_mm]
+  U2: along(Ku, G, flexure_mm)
+  Kl: [offset_mm, -span_mm - knee_mm]
+  Kc: [offset_mm, -span_mm - knee_mm / 2]
+  Kc1: [offset_mm, -span_mm - knee_mm / 2 + 1]
+  Kcx: [offset_mm - 1, -span_mm - knee_mm / 2]
+  # Lower link from the knee down to the die.
+  D: [0, die_y_mm]
+  L1: along(Kl, D, flexure_mm)
+  L2: along(D, Kl, flexure_mm)
+  D1: [0, die_y_mm - 1]
+  # Knee block.
+  N0: [offset_mm - 2, -span_mm + 0.5]
+  N1: [offset_mm + 3, -span_mm + 0.5]
+  N2: [offset_mm + 3, -span_mm - knee_mm - 0.5]
+  N3: [offset_mm - 2, -span_mm - knee_mm - 0.5]
+  # Pusher, driven against the knee from the right.
+  Q0: [offset_mm + 3, -span_mm - knee_mm / 2 - 1.5]
+  Q1: [offset_mm + 16, -span_mm - knee_mm / 2 - 1.5]
+  Q2: [offset_mm + 16, -span_mm - knee_mm / 2 + 1.5]
+  Q3: [offset_mm + 3, -span_mm - knee_mm / 2 + 1.5]
+  # Die and anvil; a crimp sleeve sits on the anvil.
+  E0: [-4, die_y_mm]
+  E1: [4, die_y_mm]
+  E2: [3, die_y_mm - 3]
+  E3: [-3, die_y_mm - 3]
+  A0: [-8, sleeve_top_mm - 3.6]
+  A1: [8, sleeve_top_mm - 3.6]
+  A2: [8, sleeve_top_mm - 7.6]
+  A3: [-8, sleeve_top_mm - 7.6]
+  C0: [0, sleeve_top_mm - 1.8]
+  F0: [-6, 2]
+  F1: [6, 2]
+  F2: [6, 0]
+  F3: [-6, 0]
+  # Guide of the die, on the frame.
+  V0: [-7, die_y_mm + 5]
+  V1: [-5, die_y_mm + 5]
+  V2: [-5, die_y_mm - 2]
+  V3: [-7, die_y_mm - 2]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {polygon: [F0, F1, F2, F3]}
+      - {polygon: [A0, A1, A2, A3]}
+      - {polygon: [V0, V1, V2, V3]}
+      - {disc: {center: C0, radius_mm: 1.8}}
+  - id: upper_link
+    role: moving
+    layer: 1
+    shapes:
+      - {bar: [U1, U2], width_mm: 3}
+  - id: knee
+    role: moving
+    layer: 1
+    shapes:
+      - {polygon: [N0, N1, N2, N3]}
+  - id: lower_link
+    role: moving
+    layer: 1
+    shapes:
+      - {bar: [L1, L2], width_mm: 3}
+  - id: die
+    role: output
+    layer: 2
+    shapes:
+      - {polygon: [E0, E1, E2, E3]}
+  - id: pusher
+    role: input
+    layer: 2
+    shapes:
+      - {polygon: [Q0, Q1, Q2, Q3]}
+joints:
+  - {id: f1, type: beam, between: [ground, upper_link], start: G, end: U1, thickness_mm: flexure_t_mm, width_mm: 8, modulus_mpa: modulus_mpa, max_strain_percent: max_strain_percent}
+  - {id: f2, type: beam, between: [upper_link, knee], start: U2, end: Ku, thickness_mm: flexure_t_mm, width_mm: 8, modulus_mpa: modulus_mpa, max_strain_percent: max_strain_percent}
+  - {id: f3, type: beam, between: [knee, lower_link], start: Kl, end: L1, thickness_mm: flexure_t_mm, width_mm: 8, modulus_mpa: modulus_mpa, max_strain_percent: max_strain_percent}
+  - {id: f4, type: beam, between: [lower_link, die], start: L2, end: D, thickness_mm: flexure_t_mm, width_mm: 8, modulus_mpa: modulus_mpa, max_strain_percent: max_strain_percent}
+  - {id: die_guide, type: prismatic, between: [ground, die], at: D, axis: [D, D1]}
+  - {id: push, type: prismatic, between: [ground, pusher], at: Kc, axis: [Kc, Kcx]}
+  # The pusher's face slides on the knee: it pushes the knee sideways only.
+  - {id: contact, type: pin_in_slot, between: [pusher, knee], at: Kc, axis: [Kc, Kc1]}
+drivers:
+  - {joint: push, range_mm: [0, push_mm], name: pusher_travel_mm}
+trace:
+  - {point: Kc, body: knee, name: knee}
+outputs:
+  - {name: die_travel_mm, kind: travel, body: die, point: D, axis: [D, D1], primary: true}
+  - {name: pusher_travel_mm, kind: travel, body: pusher, point: Kc, axis: [Kc, Kcx]}

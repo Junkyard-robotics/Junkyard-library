@@ -1,0 +1,30 @@
+{
+  "id": "lock.snap_fit_cantilever",
+  "checked_on": "2026-12-11",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "The panel comes in along -x, its lower corner meets the lead-in ramp after the 1.5 mm gap (frame 14 at the defaults), the crest drops by the full undercut, rides under the 1.5 mm wall, then the hook springs back over the catch face behind the wall; on the return stroke the wall pushes the catch face down and the panel leaves, as the README says. I measured the drawn hook/panel overlap on every second frame of the default and all nine published variants: at most 0.026 mm (undercut 1.2), which is my sampling grid, so they only touch. The gap between panel and ramp while in contact is at most 0.05 mm (the hook tilts about 4 deg while the profile is written for an untilted hook). The arm bottom clears the lower half of the panel window everywhere. Nothing floats; the PNG shows the arm, the hook and the windowed panel clearly."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Input linear_stroke (panel pushed in and pulled back out), output deformation (the arm bends); primary output hook_deflection_mm is the crest drop along the hook's own down axis and runs 0 to the undercut. Fits."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Cantilever with a rigid hook of length a = return = undercut, pushed at the crest: deflection there P(L^3/3 + aL^2 + a^2L)/EI, root moment P(L+a), so root strain = 3 y (L+a) t / (2 (L^3 + 3aL^2 + 3a^2L)). Defaults (L 20, t 2, y 1): tilt 4.08 deg, bend 0.99492 mm, strain 0.67689 % (0.68035 % without the tilt correction); engine 0.675627 (-0.19 %). Corners L/t/y: 16/1.5/0.6 0.48832 vs 0.48778; 16/1.5/1.2 0.90492 vs 0.90215; 16/2.5/0.6 0.81287 vs 0.81122; 16/2.5/1.2 1.50477 vs 1.49909 (-0.38 %, largest); 24/1.5/0.6 0.22275 vs 0.22267; 24/1.5/1.2 0.42346 vs 0.42289; 24/2.5/0.6 0.37104 vs 0.37082; 24/2.5/1.2 0.70502 vs 0.70374. All inside 0.5 % and inside the strain limit at every corner (worst 1.50 % against a 1.5 % lowest limit: strain use about 100 % only when the user also picks the lowest limit). Stress 0.6756 % x 2000 MPa = 13.5 MPa (13.5125). Stroke 1.0 = undercut (trivially right). Panel stroke 1.5 + 1.732 + 1.5 + 1 + 1.5 = 7.232 (7.23205). Force k = 3EI/(L^3+3aL^2+3a^2L) = 2.59 N/mm at the crest, so about 2.58 N at full drop. The declared strain formula is the right closed form, with the tilt correction written out in derived."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Seven sections, 293 words, no banned words. Summary and README are correct and plainly written: ramp in, crest over, spring back behind the edge, 45 deg face that a hard pull releases, strain rising with undercut and thickness and falling with L^2 (3yt/2L^2), creep, root fillet, limited cycles. It states what the model leaves out (friction, hook drawn unbent). Aliases fit (Schnapphaken, Biegeschnapphaken, snap hook). Traits: part_count 2 (hook moulded with the housing, plus the panel) with monolithic true is consistent with how compliant.crimper counts; backlash true matches the free play behind the catch."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The ramp and catch face are cycloidal blends between their end points (the profile joint and the drawn R1-R3, K1-K3 points), so their steepest slopes are twice the mean: about 49 deg on the 30 deg ramp and 63 deg on the 45 deg catch face. 'Gentle ramp' holds only on average; the drawing and the motion agree with each other.",
+    "Input effort is not checked. For frictionless cycloidal faces I expect peaks of about 1.89 N pushing in and 3.27 N held back by the catch face; the engine gives 2.04 N and -2.66 N. The catch-face peak is short (1 mm of travel over about 8 frames), so frame sampling likely clips it; the ramp value includes the crest's shift as the hook tilts. Worth a word if these numbers are shown to readers.",
+    "elastic.input_stiffness_n_per_mm is -5.8e-15 because the reference pose has the panel 1.5 mm clear of the hook; that is a correct zero but meaningless as a published stiffness.",
+    "backdrivable and self_locking are null; lock.detent, which also holds by a sloped face against a spring, uses true/false. self_locking false follows from the README's own statement that a hard pull releases the panel.",
+    "After the snap the panel travels a further 1.5 mm with nothing stopping it, so the drawn end pose shows a gap between the wall and the catch face. Real housings usually stop the panel against the hook; fine as drawn, matches backlash true.",
+    "French 'encliquetage' is also the usual French word for a ratchet-and-pawl, so it may pull ratchet searches here."
+  ]
+}

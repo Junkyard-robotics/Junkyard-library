@@ -1,0 +1,60 @@
+derived:
+  c_mm: beam_mm / (2 * sqrt(2))
+  push_mm: input_arm_mm * tand(swing_deg)
+  ei_nmm2: modulus_mpa * 6 * thickness_mm**3 / 12
+points:
+  O: [0, 0]
+  # Two strips crossing at O, from the base (below) to the lever (above).
+  G1: [-c_mm, -c_mm]
+  L1: [c_mm, c_mm]
+  G2: [c_mm, -c_mm]
+  L2: [-c_mm, c_mm]
+  # Lever: plate over the strips, an arm up to the input and an arm out to the output.
+  K0: [-c_mm - 2, c_mm]
+  K1: [c_mm + 2, c_mm]
+  K2: [c_mm + 2, c_mm + 3]
+  K3: [-c_mm - 2, c_mm + 3]
+  IN: [0, input_arm_mm]
+  INx: [1, input_arm_mm]
+  INy: [0, input_arm_mm + 1]
+  A1: [0, c_mm + 1.5]
+  OUT: [output_arm_mm, c_mm + 1.5]
+  OUTd: [output_arm_mm, c_mm + 2.5]
+  # Base block and the pusher.
+  B0: [-c_mm - 2, -c_mm]
+  B1: [c_mm + 2, -c_mm]
+  B2: [c_mm + 2, -c_mm - 4]
+  B3: [-c_mm - 2, -c_mm - 4]
+  P0: [-14, input_arm_mm]
+  P1: [-2.5, input_arm_mm]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {polygon: [B0, B1, B2, B3]}
+  - id: lever
+    role: output
+    layer: 1
+    shapes:
+      - {polygon: [K0, K1, K2, K3]}
+      - {bar: [A1, IN], width_mm: 3}
+      - {bar: [A1, OUT], width_mm: 3}
+  - id: pusher
+    role: input
+    layer: 2
+    shapes:
+      - {bar: [P0, P1], width_mm: 3}
+joints:
+  - {id: strip_1, type: beam, between: [ground, lever], start: G1, end: L1, thickness_mm: thickness_mm, width_mm: 6, modulus_mpa: modulus_mpa, max_strain_percent: max_strain_percent}
+  - {id: strip_2, type: beam, between: [ground, lever], start: G2, end: L2, thickness_mm: thickness_mm, width_mm: 6, modulus_mpa: modulus_mpa, max_strain_percent: max_strain_percent}
+  - {id: push, type: prismatic, between: [ground, pusher], at: IN, axis: [IN, INx]}
+  # The pusher's rod end bears on the lever's input arm and slides along it.
+  - {type: pin_in_slot, between: [pusher, lever], at: IN, axis: [IN, INy]}
+drivers:
+  - {joint: push, range_mm: [-push_mm, push_mm], wave: sine, name: input_travel_mm}
+trace:
+  - {point: OUT, body: lever, name: output_tip}
+outputs:
+  - {name: output_lift_mm, kind: y, body: lever, point: OUT, primary: true}
+  - {name: input_travel_mm, kind: travel, body: pusher, point: IN, axis: [IN, INx]}
+  - {name: lever_angle_deg, kind: rotation, body: lever}

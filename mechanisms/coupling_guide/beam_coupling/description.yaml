@@ -1,0 +1,78 @@
+derived:
+  hub_mm: 8
+  hub_r_mm: 7
+  shaft_r_mm: 3
+points:
+  A: [0, 0]
+  B: [flex_length_mm, 0]
+  # The two shaft axes cross in the middle of the flexible section.
+  C: [flex_length_mm / 2, 0]
+  Bx: [flex_length_mm + 1, 0]
+  # Input hub and shaft (held in the frame's bearing).
+  H0: [-hub_mm, -hub_r_mm]
+  H1: [0, -hub_r_mm]
+  H2: [0, hub_r_mm]
+  H3: [-hub_mm, hub_r_mm]
+  S0: [-hub_mm - 14, 0]
+  S1: [-hub_mm, 0]
+  # Output hub and shaft.
+  J0: [flex_length_mm, -hub_r_mm]
+  J1: [flex_length_mm + hub_mm, -hub_r_mm]
+  J2: [flex_length_mm + hub_mm, hub_r_mm]
+  J3: [flex_length_mm, hub_r_mm]
+  K0: [flex_length_mm + hub_mm, 0]
+  K1: [flex_length_mm + hub_mm + 14, 0]
+  # Output bearing on a yoke that tilts about C: the rig that sets the misalignment.
+  Y0: [flex_length_mm / 2, -hub_r_mm - 5]
+  Y1: [flex_length_mm + hub_mm + 9, -hub_r_mm - 5]
+  Y2: [flex_length_mm + hub_mm + 9, -3]
+  Z0: [flex_length_mm + hub_mm + 5, -6]
+  Z1: [flex_length_mm + hub_mm + 13, -6]
+  Z2: [flex_length_mm + hub_mm + 13, 6]
+  Z3: [flex_length_mm + hub_mm + 5, 6]
+  # Bearing blocks.
+  W0: [-hub_mm - 12, -6]
+  W1: [-hub_mm - 4, -6]
+  W2: [-hub_mm - 4, 6]
+  W3: [-hub_mm - 12, 6]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {bar: [S0, S1], width_mm: 2 * shaft_r_mm}
+      - {polygon: [H0, H1, H2, H3]}
+      - {polygon: [W0, W1, W2, W3]}
+  - id: tilt
+    role: input
+    layer: 1
+    shapes:
+      - {bar: [K0, K1], width_mm: 2 * shaft_r_mm}
+      - {bar: [C, Y0], width_mm: 2}
+      - {bar: [Y0, Y1], width_mm: 2}
+      - {bar: [Y1, Y2], width_mm: 2}
+      - {polygon: [Z0, Z1, Z2, Z3]}
+  - id: output_hub
+    role: output
+    layer: 2
+    shapes:
+      - {polygon: [J0, J1, J2, J3]}
+joints:
+  - {id: misalign, type: revolute, between: [ground, tilt], at: C}
+  # The flexible section is soft along its axis too: the output hub floats on its shaft.
+  - {id: float, type: prismatic, between: [tilt, output_hub], at: B, axis: [B, Bx]}
+  - id: flex
+    type: beam
+    between: [ground, output_hub]
+    start: A
+    end: B
+    thickness_mm: thickness_mm
+    width_mm: 10
+    modulus_mpa: modulus_mpa
+    max_strain_percent: max_strain_percent
+drivers:
+  - {joint: misalign, range_deg: [-misalignment_deg, misalignment_deg], wave: sine, name: misalignment_deg}
+trace:
+  - {point: K1, body: tilt, name: output_shaft_end}
+outputs:
+  - {name: shaft_tilt_deg, kind: rotation, body: output_hub, primary: true}
+  - {name: hub_float_mm, kind: travel, body: output_hub, point: B, axis: [B, Bx], relative_to: tilt}

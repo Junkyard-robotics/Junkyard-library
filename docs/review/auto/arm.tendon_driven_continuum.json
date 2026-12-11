@@ -1,0 +1,30 @@
+{
+  "id": "arm.tendon_driven_continuum",
+  "checked_on": "2026-12-11",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Backbone (five 20 mm beam sections, 10 hinges each) bends into an even arc both ways; tip turns -90..+90 deg at the defaults, the tip plate stays square to the backbone, the four spacer discs ride on it and the cord runs through the right-hand hole of every disc and of the base down to the puller rod. Pulling (+travel, rod down) bends towards the tendon side (tip_x +63.66 mm), letting out bends away: right way. I rendered frames 30 and 90 of default.json and checked by hand the worst corner for disc clash (length 80, offset 12, bend 120: 24 deg between discs 16 mm apart, inner disc ends about 9.6 mm apart against a 2.4 mm bar width) and for the rod (top end stays between y = -1 and -2*travel - 1, inside the base, whose bottom is at -2*travel - 4; the block clears the base by about 1 mm at full let-out). No overlaps between moving parts, nothing floating. All 16 geometry corners build. In the SVG plate the cord is a thin dashed cable, clearly not a second backbone."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Input linear_reciprocating (tendon pulled and let out), output deformation, as the other beam records whose output is a bent strip (morphing trailing edge, snap-fit). Functions soft_bending_actuation (definition names embedded tendons), transmit_cable_tendon and position all fit. Outputs tip_angle_deg (rotation of the tip plate), tip_x_mm and tip_y_mm (tip point P5) say what they measure; driver tendon_pull_mm is the tendon travel."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values at the defaults (E 200 GPa, w 4, t 0.5, L 100, d 8, 90 deg): EI = 200000*4*0.125/12 = 8333 N mm2 (8333.33); travel d*theta = 12.566 mm (12.5664); tip turn 180/(pi*8) = 7.162 deg/mm (-7.16197, sign = clockwise for a pull); tip_x = L(1-cos theta)/theta = 63.66 (63.6567); tip_y = L sin theta/theta = 63.66 (63.6567); input stiffness EI/(L d^2) = 1.302 N/mm (1.30208); peak effort EI theta/(L d) = 16.36 N (16.3625); energy EI theta^2/(2L) = 102.8 N mm (102.808); strain t theta/(2L) = 0.3927 % (0.392699, equal in all five sections, as for a pure end moment). Checks use the right closed forms (pure-moment circular arc). Over the 16 corners of length, offset, bend and thickness my script gives worst strain 0.7854 % at length 80, bend 120, thickness 0.6 (hand: 0.6*2.0944/160 = 0.785 %), below the 0.8 % lower edge of max_strain_percent, so A57 holds; corner stiffness e.g. L 80, d 6, t 0.4: 4266.7/2880 = 1.481 N/mm (1.48148). Strain does not depend on modulus."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Seven sections, 289 words of body text, plain and original-sounding; none of the banned words. Says the model drives one tendon standing for the antagonistic pair and draws only that one, and leaves out friction in the holes, gravity, tendon stretch and out-of-plane steering. Parameter descriptions accurate (bend_deg is the largest tip turn either way; max_strain_percent range 0.8-6 covers spring steel to superelastic NiTi, with modulus down to 60 GPa). Aliases fit (continuum robot, cable-driven continuum arm, elephant trunk arm; FR/DE equivalents). Traits reasonable: no backlash in the model, backdrivable (a push on the tip pulls the tendon), one actuator for the antagonistic pair, not monolithic."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The PNG thumbnail (dist/thumbs/arm.tendon_driven_continuum.png) draws the cable as a plain green stroke about as wide as the backbone (render/png.py ignores style: cable: width max(1.83, 2*sw) vs strip max(1.07, 2.2*sw)), so at 320 px the cord reads as a second backbone, which A58 set out to avoid. The SVG plate is right (band 0.45*width plus dashes). Fix in render/png.py for every cable record, not in this record.",
+    "With one tendon standing for two, the input effort goes negative when the cord is let out past straight (at_min -16.36 N, the cord pushing). The README discloses that one tendon stands for the pair; a reader of the computed effort should read the negative half as the other tendon's pull.",
+    "The model takes the ideal travel = offset * angle. With straight cord chords between holes on five 18 deg pieces the inner path actually shortens by about 12.9 mm against 12.57 mm (about 3 %); the drawn cord length changes by that much over the stroke. It is too small to see and fine for a pure-moment model.",
+    "README 'Choosing parameters': 'more bending force for the same tension' would be more exact as 'more bending moment'.",
+    "README 'Alternatives': the two options ('cable-driven snake arm with rigid links' and 'an arm of separate jointed links') largely overlap; the record also has no 'alternatives' list in mechanism.yaml.",
+    "part_count 8 matches the drawn bodies plus backbone, but a real arm has two tendons as well (about 10 parts)."
+  ]
+}

@@ -5,6 +5,26 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (Phase 1: step 2C, part 5: beams)
+
+- An elastic solver for slender strips: joint `beam` (straight, bowed, arc or
+  cubic reference shape; clamped or pinned tip), solved for the shape of least
+  stored energy, never keeping an unstable equilibrium. Joints `profile` (a
+  pin on a height or radius profile; `one_sided` for contact) and `tendon`.
+  Computed block `elastic` (strain per beam, effort and stiffness at the
+  input) and `velocity_ratio.start` for every output. The model is described
+  in `docs/kinematics/beams.md`.
+- Eleven mechanisms: cantilever snap-fit, tendon-driven continuum arm, beam
+  coupling, compliant crimper, passive snap-fit gripper, spring clamp,
+  bistable snap gripper, direction-changing compliant mechanism, distributed
+  compliant gripper, contact-aided path generator, shape-morphing trailing
+  edge. The compliant overrunning clutch is deferred.
+
+### Fixed (Phase 1: step 2C, part 5: beams)
+
+- The ratchet outline with `direction: -1` is one closed turn instead of
+  slivers.
+
 ### Added (Phase 1: step 2C, part 4: cams and latches)
 
 - Joint `pressed` (a follower held by a spring against the outlines of other

@@ -1,0 +1,30 @@
+{
+  "id": "coupling_guide.beam_coupling",
+  "checked_on": "2026-12-11",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Side view of a beam coupling taking an angular misalignment: the output hub and shaft tilt -m..+m about C, the middle of the flexible section, and the strip bends into a near-even arc (at 5 deg its end is at (15.98, 0.698), equal to B turned 5 deg about C plus the float; its middle passes 0.17 mm off C, inside the drawn pivot). The output shaft now sits in a bearing block on an orange yoke whose arm runs back to the pivot at C, so the tilt axis visibly belongs to the output side rather than reading as a prop under the strip (the earlier drawing issue is fixed). The output hub turns 1:1 with the yoke (prismatic joint), right way round. No moving part comes near a ground part: the output hub is at least L = 14 mm from the ground hub, the yoke bar is 4 mm below the hub and moves with it. All 16 corners of flex length 14/24, misalignment 2/5, thickness 0.8/1.2 and modulus 70/200 GPa solve, including the thickness and modulus corners the build never samples. The hub slides into its shaft by at most 0.015 mm, invisible."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "rotary_continuous in and out, as the sibling jaw, Oldham and rigid couplings; functions couple_shafts_misaligned, couple_shafts and transmit_backlash_free exist in vocab/functions.yaml and fit a one-piece zero-play coupling. Unlike the siblings the driver is the misalignment angle, not the turn (the turn is out of the plate); the README says so. shaft_tilt_deg (rotation of the output hub) and hub_float_mm (slide of the hub along the tilted shaft axis relative to the yoke) say what they measure."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My numbers at the defaults (E 70000, w 10, t 1.2, L 16, theta 4 deg = 0.06981 rad): EI = 70000*10*1.728/12 = 100800 N mm2 (100800); because the hub may float axially and turns about L/2, the strip carries a near-pure moment, so k = EI/L = 6300 N mm/rad (6300); effort 6300*0.06981 = 439.8 N mm (439.824); energy EI theta^2/(2L) = 15.35 N mm (15.3527); strain t theta/(2L) = 0.2618 % (0.2621); float for a pure arc L[sin(theta)/theta - (1+cos theta)/2] ~ L theta^2/12 = 0.00650 mm (0.00649); tilt stroke 2*4 = 8 deg (8.0). The three checks use the right closed forms. My 16-corner run (scratchpad review6/corners.py) matches hand values for stiffness and effort exactly and strain within 0.2 %; worst strain 0.3747 % at L 14, 5 deg, t 1.2 (hand 1.2*0.08727/28 = 0.374 %), below the 0.4 % lower edge of max_strain_percent, so A57 holds and strain_within_limit is true at every corner. Peak stiffness 20571 N mm/rad at L 14, t 1.2, steel."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Seven sections in order, 299 words of body text (321 with headings), plain, reads as freshly written, no banned words. Correct on the helical slot, bending vs twist, the equivalent flat strip, the rig (yoke tilting about the middle of the flexible section), least-energy shape, the lengthwise give, and that the turn is not drawn; strain is called a rough guide with fatigue setting the limit. Choosing parameters agrees with t theta/(2L) and EI/L. Parameter descriptions accurate (misalignment either way = +/-m; thickness is the equivalent strip at the fixed 10 mm width). Summary correct. Aliases fit (Wendelkupplung, Schlitzkupplung, helical beam coupling). Traits fit: one part, monolithic, backlash false, backdrivable true, not self-locking."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The README is at 299 body words; any added sentence will break the 300-word limit, so trim elsewhere first.",
+    "The README does not say outright that twist (torsional wind-up) and parallel offset are not computed; it speaks of wind-up and offsets as general advice. 'Their turning, out of the plate, is not drawn' implies the first. A few words ('twist and offset are not computed') would close this.",
+    "shaft_tilt_deg copies the driver (velocity ratio 1.0, check 2*misalignment_deg is near-trivial); hub_float_mm and the elastic block carry the real content.",
+    "The ground pivot at C still sits on the strip's middle; with the yoke arm drawn to it, it reads as the rig's tilt axis, but a real fixture would need a remote-centre pivot, since a pin there would pass through the tube.",
+    "Declared rotary_continuous motions describe the coupling's job, while the motion signature will see an oscillating tilt; consistent with how the README frames it, but search 'match' on the motion may disagree with the declared types.",
+    "The 'alternatives' list names only the Oldham coupling, while the README also names a universal joint and a bellows coupling."
+  ]
+}

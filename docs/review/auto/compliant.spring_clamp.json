@@ -1,0 +1,28 @@
+{
+  "id": "compliant.spring_clamp",
+  "checked_on": "2026-12-11",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "The loop is a semicircle bulging back towards the handles, between the two arms. The thumb presses the upper handle straight down; the upper arm turns about 10.7 deg about the loop and the jaw tip rises from 1.6 to 7.87 mm while the lower arm stays fixed. That is a one-piece clip opening, the right way round. I swept all 32 corners of loop radius, handle, jaw, press and thickness (40 frames each): every one solves, and no pair of parts overlaps more than in the reference pose apart from slivers under 0.6 mm2 where the strip meets its arms and where the round thumb sits on the tilting handle. The handles keep at least 3 mm of clearance at press 6. The PNG agrees."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Input linear_stroke (thumb press) fits. Output rotary_oscillating describes the upper arm swinging about the loop. The primary output jaw_opening_mm is a y height in mm, which reads more like a linear stroke, but it is the jaw tip of a turning arm, so this is acceptable."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Castigliano for a semicircle x = -R sin(th), load line at x = -h: compliance = R(pi h^2 - 4hR + pi R^2/2)/EI. EI = 1500*8*1.5^3/12 = 3375 N mm2 (computed 3375). At R 6 and h 30 the compliance is 12984 mm3, so k = 0.2599 N/mm (computed 0.259999). Cross term with the unit load at the jaw: R(pi h j + 2R(h - j) - pi R^2/2) = 16625, so the jaw/handle ratio is 1.2805 (computed 1.28076). Both checks are the right closed forms, and the sign of the 4hR term is consistent with the loop bulging towards the handles. Peak strain is press*h*t/(2*compliance) = 0.87 % (computed 0.860 %). The worst corner (R 5, h 25, press 6, t 1.8) gives 1.80 % by hand and 1.779 % computed. That is below the lowest limit in the max_strain_percent range (2 %), so strain stays within the record's own limit everywhere in the ranges. Peak effort 1.24 N at the defaults is consistent with k times press."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Seven sections, 298 words, no banned words. The README describes the model correctly: the lower arm is held, the handle is pressed straight down, and the jaws are empty. It says plainly that the clamping preload is left out. The parameter advice matches the formulas: a larger or thinner loop is softer and lowers the strain at a given press, and a longer handle means less force. The summary is correct, and the aliases and traits (monolithic, 1 part, backdrivable) fit."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The second check reads outputs.jaw_opening_mm.velocity_ratio.max. At rest that equals .start (1.28076), but the formula is an at-rest value, so velocity_ratio.start is the right quantity and would not break if the ratio ever peaked later in the stroke.",
+    "README length is 298 words, close to the 300 limit.",
+    "'The loop is not a true pivot: the arms slide a little as well as turn, so the jaws tilt as well as part' is muddled: the jaws tilt in any case because the arm turns. The jaw tip drifts only 0.6 mm sideways at the defaults (trace width 0.9 mm).",
+    "'Pleasant to use' in Strengths is subjective. It could be dropped."
+  ]
+}
