@@ -1,0 +1,45 @@
+id: compliant.passive_snap_fit_gripper
+schema_version: 1.0.0
+canonical_name: "Passive snap-fit gripper"
+aliases:
+  en: ["passive snap gripper", "snap-in gripper", "spring-finger gripper", "passive compliant gripper", "clip gripper"]
+  fr: ["préhenseur passif à encliquetage", "pince passive à doigts élastiques"]
+  de: ["passiver Schnappgreifer", "Klemmgreifer mit Federfingern"]
+family: compliant
+subfamily: compliant_gripper
+functions: [grip, comply]
+input_motion: linear_stroke
+output_motion: deformation
+dof: 1
+compliant: distributed
+solver: beam
+summary: "Two springy fingers with pads at their tips: pushing a round part between them spreads the fingers until the part's widest point is past, then they spring back over it and hold it with no actuator."
+params:
+  - {name: object_diameter_mm, unit: mm, default: 16, range: [15, 17], description: "Diameter of the round part to be held."}
+  - {name: jaw_gap_mm, unit: mm, default: 13, range: [12, 13], description: "Gap between the two pads at rest."}
+  - {name: jaw_length_mm, unit: mm, default: 25, range: [20, 30], description: "Free length of each finger."}
+  - {name: thickness_mm, unit: mm, default: 1.5, range: [1.2, 2], description: "Thickness of the fingers in the direction they bend."}
+  - {name: modulus_mpa, unit: mpa, default: 2000, range: [1000, 3000], description: "Young's modulus of the finger material; the default describes a generic stiff plastic."}
+  - {name: max_strain_percent, unit: percent, default: 2.5, range: [2, 4], description: "Largest surface strain the fingers may see."}
+hero_params: [object_diameter_mm, jaw_length_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 0
+  part_count: 1
+  monolithic: true
+alternatives:
+  - target: lock.snap_fit_cantilever
+    prefer_when: A flat panel or wall must be caught, not a round part.
+    trade_off: One hook on one side, catching an edge; it does not centre the part.
+scale_classes: [micro, desktop, mid]
+checks:
+  - quantity: outputs.pad_spacing_mm.max
+    formula: "object_diameter_mm + 2 * pad_mm"
+    note: "Fully spread, each pad's centre lies one pad radius outside the part's widest point."
+  - quantity: elastic.beams.0.peak_strain_percent
+    formula: "100 * thickness_mm / 2 * root_curvature"
+    note: "A cantilever pushed sideways at its tip by the part's radius less half the gap (small deflection), corrected for the pad sitting inboard of the finger's end: the finger's tilt lifts the pad, adding a moment, and draws it in slightly."
+review_status: unreviewed
+updated_at: 2026-12-11

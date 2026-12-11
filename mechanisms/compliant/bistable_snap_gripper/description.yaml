@@ -1,0 +1,94 @@
+derived:
+  pin_x_mm: 2
+  lever_mm: 16
+  pivot_x_mm: pin_x_mm + lever_mm
+  pivot_y_mm: rise_mm + 4
+  tip_y_mm: pivot_y_mm + finger_mm
+  stroke_mm: 2 * rise_mm
+points:
+  # Two S-shaped beams from the anchors to the shuttle, flat at both ends.
+  AL: [-span_mm - 4, 0]
+  SL: [-4, rise_mm]
+  AR: [span_mm + 4, 0]
+  SR: [4, rise_mm]
+  M: [0, rise_mm]
+  Md: [0, rise_mm - 1]
+  # Shuttle block and its pins.
+  B0: [-4, rise_mm - 2]
+  B1: [4, rise_mm - 2]
+  B2: [4, pivot_y_mm + 1.5]
+  B3: [-4, pivot_y_mm + 1.5]
+  PL: [-pin_x_mm, pivot_y_mm]
+  PR: [pin_x_mm, pivot_y_mm]
+  # Fingers: pivots on the frame, tails reaching in to the pins, jaws at the top.
+  FL: [-pivot_x_mm, pivot_y_mm]
+  FR: [pivot_x_mm, pivot_y_mm]
+  TL: [-pin_x_mm + 0.7, pivot_y_mm]
+  TR: [pin_x_mm - 0.7, pivot_y_mm]
+  UL: [-pivot_x_mm - 2, tip_y_mm]
+  UR: [pivot_x_mm + 2, tip_y_mm]
+  JL: [-pivot_x_mm + 4, tip_y_mm]
+  JR: [pivot_x_mm - 4, tip_y_mm]
+  # Frame: anchor blocks and finger posts.
+  G0: [-span_mm - 10, -6]
+  G1: [-span_mm - 4, -6]
+  G2: [-span_mm - 4, 6]
+  G3: [-span_mm - 10, 6]
+  H0: [span_mm + 4, -6]
+  H1: [span_mm + 10, -6]
+  H2: [span_mm + 10, 6]
+  H3: [span_mm + 4, 6]
+  K0: [-span_mm - 10, -6]
+  K1: [span_mm + 10, -6]
+  K2: [span_mm + 10, -9]
+  K3: [-span_mm - 10, -9]
+  # Brackets from the anchor blocks to the finger pivots, clear above the beams.
+  QL: [-span_mm - 7, 6]
+  QR: [span_mm + 7, 6]
+  QL1: [-span_mm - 7, pivot_y_mm]
+  QR1: [span_mm + 7, pivot_y_mm]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {polygon: [G0, G1, G2, G3]}
+      - {polygon: [H0, H1, H2, H3]}
+      - {polygon: [K0, K1, K2, K3]}
+      - {bar: [QL, QL1], width_mm: 2}
+      - {bar: [QL1, FL], width_mm: 2}
+      - {bar: [QR, QR1], width_mm: 2}
+      - {bar: [QR1, FR], width_mm: 2}
+  - id: shuttle
+    role: input
+    layer: 1
+    shapes:
+      - {polygon: [B0, B1, B2, B3]}
+  - id: left_finger
+    role: output
+    layer: 2
+    shapes:
+      - {bar: [TL, FL], width_mm: 2.4}
+      - {bar: [FL, UL], width_mm: 2.4}
+      - {bar: [UL, JL], width_mm: 2.4}
+  - id: right_finger
+    role: output
+    layer: 2
+    shapes:
+      - {bar: [TR, FR], width_mm: 2.4}
+      - {bar: [FR, UR], width_mm: 2.4}
+      - {bar: [UR, JR], width_mm: 2.4}
+joints:
+  - {id: left_beam, type: beam, between: [ground, shuttle], start: AL, end: SL, tangents_deg: [0, 0], thickness_mm: thickness_mm, width_mm: 6, modulus_mpa: modulus_mpa, max_strain_percent: max_strain_percent}
+  - {id: right_beam, type: beam, between: [ground, shuttle], start: AR, end: SR, tangents_deg: [180, 180], thickness_mm: thickness_mm, width_mm: 6, modulus_mpa: modulus_mpa, max_strain_percent: max_strain_percent}
+  - {id: trigger, type: prismatic, between: [ground, shuttle], at: M, axis: [M, Md]}
+  - {type: revolute, between: [ground, left_finger], at: FL}
+  - {type: revolute, between: [ground, right_finger], at: FR}
+  - {type: pin_in_slot, between: [left_finger, shuttle], at: PL, axis: [FL, PL]}
+  - {type: pin_in_slot, between: [right_finger, shuttle], at: PR, axis: [FR, PR]}
+drivers:
+  - {joint: trigger, range_mm: [0, stroke_mm], name: trigger_travel_mm}
+trace:
+  - {point: JR, body: right_finger, name: right_jaw}
+outputs:
+  - {name: finger_angle_deg, kind: rotation, body: right_finger, primary: true}
+  - {name: trigger_travel_mm, kind: travel, body: shuttle, point: M, axis: [M, Md]}

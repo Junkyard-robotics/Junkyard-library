@@ -591,10 +591,101 @@ class Flexure(_Joint):
     )
 
 
+class Beam(_Joint):
+    """A slender beam that bends: from ``start`` on the first body to ``end`` on the second.
+
+    The beam is clamped to the first body. At its end it is clamped to the
+    second body (``tip: clamped``), or pinned to it (``tip: pinned``). It is
+    straight in the reference pose unless ``rise_mm`` gives it a cosine bow,
+    and it carries no stress there. Its shape on every frame is the one of
+    least elastic energy (large deflections, Euler-Bernoulli).
+    """
+
+    type: Literal["beam"]
+    start: PointName
+    end: PointName
+    tip: Literal["clamped", "pinned"] = "clamped"
+    rise_mm: Expr | None = Field(
+        default=None,
+        description="Height of a stress-free cosine bow, to the left of start -> end.",
+    )
+    sweep_deg: Expr | None = Field(
+        default=None,
+        description="A stress-free circular arc whose direction turns by this much, "
+        "counter-clockwise, from start to end.",
+    )
+    tangents_deg: tuple[Expr, Expr] | None = Field(
+        default=None,
+        description="A stress-free cubic curve leaving start and reaching end in these "
+        "directions (degrees, counter-clockwise from +x).",
+    )
+    thickness_mm: Expr
+    width_mm: Expr
+    modulus_mpa: Expr
+    max_strain_percent: Expr
+    segments: int = Field(default=24, ge=8, le=48, description="Hinges the beam is computed with.")
+
+
+class Profile(_Joint):
+    """A pin of the second body (``at``) stays on a profile of the first body.
+
+    With ``line: [P, Q]`` the profile is a height to the left of P -> Q as a
+    function of the distance along it; with ``center`` it is a radius as a
+    function of the angle about the centre (degrees, counter-clockwise from the
+    reference position of the pin). ``points`` are (position, height) pairs in
+    increasing position; neighbours are joined by a curve that starts and ends
+    flat, so the pin's height changes smoothly. Outside the points the height
+    stays at the nearest end value. The pin slides along the profile freely.
+    """
+
+    type: Literal["profile"]
+    at: PointName
+    line: tuple[PointName, PointName] | None = None
+    center: PointName | None = None
+    points: list[tuple[Expr, Expr]] = Field(min_length=2)
+    period_deg: Expr | None = Field(
+        default=None, description="With center: the profile repeats every this many degrees."
+    )
+    one_sided: bool = Field(
+        default=False,
+        description="The pin may leave the profile on the side its height points to, and is "
+        "pushed back only where it would cross it (contact). Beam mechanisms only.",
+    )
+
+    @model_validator(mode="after")
+    def _one_frame(self):
+        if (self.line is None) == (self.center is None):
+            raise ValueError("a profile needs exactly one of 'line' and 'center'")
+        if self.period_deg is not None and self.center is None:
+            raise ValueError("period_deg goes with a 'center' profile")
+        return self
+
+
+class Tendon(_Joint):
+    """A tendon at ``offset_mm`` from a bending backbone: pulling it by s turns the
+    second body relative to the first by s / offset (radians).
+
+    ``puller`` is the body the tendon is tied to, on a slide along ``axis`` of
+    the first body; ``at`` is a point of the puller. A positive offset turns
+    the second body counter-clockwise when the puller moves towards axis[1].
+    """
+
+    type: Literal["tendon"]
+    puller: BodyId
+    at: PointName
+    axis: tuple[PointName, PointName]
+    offset_mm: Expr
+    route: list[tuple[BodyId, PointName]] = Field(
+        default_factory=list,
+        description="For the drawing only: the (body, point) pairs the cord passes through, "
+        "in order; it is drawn as a thin strip through them on every frame.",
+    )
+
+
 Joint = Annotated[
     Revolute | Prismatic | PinInSlot | Fixed | Spin | GearMesh | RackMesh | Belt | BeltLoop | Screw
     | WormMesh | CamContact | GenevaSlot | Ratchet | Pawl | Flexure | OneWay | SlipGrip
-    | ClutchGrip | IntermittentMeshJoint | BarrelCam | Scroll | Pressed,
+    | ClutchGrip | IntermittentMeshJoint | BarrelCam | Scroll | Pressed | Beam | Profile | Tendon,
     Field(discriminator="type"),
 ]  # fmt: skip
 
@@ -602,6 +693,7 @@ JOINT_TYPES = (
     "revolute", "prismatic", "pin_in_slot", "fixed", "spin", "gear_mesh", "rack_mesh", "belt",
     "belt_loop", "screw", "worm_mesh", "cam_contact", "geneva_slot", "ratchet", "pawl", "flexure",
     "one_way", "slip", "clutch", "intermittent_mesh", "barrel_cam", "scroll", "pressed",
+    "beam", "profile", "tendon",
 )  # fmt: skip
 
 
@@ -758,6 +850,7 @@ class Description(Record):
                 *(p.body for p in getattr(joint, "pulleys", [])),
                 getattr(joint, "carrier", GROUND),
                 getattr(joint, "wheel", GROUND),
+                getattr(joint, "puller", GROUND),
             ):
                 if body not in known:
                     raise ValueError(f"joint {n} names unknown body {body!r}")

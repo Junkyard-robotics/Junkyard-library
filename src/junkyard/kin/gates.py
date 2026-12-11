@@ -197,6 +197,10 @@ def continuity(result: SimResult) -> GateResult:
     weights = np.ones(system.layout.size)
     for body in range(1, system.layout.n_bodies):
         weights[system.layout.base(body) + 2] = system.scale
+    # The segments of beams are the solver's own subdivision: judge the named bodies,
+    # whose sudden jumps (a snap-through, a branch flip) show the same.
+    for body in range(system.layout.n_bodies - system.hidden, system.layout.n_bodies):
+        weights[system.layout.base(body) : system.layout.base(body) + 3] = 0.0
     v = sol.velocity[: sol.frames + 1] * weights
     norms = np.linalg.norm(v, axis=1)
     worst, at = 1.0, 0
@@ -235,6 +239,14 @@ def cycle(result: SimResult) -> GateResult:
                 f"body '{body_id}' does not return to its starting position after one cycle",
             )
         turn = last[b + 2] - first[b + 2]
+        if body >= lay.n_bodies - system.hidden:
+            # A segment of a beam: it must come back unturned, or turned by whole turns
+            # (a beam carried round by a wheel).
+            if abs(math.remainder(turn, 2 * math.pi)) > 1e-6:
+                return GateResult(
+                    "cycle", False, f"'{body_id}' does not come back to its starting shape"
+                )
+            continue
         try:
             sym = body_symmetry(result, body_id)
         except SymmetryError as exc:

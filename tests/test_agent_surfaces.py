@@ -135,8 +135,9 @@ def test_search_by_motion_finds_shapes(library):
     again = library.search_by_motion(path=moved, limit=6)["results"]
     assert [r["id"] for r in again] == [r["id"] for r in straight["results"][:6]]
     sine = [math.sin(k / 60 * math.tau) for k in range(60)]
-    hits = library.search_by_motion(profile=sine, output_motion="linear_reciprocating", limit=2)
-    assert {r["id"] for r in hits["results"]} == {"linkage.scotch_yoke", "cam_intermittent.eccentric_cam"}  # fmt: skip
+    hits = library.search_by_motion(profile=sine, output_motion="linear_reciprocating", limit=3)
+    # Every mechanism whose output is a pure sine ranks first; these two must be among them.
+    assert {"linkage.scotch_yoke", "cam_intermittent.eccentric_cam"} <= {r["id"] for r in hits["results"]}  # fmt: skip
     only_types = library.search_by_motion(input_motion="rotary_continuous", limit=100)
     assert only_types["total"] >= 10 and only_types["resolution"]["by"] == "motion types"
 

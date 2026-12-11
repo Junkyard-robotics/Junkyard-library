@@ -1,0 +1,28 @@
+{
+  "id": "compliant.gripper_distributed",
+  "checked_on": "2026-12-11",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Each finger is a vertical lower strip from the base to a node and a vertical upper strip from the node to the tip. A link strip runs from the central shuttle up to each node. Pulling the shuttle down 2 mm draws each node inwards 1.56 mm and turns it, so the free upper strip (which stays straight, zero strain) swings its tip in 6.50 mm. Both jaws close symmetrically, the right way, with no hinge anywhere: a distributed-compliance gripper. I swept all 32 corners of knee, finger, link height, pull and thickness: every one solves. No overlaps grow, the pull rod stays 1 mm clear of the base blocks, and the closest pads (knee 24, finger 30, link 9, pull 2.2: 10.28 mm each) stay about 2 mm apart. The PNG agrees."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Input linear_stroke (shuttle pull) and output linear_stroke (primary jaw_closing_mm, pad travel across the gripper) fit. The pad actually moves on a shallow arc and tilts, which the README says."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Check: the node moves horizontally (square to its vertical lower strip) and keeps its distance to the link end. With the link direction (12, 8), 12 dx + 8 dp = 0, so |dx/dp| = (20-12)/(15-3) = 0.6667 (computed 0.666667). This is the right closed form. EI = 2000*6*0.8^3/12 = 512 N mm2 (computed 512). The jaw ratio of about 3 at rest (computed 3.007) comes from the node turning, which a pure length argument cannot fix; it rises to 3.47 by the end of the pull, which is plausible. The peak strain is in the links (1.76 %), then the lower strips (0.60 %), and zero in the unloaded upper strips, as expected. Strain is proportional to thickness across the corners. The worst corner (knee 17, link 14, pull 2.2, t 1.0) reaches 2.93 %, under the default 3 % limit. Stroke grows with pull and finger length and with a steeper link, as the README says."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Seven sections, 294 words, no banned words. The README describes the model correctly: lower strips, links to a central shuttle, a node drawn in because the members keep their length, the tip swinging further, and spring-back on release. It says no object is drawn. The parameter advice matches the computed trends: a steeper link means a larger ratio, thicker strips mean more strain, longer fingers mean more tip travel. The summary is correct and the aliases fit. The alternative compliant.passive_snap_fit_gripper exists."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "With max_strain_percent at its lower edge (2 %), the thick-strip corners go over it: knee 17, link 14, pull 2.2 reaches 2.93 % at t 1.0 and about 2.34 % at t 0.8. The default geometry (1.76 %) stays under 2 % and every corner stays under the default 3 %. Raising the max_strain_percent minimum to 3, or capping thickness at 0.8 with pull 2.0, would close this gap.",
+    "'Spread-out bending keeps the computed strain low': the links reach 1.76 % of a 3 % limit at the defaults (59 % of the allowance), so 'moderate' would be more exact.",
+    "The function grip_fragile_irregular ('fragile or oddly shaped objects') is generous for a one-input two-jaw gripper with no object or contact in the model. grip plus comply already covers it; keep the function only if 'gentle' is meant.",
+    "README length is 294 words, close to the 300 limit."
+  ]
+}

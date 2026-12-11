@@ -1,0 +1,45 @@
+id: compliant.crimper
+schema_version: 1.0.0
+canonical_name: "Compliant crimping mechanism (force amplifier)"
+aliases:
+  en: ["compliant crimper", "compliant toggle crimper", "flexure toggle press", "compliant force amplifier"]
+  fr: ["sertisseuse compliante", "amplificateur d'effort à genouillère flexible"]
+  de: ["nachgiebige Crimpzange", "Festkörper-Kniehebelpresse", "nachgiebiger Kraftverstärker"]
+family: compliant
+subfamily: amplifier
+functions: [motion_amplification, linear_actuation]
+input_motion: linear_stroke
+output_motion: linear_stroke
+dof: 1
+compliant: lumped
+solver: beam
+summary: "A one-piece toggle of two links joined by thin flexures: pushing the knee towards straight drives a crimping die down a little with a force many times the push."
+params:
+  - {name: span_mm, unit: mm, default: 18, range: [15, 22], description: "Height of each toggle link."}
+  - {name: offset_mm, unit: mm, default: 3, range: [2.5, 4], description: "How far the knee stands out from the straight line at rest."}
+  - {name: flexure_mm, unit: mm, default: 3, range: [2.8, 3.5], description: "Length of each of the four flexures."}
+  - {name: flexure_t_mm, unit: mm, default: 0.5, range: [0.4, 0.5], description: "Thickness of the flexures."}
+  - {name: modulus_mpa, unit: mpa, default: 2000, range: [1500, 3000], description: "Young's modulus of the material; the default describes a generic stiff plastic."}
+  - {name: max_strain_percent, unit: percent, default: 3, range: [3, 4], description: "Largest surface strain the flexures may see."}
+hero_params: [offset_mm, span_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 2
+  monolithic: true
+alternatives:
+  - target: linkage.toggle_linkage
+    prefer_when: Large forces or long strokes are needed and pins are acceptable.
+    trade_off: Pinned links carry far more load, but bring play, friction and assembly.
+scale_classes: [micro, desktop]
+checks:
+  - quantity: outputs.die_travel_mm.velocity_ratio.max
+    formula: "2 * offset_mm / span_mm"
+    note: "At rest the links keep their length, so the die moves twice the knee offset over the link height per unit of push (rigid toggle)."
+  - quantity: elastic.input_stiffness_n_per_mm
+    formula: "2 * link_n_per_mm * (link_mm / span_mm)**2"
+    note: "Each link is sheared sideways by the push times its length over its height; a link is a rigid bar between two flexures with its ends held square."
+review_status: unreviewed
+updated_at: 2026-12-11

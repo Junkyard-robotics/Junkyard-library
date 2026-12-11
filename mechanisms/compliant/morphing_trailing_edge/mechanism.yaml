@@ -1,0 +1,42 @@
+id: compliant.morphing_trailing_edge
+schema_version: 1.0.0
+canonical_name: "Compliant shape-morphing trailing edge"
+aliases:
+  en: ["morphing trailing edge", "compliant flap", "shape-morphing aerofoil", "seamless flap", "flexible trailing edge"]
+  fr: ["bord de fuite déformable", "volet compliant sans fente"]
+  de: ["formvariable Hinterkante", "nachgiebige Hinterkantenklappe"]
+family: compliant
+subfamily: shape_changer
+functions: [comply, motion_amplification]
+input_motion: linear_stroke
+output_motion: deformation
+dof: 1
+compliant: distributed
+solver: beam
+summary: "The rear of a wing section made of two flexible skins joined at the trailing edge: sliding the root of the lower skin fore and aft bends both skins and lifts or lowers the edge with no gap or hinge."
+params:
+  - {name: chord_mm, unit: mm, default: 60, range: [45, 80], description: "Length of the flexible rear section, from the spar to the trailing edge."}
+  - {name: half_depth_mm, unit: mm, default: 6, range: [4, 8], description: "Half the depth of the section at the spar."}
+  - {name: slide_mm, unit: mm, default: 0.4, range: [0.2, 0.6], description: "How far the root of the lower skin slides either way."}
+  - {name: thickness_mm, unit: mm, default: 0.5, range: [0.3, 0.8], description: "Thickness of each skin."}
+  - {name: modulus_mpa, unit: mpa, default: 2000, range: [1000, 3000], description: "Young's modulus of the skins; the default describes a generic stiff plastic."}
+  - {name: max_strain_percent, unit: percent, default: 3, range: [2, 5], description: "Largest surface strain the skins may see."}
+hero_params: [slide_mm, half_depth_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 2
+  monolithic: false
+alternatives:
+  - target: compliant.direction_changer
+    prefer_when: A small push must become a larger movement at one point, not a smooth change of shape.
+    trade_off: Moves one lever arm only, with a fixed pivot.
+scale_classes: [desktop, mid]
+checks:
+  - quantity: outputs.edge_lift_mm.velocity_ratio.start
+    formula: "chord_mm / (2 * half_depth_mm)"
+    note: "Both skins keep their length and start straight, so the edge moves square to each skin's chord; solving the two conditions gives chord over twice the half-depth."
+review_status: unreviewed
+updated_at: 2026-12-11

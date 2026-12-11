@@ -1,0 +1,53 @@
+derived:
+  ei_nmm2: modulus_mpa * 8 * thickness_mm**3 / 12
+points:
+  # Upper skin from the spar to the trailing edge; lower skin from the sliding root.
+  U: [0, half_depth_mm]
+  L: [0, -half_depth_mm]
+  T: [chord_mm, 0]
+  Tm: [chord_mm - 1, 0]
+  Ty: [chord_mm, 1]
+  # Trailing-edge cap.
+  C0: [chord_mm - 3, 1]
+  C1: [chord_mm + 4, 0]
+  C2: [chord_mm - 3, -1]
+  # Root slider on the lower skin.
+  Lx: [1, -half_depth_mm]
+  S0: [-6, -half_depth_mm - 1.5]
+  S1: [1, -half_depth_mm - 1.5]
+  S2: [1, -half_depth_mm + 1.5]
+  S3: [-6, -half_depth_mm + 1.5]
+  # Fixed front section: nose and spar.
+  N0: [0, half_depth_mm + 1]
+  N1: [-half_depth_mm * 1.2, half_depth_mm * 0.75]
+  N2: [-half_depth_mm * 2, 0]
+  N3: [-half_depth_mm * 1.2, -half_depth_mm + 2]
+  N5: [0, -half_depth_mm + 2]
+  N6: [0, half_depth_mm - 1]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {polygon: [N0, N1, N2, N3, N5, N6]}
+  - id: trailing_edge
+    role: output
+    layer: 1
+    shapes:
+      - {polygon: [C0, C1, C2]}
+  - id: root_slider
+    role: input
+    layer: 2
+    shapes:
+      - {polygon: [S0, S1, S2, S3]}
+joints:
+  - {id: upper_skin, type: beam, between: [ground, trailing_edge], start: U, end: T, thickness_mm: thickness_mm, width_mm: 8, modulus_mpa: modulus_mpa, max_strain_percent: max_strain_percent}
+  - {id: lower_skin, type: beam, between: [root_slider, trailing_edge], start: L, end: T, thickness_mm: thickness_mm, width_mm: 8, modulus_mpa: modulus_mpa, max_strain_percent: max_strain_percent}
+  - {id: slide, type: prismatic, between: [ground, root_slider], at: L, axis: [L, Lx]}
+drivers:
+  - {joint: slide, range_mm: [-slide_mm, slide_mm], wave: sine, name: root_slide_mm}
+trace:
+  - {point: C1, body: trailing_edge, name: trailing_edge}
+outputs:
+  - {name: edge_lift_mm, kind: y, body: trailing_edge, point: T, primary: true}
+  - {name: root_slide_mm, kind: travel, body: root_slider, point: L, axis: [L, Lx]}
+  - {name: edge_angle_deg, kind: rotation, body: trailing_edge}

@@ -1,0 +1,46 @@
+id: coupling_guide.beam_coupling
+schema_version: 1.0.0
+canonical_name: "Beam coupling"
+aliases:
+  en: ["helical beam coupling", "helical coupling", "flexible beam coupling", "slit coupling", "one-piece flexible coupling"]
+  fr: ["accouplement hélicoïdal", "accouplement à fente hélicoïdale", "accouplement flexible monobloc"]
+  de: ["Wendelkupplung", "Federstegkupplung", "Schlitzkupplung"]
+family: coupling_guide
+subfamily: coupling
+functions: [couple_shafts_misaligned, couple_shafts, transmit_backlash_free]
+input_motion: rotary_continuous
+output_motion: rotary_continuous
+dof: 1
+compliant: distributed
+solver: beam
+summary: "A one-piece tube with a helical slot cut round its middle joins two shafts; the slotted section bends to take up a small angle between them while still carrying the turn without play."
+params:
+  - {name: flex_length_mm, unit: mm, default: 16, range: [14, 24], description: "Length of the slotted, flexible section between the two hubs."}
+  - {name: misalignment_deg, unit: deg, default: 4, range: [2, 5], description: "Largest angle between the two shafts, either way."}
+  - {name: thickness_mm, unit: mm, default: 1.2, range: [0.8, 1.2], description: "Thickness of a flat strip with the same bending stiffness as the slotted section."}
+  - {name: modulus_mpa, unit: mpa, default: 70000, range: [70000, 200000], description: "Young's modulus of the coupling; the default describes aluminium."}
+  - {name: max_strain_percent, unit: percent, default: 0.4, range: [0.4, 0.6], description: "Largest surface strain allowed in the equivalent flat strip: a rough guide only, since the real coil is shaped differently and a bend that reverses every turn needs a fatigue check of its own."}
+hero_params: [misalignment_deg, flex_length_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 1
+  monolithic: true
+alternatives:
+  - target: coupling_guide.oldham_coupling
+    prefer_when: The shafts are parallel but offset by more than a few tenths of a millimetre.
+    trade_off: Takes large offsets with little side load, but its sliding disc has some play and wears.
+scale_classes: [micro, desktop, mid]
+checks:
+  - quantity: elastic.input_stiffness_nmm_per_rad
+    formula: "modulus_mpa * 10 * thickness_mm**3 / 12 / flex_length_mm"
+    note: "A section bent by a pure moment: bending stiffness over length."
+  - quantity: elastic.beams.0.peak_strain_percent
+    formula: "100 * thickness_mm * (misalignment_deg * pi / 180) / (2 * flex_length_mm)"
+    note: "A uniform bend through the misalignment angle: half the thickness times the curvature."
+  - quantity: outputs.shaft_tilt_deg.stroke
+    formula: "2 * misalignment_deg"
+review_status: unreviewed
+updated_at: 2026-12-11

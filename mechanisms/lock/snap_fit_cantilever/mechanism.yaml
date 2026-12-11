@@ -1,0 +1,40 @@
+id: lock.snap_fit_cantilever
+schema_version: 1.0.0
+canonical_name: "Cantilever snap-fit"
+aliases:
+  en: ["snap-fit", "snap fit hook", "cantilever snap", "snap hook", "clip hook", "barbed clip"]
+  fr: ["clip à languette", "encliquetage", "crochet élastique"]
+  de: ["Schnapphaken", "Schnappverbindung", "Biegeschnapphaken"]
+family: lock
+subfamily: latch
+functions: [hold_position, mount]
+input_motion: linear_stroke
+output_motion: deformation
+dof: 1
+compliant: distributed
+solver: beam
+summary: "A springy arm with a hook on its end bends aside as a panel slides over the hook's ramp, then springs back behind the panel's edge and holds it."
+params:
+  - {name: length_mm, unit: mm, default: 20, range: [16, 24], description: "Free length of the arm, from its root to the hook."}
+  - {name: thickness_mm, unit: mm, default: 2, range: [1.5, 2.5], description: "Thickness of the arm in the direction it bends."}
+  - {name: undercut_mm, unit: mm, default: 1, range: [0.6, 1.2], description: "Height of the hook above the arm: how far the arm must bend to let the panel past."}
+  - {name: modulus_mpa, unit: mpa, default: 2000, range: [1000, 3000], description: "Young's modulus of the arm material; the default describes a generic stiff plastic."}
+  - {name: max_strain_percent, unit: percent, default: 2.5, range: [1.5, 4], description: "Largest surface strain the arm may see while it snaps."}
+hero_params: [undercut_mm, length_mm]
+traits:
+  backlash: true
+  backdrivable: null
+  self_locking: null
+  actuator_count: 0
+  part_count: 2
+  monolithic: true
+scale_classes: [micro, desktop, mid]
+checks:
+  - quantity: elastic.beams.0.peak_strain_percent
+    formula: "100 * 3 * bend_mm * (length_mm + return_mm) * thickness_mm / (2 * (length_mm**3 + 3 * return_mm * length_mm**2 + 3 * return_mm**2 * length_mm))"
+    note: "Cantilever pushed sideways at the hook's crest, one return length beyond the end of the arm (small-deflection beam theory), by the undercut less the drop that the hook's tilt gives the crest."
+  - quantity: outputs.hook_deflection_mm.stroke
+    formula: "undercut_mm"
+    note: "The crest drops by the undercut while it passes under the panel."
+review_status: unreviewed
+updated_at: 2026-12-11

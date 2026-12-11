@@ -197,11 +197,13 @@ def ratchet_wheel(
     pts = []
     for k in range(teeth):
         a = phase + k * pitch
-        # Radial face at angle a, then the back slopes down to the root at the next face.
-        pts.append((radius - depth, a))
-        pts.append((radius, a))
-        for f in (0.25, 0.5, 0.75):
-            pts.append((radius - depth * f, a + direction * pitch * f))
+        # Radial face at angle a, and the back that slopes down from its top to the
+        # root at the next face, listed in order of increasing angle.
+        back = [(radius - depth * f, a + direction * pitch * f) for f in (0.25, 0.5, 0.75)]
+        if direction == 1:
+            pts += [(radius - depth, a), (radius, a), *back]
+        else:
+            pts += [*reversed(back), (radius, a), (radius - depth, a)]
     return ccw(np.array([[c[0] + r * math.cos(t), c[1] + r * math.sin(t)] for r, t in pts]))
 
 

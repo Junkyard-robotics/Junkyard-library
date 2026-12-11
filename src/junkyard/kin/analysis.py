@@ -11,10 +11,11 @@ import math
 
 import numpy as np
 
+from junkyard.kin import beam as beamlib
 from junkyard.kin import cam as camlib
 from junkyard.kin import ratio as ratiolib
 from junkyard.kin import signature as sig
-from junkyard.kin.planar import Solution
+from junkyard.kin.planar import Solution, input_stiffness
 from junkyard.kin.system import System
 
 DWELL_THRESHOLD = 0.02  # an output "dwells" while its speed is below 2% of its peak speed
@@ -212,6 +213,9 @@ def compute(
         and len(system.programs) == 1
         and not any(j.type in ("ratchet", "pawl") for j in system.description.joints)
     )
+    # Contacts that open and close on beams make kinks (a pawl dropping off a
+    # tooth): a parabola through three samples would overshoot them.
+    smooth = not (system.elastic and system.nonsmooth)
     for n, (spec, _) in enumerate(system.outputs):
         y = series[spec.name]
         unit = "deg" if spec.name.endswith("_deg") else "mm"
@@ -235,13 +239,13 @@ def compute(
         rest_max = _rest_start(ys, kmax, span, periodic)
         if rest_min is not None:
             at_min, vmin = float(xs[rest_min]), float(ys[kmin])
-        elif cyclic or mirrored:
+        elif smooth and (cyclic or mirrored):
             at_min, vmin = _refine_extreme(xs, ys, kmin, periodic)
         else:
             at_min, vmin = float(xs[kmin]), float(ys[kmin])
         if rest_max is not None:
             at_max, vmax = float(xs[rest_max]), float(ys[kmax])
-        elif cyclic or mirrored:
+        elif smooth and (cyclic or mirrored):
             at_max, vmax = _refine_extreme(xs, ys, kmax, periodic)
         else:
             at_max, vmax = float(xs[kmax]), float(ys[kmax])
@@ -271,6 +275,7 @@ def compute(
                 "unit": f"{unit}/{program.unit}",
                 "min": _round(float(v.min())),
                 "max": _round(float(v.max())),
+                "start": _round(float(vel[0])),
                 "mean": _round(float((y[frames] - y[0]) / (inputs[frames] - inputs[0])))
                 if cyclic
                 else _round(float((ys[-1] - ys[0]) / (xs[-1] - xs[0])))
@@ -378,6 +383,8 @@ def compute(
         ]
     if system.flexures:
         computed["flexures"] = _flexures(system, solution, frames, program)
+    if system.elastic:
+        computed["elastic"] = _elastic(system, solution, frames, program)
 
     if traces:
         computed["traces"] = {
@@ -501,6 +508,58 @@ def _flexures(system: System, solution: Solution, frames: int, program) -> dict:
         "note": "small-strain beam theory with the pseudo-rigid-body model; effort is the input "
         + ("torque" if unit == "nmm" else "force")
         + " needed to hold the pose",
+    }
+
+
+def _elastic(system: System, solution: Solution, frames: int, program) -> dict:
+    lay = system.layout
+    beams = []
+    for info in system.beams:
+        p = info.props
+        turns = np.array([[m.value(lay, q) for m in info.springs] for q in solution.q])
+        strain = np.array(
+            [beamlib.peak_strain(row, p, not info.pinned) for row in turns[: frames + 1]]
+        )
+        peak = float(strain.max())
+        beams.append(
+            {
+                "joint": info.label,
+                "length_mm": _round(p.length),
+                "thickness_mm": _round(p.thickness),
+                "bending_stiffness_nmm2": _round(p.ei),
+                "hinges_count": p.segments,
+                "peak_strain_percent": _round(100 * peak),
+                "strain_limit_percent": _round(100 * p.max_strain),
+                "strain_use_percent": _round(100 * peak / p.max_strain),
+                "peak_stress_mpa": _round(peak * p.modulus),
+            }
+        )
+    unit = "nmm" if program.unit == "deg" else "n"
+    per = "nmm_per_rad" if program.unit == "deg" else "n_per_mm"
+    effort = solution.effort[: frames + 1, 0]
+    stiffness = input_stiffness(system, np.zeros(lay.size), np.zeros(len(system.drivers)))
+    # With no spring resisting the input at rest (a contact still open), the value
+    # is rounding noise around zero: report zero.
+    hinges = sum(info.props.hinge_stiffness for info in system.beams)
+    reference = hinges if program.unit == "deg" else hinges / system.scale**2
+    if abs(stiffness) < 1e-9 * reference:
+        stiffness = 0.0
+    return {
+        "beams": beams,
+        "peak_energy_nmm": _round(float(solution.energy.max())),
+        f"input_effort_{unit}": {
+            "min": _round(float(effort.min())),
+            "max": _round(float(effort.max())),
+            "at_min": _round(float(solution.inputs[int(effort.argmin()), 0])),
+            "at_max": _round(float(solution.inputs[int(effort.argmax()), 0])),
+        },
+        f"peak_input_effort_{unit}": _round(float(np.max(np.abs(effort)))),
+        f"input_stiffness_{per}": _round(stiffness),
+        "strain_within_limit": bool(all(b["strain_use_percent"] <= 100 for b in beams)),
+        "note": "least elastic energy on every frame (large deflections, Euler-Bernoulli beams, "
+        "no friction, no inertia); effort is the "
+        + ("torque" if unit == "nmm" else "force")
+        + " the input needs to hold each pose; stiffness is at the reference pose",
     }
 
 

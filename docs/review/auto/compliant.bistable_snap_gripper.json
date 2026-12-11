@@ -1,0 +1,29 @@
+{
+  "id": "compliant.bistable_snap_gripper",
+  "checked_on": "2026-12-11",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "The shuttle is driven down 0 to 2*rise. Both S beams go from the as-made S to the mirrored S (strip y range -2.003 to +2.000 at the defaults). The pins drop in the finger-tail slots and both fingers swing inward, closing. The right jaw tip goes from x 14.0 toward about 7.4 (my figure from rotating (-4, 28) about the pivot by 14 deg), so the jaw gap goes from 28 to about 14.7 mm with no jaw collision. The effort profile shows the snap: +4.9 N peak at 0.27 mm, zero at about 2.6 mm (the energy hump, 6.67 N.mm), negative to -2.36 N at 3.73 mm, then zero again at about 3.9 mm (second well, energy about 5.06 N.mm) and +3.19 N at 4.0 mm. All 16 geometric corners (span 20/26, rise 1.6/2.2, thickness 0.5/0.65; finger_mm does not change the beams) show the same sign pattern, with effort at the end of the stroke positive, so the second rest always lies just short of 2*rise. Nothing floats: the brackets tie the finger pivots to the anchor blocks, and the beams stay between y -2.2 and +2.2, well clear of the floor at y -6. The finger tails are 0.2 mm apart at rest and move apart as they turn; the pins stay inside the tails (16/cos 15.4 deg = 16.59 mm against a 16.7 mm tail at the worst corner). The thumbnail matches."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Input linear_stroke (trigger pushed to a position) and output rotary_oscillating (fingers swing through a limited angle) fit the vocabulary. grip and hold_position fit. store_energy_spring ('release it to return a part to a rest position') fits loosely: the energy released carries the shuttle on to its second rest, not back. The primary output finger_angle_deg is the right finger's rotation, as named."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Finger stroke atan(2r/16): r 2.0 gives 14.036 deg (computed 14.0362); r 1.6 gives 11.310 (11.3099); r 2.2 gives 15.376 (15.3763). The check formula is the right closed form for a pin dropping 2*rise at a 16 mm lever with the pin sliding in the slot. Strain: the mirrored S alone gives t/2 * 12 r/L^2 = 1.80 % at the defaults. The engine's 2.367 % is about 1.32 times that, and the ratio is the same at every corner, so the peak comes from the buckled shape on the way through and scales as t*r/span^2. Worst corner (span 20, rise 2.2, thickness 0.65): 2.815 % against a lower limit edge of 3 %, so A57 holds. Every corner solves, with no solver notes. Input stiffness 55.7 N/mm is far above the 0.65 N/mm two guided beams would give in pure bending. That is the inextensible-strip assumption (moving the shuttle changes the projected length, which only a change of shape can absorb). The README discloses that the strips do not stretch and that a real stretching beam behaves differently."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "7 sections, 270 words, plain and original-sounding; none of the banned words. It describes the two rests correctly ('just under twice their rise': the computed second rest is at about 3.9 of 4.0 mm), the pins in the tail slots, the inextensible strips, and that the object is not drawn. Its warnings (manual reset, creep, real beams with a low rise-to-thickness ratio or stretch losing the second state) are cautions, not performance claims. The range keeps rise/thickness at 2.46 or more, consistent with the 'about twice' warning. Direction is right: pushed down, the fingers close. Traits are reasonable: backdrivable true (opening the fingers drives the shuttle through the slots); part_count 4 (frame, shuttle, two fingers); self_locking null. Aliases fit."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The drive stops at exactly 2*rise, about 0.1 mm past the computed second rest (zero effort near 3.9 mm), where the shuttle needs +3.2 N to hold. The published stroke of 14.04 deg is therefore slightly more than the resting closed angle, about 13.7 deg. A word in the README, or a drive ending at the well, would make the 'stays shut' pose exact.",
+    "'Choosing parameters' leaves out span_mm, which is a hero parameter: a longer span lowers both the snap force (peak 6.86 to 3.15 N at rise 2.2 and thickness 0.65) and the strain (2.82 to 1.67 %).",
+    "'The lever from pivot to pin sets how far the fingers swing' is true, but lever_mm is a fixed derived value (16 mm), not a parameter.",
+    "Alternatives: 'holds less firmly' for the passive snap-fit gripper is a comparison the model does not compute. Suggest softening it or listing the alternative in mechanism.yaml with a trade_off.",
+    "self_locking could arguably be true (the bistable well holds the fingers against loads up to the hump), but null is an honest choice."
+  ]
+}

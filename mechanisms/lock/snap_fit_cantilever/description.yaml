@@ -1,0 +1,92 @@
+derived:
+  half_t_mm: thickness_mm / 2
+  # Catch face at 45 degrees, lead-in ramp at 30 degrees from the beam.
+  return_mm: undercut_mm
+  ramp_mm: undercut_mm * sqrt(3)
+  wall_mm: 1.5
+  gap_mm: 1.5
+  # Cycloidal blend at a quarter and three quarters of each face.
+  c25: 0.25 - 1 / (2 * pi)
+  c75: 0.75 + 1 / (2 * pi)
+  stroke_mm: gap_mm + ramp_mm + wall_mm + return_mm + 1.5
+  window_mm: -half_t_mm - undercut_mm - 1.2
+  # Small-deflection cantilever with the push at the crest, one return length past the
+  # end of the arm: load per bending stiffness, and the hook's tilt it causes.
+  load_per_ei: undercut_mm / (length_mm**3 / 3 + return_mm * length_mm**2 + return_mm**2 * length_mm)
+  tilt_deg: load_per_ei * (length_mm**2 / 2 + return_mm * length_mm) * 180 / pi
+  # The crest sits above the arm's centreline, so tilting the hook lowers it a little:
+  # the arm itself bends by slightly less than the undercut.
+  bend_mm: undercut_mm - (half_t_mm + undercut_mm) * (1 - cosd(tilt_deg))
+points:
+  A: [0, 0]
+  B: [length_mm, 0]
+  # Crest of the hook.
+  H: [length_mm + return_mm, half_t_mm + undercut_mm]
+  Hd: [length_mm + return_mm, half_t_mm + undercut_mm - 1]
+  # Lead-in ramp from the crest to the free end, and catch face back to the beam.
+  R1: [length_mm + return_mm + 0.75 * ramp_mm, half_t_mm + undercut_mm * c25]
+  R2: [length_mm + return_mm + 0.5 * ramp_mm, half_t_mm + undercut_mm * 0.5]
+  R3: [length_mm + return_mm + 0.25 * ramp_mm, half_t_mm + undercut_mm * c75]
+  R4: [length_mm + return_mm + ramp_mm, half_t_mm]
+  K1: [length_mm + 0.75 * return_mm, half_t_mm + undercut_mm * c75]
+  K2: [length_mm + 0.5 * return_mm, half_t_mm + undercut_mm * 0.5]
+  K3: [length_mm + 0.25 * return_mm, half_t_mm + undercut_mm * c25]
+  K4: [length_mm, half_t_mm]
+  T0: [length_mm, -half_t_mm]
+  T1: [length_mm + return_mm + ramp_mm, -half_t_mm]
+  # Panel with a window; its leading lower corner E1 meets the ramp first.
+  E1: [length_mm + return_mm + ramp_mm + gap_mm, half_t_mm]
+  E1x: [length_mm + return_mm + ramp_mm + gap_mm + 1, half_t_mm]
+  E1m: [length_mm + return_mm + ramp_mm + gap_mm - 1, half_t_mm]
+  E2: [length_mm + return_mm + ramp_mm + gap_mm + wall_mm, half_t_mm]
+  E3: [length_mm + return_mm + ramp_mm + gap_mm + wall_mm, half_t_mm + undercut_mm + 5]
+  E4: [length_mm + return_mm + ramp_mm + gap_mm, half_t_mm + undercut_mm + 5]
+  F1: [length_mm + return_mm + ramp_mm + gap_mm, window_mm]
+  F2: [length_mm + return_mm + ramp_mm + gap_mm + wall_mm, window_mm]
+  F3: [length_mm + return_mm + ramp_mm + gap_mm + wall_mm, window_mm - 4]
+  F4: [length_mm + return_mm + ramp_mm + gap_mm, window_mm - 4]
+  G0: [-6, -6]
+  G1: [0, -6]
+  G2: [0, 6]
+  G3: [-6, 6]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {polygon: [G0, G1, G2, G3]}
+  - id: hook
+    role: output
+    layer: 1
+    shapes:
+      - {polygon: [T0, T1, R4, R1, R2, R3, H, K1, K2, K3, K4]}
+  - id: panel
+    role: input
+    layer: 2
+    shapes:
+      - {polygon: [E1, E2, E3, E4]}
+      - {polygon: [F1, F2, F3, F4]}
+joints:
+  - id: arm
+    type: beam
+    between: [ground, hook]
+    start: A
+    end: B
+    thickness_mm: thickness_mm
+    width_mm: 6
+    modulus_mpa: modulus_mpa
+    max_strain_percent: max_strain_percent
+  - {id: insert, type: prismatic, between: [ground, panel], at: E1, axis: [E1, E1m]}
+  # The crest of the hook stays on the edge of the panel as the panel slides past.
+  - id: crest
+    type: profile
+    between: [panel, hook]
+    at: H
+    line: [E1, E1x]
+    points: [[-ramp_mm, undercut_mm], [0, 0], [wall_mm, 0], [wall_mm + return_mm, undercut_mm]]
+drivers:
+  - {joint: insert, range_mm: [0, stroke_mm], name: panel_travel_mm}
+trace:
+  - {point: H, body: hook, name: crest}
+outputs:
+  - {name: hook_deflection_mm, kind: travel, body: hook, point: H, axis: [H, Hd], primary: true}
+  - {name: panel_travel_mm, kind: travel, body: panel, point: E1, axis: [E1, E1m]}

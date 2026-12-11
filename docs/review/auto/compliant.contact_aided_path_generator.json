@@ -1,0 +1,27 @@
+{
+  "id": "compliant.contact_aided_path_generator",
+  "checked_on": "2026-12-11",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "The slider drives the tip pin from -travel to +travel, and the tip drops freely in the vertical slot. Going left, the strip bends as one cantilever. Going right, the node collar reaches the stop at tip travel about gap/0.3125 = 2.56 mm (computed node_shift 0.7818 at 2.5 mm, 0.8036 at 2.94 mm) and is then held sideways while it slides and turns. I swept all 32 geometric corners (length 34/46, node 18/24, gap 0.5/0.8, travel 5/6, thickness 0.5/0.8). Contact is reached at every one (max node shift equals the gap plus 0.003 to 0.09 mm from the collar turning), and the right-hand drop always exceeds the left (for example 0.490 against 0.377 mm at the defaults, and 1.870 against 0.643 at L34/N24/g0.5/T6). The strip stays clear of the stop block above the node: at the worst corner the strip face at node+1.1 mm is near x 1.48 against a stop face at 1.7. Nothing floats; the stop has its bracket to the base. The thumbnail matches."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Input linear_reciprocating (slider pushed back and forth) and output path_open (the tip traces a curve and returns along it) fit the vocabulary. path_generation fits, with the path set by the strip and the stop rather than a linkage. The primary output tip_height_mm is the tip's y, as named."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Input stiffness 3EI/L^3 = 3*216/40^3 = 0.010125 N/mm (computed 0.0101261), the right closed form for the uncontacted cantilever. The node/tip ratio before contact is 5/16 = 0.3125 (computed start 0.31248). Left-side tip drop, from 0.6 d^2/L = 0.375 mm, is 0.377 computed; at the corners 0.441 vs 0.445, 0.635 vs 0.642 and 0.326 vs 0.328. After contact, a clamped span a with a prop and an overhang b loaded at the tip gives a tip compliance b^2 a/(4EI) + b^3/(3EI) = 21.6 mm/N, so 0.046 N/mm. The computed effort rises from 0.025 N at 2.5 mm to 0.142 N at 5 mm, about 0.047 N/mm, 4.6 times the free stiffness. Worst-corner strain is 2.369 % (L34, N24, g0.5, T6, t0.8), below the lower limit edge of 2.5 %, so A57 holds. All corners solve with no notes."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "7 sections, 295 words, plain and original; none of the banned words. The left side bends as one cantilever with a gentle drop; the right side meets the stop, which holds the middle sideways, so the strip is stiffer and the tip drops faster. All of that matches the computed motion. It is right that a smaller gap brings the change sooner, a higher stop makes the strip stiffer after contact (peak effort 0.62 against 0.20 N at L34/T5/g0.5/t0.5) and the travel sets how far past the change the tip goes. It says friction is left out and that the stop pushes but never pulls. Traits fit: backdrivable true, self_locking false, part_count 3 (frame with stop, strip, slider). Aliases and the alternative are apt."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "Contact is made at a fixed point NR on the collar, not on the collar's surface, so the drawn collar disc sinks into the stop face as the node turns: 0.009 mm at the defaults and up to 0.093 mm at length 34 / node 24 / gap 0.5 / travel 6 (collar turned 22.7 deg). This is invisible at plate scale but is a real drawn overlap. Contacting on a flat face, or using a smaller collar, would remove it.",
+    "'The change is abrupt, which can excite vibration in fast motion' is a dynamic caution the model (no mass) cannot show. It is fine as a warning but could say so.",
+    "The primary output is the tip height, whose stroke is under 2 mm. The path's character shows more clearly in the trace and in node_shift_mm, which the README could point to."
+  ]
+}

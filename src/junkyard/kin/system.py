@@ -15,6 +15,7 @@ from itertools import pairwise
 import numpy as np
 
 from junkyard import expr
+from junkyard.kin import beam as beamlib
 from junkyard.kin import belt as beltlib
 from junkyard.kin import cam as camlib
 from junkyard.kin import contact as contactlib
@@ -22,11 +23,13 @@ from junkyard.kin import event as eventlib
 from junkyard.kin import flexure as flexlib
 from junkyard.kin.constraints import (
     GROUND_INDEX,
+    Bearing,
     Coincide,
     Constraint,
     Layout,
     Measure,
     Proj,
+    Radius,
     Rot,
     Scalar,
     SpinTurn,
@@ -192,6 +195,22 @@ class BeltLoopInfo:
 
 
 @dataclass
+class BeamInfo:
+    """A beam cut into hinges; ``chain`` lists the bodies from the clamp to the tip."""
+
+    joint: int
+    label: str
+    props: beamlib.BeamProps
+    start: np.ndarray
+    end: np.ndarray
+    hinges: np.ndarray  # (n, 2) reference positions
+    chain: list[int]  # base, segment bodies..., the body after the last hinge
+    tip_body: int
+    pinned: bool
+    springs: list[Measure] = field(default_factory=list)  # hinge turns, clamp to tip
+
+
+@dataclass
 class System:
     record: MechanismRecord
     description: Description
@@ -212,6 +231,16 @@ class System:
     belts: list[BeltInfo] = field(default_factory=list)
     belt_loops: list[BeltLoopInfo] = field(default_factory=list)
     barrels: list[BarrelInfo] = field(default_factory=list)
+    beams: list[BeamInfo] = field(default_factory=list)
+    #: Elastic springs (linear measures and stiffness): the elastic solver minimises their energy.
+    springs: list[tuple[Measure, float]] = field(default_factory=list)
+    #: Bodies the description does not name (the segments of beams).
+    hidden: int = 0
+    #: Stiffness that makes the elastic equations about the size of the joint equations.
+    elastic_scale: float = 1.0
+    #: Indexes of contacts (one-sided constraints) that are open in the current pose.
+    inactive: frozenset = frozenset()
+    pending_inactive: frozenset = frozenset()
     #: Couplings with memory: each has commit(layout, q), snapshot(), restore(state), reset().
     stateful: list[object] = field(default_factory=list)
     #: Grips collected per follower coordinate, turned into one equation each after the joints.
@@ -224,6 +253,11 @@ class System:
 
     def index(self, body: str) -> int:
         return self.body_ids.index(body)
+
+    @property
+    def elastic(self) -> bool:
+        """Poses are found by least elastic energy, not by the joints alone."""
+        return bool(self.beams)
 
     @property
     def stepping(self) -> bool:
@@ -308,6 +342,8 @@ def compile_system(
 
     body_ids = [GROUND] + [b.id for b in description.bodies if b.id != GROUND]
     index = {b: i for i, b in enumerate(body_ids)}
+    named = len(body_ids)
+    beam_plans = _plan_beams(description, names, points, body_ids)
 
     def pt(name: str) -> np.ndarray:
         if name not in points:
@@ -328,6 +364,11 @@ def compile_system(
         elif isinstance(at, tuple):
             for b, name in zip(joint.between, at, strict=True):
                 carried[index[b]].append(pt(name))
+    for plan in beam_plans:
+        for body, pts in plan["carried"].items():
+            carried[body] = pts
+        for b in (plan["base"], plan["tip"]):
+            carried[b].append(plan["start"] if b == plan["base"] else plan["end"])
     origins = np.zeros((len(body_ids), 2))
     for i, pts in carried.items():
         if i != GROUND_INDEX and pts:
@@ -339,6 +380,8 @@ def compile_system(
     n_spins = sum(1 for j in description.joints if j.type == "spin")
     layout = Layout(len(body_ids), origins, n_spins)
     sys_ = System(record, description, params, names, points, body_ids, layout, scale)
+    sys_.hidden = len(body_ids) - named
+    plans_by_joint = {plan["joint"]: plan for plan in beam_plans}
 
     spin_of: dict[int, SpinInfo] = {}
     for joint in description.joints:
@@ -352,11 +395,26 @@ def compile_system(
     for n, joint in enumerate(description.joints):
         before = len(sys_.constraints)
         label = joint.id or f"joint {n} ({joint.type})"
-        _compile_joint(sys_, n, joint, label, index, spin_of)
+        if joint.type == "beam":
+            _compile_beam(sys_, n, joint, label, plans_by_joint[n])
+        else:
+            _compile_joint(sys_, n, joint, label, index, spin_of)
         sys_.joint_constraint_count.append(sum(c.rows for c in sys_.constraints[before:]))
 
     _drop_redundant_belt_rows(sys_)
     _compile_grip_groups(sys_)
+    if not sys_.beams and any(getattr(c, "one_sided", False) for c in sys_.constraints):
+        raise CompileError("a one-sided profile needs the elastic solver: use it with beams")
+    if sys_.beams:
+        if any(getattr(c, "one_sided", False) for c in sys_.constraints):
+            sys_.nonsmooth = True  # contact starts and stops: no smoothness test
+        if sys_.stateful or sys_.belt_loops or sys_.cams:
+            raise CompileError(
+                "beams cannot yet be combined with joints that remember (grips, pressed), cams or belt loops"
+            )
+        # Flexure hinges are springs too once poses come from least energy.
+        for flex in sys_.flexures:
+            sys_.springs.append((flex.measure, flex.props.stiffness_nmm_per_rad))
 
     for d, driver in enumerate(description.drivers):
         _compile_driver(sys_, d, driver, index, spin_of)
@@ -368,6 +426,164 @@ def compile_system(
     for output in description.outputs:
         sys_.outputs.append((output, _output_fn(sys_, output, index, spin_of)))
     return sys_
+
+
+def _plan_beams(description: Description, names, points, body_ids: list[str]) -> list[dict]:
+    """Cut every beam into hinges and add its segment bodies to ``body_ids``."""
+    plans = []
+    index = {b: i for i, b in enumerate(body_ids)}
+    for n, joint in enumerate(description.joints):
+        if joint.type != "beam":
+            continue
+        label = joint.id or f"joint {n} (beam)"
+        try:
+            start = np.array(points[joint.start])
+            end = np.array(points[joint.end])
+        except KeyError as exc:
+            raise CompileError(f"{label}: unknown point {exc.args[0]!r}") from None
+        try:
+            rise = 0.0 if joint.rise_mm is None else expr.number(joint.rise_mm, names)
+            shape: dict = {}
+            if joint.sweep_deg is not None:
+                shape["sweep"] = math.radians(expr.number(joint.sweep_deg, names))
+            if joint.tangents_deg is not None:
+                shape["tangents"] = tuple(
+                    math.radians(expr.number(t, names)) for t in joint.tangents_deg
+                )
+            length, hinges = beamlib.hinge_points(start, end, rise, joint.segments, **shape)
+        except (expr.ExprError, beamlib.BeamError) as exc:
+            raise CompileError(f"{label}: {exc}") from exc
+        base, tip = (index[x] for x in joint.between)
+        chain = [base]
+        carried: dict[int, list[np.ndarray]] = {}
+        last = joint.segments if joint.tip == "pinned" else joint.segments - 1
+        for i in range(1, last + 1):
+            body = len(body_ids)
+            body_ids.append(f"{label}~{i}")
+            chain.append(body)
+            carried[body] = [hinges[i - 1], hinges[i] if i < joint.segments else end]
+        chain.append(tip)
+        plans.append(
+            {
+                "joint": n,
+                "label": label,
+                "start": start,
+                "end": end,
+                "rise": rise,
+                "length": length,
+                "hinges": hinges,
+                "chain": chain,
+                "base": base,
+                "tip": tip,
+                "carried": carried,
+            }
+        )
+    return plans
+
+
+def _compile_beam(sys_: System, n: int, joint, label: str, plan: dict) -> None:
+    try:
+        p = beamlib.props(
+            plan["length"],
+            thickness=sys_.num(joint.thickness_mm),
+            width=sys_.num(joint.width_mm),
+            modulus=sys_.num(joint.modulus_mpa),
+            max_strain=sys_.num(joint.max_strain_percent) / 100,
+            segments=joint.segments,
+        )
+    except beamlib.BeamError as exc:
+        raise CompileError(f"{label}: {exc}") from exc
+    pinned = joint.tip == "pinned"
+    chain = plan["chain"]
+    info = BeamInfo(
+        n, label, p, plan["start"], plan["end"], plan["hinges"], chain, plan["tip"], pinned
+    )
+    k = p.hinge_stiffness
+    for i in range(joint.segments):
+        before, after = chain[i], chain[i + 1]
+        sys_.constraints.append(
+            Coincide(before, after, plan["hinges"][i], label=f"{label}: hinge {i + 1}")
+        )
+        measure = Rot(after, before)
+        info.springs.append(measure)
+        sys_.springs.append((measure, k))
+    if pinned:
+        sys_.constraints.append(
+            Coincide(chain[-2], chain[-1], plan["end"], label=f"{label}: pinned tip")
+        )
+    sys_.beams.append(info)
+
+
+def _profile_function(sys_: System, joint, label: str, period: float | None):
+    """Height (or radius) as a function of position (or angle in radians), with its slope."""
+    pts = [(sys_.num(a), sys_.num(b)) for a, b in joint.points]
+    if joint.center is not None:
+        pts = [(math.radians(a), b) for a, b in pts]
+    xs = [x for x, _ in pts]
+    if any(x1 - x0 < 1e-9 for x0, x1 in pairwise(xs)):
+        raise CompileError(f"{label}: profile positions must increase")
+    if period is not None and xs[-1] - xs[0] > period + 1e-9:
+        raise CompileError(f"{label}: the profile points span more than one period")
+
+    def f(x: float) -> tuple[float, float]:
+        if period is not None:
+            x = xs[0] + (x - xs[0]) % period
+        if x <= xs[0]:
+            return pts[0][1], 0.0
+        for (x0, h0), (x1, h1) in pairwise(pts):
+            if x <= x1:
+                v, dv = camlib.law_value("cycloidal", (x - x0) / (x1 - x0))
+                return h0 + (h1 - h0) * v, (h1 - h0) * dv / (x1 - x0)
+        if period is not None:
+            # From the last point round to the first point one period later.
+            x0, h0 = pts[-1]
+            x1, h1 = pts[0][0] + period, pts[0][1]
+            if x1 - x0 < 1e-9:
+                return h0, 0.0
+            v, dv = camlib.law_value("cycloidal", (x - x0) / (x1 - x0))
+            return h0 + (h1 - h0) * v, (h1 - h0) * dv / (x1 - x0)
+        return pts[-1][1], 0.0
+
+    return f
+
+
+def _compile_profile(sys_: System, joint, label: str, a: int, b: int) -> None:
+    pin = sys_.point(joint.at)
+    if joint.line is not None:
+        p0, p1 = (sys_.point(x) for x in joint.line)
+        u = _unit(p1 - p0, f"{label} line")
+        normal = np.array([-u[1], u[0]])
+        f = _profile_function(sys_, joint, label, None)
+        sys_.constraints.append(
+            Scalar(
+                [(1.0, Proj(a, b, p0, pin, normal))],
+                function=f,
+                source=Proj(a, b, p0, pin, u),
+                label=f"{label}: pin on the profile",
+                one_sided=joint.one_sided,
+            )
+        )
+        return
+    c = sys_.point(joint.center)
+    d = pin - c
+    if float(np.linalg.norm(d)) < 1e-9:
+        raise CompileError(f"{label}: the pin sits on the profile's centre")
+    period = None
+    if joint.period_deg is not None:
+        period_deg = sys_.num(joint.period_deg)
+        if period_deg <= 0 or abs(360 / period_deg - round(360 / period_deg)) > 1e-9:
+            raise CompileError(f"{label}: period_deg must divide 360")
+        period = math.radians(period_deg)
+    f = _profile_function(sys_, joint, label, period)
+    sys_.constraints.append(
+        Scalar(
+            [(1.0, Radius(a, b, c, pin))],
+            function=f,
+            source=Bearing(a, b, c, pin, math.atan2(d[1], d[0])),
+            label=f"{label}: pin on the profile",
+            one_sided=joint.one_sided,
+        )
+    )
 
 
 def _shape_points(shape) -> list[str]:
@@ -695,6 +911,21 @@ def _compile_joint(sys_: System, n: int, joint, label: str, index: dict[str, int
                     (joint.hand * lead / (2 * math.pi), Rot(a, c)),
                 ],
                 label=label,
+            )
+        )
+    elif kind == "profile":
+        _compile_profile(sys_, joint, label, a, b)
+    elif kind == "tendon":
+        puller = index[joint.puller]
+        at = sys_.point(joint.at)
+        u = _unit(sys_.point(joint.axis[1]) - sys_.point(joint.axis[0]), f"{label} axis")
+        offset = sys_.num(joint.offset_mm)
+        if abs(offset) < 1e-9:
+            raise CompileError(f"{label}: offset_mm must not be 0")
+        add(
+            Scalar(
+                [(1.0, Proj(a, puller, at, at, u)), (-offset, Rot(b, a))],
+                label=f"{label}: tendon length",
             )
         )
     elif kind == "pressed":

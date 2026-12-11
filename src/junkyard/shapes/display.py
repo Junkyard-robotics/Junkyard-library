@@ -189,6 +189,9 @@ def build_display(system: System) -> Display:
             by_index[b].shapes.append(DShape([P.disc(system.point(joint.at), pin_r, 20)], "pin"))
     for info in system.genevas:
         by_index[info.driver].shapes.append(DShape([P.disc(info.pin, 0.9 * pin_r, 20)], "pin"))
+    for info in system.beams:
+        if info.pinned and info.tip_body in by_index:
+            by_index[info.tip_body].shapes.append(DShape([P.disc(info.end, pin_r, 20)], "pin"))
 
     display = Display(system, unit, bodies)
     for belt in system.belts:
@@ -681,6 +684,45 @@ def motion_document(
 
     for groove in display.grooves:
         connectors.append(_groove(groove, sol, lay, frames, grow))
+
+    for info in system.beams:
+        # The computed shape: clamp, every hinge, tip.
+        per_frame = []
+        for k in range(frames):
+            q = sol.q[k]
+            curve = np.array(
+                [lay.world(q, info.chain[0], info.start)]
+                + [lay.world(q, info.chain[i], h) for i, h in enumerate(info.hinges)]
+                + [lay.world(q, info.chain[-1], info.end)]
+            )
+            grow(curve, k == 0)
+            per_frame.append(_pts(curve))
+        width = max(info.props.thickness, 0.35 * display.unit)
+        connectors.append({"kind": "strip", "width": _r(width, 4), "frames": per_frame})
+
+    for joint in system.description.joints:
+        # A tendon's cord, through the points it is routed by (drawing only).
+        if joint.type != "tendon" or not joint.route:
+            continue
+        # Drawn as a cable whose closed path runs out along the route and back.
+        route = [(system.index(b), system.point(p)) for b, p in joint.route]
+        per_frame = []
+        for k in range(frames):
+            curve = np.array([lay.world(sol.q[k], b, p) for b, p in route])
+            grow(curve, k == 0)
+            per_frame.append(_pts(np.concatenate([curve, curve[-2:0:-1]])))
+        connectors.append(
+            {
+                "kind": "belt",
+                "style": "cable",
+                "width": _r(0.6 * display.unit, 4),
+                "body": index_of[GROUND_INDEX],
+                "points": per_frame[0],
+                "frames": per_frame,
+                "travel": [0.0] * frames,
+                "net_travel": 0.0,
+            }
+        )
 
     traces_out = []
     for (name, body, p), path in zip(system.traces, result.traces.values(), strict=True):

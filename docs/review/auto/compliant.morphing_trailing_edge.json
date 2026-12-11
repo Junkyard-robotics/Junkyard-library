@@ -1,0 +1,28 @@
+{
+  "id": "compliant.morphing_trailing_edge",
+  "checked_on": "2026-12-11",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "The lower skin's root slides +/-slide_mm along x. Aft (+x) lifts the edge (+1.996 mm at +0.4) and forward lowers it (-1.996 at -0.4). Both skins bow smoothly, there is no hinge line, and the cap stays on both skins. The motion is antisymmetric and smooth: the velocity ratio stays between 4.97 and 5.00. All 16 geometric corners (chord 45/80, half_depth 4/8, slide 0.2/0.6, thickness 0.3/0.8) solve with no notes and do the same. The slider sits below the nose with a gap (top at -h+1.5 against the nose bottom at -h+2), and the upper skin root is inside the nose block. The cap encloses the skin ends. Nothing floats, apart from the slider guide, which is shown only as the rail line. The thumbnail matches: a thin wedge, the orange root slider and the edge trace."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Input linear_stroke (root set to a position) and output deformation (the skins change shape) fit the vocabulary. comply fits, and so does motion_amplification (a nearly fixed ratio of chord/(2h) from slide to lift). The primary output edge_lift_mm is the edge's y, as named."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Inextensible straight skins: the edge moves square to both chords, giving lift/slide = chord/(2h) = 5.000 (computed start 5.0). At the corners, 45/8*0.6 = 3.375 against 3.341, and 80/8*0.6 = 6.0 against 5.858; the small shortfall is the finite rotation. The check formula is the right closed form. Moment balance at the free cap, with each skin acting as a fixed-fixed beam given an end offset d and end rotation th, gives th = 1.5 d/L = 0.75 slide/h. That is 2.865 deg at the defaults (computed 2.8626), 2.149 deg at h 4 / slide 0.2 (2.1478), and it is independent of chord, as computed. Input stiffness from the same model is 2 * 1.5 EI (L/2h)^2/L^3 = 150 EI/L^3 = 0.1146 N/mm (computed 0.1152). The root strain 3 d/L^2 * t/2 = 0.041 % (computed 0.043). The worst corner (chord 45, h 4, slide 0.6, thickness 0.8) gives 0.219 %, far below the 2 % lower limit edge, so A57 holds."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "7 sections, 300 words, at the upper bound; plain and original; none of the banned words. The direction is right: aft lifts, forward lowers. The amplification 'length of the section over its depth' equals chord/(2h). It is right that a longer, shallower section gives more lift per slide and that thicker skins raise force and strain. It states what the model leaves out: air load, inner structure, the flat-sided skins. There are no claims of speed or durability. Traits fit: backdrivable true, self_locking false (the README says the actuator must hold against spring-back), monolithic false. Aliases fit."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The README is exactly 300 words; any addition will exceed the limit.",
+    "part_count 2 holds only if the skins and the cap count as one compliant piece fixed to the spar, with the slider as the other part. Counting rigid parts strictly gives three (spar, slider, edge cap), so a word in the README would settle it.",
+    "'Large slides can buckle a skin into a wavy shape' is a sensible caution, but nothing in the declared ranges shows it (the velocity ratio stays between 4.97 and 5.0).",
+    "The root slider's guide is drawn only as a rail line, with no guide on the frame."
+  ]
+}

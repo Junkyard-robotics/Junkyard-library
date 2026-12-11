@@ -1,0 +1,85 @@
+derived:
+  a_mm: 15
+  sx_mm: 3
+  tip_mm: knee_mm + finger_mm
+points:
+  # Each finger: a lower beam from the base to a node, an upper beam from the node to the tip.
+  LA: [-a_mm, 0]
+  LN: [-a_mm, knee_mm]
+  LT: [-a_mm, tip_mm]
+  RA: [a_mm, 0]
+  RN: [a_mm, knee_mm]
+  RT: [a_mm, tip_mm]
+  # Links from the shuttle to the nodes.
+  LS: [-sx_mm, link_y_mm]
+  RS: [sx_mm, link_y_mm]
+  M: [0, link_y_mm]
+  Md: [0, link_y_mm - 1]
+  RNx: [a_mm - 1, knee_mm]
+  # Jaw pads at the tips.
+  LP: [-a_mm + 2.5, tip_mm]
+  RP: [a_mm - 2.5, tip_mm]
+  # Shuttle block and pull rod.
+  S0: [-sx_mm, link_y_mm - 2]
+  S1: [sx_mm, link_y_mm - 2]
+  S2: [sx_mm, link_y_mm + 2]
+  S3: [-sx_mm, link_y_mm + 2]
+  R0: [0, link_y_mm - 2]
+  R1: [0, -12]
+  # Base.
+  G0: [-a_mm - 5, 0]
+  G1: [-2, 0]
+  G2: [-2, -6]
+  G3: [-a_mm - 5, -6]
+  H0: [2, 0]
+  H1: [a_mm + 5, 0]
+  H2: [a_mm + 5, -6]
+  H3: [2, -6]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {polygon: [G0, G1, G2, G3]}
+      - {polygon: [H0, H1, H2, H3]}
+  - id: left_node
+    role: moving
+    layer: 1
+    shapes:
+      - {disc: {center: LN, radius_mm: 1.6}}
+  - id: right_node
+    role: moving
+    layer: 1
+    shapes:
+      - {disc: {center: RN, radius_mm: 1.6}}
+  - id: left_tip
+    role: output
+    layer: 1
+    shapes:
+      - {bar: [LT, LP], width_mm: 2.4}
+  - id: right_tip
+    role: output
+    layer: 1
+    shapes:
+      - {bar: [RT, RP], width_mm: 2.4}
+  - id: shuttle
+    role: input
+    layer: 2
+    shapes:
+      - {polygon: [S0, S1, S2, S3]}
+      - {bar: [R0, R1], width_mm: 2}
+joints:
+  - {id: left_lower, type: beam, between: [ground, left_node], start: LA, end: LN, thickness_mm: thickness_mm, width_mm: 6, modulus_mpa: modulus_mpa, max_strain_percent: max_strain_percent}
+  - {id: left_upper, type: beam, between: [left_node, left_tip], start: LN, end: LT, thickness_mm: thickness_mm, width_mm: 6, modulus_mpa: modulus_mpa, max_strain_percent: max_strain_percent}
+  - {id: left_link, type: beam, between: [shuttle, left_node], start: LS, end: LN, thickness_mm: thickness_mm, width_mm: 6, modulus_mpa: modulus_mpa, max_strain_percent: max_strain_percent}
+  - {id: right_lower, type: beam, between: [ground, right_node], start: RA, end: RN, thickness_mm: thickness_mm, width_mm: 6, modulus_mpa: modulus_mpa, max_strain_percent: max_strain_percent}
+  - {id: right_upper, type: beam, between: [right_node, right_tip], start: RN, end: RT, thickness_mm: thickness_mm, width_mm: 6, modulus_mpa: modulus_mpa, max_strain_percent: max_strain_percent}
+  - {id: right_link, type: beam, between: [shuttle, right_node], start: RS, end: RN, thickness_mm: thickness_mm, width_mm: 6, modulus_mpa: modulus_mpa, max_strain_percent: max_strain_percent}
+  - {id: pull, type: prismatic, between: [ground, shuttle], at: M, axis: [M, Md]}
+drivers:
+  - {joint: pull, range_mm: [0, pull_mm], name: pull_mm}
+trace:
+  - {point: RP, body: right_tip, name: right_pad}
+outputs:
+  - {name: jaw_closing_mm, kind: travel, body: right_tip, point: RP, axis: [RN, RNx], primary: true}
+  - {name: node_travel_mm, kind: travel, body: right_node, point: RN, axis: [RN, RNx]}
+  - {name: pull_mm, kind: travel, body: shuttle, point: M, axis: [M, Md]}

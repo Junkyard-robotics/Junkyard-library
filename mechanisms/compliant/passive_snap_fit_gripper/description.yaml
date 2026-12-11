@@ -1,0 +1,75 @@
+derived:
+  r_mm: object_diameter_mm / 2
+  pad_mm: 1
+  pad_x_mm: jaw_gap_mm / 2 + pad_mm
+  beam_x_mm: r_mm + 2.5
+  # The object starts clear above the pads and ends with its centre below them, resting on the seat.
+  start_mm: jaw_length_mm + r_mm + pad_mm + 3
+  hold_mm: jaw_length_mm - 0.45 * r_mm
+  travel_mm: start_mm - hold_mm
+  # Check: a finger fully spread. The pad sits arm_mm inboard of the finger's end, so the
+  # finger's tilt lifts it (a moment at the tip) and pulls it in a little (less bending).
+  arm_mm: beam_x_mm - pad_x_mm
+  spread_mm: r_mm + pad_mm - pad_x_mm
+  tilt0_deg: 1.5 * spread_mm / jaw_length_mm * 180 / pi
+  bend0_mm: spread_mm - arm_mm * (1 - cosd(tilt0_deg))
+  load0: bend0_mm / (jaw_length_mm**3 / 3 + arm_mm * sind(tilt0_deg) * jaw_length_mm**2 / 2)
+  tilt_deg: load0 * (jaw_length_mm**2 / 2 + arm_mm * sind(tilt0_deg) * jaw_length_mm) * 180 / pi
+  bend_mm: spread_mm - arm_mm * (1 - cosd(tilt_deg))
+  load_per_ei: bend_mm / (jaw_length_mm**3 / 3 + arm_mm * sind(tilt_deg) * jaw_length_mm**2 / 2)
+  root_curvature: load_per_ei * (jaw_length_mm + arm_mm * sind(tilt_deg))
+points:
+  LA: [-beam_x_mm, 0]
+  LB: [-beam_x_mm, jaw_length_mm]
+  LP: [-pad_x_mm, jaw_length_mm]
+  RA: [beam_x_mm, 0]
+  RB: [beam_x_mm, jaw_length_mm]
+  RP: [pad_x_mm, jaw_length_mm]
+  C: [0, start_mm]
+  Cd: [0, start_mm - 1]
+  G0: [-beam_x_mm - 5, -6]
+  G1: [beam_x_mm + 5, -6]
+  G2: [beam_x_mm + 5, 0]
+  G3: [-beam_x_mm - 5, 0]
+  # Seat under the held object.
+  S0: [-3, 0]
+  S1: [3, 0]
+  S2: [3, hold_mm - r_mm]
+  S3: [-3, hold_mm - r_mm]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {polygon: [G0, G1, G2, G3]}
+      - {polygon: [S0, S1, S2, S3]}
+  - id: left_jaw
+    role: output
+    layer: 1
+    shapes:
+      - {bar: [LB, LP], width_mm: 2}
+      - {disc: {center: LP, radius_mm: pad_mm}}
+  - id: right_jaw
+    role: output
+    layer: 1
+    shapes:
+      - {bar: [RB, RP], width_mm: 2}
+      - {disc: {center: RP, radius_mm: pad_mm}}
+  - id: object
+    role: input
+    layer: 2
+    shapes:
+      - {disc: {center: C, radius_mm: r_mm}}
+joints:
+  - {id: left_finger, type: beam, between: [ground, left_jaw], start: LA, end: LB, thickness_mm: thickness_mm, width_mm: 6, modulus_mpa: modulus_mpa, max_strain_percent: max_strain_percent}
+  - {id: right_finger, type: beam, between: [ground, right_jaw], start: RA, end: RB, thickness_mm: thickness_mm, width_mm: 6, modulus_mpa: modulus_mpa, max_strain_percent: max_strain_percent}
+  - {id: push, type: prismatic, between: [ground, object], at: C, axis: [C, Cd]}
+  # Each pad touches the object's outline from outside and can leave it.
+  - {id: left_contact, type: profile, between: [object, left_jaw], at: LP, center: C, points: [[-180, r_mm + pad_mm], [180, r_mm + pad_mm]], one_sided: true}
+  - {id: right_contact, type: profile, between: [object, right_jaw], at: RP, center: C, points: [[-180, r_mm + pad_mm], [180, r_mm + pad_mm]], one_sided: true}
+drivers:
+  - {joint: push, range_mm: [0, travel_mm], name: object_travel_mm}
+trace:
+  - {point: LP, body: left_jaw, name: left_pad}
+outputs:
+  - {name: pad_spacing_mm, kind: distance, body: right_jaw, points: [RP, LP], other: left_jaw, primary: true}
+  - {name: object_travel_mm, kind: travel, body: object, point: C, axis: [C, Cd]}

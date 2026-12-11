@@ -73,6 +73,222 @@
       "title": "BarrelCam",
       "type": "object"
     },
+    "Beam": {
+      "additionalProperties": false,
+      "description": "A slender beam that bends: from ``start`` on the first body to ``end`` on the second.\n\nThe beam is clamped to the first body. At its end it is clamped to the\nsecond body (``tip: clamped``), or pinned to it (``tip: pinned``). It is\nstraight in the reference pose unless ``rise_mm`` gives it a cosine bow,\nand it carries no stress there. Its shape on every frame is the one of\nleast elastic energy (large deflections, Euler-Bernoulli).",
+      "properties": {
+        "between": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "Between",
+          "type": "array"
+        },
+        "end": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "End",
+          "type": "string"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "max_strain_percent": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Max Strain Percent"
+        },
+        "modulus_mpa": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Modulus Mpa"
+        },
+        "rise_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Height of a stress-free cosine bow, to the left of start -> end.",
+          "title": "Rise Mm"
+        },
+        "segments": {
+          "default": 24,
+          "description": "Hinges the beam is computed with.",
+          "maximum": 48,
+          "minimum": 8,
+          "title": "Segments",
+          "type": "integer"
+        },
+        "start": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "Start",
+          "type": "string"
+        },
+        "sweep_deg": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "A stress-free circular arc whose direction turns by this much, counter-clockwise, from start to end.",
+          "title": "Sweep Deg"
+        },
+        "tangents_deg": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "A stress-free cubic curve leaving start and reaching end in these directions (degrees, counter-clockwise from +x).",
+          "title": "Tangents Deg"
+        },
+        "thickness_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Thickness Mm"
+        },
+        "tip": {
+          "default": "clamped",
+          "enum": [
+            "clamped",
+            "pinned"
+          ],
+          "title": "Tip",
+          "type": "string"
+        },
+        "type": {
+          "const": "beam",
+          "title": "Type",
+          "type": "string"
+        },
+        "width_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Width Mm"
+        }
+      },
+      "required": [
+        "between",
+        "type",
+        "start",
+        "end",
+        "thickness_mm",
+        "width_mm",
+        "modulus_mpa",
+        "max_strain_percent"
+      ],
+      "title": "Beam",
+      "type": "object"
+    },
     "Belt": {
       "additionalProperties": false,
       "description": "Two pulleys or sprockets joined by a belt, chain or cable loop.",
@@ -2616,6 +2832,159 @@
       "title": "Prismatic",
       "type": "object"
     },
+    "Profile": {
+      "additionalProperties": false,
+      "description": "A pin of the second body (``at``) stays on a profile of the first body.\n\nWith ``line: [P, Q]`` the profile is a height to the left of P -> Q as a\nfunction of the distance along it; with ``center`` it is a radius as a\nfunction of the angle about the centre (degrees, counter-clockwise from the\nreference position of the pin). ``points`` are (position, height) pairs in\nincreasing position; neighbours are joined by a curve that starts and ends\nflat, so the pin's height changes smoothly. Outside the points the height\nstays at the nearest end value. The pin slides along the profile freely.",
+      "properties": {
+        "at": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "At",
+          "type": "string"
+        },
+        "between": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "Between",
+          "type": "array"
+        },
+        "center": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Center"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "line": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                  "type": "string"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Line"
+        },
+        "one_sided": {
+          "default": false,
+          "description": "The pin may leave the profile on the side its height points to, and is pushed back only where it would cross it (contact). Beam mechanisms only.",
+          "title": "One Sided",
+          "type": "boolean"
+        },
+        "period_deg": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "With center: the profile repeats every this many degrees.",
+          "title": "Period Deg"
+        },
+        "points": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              }
+            ],
+            "type": "array"
+          },
+          "minItems": 2,
+          "title": "Points",
+          "type": "array"
+        },
+        "type": {
+          "const": "profile",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "between",
+        "type",
+        "at",
+        "points"
+      ],
+      "title": "Profile",
+      "type": "object"
+    },
     "RackMesh": {
       "additionalProperties": false,
       "description": "A pinion (first body, centre ``at``) in mesh with a rack (second body).",
@@ -3900,6 +4269,116 @@
       "title": "SpiralShape",
       "type": "object"
     },
+    "Tendon": {
+      "additionalProperties": false,
+      "description": "A tendon at ``offset_mm`` from a bending backbone: pulling it by s turns the\nsecond body relative to the first by s / offset (radians).\n\n``puller`` is the body the tendon is tied to, on a slide along ``axis`` of\nthe first body; ``at`` is a point of the puller. A positive offset turns\nthe second body counter-clockwise when the puller moves towards axis[1].",
+      "properties": {
+        "at": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "At",
+          "type": "string"
+        },
+        "axis": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "Axis",
+          "type": "array"
+        },
+        "between": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "Between",
+          "type": "array"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "offset_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Offset Mm"
+        },
+        "puller": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Puller",
+          "type": "string"
+        },
+        "route": {
+          "description": "For the drawing only: the (body, point) pairs the cord passes through, in order; it is drawn as a thin strip through them on every frame.",
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              },
+              {
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                "type": "string"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Route",
+          "type": "array"
+        },
+        "type": {
+          "const": "tendon",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "between",
+        "type",
+        "puller",
+        "at",
+        "axis",
+        "offset_mm"
+      ],
+      "title": "Tendon",
+      "type": "object"
+    },
     "Trace": {
       "additionalProperties": false,
       "description": "Record the path of a point carried by a body.",
@@ -4081,6 +4560,7 @@
         "discriminator": {
           "mapping": {
             "barrel_cam": "#/$defs/BarrelCam",
+            "beam": "#/$defs/Beam",
             "belt": "#/$defs/Belt",
             "belt_loop": "#/$defs/BeltLoop",
             "cam_contact": "#/$defs/CamContact",
@@ -4095,6 +4575,7 @@
             "pin_in_slot": "#/$defs/PinInSlot",
             "pressed": "#/$defs/Pressed",
             "prismatic": "#/$defs/Prismatic",
+            "profile": "#/$defs/Profile",
             "rack_mesh": "#/$defs/RackMesh",
             "ratchet": "#/$defs/Ratchet",
             "revolute": "#/$defs/Revolute",
@@ -4102,6 +4583,7 @@
             "scroll": "#/$defs/Scroll",
             "slip": "#/$defs/SlipGrip",
             "spin": "#/$defs/Spin",
+            "tendon": "#/$defs/Tendon",
             "worm_mesh": "#/$defs/WormMesh"
           },
           "propertyName": "type"
@@ -4175,6 +4657,15 @@
           },
           {
             "$ref": "#/$defs/Pressed"
+          },
+          {
+            "$ref": "#/$defs/Beam"
+          },
+          {
+            "$ref": "#/$defs/Profile"
+          },
+          {
+            "$ref": "#/$defs/Tendon"
           }
         ]
       },

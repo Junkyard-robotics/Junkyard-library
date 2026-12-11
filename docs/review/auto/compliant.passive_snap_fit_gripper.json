@@ -1,0 +1,29 @@
+{
+  "id": "compliant.passive_snap_fit_gripper",
+  "checked_on": "2026-12-11",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "The round part comes down from above, wedges the two pads apart (pad centre spacing 15 to 18 mm at the defaults) and passes their widest point. The fingers then spring back with the pads on its upper half (spacing 16.39 at the end, so there is still preload) while it sits exactly on the seat (object bottom = seat top = hold - r). On the way back it is pulled out the same way. I ran all 16 corners of object_diameter/jaw_gap/jaw_length/thickness, including jaw_gap and thickness corners the build does not sample, checking every 2nd of 120 frames. All build. There are no overlaps between object, pads, pad bars, seat and finger strips; the strip is inside a body only within 1 mm of its clamp. I looked at the worst corner (D 17, gap 12, L 20, t 2) mid-pass and at the hold, and both look right."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Input linear_stroke (part pushed by hand to a position) and output deformation (bending fingers) fit the vocabulary. grip and comply fit their definitions, as in the compliant gripper siblings. pad_spacing_mm is the distance between the pad centres, and object_travel_mm is the part's travel."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values at the defaults: r 8, pad_x 7.5, so the spread is r + pad - pad_x = 1.5 mm and the maximum pad spacing is D + 2 pad = 18 (17.9992). A plain cantilever gives strain = 1.5 t d/L^2 = 1.5*1.5*1.5/625 = 0.54 %. The record's corrected formula, iterated by hand with arm 3 mm and tilt 5.14 deg, gives 0.5328 % against the engine's 0.53394 (0.2 %), the right closed form. The push force, summed over both fingers with frictionless contact, is about 0.45 N, from 2*(3EI/L^3)*d*h/dx at its maximum; the engine gives 0.467. The worst geometry corner (D 17, gap 12, L 20, t 2) gives 1.804 %, against the hand value 1.5*2*2.5/400 = 1.875 % before the pad correction. That is below the 2 % lower edge of the limit, so A57 holds. For snap-fit plastics a 2-4 % limit is plausible."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "README has 7 sections and 287 words. It is correct on the wedging, the snap past the widest point, the pads bearing on the upper half and pressing the part onto the seat, the strain trend (spread, thickness, 1/L^2), one size per gripper, creep, and friction left out. It says the model uses no friction and a hand push. Reads as original; no banned words. Summary is accurate. Traits fit: one piece, monolithic, no actuator."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "'pull it hard and they let it go' overstates it: the frictionless pull-out peak is 0.43 N at the defaults, which matches the README's own 'holding force is small'. 'Pull it firmly' would be fairer.",
+    "pad_spacing_mm is measured between pad centres, so the free gap is 2 mm less; the output name could say so (for example pad_centre_spacing_mm), or the README could.",
+    "The seat height depends on object_diameter_mm, and beam_x_mm = r + 2.5 means the finger roots move with the part size; that is fine for a per-part design, but 'too small falls through' then refers to a part smaller than the one the gripper was designed for.",
+    "object_travel_mm is both the driver and an output with ratio 1, which adds nothing.",
+    "input_stiffness_n_per_mm 0.0 is correct (no contact at the reference pose) but reads like a missing value."
+  ]
+}

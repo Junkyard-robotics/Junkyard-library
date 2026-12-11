@@ -1,0 +1,99 @@
+derived:
+  piece_mm: length_mm / 5
+  travel_mm: offset_mm * bend_deg * pi / 180
+  disc_mm: offset_mm + 3
+points:
+  A: [0, 0]
+  P1: [0, 1 * piece_mm]
+  P2: [0, 2 * piece_mm]
+  P3: [0, 3 * piece_mm]
+  P4: [0, 4 * piece_mm]
+  P5: [0, 5 * piece_mm]
+  S1l: [-disc_mm, 1 * piece_mm]
+  S1r: [disc_mm, 1 * piece_mm]
+  S2l: [-disc_mm, 2 * piece_mm]
+  S2r: [disc_mm, 2 * piece_mm]
+  S3l: [-disc_mm, 3 * piece_mm]
+  S3r: [disc_mm, 3 * piece_mm]
+  S4l: [-disc_mm, 4 * piece_mm]
+  S4r: [disc_mm, 4 * piece_mm]
+  S5l: [-disc_mm, 5 * piece_mm]
+  S5r: [disc_mm, 5 * piece_mm]
+  # The base is tall enough to hold the tendon rod's top end over its whole travel.
+  G0: [-disc_mm - 4, -2 * travel_mm - 4]
+  G1: [disc_mm + 4, -2 * travel_mm - 4]
+  G2: [disc_mm + 4, 0]
+  G3: [-disc_mm - 4, 0]
+  T0: [offset_mm, -travel_mm - 1]
+  T1: [offset_mm, -3 * travel_mm - 6.5]
+  T2: [offset_mm, -3 * travel_mm - 7.5]
+  # Holes of the pulled tendon in the base, each disc and the tip plate.
+  H0: [offset_mm, 0]
+  H1: [offset_mm, 1 * piece_mm]
+  H2: [offset_mm, 2 * piece_mm]
+  H3: [offset_mm, 3 * piece_mm]
+  H4: [offset_mm, 4 * piece_mm]
+  H5: [offset_mm, 5 * piece_mm]
+  Tip: [0, length_mm + 4]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {polygon: [G0, G1, G2, G3]}
+  - id: spacer_1
+    role: moving
+    layer: 2
+    shapes:
+      - {bar: [S1l, S1r], width_mm: 2.4}
+  - id: spacer_2
+    role: moving
+    layer: 2
+    shapes:
+      - {bar: [S2l, S2r], width_mm: 2.4}
+  - id: spacer_3
+    role: moving
+    layer: 2
+    shapes:
+      - {bar: [S3l, S3r], width_mm: 2.4}
+  - id: spacer_4
+    role: moving
+    layer: 2
+    shapes:
+      - {bar: [S4l, S4r], width_mm: 2.4}
+  - id: tip
+    role: output
+    layer: 2
+    shapes:
+      - {bar: [S5l, S5r], width_mm: 3}
+      - {bar: [P5, Tip], width_mm: 3}
+  - id: puller
+    role: input
+    layer: 1
+    shapes:
+      - {bar: [T0, T1], width_mm: 0.8}
+      - {block: [T1, T2], length_mm: 4, width_mm: 6}
+joints:
+  - {id: section_1, type: beam, between: [ground, spacer_1], start: A, end: P1, thickness_mm: thickness_mm, width_mm: 4, modulus_mpa: modulus_mpa, max_strain_percent: max_strain_percent, segments: 10}
+  - {id: section_2, type: beam, between: [spacer_1, spacer_2], start: P1, end: P2, thickness_mm: thickness_mm, width_mm: 4, modulus_mpa: modulus_mpa, max_strain_percent: max_strain_percent, segments: 10}
+  - {id: section_3, type: beam, between: [spacer_2, spacer_3], start: P2, end: P3, thickness_mm: thickness_mm, width_mm: 4, modulus_mpa: modulus_mpa, max_strain_percent: max_strain_percent, segments: 10}
+  - {id: section_4, type: beam, between: [spacer_3, spacer_4], start: P3, end: P4, thickness_mm: thickness_mm, width_mm: 4, modulus_mpa: modulus_mpa, max_strain_percent: max_strain_percent, segments: 10}
+  - {id: section_5, type: beam, between: [spacer_4, tip], start: P4, end: P5, thickness_mm: thickness_mm, width_mm: 4, modulus_mpa: modulus_mpa, max_strain_percent: max_strain_percent, segments: 10}
+  - {id: pull, type: prismatic, between: [ground, puller], at: T1, axis: [T1, T2]}
+  # Pulling the right-hand tendon down bends the backbone to the right; letting it out,
+  # while the left-hand tendon is pulled, bends it to the left.
+  - id: tendon
+    type: tendon
+    between: [ground, tip]
+    puller: puller
+    at: T1
+    axis: [T1, T2]
+    offset_mm: -offset_mm
+    route: [[tip, H5], [spacer_4, H4], [spacer_3, H3], [spacer_2, H2], [spacer_1, H1], [ground, H0], [puller, T0]]
+drivers:
+  - {joint: pull, range_mm: [-travel_mm, travel_mm], wave: sine, name: tendon_pull_mm}
+trace:
+  - {point: P5, body: tip, name: tip}
+outputs:
+  - {name: tip_angle_deg, kind: rotation, body: tip, primary: true}
+  - {name: tip_x_mm, kind: x, body: tip, point: P5}
+  - {name: tip_y_mm, kind: y, body: tip, point: P5}
