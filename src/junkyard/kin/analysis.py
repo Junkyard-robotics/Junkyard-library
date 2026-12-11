@@ -482,11 +482,17 @@ def _flexures(system: System, solution: Solution, frames: int, program) -> dict:
         )
     half = frames // 2
     x = program.to_internal(solution.inputs[: half + 1, 0])
-    effort = (
-        np.gradient(energy[: half + 1], x, edge_order=2)
-        if len(set(np.round(x, 12))) > 2
-        else np.zeros(half + 1)
-    )
+    # dE/dx = (dE/dk) / (dx/dk), frame by frame; where the input stands still
+    # (the turn of a sine) the ratio is undefined and left out.
+    effort = np.zeros(half + 1)
+    steps = np.diff(x)
+    if len(set(np.round(x, 12))) > 2 and (np.all(steps > 0) or np.all(steps < 0)):
+        effort = np.gradient(energy[: half + 1], x, edge_order=2)
+    elif len(set(np.round(x, 12))) > 2:
+        de = np.gradient(energy[: half + 1])
+        dx = np.gradient(x)
+        moving = np.abs(dx) > 1e-9 * max(1.0, float(np.max(np.abs(x))))
+        effort[moving] = de[moving] / dx[moving]
     unit = "nmm" if program.unit == "deg" else "n"
     return {
         "hinges": hinges,
@@ -510,7 +516,11 @@ def motion_signature(
     }
     for name, path in traces.items():
         out["paths"][name] = sig.path_descriptor(path[: frames + 1])
+    # An output that only repeats what a driver does describes the input, not the mechanism.
+    driven = {program.name for program in system.programs}
     for name, values in series.items():
+        if name in driven:
+            continue
         v = values[:frames]
         out["profiles"][name] = sig.profile_descriptor(
             v - np.linspace(0, values[frames] - values[0], frames, endpoint=False)

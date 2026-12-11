@@ -1,0 +1,29 @@
+{
+  "id": "cam_intermittent.cylindrical_cam_translating_follower",
+  "checked_on": "2026-12-10",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "A drum spins about an in-plane axis while a pin and slider move along that axis. Each turn: cycloidal rise over rise_deg, dwell to 180, cycloidal return, dwell to 360, back to the start. At 1440 frames the follower travel matches my own cycloidal law to under 5e-14 mm at the default, at the four corners (15/40 mm, 90/150 deg) and at five interior points. In the drawing (default frames 0, 30, 60, 120, 200 and 250 of 360; stroke 40, rise 90 frame 45) the pin sits in the groove where it meets the drum's top silhouette. The groove on the near half runs consistently with s(theta + 180) at the bottom silhouette, and the drum is drawn larger as the derived radius grows. This is a barrel cam with a translating follower."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Continuous drum rotation in, axial reciprocation out (rotary_continuous to linear_reciprocating). cam_profile_motion, rotary_to_reciprocating and convert_motion fit."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values before running: stroke = stroke_mm, net 0 per turn, drum 360 deg. Peak follower speed 2h/beta. The drum radius from the new derived rule is ceil(max(20, 360 h / (pi beta tan 35))): 41 mm at the default, 28 at (15, 90), 20 at (15, 150), 73 at (40, 90) and 44 at (40, 150). The peak pressure angle atan(2h / (beta R)) is then 34.94, 34.30, 29.81, 34.90 and 34.78 deg. The pressure angle I computed from the simulated travel (max |ds/dtheta| / R) gives exactly these values, and no point over the range exceeds 35 deg. The earlier pressure-angle issue is resolved: the drum now grows with stroke over rise, and the ranges were narrowed (stroke to 40, rise from 90). Simulated strokes and the three checks agree exactly. The reported dwell_fraction (0.393 at the default) counts the flat ends of the cycloid; the true dwell is 0.333. Traits are reasonable: backlash true (pin clearance in the groove), backdrivable false and self_locking null, as for the other dwell cams; part_count 3 (frame, drum, slider with pin)."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "'Revolver cylinders' has been dropped from Typical uses, and the clearance sentence now reads correctly: the pin crosses its running clearance at each reversal, so the follower has some play. The README is freshly written and correct. A two-walled groove drives both ways with no spring. The slider rests where the groove runs straight round. The cycloidal law starts and stops without a jump in acceleration. The slope measured from the circumferential direction equals the pressure angle, and keeping it below 30 to 45 deg is sound advice that the default now follows. The cycloidal peak slope is twice the average. The drawing shows only the near half. Feed units, looms, level-wind guides and motorcycle shift drums are real uses. The summary is accurate."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "'Stays at 35 degrees' should be 'is at most 35 degrees'. The ceiling on the radius brings it slightly under 35, and where the 20 mm minimum governs (stroke 15, rise 150) it is 29.8 deg.",
+    "The pressure angle is computed at the drum's outer radius. At the groove bottom the radius is smaller and the angle a little larger. Groove depth is not modelled, which the README could say in a few words.",
+    "Fishing-reel level-winds usually use a crossed double-helix shaft that reverses continuously rather than a rise-dwell-return groove. They are still cylindrical cams, so the listing is acceptable.",
+    "The groove's round end caps are still drawn about half a groove width past the drum's silhouettes; clipping them to the drum outline would look cleaner.",
+    "Real barrel cams usually carry a roller on the pin. The README now mentions it; part_count would be 4 if the roller were counted."
+  ]
+}

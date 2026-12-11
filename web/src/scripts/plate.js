@@ -47,6 +47,7 @@ export class Plate {
     parts.push(`</g>`);
     const belts = (doc.connectors || []).filter((c) => c.kind === "belt");
     const strips = (doc.connectors || []).filter((c) => c.kind === "strip");
+    const grooves = (doc.connectors || []).filter((c) => c.kind === "groove");
     doc.bodies.forEach((body, i) => {
       const inner = [];
       let clip = 0;
@@ -86,6 +87,10 @@ export class Plate {
     // Pulleys on moving bodies: the belt is drawn over the bodies, like a strip.
     belts.forEach((belt, b) => {
       if (belt.frames) parts.push(beltMarkup(belt, b, sw));
+    });
+    grooves.forEach((groove, s) => {
+      parts.push(`<path class="jy-flexedge" data-groove="${s}" stroke-width="${f(groove.width + 2 * sw)}"/>`);
+      parts.push(`<path class="jy-groove" data-groove="${s}" stroke-width="${f(groove.width)}"/>`);
     });
     strips.forEach((strip, s) => {
       const width = Math.max(strip.width, sw * 2.2);
@@ -141,6 +146,15 @@ export class Plate {
           for (const e of els) e.setAttribute("d", d);
         });
       }
+    });
+    grooves.forEach((groove, s) => {
+      const els = svg.querySelectorAll(`[data-groove="${s}"]`);
+      const paths = groove.frames.map((pts) => line(pts));
+      const draw = (k) => {
+        for (const el of els) el.setAttribute("d", paths[k]);
+      };
+      draw(0);
+      if (new Set(paths).size > 1) this.updaters.push((k, t) => draw(t > 0.5 ? (k + 1) % this.n : k));
     });
     strips.forEach((strip, s) => {
       const els = svg.querySelectorAll(`[data-strip="${s}"]`);

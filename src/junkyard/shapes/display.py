@@ -46,6 +46,7 @@ class Display:
     bodies: list[DBody]
     belts: list[dict] = field(default_factory=list)
     strips: list[dict] = field(default_factory=list)
+    grooves: list[dict] = field(default_factory=list)
 
 
 def _extent(system: System) -> float:
@@ -61,6 +62,8 @@ def _extent(system: System) -> float:
                 c, r = system.point(spec.center), system.num(spec.radius_mm)
             elif shape.kind == "ring":
                 c, r = system.point(shape.ring.center), system.num(shape.ring.outer_mm)
+            elif shape.kind == "spiral":
+                c, r = system.point(shape.spiral.center), system.num(shape.spiral.outer_mm)
             elif shape.kind == "ratchet":
                 c, r = system.point(shape.ratchet.center), system.num(shape.ratchet.radius_mm)
             else:
@@ -214,6 +217,24 @@ def build_display(system: System) -> Display:
                     "width": round(0.5 * unit, 4),
                 }
             )
+    for body in desc.bodies:
+        for shape in body.all_shapes():
+            if shape.kind != "groove":
+                continue
+            g = shape.groove
+            info = next((x for x in system.barrels if x.joint_id == g.joint), None)
+            if info is None:
+                raise CompileError(f"groove shape names unknown barrel_cam joint {g.joint!r}")
+            spin = system.spins[info.spin]
+            display.grooves.append(
+                {
+                    "info": info,
+                    "spin": spin,
+                    "radius": system.num(g.radius_mm),
+                    "width": system.num(g.width_mm),
+                    "pin": system.point(g.pin),
+                }
+            )
     _ = bar_w
     return display
 
@@ -249,6 +270,23 @@ def _shape(
                 [P.block(system.point(shape.block[0]), system.point(shape.block[1]), length, width)]
             )
         ]
+    if kind == "spiral":
+        sp = shape.spiral
+        c = system.point(sp.center)
+        lead, r0, r1 = (system.num(v) for v in (sp.lead_mm, sp.inner_mm, sp.outer_mm))
+        w = system.num(sp.width_mm)
+        if not (0 < r0 < r1 and lead > 0 and 0 < w < lead):
+            raise CompileError("a spiral needs 0 < inner_mm < outer_mm and 0 < width_mm < lead_mm")
+        turns = (r1 - r0) / lead
+        t = np.linspace(0.0, 2 * math.pi * turns, max(48, int(96 * turns)))
+        r = r0 + lead * t / (2 * math.pi)
+        ang = sp.hand * t
+        mid = np.stack([np.cos(ang), np.sin(ang)], axis=1)
+        outer = c + (r + w / 2)[:, None] * mid
+        inner = c + (r - w / 2)[:, None] * mid
+        return [DShape([P.ccw(np.concatenate([outer, inner[::-1]]))], "slot")]
+    if kind == "groove":
+        return []  # drawn per frame by motion_document
     if kind == "ring":
         c = system.point(shape.ring.center)
         outer, inner = system.num(shape.ring.outer_mm), system.num(shape.ring.inner_mm)
@@ -435,6 +473,36 @@ def _belt_loop(loop, sol, lay, frames: int, unit: float, index_of: dict, grow) -
     return entry
 
 
+def _groove(groove: dict, sol, lay, frames: int, grow) -> dict:
+    """The barrel-cam groove on the near half of the drum, frame by frame.
+
+    A point of the groove that is ``phi`` round from the top of the drum (the
+    side the follower pin enters, phi growing towards the viewer) sits at drum
+    angle ``spin - phi`` and so at the axial place the law gives for it; seen
+    from the side it is ``R cos(phi)`` above the axis. At phi = 0 this is the
+    follower's own travel.
+    """
+    spin, info, radius = groove["spin"], groove["info"], groove["radius"]
+    axis = spin.end - spin.start
+    u = axis / np.linalg.norm(axis)
+    n = np.array([-u[1], u[0]])
+    phi = np.linspace(0.0, math.pi, 49)
+    per_frame = []
+    for k in range(frames):
+        q = sol.q[k]
+        turn = float(q[lay.spin_index(spin.index)])
+        start = lay.world(q, spin.carrier, spin.start)
+        uu = lay.direction(q, spin.carrier, u)
+        nn = lay.direction(q, spin.carrier, n)
+        along = float(u @ (groove["pin"] - spin.start)) + np.array(
+            [info.law(turn - p)[0] for p in phi]
+        )
+        pts = start[None, :] + along[:, None] * uu[None, :] + (radius * np.cos(phi))[:, None] * nn
+        grow(pts, k == 0)
+        per_frame.append(_pts(pts))
+    return {"kind": "groove", "width": _r(groove["width"], 4), "frames": per_frame}
+
+
 def _r(value: float, digits: int = 3) -> float:
     out = round(float(value), digits)
     return 0.0 if out == 0 else out
@@ -610,6 +678,9 @@ def motion_document(
             grow(curve, k == 0)
             per_frame.append(_pts(curve))
         connectors.append({"kind": "strip", "width": strip["width"], "frames": per_frame})
+
+    for groove in display.grooves:
+        connectors.append(_groove(groove, sol, lay, frames, grow))
 
     traces_out = []
     for (name, body, p), path in zip(system.traces, result.traces.values(), strict=True):

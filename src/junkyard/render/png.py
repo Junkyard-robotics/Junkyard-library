@@ -154,6 +154,10 @@ def thumbnail(doc: dict, pixels: int = 320) -> bytes:
             canvas.stroke(
                 np.array(connector["points"]), max(connector["width"], sw * 2), t["flexible"]
             )
+        if connector["kind"] == "groove":
+            pts = np.array(connector["frames"][0])
+            canvas.stroke(pts, connector["width"] + 2 * sw, t["ink"], closed=False)
+            canvas.stroke(pts, connector["width"], t["bg"], closed=False)
         if connector["kind"] == "strip":
             canvas.stroke(
                 np.array(connector["frames"][0]),

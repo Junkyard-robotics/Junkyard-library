@@ -1,0 +1,71 @@
+derived:
+  notch_w_mm: 0.75 * notch_pitch_mm
+  # Angle between a notch flank and the vertical.
+  flank_deg: atand(notch_w_mm / 2 / notch_depth_mm)
+  # Ball centre above the rail top when it sits in a notch on both flanks.
+  seat_mm: ball_radius_mm / sind(flank_deg) - notch_depth_mm
+  bore_mm: ball_radius_mm * 1.15
+  # Bore top: above the plunger end (5.5 r up, rounded by 0.65 r) at its highest lift.
+  bore_top_mm: seat_mm + 6.15 * ball_radius_mm + notch_depth_mm + ball_radius_mm + 1
+  rail_low_mm: -notch_depth_mm - 1.6 * ball_radius_mm
+points:
+  B: [0, seat_mm]
+  B1: [0, seat_mm + 1]
+  T: [0, seat_mm + 5.5 * ball_radius_mm]
+  E0: [-2.2 * notch_pitch_mm, 0]
+  L0: [-notch_pitch_mm - notch_w_mm / 2, 0]
+  V0: [-notch_pitch_mm, -notch_depth_mm]
+  R0: [-notch_pitch_mm + notch_w_mm / 2, 0]
+  L1: [-notch_w_mm / 2, 0]
+  V1: [0, -notch_depth_mm]
+  R1: [notch_w_mm / 2, 0]
+  L2: [notch_pitch_mm - notch_w_mm / 2, 0]
+  V2: [notch_pitch_mm, -notch_depth_mm]
+  R2: [notch_pitch_mm + notch_w_mm / 2, 0]
+  E1: [2.2 * notch_pitch_mm, 0]
+  F1: [2.2 * notch_pitch_mm, rail_low_mm]
+  F0: [-2.2 * notch_pitch_mm, rail_low_mm]
+  M: [1, -notch_depth_mm]
+  # Plunger bore in the frame, open at the bottom above the rail.
+  W0: [-bore_mm - 1.2 * ball_radius_mm, 0.5 * ball_radius_mm]
+  W1: [-bore_mm, 0.5 * ball_radius_mm]
+  W2: [-bore_mm, bore_top_mm]
+  W3: [bore_mm, bore_top_mm]
+  W4: [bore_mm, 0.5 * ball_radius_mm]
+  W5: [bore_mm + 1.2 * ball_radius_mm, 0.5 * ball_radius_mm]
+  W6: [bore_mm + 1.2 * ball_radius_mm, bore_top_mm + 1.2 * ball_radius_mm]
+  W7: [-bore_mm - 1.2 * ball_radius_mm, bore_top_mm + 1.2 * ball_radius_mm]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {polygon: [W0, W1, W2, W3, W4, W5, W6, W7]}
+  - id: rail
+    role: input
+    layer: 1
+    shapes:
+      - {polygon: [E0, L0, V0, R0, L1, V1, R1, L2, V2, R2, E1, F1, F0]}
+  - id: plunger
+    role: output
+    layer: 2
+    shapes:
+      - {bar: [B, T], width_mm: 1.3 * ball_radius_mm}
+      - {disc: {center: B, radius_mm: ball_radius_mm}}
+joints:
+  - {id: rail_slide, type: prismatic, between: [ground, rail], at: V1, axis: [V1, M]}
+  - {id: plunger_bore, type: prismatic, between: [ground, plunger], at: B, axis: [B, B1]}
+  - id: spring
+    type: pressed
+    between: [ground, plunger]
+    direction: -1
+    travel_mm: [-ball_radius_mm, notch_depth_mm + 2 * ball_radius_mm]
+    contacts:
+      - follower: {points: [B], radius_mm: ball_radius_mm}
+        other: {body: rail, points: [E0, L0, V0, R0, L1, V1, R1, L2, V2, R2, E1]}
+drivers:
+  - {joint: rail_slide, range_mm: [-notch_pitch_mm, notch_pitch_mm], wave: sine, name: rail_travel_mm}
+trace:
+  - {point: B, body: plunger, name: ball_centre}
+outputs:
+  - {name: ball_lift_mm, kind: travel, body: plunger, point: B, axis: [B, B1], primary: true}
+  - {name: rail_travel_mm, kind: travel, body: rail, point: V1, axis: [V1, M]}

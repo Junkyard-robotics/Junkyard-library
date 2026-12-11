@@ -5,6 +5,25 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (Phase 1: step 2C, part 4: cams and latches)
+
+- Joint `pressed` (a follower held by a spring against the outlines of other
+  bodies), joints `scroll` and `barrel_cam`, shapes `spiral` and `groove`
+  (redrawn each frame).
+- Nine mechanisms: ball detent, wedge-closed spring-opened parallel gripper,
+  draw-in collet, three-jaw scroll chuck, spring-closed cam-opened gripper,
+  barrel cam with translating follower, spring latch, ball-lock tool
+  changer, hook grapple. Subfamilies `gripper.chuck`, `lock.coupler`,
+  `cam_intermittent.cylindrical_cam`.
+
+### Fixed (Phase 1: step 2C, part 4: cams and latches)
+
+- The flexure effort estimate no longer divides by zero when the input turns
+  back within the half cycle.
+- Motion signatures no longer profile outputs that only repeat a driver
+  (an input driven by a sine matched sine-shaped outputs).
+- A `travel` output may be measured `relative_to` a moving body.
+
 ### Added (Phase 1: step 2C, part 3: events)
 
 - Joints `one_way`, `slip` and `clutch` (grips, turning or straight, gated by

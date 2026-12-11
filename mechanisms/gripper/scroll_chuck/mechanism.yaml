@@ -1,0 +1,42 @@
+id: gripper.scroll_chuck
+schema_version: 1.0.0
+canonical_name: "Three-jaw scroll chuck"
+aliases:
+  en: ["scroll chuck", "three-jaw chuck", "self-centring chuck", "self-centering chuck", "lathe chuck", "3-jaw chuck"]
+  fr: ["mandrin à trois mors", "mandrin autocentrant", "mandrin à spirale"]
+  de: ["Dreibackenfutter", "Spiralfutter", "selbstzentrierendes Futter"]
+family: gripper
+subfamily: chuck
+functions: [grip, grip_three_point, rotary_to_linear, hold_position]
+input_motion: rotary_oscillating
+output_motion: linear_stroke
+dof: 1
+compliant: none
+solver: planar
+summary: "Turning a plate with a spiral groove on its face moves three jaws along radial slots by the same amount, so they close on a round bar and centre it."
+params:
+  - {name: lead_mm, unit: mm, default: 6, range: [4, 10], description: "Radial pitch of the spiral: how far each jaw moves per turn of the scroll."}
+  - {name: key_turn_deg, unit: deg, default: 360, range: [180, 540], description: "How far the scroll turns between jaws open and jaws closed."}
+hero_params: [lead_mm, key_turn_deg]
+traits:
+  backlash: true
+  backdrivable: false
+  self_locking: true
+  actuator_count: 1
+  part_count: 6
+  monolithic: false
+alternatives:
+  - target: gripper.collet
+    prefer_when: The bar is always the same size and must run truer than a chuck can hold it.
+    trade_off: Grips all round and repeats better, but each collet only closes a fraction of a millimetre.
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.jaw_1_radius_mm.stroke
+    formula: "lead_mm * key_turn_deg / 360"
+    note: "Each jaw rides the spiral: one lead of radial travel per turn of the scroll."
+  - quantity: outputs.jaw_2_radius_mm.stroke
+    formula: "lead_mm * key_turn_deg / 360"
+  - quantity: outputs.scroll_turn_deg.stroke
+    formula: "key_turn_deg"
+review_status: unreviewed
+updated_at: 2026-12-10

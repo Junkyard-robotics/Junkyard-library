@@ -1,0 +1,40 @@
+id: gripper.spring_closed_cam_opened
+schema_version: 1.0.0
+canonical_name: "Spring-closed, cam-opened gripper"
+aliases:
+  en: ["spring-closed gripper", "normally closed gripper", "fail-safe gripper", "cam-opened gripper", "spring grip with cam release"]
+  fr: ["pince à fermeture par ressort", "pince normalement fermée"]
+  de: ["federschließender Greifer", "Greifer mit Federkraftspannung"]
+family: gripper
+subfamily: angular_jaw
+functions: [grip_angular, grip, hold_position]
+input_motion: rotary_continuous
+output_motion: rotary_oscillating
+dof: 1
+compliant: none
+solver: event
+summary: "Springs close two pivoted jaws on the part; an oval cam between the jaws, below their tips, only spreads them open, so the grip holds with the power off and its force comes from the springs, not the drive."
+params:
+  - {name: cam_half_mm, unit: mm, default: 7, range: [4, 10], description: "Half the distance between the centres of the oval cam's two rounded ends: how far it spreads the jaws."}
+  - {name: part_r_mm, unit: mm, default: 4, range: [3, 7], description: "Radius of the round part held between the jaw tips."}
+hero_params: [cam_half_mm, part_r_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 6
+  monolithic: false
+alternatives:
+  - target: gripper.angular_jaw
+    prefer_when: The drive should set the grip force and open and close the jaws positively.
+    trade_off: No springs to size and a force that follows the actuator, but the part drops if power is lost.
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.jaw_swing_deg.stroke
+    formula: "open_deg"
+    note: "From closed on the part to the widest opening, when a rounded end of the cam points straight at the roller and holds its centre cam_half + cam_r + roller_r from the cam centre."
+  - quantity: outputs.cam_turn_deg.net_per_cycle
+    formula: "360"
+review_status: unreviewed
+updated_at: 2026-12-10

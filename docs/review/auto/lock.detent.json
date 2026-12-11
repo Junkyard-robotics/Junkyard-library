@@ -1,0 +1,27 @@
+{
+  "id": "lock.detent",
+  "checked_on": "2026-12-10",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Rail slides +/-pitch across three V notches; the ball is held by contact alone (spring clearance within 1e-9 mm at all 601 frames, defaults and all eight range corners), seats on both flanks in each notch and rides over the corners and land between them, as a spring-plunger ball detent on a shift rail does. Drawing agrees with the motion. Earlier issue 1 resolved: the bore top now sits notch_depth + ball_radius + 1 mm above the plunger end at its seated height, more than the largest lift, and I measured no plunger/frame overlap at the defaults or any corner (sampled every 3rd of 600 frames). The only drawn overlap is the ball touching the rail (depth 0.0000)."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Input linear_reciprocating (rail out and back), output linear_reciprocating (plunger lift); primary output ball_lift_mm is a travel along the bore axis."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My values: lift = d + r - r*sqrt(1 + (d/(0.375 p))^2). Defaults 2.068 (computed 2.0681), rail stroke 24 (24.0000). Corners p/d/r: 8/1.5/2 1.264 (1.2639), 8/1.5/3.5 1.087 (1.0869), 8/3.5/2 2.427 (2.4268), 8/3.5/3.5 1.622 (1.6219), 20/1.5/2 1.460 (1.4604), 20/1.5/3.5 1.431 (1.4307), 20/3.5/2 3.293 (3.2929), 20/3.5/3.5 3.138 (3.1376). Rail stroke 16 and 40 at the pitch ends. Earlier issue 2 resolved: ball_radius_mm is now limited to 2 to 3.5. The ball reaches the flanks when r*d/(0.375 p) <= flank length; the worst corner (p 8, d 3.5, r 3.5) gives 4.08 mm against a 4.61 mm flank, so the ball seats on the flanks everywhere in the ranges, as the parameter description says, and every corner solves. The check formula is the right closed form."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Summary and README are correct: two-flank seating, lifting over the land against the spring, the ball pulling the rail into the next notch, deeper notches or steeper flanks holding harder, a larger ball lifting less, holding only below the release force. It says plainly that the spring and forces are neither drawn nor computed. Reads as freshly written. Aliases fit. Traits right: backdrivable true, self_locking false (it holds by spring preload, not friction)."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "part_count 4 is plausible as frame, rail, plunger and a loose ball (the spring is not a rigid part); the drawing merges ball and plunger, so a word on the count would help.",
+    "The land is only a quarter of the pitch wide (3 mm at the defaults, 2 mm at pitch 8), so 'rolls along the top' lasts only briefly; most of the crossing is on the notch corners.",
+    "The bore is drawn much taller than the plunger, leaving room for the undrawn spring; fine, but a reader may wonder what fills it."
+  ]
+}

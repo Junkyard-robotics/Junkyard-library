@@ -1,0 +1,41 @@
+id: cam_intermittent.cylindrical_cam_translating_follower
+schema_version: 1.0.0
+canonical_name: "Barrel cam with translating follower"
+aliases:
+  en: ["barrel cam", "cylindrical cam", "drum cam", "grooved drum cam", "cylindrical groove cam"]
+  fr: ["came cylindrique", "came à tambour", "came à rainure cylindrique"]
+  de: ["Zylinderkurve", "Trommelkurve", "Kurventrommel"]
+family: cam_intermittent
+subfamily: cylindrical_cam
+functions: [cam_profile_motion, rotary_to_reciprocating, convert_motion]
+input_motion: rotary_continuous
+output_motion: linear_reciprocating
+dof: 1
+compliant: none
+solver: cam
+summary: "A groove cut round a turning drum carries a pin and slider along the drum's axis: rise, dwell, return and dwell in one turn, with the follower guided both ways by the groove."
+params:
+  - {name: stroke_mm, unit: mm, default: 30, range: [15, 40], description: "Travel of the follower along the drum axis."}
+  - {name: rise_deg, unit: deg, default: 120, range: [90, 150], description: "Drum turn for each of the rise and the return; the rest of each half turn is a dwell."}
+hero_params: [stroke_mm, rise_deg]
+traits:
+  backlash: true
+  backdrivable: false
+  self_locking: null
+  actuator_count: 1
+  part_count: 3
+  monolithic: false
+alternatives:
+  - target: cam_intermittent.disc_cam_roller_follower
+    prefer_when: The follower moves across the shaft rather than along it, or a spring may keep the roller on the cam.
+    trade_off: Flat and easy to cut, but the follower moves at right angles to the shaft and needs a spring or a second track to follow on the return.
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.follower_travel_mm.stroke
+    formula: "stroke_mm"
+  - quantity: outputs.follower_travel_mm.net_per_cycle
+    formula: "0"
+  - quantity: outputs.drum_turn_deg.net_per_cycle
+    formula: "360"
+review_status: unreviewed
+updated_at: 2026-12-10

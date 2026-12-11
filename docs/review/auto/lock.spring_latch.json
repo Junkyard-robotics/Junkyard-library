@@ -1,0 +1,28 @@
+{
+  "id": "lock.spring_latch",
+  "checked_on": "2026-12-10",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "The cycle now starts shut and latched: the button swings the hook clear, the lid opens, the button returns, and the lid closes, its pin riding the bevel and pushing the hook 22.30 deg aside until it snaps back to 0 deg with the lid about 0.47 deg from shut. Contact clearances stay at 0 (min -2.5e-10 mm) over 600 frames at the default and the four corners. The hook is at 0 deg on all 110 frames where the lid is shut and the button is out. The pin disc never overlaps the hook or the button; the only overlaps are the striker stem through the nose (stated in the README) and the hook shank over the hatched pivot post (up to 6.2 mm at full release, which reads as a boss behind the hook). This is a spring hook latch with a push release."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Lid hinge (oscillating rotation) and button (stroke) are the two scheduled inputs, the hook swing (oscillating rotation) is the primary output. dof 2 and actuator_count 2 agree."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My numbers, worked out first: the button tip centre ends at x = -6.5 + release_mm, y = 14, and touches the shank face x = -3 when x cos(phi) - 14 sin(phi) = -5.5, giving 29.11 deg at 8 mm, 25.16 deg at 7 mm, 36.44 deg at 10 mm. Arc radius hypot(9, 20.5) + 3.5 = 25.89 mm, so the pin top is 0.5 mm under the arc. The nose tip Q4 sits 32.7 deg from the vertical through P, the pin 23.7 deg with a 7.7 deg half-width, so the nose needs about 17-22 deg of swing to pass the pin, below the 25.16 deg minimum release. Computed: 29.1087 / 25.1622 / 36.4398 deg, closing swing 22.30 deg at every corner, lid and button strokes equal their parameters. Lock: the pin's path about the lid hinge has a 0.77 outward component against the arc, so a pull on the lid is stopped by the arc after about 0.65 mm, and the contact normal passes through the hook pivot, so it puts no turning moment on the hook. self_locking true, backdrivable false and backlash true (0.5 mm) fit. part_count 6 (frame, lid, hook, button, two springs) fits."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "The three earlier text issues are gone: the arc about the pivot makes the 'pull pushes straight through the pivot' claim correct, the 'gravity latch' alias is removed, and the swing is now said to be set by how far the nose reaches over the pin. The README says plainly that the springs are not drawn, the lid and button follow a schedule and the stem passes in front of the hook, and it warns that a worn or off-centre arc loses the lock. Freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "'a shallower one closes more easily' leaves open what the bevel is shallow against. A bevel lying closer to the pin's path closes more easily over a longer travel; saying 'angled closer to the pin's path' would remove the ambiguity.",
+    "The hook's rest stop at 0 deg (travel_deg upper limit) is not drawn and the README does not mention it; a stop on the post, or a few words, would explain what the spring returns the hook against.",
+    "With friction, releasing under a pull on the lid makes the button work against the pin's friction on the arc (about mu x load x 25.9 mm about the pivot). Worth a line in 'Watch out for'.",
+    "German 'Federriegel' usually names a sprung sliding bolt rather than a hook; acceptable as a loose alias."
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "lock.tool_changer",
+  "checked_on": "2026-12-10",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "The master comes down 30 mm, the collar enters the bore with 0.5 mm radial clearance, the piston drives both balls out along the cone onto the full diameter, the tool rises 21 mm with the master, is set back on its stand, the piston draws back, the balls drop in and the master leaves. Ball-on-piston clearances stay within 2.4e-9 mm over 600 frames. No two drawn bodies overlap on any frame at ball_out_mm 2, 2.5 and 3 (vertex penetration check, 0.02 mm threshold). This is the cycle of a ball-lock robot tool changer."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Arm stroke and piston stroke are the two inputs (dof 2, actuator_count 2); tool lift is a linear stroke output. piston_travel_mm is now measured relative to the master and reads 0 to 12.196 mm (10.464 mm at ball_out_mm 2), as it should."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "My numbers, worked out first: locked ball centre at 4 + ball_out + 3, i.e. (10, -8) at the default; the groove face runs at 45 deg through (14.243, -8) and (10.5, -4.257), and its distance from the ball centre is |2 - 6.243| / sqrt(2) = 3.000 mm, the ball radius, with the foot of the perpendicular (12.12, -5.88) inside the segment. Cone top at -5 + ball_out / tan 30 = 0.196 mm, piston stroke 12.196 mm; tool lift 0.7 x 30 = 21 mm, net 0. Computed: ball stroke 3.0000 / 2.5000 / 2.0000, upper-face gap while locked 0 to within 4e-15 mm at all three values (it never goes negative on any frame), lower-face gap 0.43 to 0.79 mm, master-to-tool face gap 0 while locked, tool lift 21.0, net 0. The balls go out and come back in with the faces closed and the tool at rest. self_locking true holds: locked balls sit on the cylindrical full diameter past the cone (ball centre 5 mm from the cone corner), so a radial load gives no push along the piston."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Both earlier issues are fixed and the 'shallow cone' wording is replaced by the correct reason (balls on the straight full diameter). The README says plainly that the tool is carried by a clutch gated by the piston rather than by forces on the groove. Freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "'press on the groove's sloped upper face, which pulls the tool up against the master': true of a real changer, where the groove sits slightly high so the balls draw the faces together. In the model the faces are already closed and the ball is exactly tangent, so nothing is drawn up; a few words saying so would match the drawing.",
+    "Locked, the piston nose stands about 10 mm below the end of the collar inside the tool's bore (3.8 mm above the bore floor). It clears, but real designs usually keep the piston inside the collar.",
+    "Nothing in the drawing keeps a ball from falling out of its hole when the collar is out of the bore (real collars narrow the hole at the outside). Not needed for the motion.",
+    "Alias 'quick-change coupler' is most used for excavator buckets; acceptable."
+  ]
+}

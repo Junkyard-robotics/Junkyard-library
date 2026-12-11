@@ -1,0 +1,27 @@
+{
+  "id": "gripper.collet",
+  "checked_on": "2026-12-10",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Draw of 0 to draw_mm into the cone; the rear corner of each finger's taper stays on the cone (both spring clearances within 1e-9 mm at all 601 frames, defaults and the four range corners) and the fingers tilt about their leaves, closing symmetrically with the front closing most. Reads as a draw-in collet in a spindle nose. Drawing agrees with the motion: the only drawn contacts are fingers on the cone and, at full draw, the bores on the gripped bar, all with overlap 0.0000 mm (sampled every 3rd of 600 frames)."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Input linear_stroke (draw bar) fits. Output rotary_oscillating matches the primary output (finger tilt) and the angular-gripper convention; the useful effect, the radial closing of the bore, is reported as tip_gap_mm."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "I solved the corner-on-shifted-cone condition numerically. Defaults: tilt 2.0509 deg (computed 2.0509), gap stroke 1.5004 (1.5004), draw 2.0000. Corners taper/draw: 6/1 0.6320 deg, 0.4629 mm; 6/3 1.8878, 1.3805; 15/1 1.5138, 1.1087; 15/3 4.5248, 3.3096; all match the computed series to 4 decimals. Earlier issue 1 resolved: bar_r_mm now uses (18 - hx_mm) * sind(bend_deg), i.e. B1 5 mm in front of the hinge; I get the closed bore at 4.1795 mm (defaults), 3.7949 (15/3), 4.4009 (6/1), equal to bar_r_mm, and the bar touches the closed fingers with no overlap at every corner. Leaf strain at the worst corner (4.52 deg over 10 mm, 1 mm thick) is about 0.39 %, below the 0.7 % limit. Earlier issue 2 resolved: backdrivable and self_locking are both null, as the authoring notes ask when the outcome depends on friction."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Accurate and freshly written: draw-in into the cone, contact at the rear of the taper with the front closing most, the bore cut to the closed tilt, undersize bars gripped only at the front, 8 to 15 deg half-angles as usual, small angles gripping harder but needing more draw and possibly sticking, one size per collet. It states that forces are not computed. part_count 3 (spindle, collet, draw bar) now fits the vocabulary. Aliases fit."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The gripped bar is not a contact: the fingers stop where the draw puts them, and the bar is sized to that closed bore. A sentence saying the grip on the bar is not modelled would be plainer.",
+    "The draw bar is drawn as part of the collet body; part_count 3 counts it separately, which is right for a real device but not visible in the drawing.",
+    "A real collet's taper usually bears along its length or at the front; the rear-corner contact belongs to this lumped-leaf model, which the README describes correctly."
+  ]
+}

@@ -1,0 +1,41 @@
+id: lock.detent
+schema_version: 1.0.0
+canonical_name: "Ball detent"
+aliases:
+  en: ["detent", "ball detent", "spring plunger detent", "shift rail detent", "indexing detent", "click stop"]
+  fr: ["crantage à bille", "verrou à bille", "indexage à bille"]
+  de: ["Kugelrastung", "Rastung", "Raste"]
+family: lock
+subfamily: detent
+functions: [detent_positions, hold_position]
+input_motion: linear_reciprocating
+output_motion: linear_reciprocating
+dof: 1
+compliant: none
+solver: event
+summary: "A spring presses a ball into V notches on a sliding rail: the rail can be pushed from notch to notch, lifting the ball over each land, and rests where the ball sits on both flanks."
+params:
+  - {name: notch_pitch_mm, unit: mm, default: 12, range: [8, 20], description: "Distance between neighbouring notches: the step between held positions."}
+  - {name: notch_depth_mm, unit: mm, default: 2.5, range: [1.5, 3.5], description: "Depth of each V notch below the rail top."}
+  - {name: ball_radius_mm, unit: mm, default: 3, range: [2, 3.5], description: "Radius of the ball at the end of the plunger; over the whole range it seats on both flanks of a notch, not on its edges."}
+hero_params: [notch_depth_mm, ball_radius_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: lock.toggle_clamp
+    prefer_when: The part must stay put against any load until someone releases it.
+    trade_off: Holds positively, but only one position, and it needs a deliberate hand movement to open.
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.ball_lift_mm.stroke
+    formula: "notch_depth_mm + ball_radius_mm - ball_radius_mm * sqrt(1 + (2 * notch_depth_mm / (0.75 * notch_pitch_mm))**2)"
+    note: "From sitting on both flanks of a notch (centre r / sin of the flank angle above its point) to riding on a land (centre r above the rail top)."
+  - quantity: outputs.rail_travel_mm.stroke
+    formula: "2 * notch_pitch_mm"
+review_status: unreviewed
+updated_at: 2026-12-10

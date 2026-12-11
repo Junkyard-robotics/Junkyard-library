@@ -1,0 +1,40 @@
+id: gripper.parallel_wedge
+schema_version: 1.0.0
+canonical_name: "Wedge-closed, spring-opened parallel gripper"
+aliases:
+  en: ["wedge gripper", "wedge-driven parallel gripper", "wedge and roller gripper", "spring-return wedge gripper", "wedge jaw closer"]
+  fr: ["pince parallèle à coin", "pince à coin et galets"]
+  de: ["Keilgreifer", "Parallelgreifer mit Keilantrieb"]
+family: gripper
+subfamily: parallel_jaw
+functions: [grip_parallel, grip, motion_amplification]
+input_motion: linear_stroke
+output_motion: linear_stroke
+dof: 1
+compliant: none
+solver: event
+summary: "Two rollers on the jaws sit in a V groove on a piston; as the piston rises the slanted faces squeeze the rollers, and the jaws, together; springs open the jaws again, because the wedge can only push."
+params:
+  - {name: wedge_deg, unit: deg, default: 20, range: [10, 35], description: "Slant of each wedge face from the piston stroke: the smaller it is, the more the grip force is multiplied and the shorter the jaw travel."}
+  - {name: stroke_mm, unit: mm, default: 10, range: [5, 16], description: "Travel of the piston from jaws open to jaws closed."}
+hero_params: [wedge_deg, stroke_mm]
+traits:
+  backlash: false
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 6
+  monolithic: false
+alternatives:
+  - target: gripper.parallel_jaw
+    prefer_when: The piston must also pull the jaws open, with no springs.
+    trade_off: Pins in slanted slots drive both ways, but the slots carry the grip load on a small pin instead of a wide wedge face.
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.jaw_gap_mm.stroke
+    formula: "2 * stroke_mm * tand(wedge_deg)"
+    note: "Each jaw moves the piston travel times the tangent of the wedge angle."
+  - quantity: outputs.piston_travel_mm.stroke
+    formula: "stroke_mm"
+review_status: unreviewed
+updated_at: 2026-12-10

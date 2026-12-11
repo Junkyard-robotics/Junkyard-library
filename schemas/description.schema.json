@@ -18,6 +18,61 @@
       "title": "Analysis",
       "type": "object"
     },
+    "BarrelCam": {
+      "additionalProperties": false,
+      "description": "A drum (first body, a ``spin`` body) with a groove round it slides a follower\n(second body) along the drum axis by a motion law of the drum turn.",
+      "properties": {
+        "between": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "Between",
+          "type": "array"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "segments": {
+          "items": {
+            "$ref": "#/$defs/CamSegment"
+          },
+          "minItems": 1,
+          "title": "Segments",
+          "type": "array"
+        },
+        "type": {
+          "const": "barrel_cam",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "between",
+        "type",
+        "segments"
+      ],
+      "title": "BarrelCam",
+      "type": "object"
+    },
     "Belt": {
       "additionalProperties": false,
       "description": "Two pulleys or sprockets joined by a belt, chain or cable loop.",
@@ -636,6 +691,46 @@
         "type"
       ],
       "title": "ClutchGrip",
+      "type": "object"
+    },
+    "ContactChain": {
+      "additionalProperties": false,
+      "description": "Points joined in order and thickened by ``radius_mm``: one point is a disc,\ntwo a rounded bar, more a rounded outline (``closed`` joins the last to the first).",
+      "properties": {
+        "closed": {
+          "default": false,
+          "title": "Closed",
+          "type": "boolean"
+        },
+        "points": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Points",
+          "type": "array"
+        },
+        "radius_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": 0,
+          "title": "Radius Mm"
+        }
+      },
+      "required": [
+        "points"
+      ],
+      "title": "ContactChain",
       "type": "object"
     },
     "DiscShape": {
@@ -1562,6 +1657,60 @@
       "title": "GripWhen",
       "type": "object"
     },
+    "GrooveShape": {
+      "additionalProperties": false,
+      "description": "The groove of a barrel cam, drawn on the visible half of the drum each frame.",
+      "properties": {
+        "joint": {
+          "description": "Id of the barrel_cam joint.",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Joint",
+          "type": "string"
+        },
+        "pin": {
+          "description": "The follower pin in the reference pose, on the top of the drum.",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "Pin",
+          "type": "string"
+        },
+        "radius_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Radius Mm"
+        },
+        "width_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Width Mm"
+        }
+      },
+      "required": [
+        "joint",
+        "pin",
+        "radius_mm",
+        "width_mm"
+      ],
+      "title": "GrooveShape",
+      "type": "object"
+    },
     "IntermittentMeshJoint": {
       "additionalProperties": false,
       "description": "A gear with teeth over part of its turn (first body) steps a full gear (second body).",
@@ -1817,6 +1966,51 @@
       "title": "OneWay",
       "type": "object"
     },
+    "OtherChain": {
+      "additionalProperties": false,
+      "properties": {
+        "body": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Body",
+          "type": "string"
+        },
+        "closed": {
+          "default": false,
+          "title": "Closed",
+          "type": "boolean"
+        },
+        "points": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Points",
+          "type": "array"
+        },
+        "radius_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": 0,
+          "title": "Radius Mm"
+        }
+      },
+      "required": [
+        "points",
+        "body"
+      ],
+      "title": "OtherChain",
+      "type": "object"
+    },
     "Output": {
       "additionalProperties": false,
       "description": "A named quantity measured on every frame. The name ends in its unit.",
@@ -1934,7 +2128,7 @@
             }
           ],
           "default": null,
-          "description": "Measure a rotation relative to this body.",
+          "description": "Measure a rotation, or a travel along an axis fixed in this body, relative to this body.",
           "title": "Relative To"
         }
       },
@@ -2183,6 +2377,174 @@
         "size_mm"
       ],
       "title": "Plate",
+      "type": "object"
+    },
+    "Pressed": {
+      "additionalProperties": false,
+      "description": "A spring or gravity presses the follower (second body, on its revolute or\nprismatic joint to the first) one way; the outlines it meets push it back.\n\nIt moves as far as it can towards ``direction`` without overlapping any\n``contacts``, starting from where it was: so it falls into a notch, rides\nup a ramp, rests on a cam or closes on an object.",
+      "properties": {
+        "between": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "Between",
+          "type": "array"
+        },
+        "contacts": {
+          "items": {
+            "$ref": "#/$defs/PressedContact"
+          },
+          "minItems": 1,
+          "title": "Contacts",
+          "type": "array"
+        },
+        "direction": {
+          "description": "The way the spring pushes the coordinate.",
+          "enum": [
+            1,
+            -1
+          ],
+          "title": "Direction",
+          "type": "integer"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "travel_deg": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Travel Deg"
+        },
+        "travel_mm": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Travel Mm"
+        },
+        "type": {
+          "const": "pressed",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "between",
+        "type",
+        "direction",
+        "contacts"
+      ],
+      "title": "Pressed",
+      "type": "object"
+    },
+    "PressedContact": {
+      "additionalProperties": false,
+      "properties": {
+        "follower": {
+          "$ref": "#/$defs/ContactChain",
+          "description": "The outline on the follower that touches."
+        },
+        "other": {
+          "$ref": "#/$defs/OtherChain",
+          "description": "The outline on another body that pushes it back."
+        }
+      },
+      "required": [
+        "follower",
+        "other"
+      ],
+      "title": "PressedContact",
       "type": "object"
     },
     "Prismatic": {
@@ -2795,6 +3157,89 @@
       "title": "ScrewShape",
       "type": "object"
     },
+    "Scroll": {
+      "additionalProperties": false,
+      "description": "A scroll plate (first body, turning about ``at``) moves a jaw (second body)\nalong a straight line through the centre: ``lead_mm`` of travel per turn.",
+      "properties": {
+        "at": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "At",
+          "type": "string"
+        },
+        "between": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "Between",
+          "type": "array"
+        },
+        "carrier": {
+          "default": "ground",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Carrier",
+          "type": "string"
+        },
+        "hand": {
+          "default": 1,
+          "description": "1: turning the plate counter-clockwise draws the jaw in.",
+          "enum": [
+            1,
+            -1
+          ],
+          "title": "Hand",
+          "type": "integer"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "lead_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Lead Mm"
+        },
+        "type": {
+          "const": "scroll",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "between",
+        "type",
+        "at",
+        "lead_mm"
+      ],
+      "title": "Scroll",
+      "type": "object"
+    },
     "Shape": {
       "additionalProperties": false,
       "description": "One shape, written as ``{kind: arguments}``; exactly one kind per entry.",
@@ -2885,6 +3330,17 @@
           "anyOf": [
             {
               "$ref": "#/$defs/GenevaShape"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "groove": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GrooveShape"
             },
             {
               "type": "null"
@@ -3040,6 +3496,17 @@
           "anyOf": [
             {
               "$ref": "#/$defs/SlotShape"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "spiral": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SpiralShape"
             },
             {
               "type": "null"
@@ -3346,6 +3813,93 @@
       "title": "Spin",
       "type": "object"
     },
+    "SpiralShape": {
+      "additionalProperties": false,
+      "description": "The spiral groove of a scroll plate, seen face on.",
+      "properties": {
+        "center": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "Center",
+          "type": "string"
+        },
+        "hand": {
+          "default": 1,
+          "description": "1: the radius grows counter-clockwise (as in a scroll joint of hand 1).",
+          "enum": [
+            1,
+            -1
+          ],
+          "title": "Hand",
+          "type": "integer"
+        },
+        "inner_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Inner Mm"
+        },
+        "lead_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "Radial pitch between turns.",
+          "title": "Lead Mm"
+        },
+        "outer_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Outer Mm"
+        },
+        "width_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Width Mm"
+        }
+      },
+      "required": [
+        "center",
+        "lead_mm",
+        "inner_mm",
+        "outer_mm",
+        "width_mm"
+      ],
+      "title": "SpiralShape",
+      "type": "object"
+    },
     "Trace": {
       "additionalProperties": false,
       "description": "Record the path of a point carried by a body.",
@@ -3526,6 +4080,7 @@
       "items": {
         "discriminator": {
           "mapping": {
+            "barrel_cam": "#/$defs/BarrelCam",
             "belt": "#/$defs/Belt",
             "belt_loop": "#/$defs/BeltLoop",
             "cam_contact": "#/$defs/CamContact",
@@ -3538,11 +4093,13 @@
             "one_way": "#/$defs/OneWay",
             "pawl": "#/$defs/Pawl",
             "pin_in_slot": "#/$defs/PinInSlot",
+            "pressed": "#/$defs/Pressed",
             "prismatic": "#/$defs/Prismatic",
             "rack_mesh": "#/$defs/RackMesh",
             "ratchet": "#/$defs/Ratchet",
             "revolute": "#/$defs/Revolute",
             "screw": "#/$defs/Screw",
+            "scroll": "#/$defs/Scroll",
             "slip": "#/$defs/SlipGrip",
             "spin": "#/$defs/Spin",
             "worm_mesh": "#/$defs/WormMesh"
@@ -3609,6 +4166,15 @@
           },
           {
             "$ref": "#/$defs/IntermittentMeshJoint"
+          },
+          {
+            "$ref": "#/$defs/BarrelCam"
+          },
+          {
+            "$ref": "#/$defs/Scroll"
+          },
+          {
+            "$ref": "#/$defs/Pressed"
           }
         ]
       },
