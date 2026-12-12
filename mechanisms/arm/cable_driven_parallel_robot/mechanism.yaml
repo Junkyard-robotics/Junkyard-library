@@ -1,0 +1,47 @@
+id: arm.cable_driven_parallel_robot
+schema_version: 1.0.0
+canonical_name: "Cable-driven parallel robot"
+aliases:
+  en: ["cable robot", "cable-suspended robot", "wire-driven parallel robot", "CDPR", "cable camera rig"]
+  fr: ["robot parallèle à câbles", "robot à câbles"]
+  de: ["Seilroboter", "paralleler Seilroboter"]
+family: arm
+subfamily: parallel
+functions: [position, transmit_cable_tendon, multi_dof_platform]
+input_motion: rotary_oscillating
+output_motion: spatial_general
+dof: 3
+compliant: none
+solver: spatial
+summary: "A platform hangs on cables from the upper corners of a frame; winches change the cable lengths together to carry it through the space inside. Shown: four cables, translation only."
+params:
+  - {name: frame_width_mm, unit: mm, default: 300, range: [260, 340], description: "Frame size along x, between cable outlets."}
+  - {name: frame_depth_mm, unit: mm, default: 240, range: [200, 280], description: "Frame size along y, between cable outlets."}
+  - {name: frame_height_mm, unit: mm, default: 220, range: [190, 250], description: "Height of the cable outlets above the floor."}
+  - {name: reach_mm, unit: mm, default: 60, range: [35, 75], description: "Largest sideways move of the platform from the centre, along x and along y."}
+  - {name: lift_mm, unit: mm, default: 40, range: [25, 50], description: "Largest move of the platform up and down from mid height."}
+hero_params: [reach_mm, frame_height_mm]
+traits:
+  backlash: null
+  backdrivable: null
+  self_locking: null
+  actuator_count: 4
+  part_count: 10
+  monolithic: false
+alternatives:
+  - target: arm.gough_stewart_platform
+    prefer_when: "The platform must resist pushes in every direction and hold its tilt stiffly."
+    trade_off: "Rigid legs limit the working space to a fraction of the machine's size."
+  - target: flexible_drive.corexy
+    prefer_when: "The work is flat and needs a stiff, exact tool position over a table."
+    trade_off: "Rails and a gantry span the whole area; it does not scale to large rooms."
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.cable_1_mm.max
+    formula: "sqrt((frame_width_mm / 2 - 20 + reach_mm)**2 + (frame_depth_mm / 2 - 20 + reach_mm)**2 + (frame_height_mm / 2 + lift_mm)**2)"
+    note: "Pythagoras in space with the platform low in the corner opposite outlet 1: the cable is the diagonal of a box whose sides are the three offsets between the outlet and its platform eye (the platform is 40 mm square)."
+  - quantity: outputs.cable_1_mm.min
+    formula: "sqrt((frame_width_mm / 2 - 20 - reach_mm)**2 + (frame_depth_mm / 2 - 20 - reach_mm)**2 + (frame_height_mm / 2 - lift_mm)**2)"
+    note: "The same diagonal with the platform high in the corner under outlet 1."
+review_status: unreviewed
+updated_at: 2026-12-11

@@ -18,6 +18,154 @@
       "title": "Analysis",
       "type": "object"
     },
+    "Arc": {
+      "additionalProperties": false,
+      "description": "Spatial: a pre-curved tube leaving a straight guide. From ``start`` on the\nfirst body the tube follows a circular arc of ``radius_mm`` and ends at\n``end`` on the second body, which it carries. The arc lies in the plane of\nthe guide ``axis`` and the point ``toward``; ``length_mm`` is its length in\nthe reference pose. ``extend`` names the sliding joint that feeds the tube\nout and ``turn`` the turning joint that rolls it about the guide axis.",
+      "properties": {
+        "axis": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "Axis",
+          "type": "array"
+        },
+        "between": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "Between",
+          "type": "array"
+        },
+        "end": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "End",
+          "type": "string"
+        },
+        "extend": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Extend",
+          "type": "string"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "length_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Length Mm"
+        },
+        "radius_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Radius Mm"
+        },
+        "start": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "Start",
+          "type": "string"
+        },
+        "toward": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "Toward",
+          "type": "string"
+        },
+        "turn": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Turn"
+        },
+        "type": {
+          "const": "arc",
+          "title": "Type",
+          "type": "string"
+        },
+        "width_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Width Mm"
+        }
+      },
+      "required": [
+        "between",
+        "type",
+        "start",
+        "end",
+        "axis",
+        "toward",
+        "radius_mm",
+        "length_mm",
+        "extend"
+      ],
+      "title": "Arc",
+      "type": "object"
+    },
     "BarrelCam": {
       "additionalProperties": false,
       "description": "A drum (first body, a ``spin`` body) with a groove round it slides a follower\n(second body) along the drum axis by a motion law of the drum turn.",
@@ -949,9 +1097,94 @@
       "title": "ContactChain",
       "type": "object"
     },
+    "Couple": {
+      "additionalProperties": false,
+      "description": "Spatial: a fixed relation between joint coordinates, measured from the\nreference pose: the sum of coefficient times coordinate stays zero. Angles\ncount in radians and slides in millimetres, so a cable over a pulley has the\npulley radius as coefficient. Used for cables, belts and screws whose shape\nis not computed, and for a controller that makes one joint copy another.",
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "terms": {
+          "description": "(joint id, coefficient) pairs.",
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              },
+              {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              }
+            ],
+            "type": "array"
+          },
+          "minItems": 2,
+          "title": "Terms",
+          "type": "array"
+        },
+        "type": {
+          "const": "couple",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "terms"
+      ],
+      "title": "Couple",
+      "type": "object"
+    },
     "DiscShape": {
       "additionalProperties": false,
       "properties": {
+        "axis": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                  "type": "string"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Spatial only: the line the disc is square to. Without it the shape is a ball.",
+          "title": "Axis"
+        },
         "center": {
           "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
           "title": "Center",
@@ -970,6 +1203,14 @@
             }
           ],
           "title": "Radius Mm"
+        },
+        "spokes": {
+          "default": 0,
+          "description": "Spatial only: radial marks that show the disc turning.",
+          "maximum": 12,
+          "minimum": 0,
+          "title": "Spokes",
+          "type": "integer"
         }
       },
       "required": [
@@ -1466,6 +1707,53 @@
           "title": "At",
           "type": "array"
         },
+        "axes": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                      "type": "string"
+                    },
+                    {
+                      "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                      "type": "string"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                      "type": "string"
+                    },
+                    {
+                      "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                      "type": "string"
+                    }
+                  ],
+                  "type": "array"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Spatial only: the axis of each gear, fixed in the carrier (bevel gears).",
+          "title": "Axes"
+        },
         "between": {
           "maxItems": 2,
           "minItems": 2,
@@ -1506,6 +1794,20 @@
           "description": "The second gear is an internal (ring) gear.",
           "title": "Internal",
           "type": "boolean"
+        },
+        "pitch": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Spatial only: the pitch point, where the two pitch circles touch.",
+          "title": "Pitch"
         },
         "teeth": {
           "maxItems": 2,
@@ -2268,8 +2570,36 @@
           "default": null,
           "title": "Body"
         },
+        "joint": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "For kind 'joint': the joint's id.",
+          "title": "Joint"
+        },
         "kind": {
           "$ref": "#/$defs/OutputKind"
+        },
+        "minus": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "For kind 'joint': a second joint whose coordinate is subtracted (how far one shaft runs ahead of another).",
+          "title": "Minus"
         },
         "name": {
           "pattern": "^[a-z][a-z0-9_]*$",
@@ -2362,6 +2692,9 @@
         "travel",
         "x",
         "y",
+        "z",
+        "joint",
+        "angle",
         "distance",
         "spin"
       ],
@@ -2541,6 +2874,52 @@
               "maxItems": 2,
               "minItems": 2,
               "prefixItems": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
                 {
                   "anyOf": [
                     {
@@ -3299,6 +3678,31 @@
           "title": "At",
           "type": "string"
         },
+        "axis": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                  "type": "string"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Spatial only: the line the bodies turn about. In the plane it is the normal of the plate.",
+          "title": "Axis"
+        },
         "between": {
           "maxItems": 2,
           "minItems": 2,
@@ -3386,6 +3790,101 @@
         "inner_mm"
       ],
       "title": "RingShape",
+      "type": "object"
+    },
+    "Rod": {
+      "additionalProperties": false,
+      "description": "Spatial: a rod with a ball joint at each end, from ``at[0]`` on the first body\nto ``at[1]`` on the second. It keeps the two points at their distance and is\ndrawn between them; it is not a body, so its spin about its own line never\ncounts. A driver that names the rod changes its length (a telescopic leg).\n``free: true`` constrains nothing: a taut cable whose length is read by a\n``distance`` output.",
+      "properties": {
+        "at": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "At",
+          "type": "array"
+        },
+        "between": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "Between",
+          "type": "array"
+        },
+        "free": {
+          "default": false,
+          "title": "Free",
+          "type": "boolean"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "style": {
+          "default": "rod",
+          "enum": [
+            "rod",
+            "cable"
+          ],
+          "title": "Style",
+          "type": "string"
+        },
+        "type": {
+          "const": "rod",
+          "title": "Type",
+          "type": "string"
+        },
+        "width_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Width Mm"
+        }
+      },
+      "required": [
+        "between",
+        "type",
+        "at"
+      ],
+      "title": "Rod",
       "type": "object"
     },
     "Role": {
@@ -3793,6 +4292,52 @@
                       }
                     ],
                     "type": "array"
+                  },
+                  {
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "prefixItems": [
+                      {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "integer"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      },
+                      {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "integer"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      },
+                      {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "integer"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      }
+                    ],
+                    "type": "array"
                   }
                 ]
               },
@@ -4119,6 +4664,58 @@
       "title": "SlotShape",
       "type": "object"
     },
+    "Spherical": {
+      "additionalProperties": false,
+      "description": "Spatial: a ball joint. The two bodies share the point ``at`` and turn freely about it.",
+      "properties": {
+        "at": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "At",
+          "type": "string"
+        },
+        "between": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "title": "Between",
+          "type": "array"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "type": {
+          "const": "spherical",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "between",
+        "type",
+        "at"
+      ],
+      "title": "Spherical",
+      "type": "object"
+    },
     "Spin": {
       "additionalProperties": false,
       "description": "The second body is carried by the first and spins about an in-plane ``axis``.\n\nUsed for screws and worms, whose rotation is not a rotation of the plate.",
@@ -4414,6 +5011,28 @@
       "title": "Trace",
       "type": "object"
     },
+    "View": {
+      "additionalProperties": false,
+      "description": "Spatial only: where the plate is seen from. The picture is a parallel\nprojection; z points up.",
+      "properties": {
+        "azimuth_deg": {
+          "default": -60.0,
+          "description": "Direction of the viewer round the z axis, from +x.",
+          "title": "Azimuth Deg",
+          "type": "number"
+        },
+        "elevation_deg": {
+          "default": 25.0,
+          "description": "Height of the viewer above the xy plane.",
+          "maximum": 90,
+          "minimum": -90,
+          "title": "Elevation Deg",
+          "type": "number"
+        }
+      },
+      "title": "View",
+      "type": "object"
+    },
     "WormMesh": {
       "additionalProperties": false,
       "description": "A worm (first body, a ``spin`` body) in mesh with a worm wheel (second body, centre ``at``).",
@@ -4559,12 +5178,14 @@
       "items": {
         "discriminator": {
           "mapping": {
+            "arc": "#/$defs/Arc",
             "barrel_cam": "#/$defs/BarrelCam",
             "beam": "#/$defs/Beam",
             "belt": "#/$defs/Belt",
             "belt_loop": "#/$defs/BeltLoop",
             "cam_contact": "#/$defs/CamContact",
             "clutch": "#/$defs/ClutchGrip",
+            "couple": "#/$defs/Couple",
             "fixed": "#/$defs/Fixed",
             "flexure": "#/$defs/Flexure",
             "gear_mesh": "#/$defs/GearMesh",
@@ -4579,9 +5200,11 @@
             "rack_mesh": "#/$defs/RackMesh",
             "ratchet": "#/$defs/Ratchet",
             "revolute": "#/$defs/Revolute",
+            "rod": "#/$defs/Rod",
             "screw": "#/$defs/Screw",
             "scroll": "#/$defs/Scroll",
             "slip": "#/$defs/SlipGrip",
+            "spherical": "#/$defs/Spherical",
             "spin": "#/$defs/Spin",
             "tendon": "#/$defs/Tendon",
             "worm_mesh": "#/$defs/WormMesh"
@@ -4666,6 +5289,18 @@
           },
           {
             "$ref": "#/$defs/Tendon"
+          },
+          {
+            "$ref": "#/$defs/Spherical"
+          },
+          {
+            "$ref": "#/$defs/Rod"
+          },
+          {
+            "$ref": "#/$defs/Couple"
+          },
+          {
+            "$ref": "#/$defs/Arc"
           }
         ]
       },
@@ -4729,6 +5364,52 @@
                 }
               ],
               "type": "array"
+            },
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              ],
+              "type": "array"
             }
           ]
         }
@@ -4742,6 +5423,17 @@
       },
       "title": "Trace",
       "type": "array"
+    },
+    "view": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/View"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     }
   },
   "required": [

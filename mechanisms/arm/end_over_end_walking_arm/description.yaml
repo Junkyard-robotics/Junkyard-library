@@ -1,0 +1,71 @@
+# Reference pose: both feet planted on the floor along x. Foot A (at O) is the
+# held foot and belongs to the ground. The two equal links rise at fold_deg
+# to the elbow and form an isosceles triangle over the line between the
+# ankles. The cycle: tip the triangle up about ankle A (foot B lifts), turn
+# about A's vertical axis while the elbow opens, set foot B down on the new
+# hold; then the same back. Foot B is kept level all the way.
+derived:
+  h: 26
+  s0: 2 * link_mm * cosd(fold_deg)
+  s1: 2 * link_mm * cosd(fold_deg - stretch_deg)
+  # Keyframe fractions of the ankle ranges.
+  fa: stretch_deg / (lift_deg + stretch_deg)
+  fb: lift_deg / (lift_deg + stretch_deg)
+points:
+  O: [0, 0, 0]
+  O1: [0, 0, 8]
+  A: [0, 0, h]
+  Ay: offset(A, 0, -30, 0)
+  E: "[link_mm * cosd(fold_deg), 0, h + link_mm * sind(fold_deg)]"
+  Ey: offset(E, 0, -30, 0)
+  B: "[s0, 0, h]"
+  By: offset(B, 0, -30, 0)
+  B0: "[s0, 0, 0]"
+  B1: "[s0, 0, 8]"
+  # The new hold.
+  N: "[s1 * cosd(turn_deg), s1 * sind(turn_deg), 0]"
+  Nz: offset(N, 0, 0, 30)
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {disc: {center: O, radius_mm: 27, axis: [O, A]}}
+      - {disc: {center: B0, radius_mm: 27, axis: [B0, B]}}
+      - {disc: {center: N, radius_mm: 27, axis: [N, Nz]}}
+  - id: ankle_a
+    role: input
+    shapes:
+      - {bar: [O1, A], width_mm: 12}
+      - {disc: {center: O1, radius_mm: 18, axis: [O, A], spokes: 3}}
+  - id: link_a
+    role: input
+    shapes:
+      - {bar: [A, E], width_mm: 9}
+  - id: link_b
+    role: moving
+    shapes:
+      - {bar: [E, B], width_mm: 9}
+  - id: foot_b
+    role: output
+    shapes:
+      - {bar: [B, B1], width_mm: 12}
+      - {disc: {center: B1, radius_mm: 18, axis: [B0, B], spokes: 3}}
+joints:
+  - {id: turn_a, type: revolute, between: [ground, ankle_a], at: O, axis: [O, A]}
+  # The three pitch axes point along -y, so a positive angle raises the far side.
+  - {id: pitch_a, type: revolute, between: [ankle_a, link_a], at: A, axis: [A, Ay]}
+  - {id: elbow, type: revolute, between: [link_a, link_b], at: E, axis: [E, Ey]}
+  - {id: pitch_b, type: revolute, between: [link_b, foot_b], at: B, axis: [B, By]}
+drivers:
+  - {joint: turn_a, range_deg: [0, turn_deg], wave: keyframes, keyframes: [[0, 0], [0.15, 0], [0.4, 1], [0.6, 1], [0.85, 0], [1, 0]], name: turn_angle_deg}
+  - {joint: pitch_a, range_deg: [-stretch_deg, lift_deg], wave: keyframes, keyframes: [[0, fa], [0.15, 1], [0.4, fb], [0.5, 0], [0.6, fb], [0.85, 1], [1, fa]], name: held_ankle_deg}
+  - {joint: elbow, range_deg: [0, 2 * stretch_deg], wave: keyframes, keyframes: [[0, 0], [0.15, 0], [0.4, 1], [0.6, 1], [0.85, 0], [1, 0]], name: elbow_angle_deg}
+  - {joint: pitch_b, range_deg: [-lift_deg - stretch_deg, 0], wave: keyframes, keyframes: [[0, 1], [0.15, fa], [0.4, 0], [0.5, fb], [0.6, 0], [0.85, fa], [1, 1]], name: free_ankle_deg}
+trace:
+  - {point: B0, body: foot_b, name: free_foot}
+outputs:
+  - {name: step_mm, kind: distance, body: ground, points: [B0, B0], other: foot_b, primary: true}
+  - {name: foot_span_mm, kind: distance, body: ground, points: [O, B0], other: foot_b}
+  - {name: foot_lift_mm, kind: z, body: foot_b, point: B0}
+  - {name: foot_tilt_deg, kind: angle, body: foot_b, points: [B0, B], axis: [O, B0]}
+view: {azimuth_deg: 75, elevation_deg: 28}

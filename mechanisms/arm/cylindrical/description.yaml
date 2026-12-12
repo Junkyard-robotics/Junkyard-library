@@ -1,0 +1,58 @@
+# Reference pose: carriage at mid height of its travel, boom at mid travel,
+# pointing along +x. The boom runs 20 mm to the side of the column axis.
+derived:
+  mid_mm: 0.55 * column_mm
+points:
+  O: [0, 0, 0]
+  O1: [0, 0, 12]
+  Top: [0, 0, column_mm]
+  K: [0, 0, mid_mm]
+  # Carriage block: a sleeve on the column and a guide for the boom beside it.
+  K1: [0, -12, mid_mm]
+  K2: [0, 20, mid_mm]
+  G: [0, 20, mid_mm]
+  G1: [-20, 20, mid_mm]
+  G2: [20, 20, mid_mm]
+  # Boom: tail behind the carriage, tool end P, finger down to the tool point T.
+  R: [-(extend_mm / 2 + 32), 20, mid_mm]
+  P: [boom_mm, 20, mid_mm]
+  T: [boom_mm, 20, mid_mm - 30]
+  # Point of the carriage on the column axis at the height of the tool point.
+  Kt: [0, 0, mid_mm - 30]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {disc: {center: O, radius_mm: 38, axis: [O, Top]}}
+  - id: column
+    role: input
+    shapes:
+      - {bar: [O1, Top], width_mm: 14}
+      - {disc: {center: O1, radius_mm: 24, axis: [O, Top], spokes: 3}}
+  - id: carriage
+    role: moving
+    shapes:
+      - {bar: [K1, K2], width_mm: 22}
+      - {bar: [G1, G2], width_mm: 16}
+  - id: boom
+    role: output
+    shapes:
+      - {bar: [R, P], width_mm: 7}
+      - {bar: [P, T], width_mm: 5}
+joints:
+  - {id: waist, type: revolute, between: [ground, column], at: O, axis: [O, Top]}
+  - {id: lift, type: prismatic, between: [column, carriage], at: K, axis: [O, Top]}
+  - {id: reach, type: prismatic, between: [carriage, boom], at: G, axis: [G, P]}
+drivers:
+  - {joint: waist, range_deg: [-swing_deg, swing_deg], wave: sine, name: waist_angle_deg}
+  - {joint: lift, range_mm: [-lift_mm / 2, lift_mm / 2], wave: sine, cycles: 2, phase_deg: 90, name: lift_travel_mm}
+  - {joint: reach, range_mm: [-extend_mm / 2, extend_mm / 2], wave: sine, cycles: 3, name: boom_travel_mm}
+trace:
+  - {point: T, body: boom, name: tool_tip}
+outputs:
+  - {name: boom_reach_mm, kind: distance, body: carriage, points: [G, P], other: boom, primary: true}
+  - {name: tool_radius_mm, kind: distance, body: carriage, points: [Kt, T], other: boom}
+  - {name: tool_x_mm, kind: x, body: boom, point: T}
+  - {name: tool_y_mm, kind: y, body: boom, point: T}
+  - {name: tool_z_mm, kind: z, body: boom, point: T}
+view: {azimuth_deg: -70, elevation_deg: 32}

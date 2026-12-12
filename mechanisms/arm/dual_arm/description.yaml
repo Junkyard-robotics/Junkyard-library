@@ -1,0 +1,96 @@
+# Reference pose: the torso faces +x. Each arm lies in a vertical plane
+# through its shoulder: the upper arm points forward and 50 degrees below the
+# horizontal, the forearm forward and 10 degrees above it, so the two
+# directions are 60 degrees apart. The right arm is the mirror image of the
+# left one in the xz plane.
+derived:
+  w: shoulder_half_mm
+  h: 210
+  ex: upper_mm * cosd(50)
+  ez: 210 - upper_mm * sind(50)
+  hx: upper_mm * cosd(50) + fore_mm * cosd(10)
+  hz: 210 - upper_mm * sind(50) + fore_mm * sind(10)
+points:
+  O: [0, 0, 0]
+  C0: [0, 0, 120]
+  C1: [0, 0, 134]
+  C: [0, 0, h]
+  N: [0, 0, h + 26]
+  # Left arm.
+  SL: [0, w, h]
+  SLu: [0, w, h + 20]
+  SLy: [0, w + 20, h]
+  EL: [ex, w, ez]
+  ELy: [ex, w + 20, ez]
+  HL: [hx, w, hz]
+  # Right arm.
+  SR: [0, -w, h]
+  SRu: [0, -w, h + 20]
+  SRy: [0, -w + 20, h]
+  ER: [ex, -w, ez]
+  ERy: [ex, -w + 20, ez]
+  HR: [hx, -w, hz]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {disc: {center: O, radius_mm: 40, axis: [O, C]}}
+      - {bar: [O, C0], width_mm: 22}
+  - id: torso
+    role: input
+    shapes:
+      - {disc: {center: C1, radius_mm: 20, axis: [O, C], spokes: 3}}
+      - {bar: [C0, C], width_mm: 16}
+      - {bar: [SL, SR], width_mm: 12}
+      - {disc: {center: N, radius_mm: 13}}
+  - id: left_shoulder
+    role: moving
+    shapes:
+      - {disc: {center: SL, radius_mm: 10}}
+  - id: left_upper_arm
+    role: input
+    shapes:
+      - {bar: [SL, EL], width_mm: 10}
+  - id: left_forearm
+    role: output
+    shapes:
+      - {bar: [EL, HL], width_mm: 7}
+      - {disc: {center: HL, radius_mm: 7}}
+  - id: right_shoulder
+    role: moving
+    shapes:
+      - {disc: {center: SR, radius_mm: 10}}
+  - id: right_upper_arm
+    role: input
+    shapes:
+      - {bar: [SR, ER], width_mm: 10}
+  - id: right_forearm
+    role: output
+    shapes:
+      - {bar: [ER, HR], width_mm: 7}
+      - {disc: {center: HR, radius_mm: 7}}
+joints:
+  - {id: torso_turn, type: revolute, between: [ground, torso], at: C0, axis: [O, C]}
+  # The two swing axes point opposite ways, so equal angles give mirrored motion.
+  - {id: left_swing, type: revolute, between: [torso, left_shoulder], at: SL, axis: [SLu, SL]}
+  - {id: left_lift, type: revolute, between: [left_shoulder, left_upper_arm], at: SL, axis: [SL, SLy]}
+  - {id: left_elbow, type: revolute, between: [left_upper_arm, left_forearm], at: EL, axis: [EL, ELy]}
+  - {id: right_swing, type: revolute, between: [torso, right_shoulder], at: SR, axis: [SR, SRu]}
+  - {id: right_lift, type: revolute, between: [right_shoulder, right_upper_arm], at: SR, axis: [SR, SRy]}
+  - {id: right_elbow, type: revolute, between: [right_upper_arm, right_forearm], at: ER, axis: [ER, ERy]}
+drivers:
+  - {joint: left_swing, range_deg: [-swing_deg, swing_deg], wave: sine, name: left_swing_deg}
+  - {joint: right_swing, range_deg: [-swing_deg, swing_deg], wave: sine, name: right_swing_deg}
+  - {joint: left_lift, range_deg: [-15, 15], wave: sine, cycles: 2, phase_deg: 90, name: left_lift_deg}
+  - {joint: right_lift, range_deg: [-15, 15], wave: sine, cycles: 2, phase_deg: 90, name: right_lift_deg}
+  - {joint: left_elbow, range_deg: [-elbow_swing_deg, elbow_swing_deg], wave: sine, cycles: 2, phase_deg: 270, name: left_elbow_deg}
+  - {joint: right_elbow, range_deg: [-elbow_swing_deg, elbow_swing_deg], wave: sine, cycles: 2, phase_deg: 270, name: right_elbow_deg}
+  - {joint: torso_turn, range_deg: [-30, 30], wave: sine, phase_deg: 90, name: torso_turn_deg}
+trace:
+  - {point: HL, body: left_forearm, name: left_hand}
+  - {point: HR, body: right_forearm, name: right_hand}
+outputs:
+  - {name: hand_gap_mm, kind: distance, body: left_forearm, points: [HL, HR], other: right_forearm, primary: true}
+  - {name: left_reach_mm, kind: distance, body: torso, points: [SL, HL], other: left_forearm}
+  - {name: right_reach_mm, kind: distance, body: torso, points: [SR, HR], other: right_forearm}
+view: {azimuth_deg: -35, elevation_deg: 24}

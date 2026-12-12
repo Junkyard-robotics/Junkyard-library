@@ -1,0 +1,52 @@
+id: gear.bevel_differential
+schema_version: 1.0.0
+canonical_name: "Bevel gear differential"
+aliases:
+  en: ["open differential", "differential gear", "bevel differential", "axle differential"]
+  fr: ["différentiel", "différentiel à pignons coniques"]
+  de: ["Kegelraddifferential", "Ausgleichsgetriebe", "Differentialgetriebe"]
+family: gear
+subfamily: differential
+functions: [distribute_load, transmit]
+input_motion: rotary_continuous
+output_motion: rotary_continuous
+dof: 2
+compliant: none
+solver: spatial
+summary: "A turning cage carries bevel pinions between two side gears: the two output shafts share the drive, and one may run faster as long as the other runs slower by the same amount."
+params:
+  - {name: side_teeth, unit: count, default: 20, range: [16, 24], description: "Teeth of each side gear."}
+  - {name: pinion_teeth, unit: count, default: 12, range: [10, 14], description: "Teeth of each pinion carried by the cage."}
+  - {name: module_mm, unit: mm, default: 2.5, range: [2, 3], description: "Tooth module at the outer pitch circle: pitch diameter per tooth."}
+  - {name: spin_deg, unit: deg, default: 60, range: [30, 90], description: "Amplitude of the pinions' turn on their pin, which sets how far the wheels part."}
+hero_params: [pinion_teeth, spin_deg]
+traits:
+  backlash: true
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 6
+  monolithic: false
+alternatives:
+  - target: gear.planetary_set
+    prefer_when: "The two outputs should share the torque unequally, or the unit must be flat."
+    trade_off: "With a sun and a ring as outputs the split is not even."
+  - target: arm.differential_wrist
+    prefer_when: "Two motors should drive two motions of one output, the same gears used the other way round."
+    trade_off: "It needs both inputs controlled together."
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.left_lead_deg.max
+    formula: "spin_deg * pinion_teeth / side_teeth"
+    note: "Rolling without slip at the pitch point: a side gear turns relative to the cage by the pinion's turn times the tooth ratio."
+  - quantity: outputs.right_lead_deg.min
+    formula: "-spin_deg * pinion_teeth / side_teeth"
+    note: "The other side gear turns the other way by the same amount."
+  - quantity: outputs.right_lead_deg.max
+    formula: "spin_deg * pinion_teeth / side_teeth"
+    note: "Half a cycle later the roles are exchanged: what one wheel gains the other loses, so the two turns always add up to twice the cage's."
+  - quantity: outputs.right_wheel_deg.net_per_cycle
+    formula: "360"
+    note: "Over a whole cycle each wheel has turned as much as the cage."
+review_status: unreviewed
+updated_at: 2026-12-11

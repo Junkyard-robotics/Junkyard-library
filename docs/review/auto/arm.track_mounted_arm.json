@@ -1,0 +1,29 @@
+{
+  "id": "arm.track_mounted_arm",
+  "checked_on": "2026-12-11",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Six frames looked at: a carriage plate slides along two floor rails (travel -100 to +100 mm) carrying a column, upper arm, split forearm, wrist and flange with a cross bar; all seven inputs move together and the tool trace spans 323 mm along the track against 95 mm across it. Mobility 7 on every frame, closure 3.4e-08 mm. Own clearance scan over the default and all 64 corners: tool and forearm stay at least 78 mm from the upper arm and 88 mm from the column, lowest arm point 69 mm above the floor at defaults and 11.6 mm at the worst corner (above the carriage plate at 8 mm). Nothing floats or crosses; rails, carriage and every arm joint are visible."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "One slide plus six hinges: dof 7, actuator_count 7; part_count 8 = track, carriage, turret, upper arm, elbow piece, forearm, wrist, flange, the same counting as the six-axis arm record. The last three axes (forearm roll along the forearm, bend at W, flange roll along W to T) all pass through the wrist centre W, so it is a true six-joint arm with a spherical wrist. spatial_general output, family arm / serial, functions arm_segment + linear_actuation_horizontal fit. The README says no joint drive is shown and carriage tilt is ignored."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "By hand at defaults: links 70 deg apart in the reference pose (interior elbow angle 110 deg), so reach^2 = u^2 + f^2 + 2uf*cos(70 -/+ swing). Max: sqrt(12100 + 10000 + 22000*cos44) = 194.74 (computed 194.745); min: sqrt(22100 + 22000*cos96) = 140.71 (140.714). Shoulder centre is on the waist axis, so its stroke along the track is the travel, 200 (200.0). Tool tip to wrist centre stays 30.0 (stroke 1.8e-09). Own numpy chain of seven transforms fed with the driver values reproduces tool x, y, z on every frame within 5e-09 mm at the default and at all 64 corners (tool x 92.2 to 186.8, y -199.3 to 124.0, z 69.1 to 271.8 at defaults). --corners: 64 of 64 pass. The checks are the proper closed forms."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Section bodies count 300 words, seven sections in order, none of the banned words. Correct: the carriage shifts the whole arm without changing posture; seven inputs against six tool freedoms leave one spare, so a tool pose can be held while the carriage moves; track errors add at the tool; cables must travel; the track needs guarding. Uses (machine tending, welding and painting long parts, palletising, shelf picking) are real; both alternatives exist in the library. Reads as freshly written plain English."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "Word count sits exactly on the 300 limit; any edit must not add text.",
+    "Checks 1 and 4 hold by construction (a point on the waist axis; a point at fixed distance from a point all wrist axes pass through). They are correct but would catch only a misplaced axis; the two reach checks carry the weight.",
+    "In the reference pose the forearm roll and flange roll axes are in line (wrist bend zero), the wrist singular pose. The driven solve is unaffected, but the picture at frame 0 does not let the two rolls be told apart.",
+    "input_motion is rotary_oscillating although the added seventh input is a slide; acceptable as six of seven inputs are turns, but worth a thought for search.",
+    "The spare freedom is described in the text but not shown in the computed cycle (no stretch where the tool is held still while the carriage moves)."
+  ]
+}

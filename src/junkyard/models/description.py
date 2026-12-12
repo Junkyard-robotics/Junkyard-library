@@ -101,6 +101,16 @@ class RackShape(Record):
 class DiscShape(Record):
     center: PointName
     radius_mm: Expr
+    axis: tuple[PointName, PointName] | None = Field(
+        default=None,
+        description="Spatial only: the line the disc is square to. Without it the shape is a ball.",
+    )
+    spokes: int = Field(
+        default=0,
+        ge=0,
+        le=12,
+        description="Spatial only: radial marks that show the disc turning.",
+    )
 
 
 class SlotShape(Record):
@@ -226,6 +236,11 @@ class Revolute(_Joint):
 
     type: Literal["revolute"]
     at: PointName
+    axis: tuple[PointName, PointName] | None = Field(
+        default=None,
+        description="Spatial only: the line the bodies turn about. In the plane it is the "
+        "normal of the plate.",
+    )
 
 
 class Prismatic(_Joint):
@@ -268,6 +283,14 @@ class GearMesh(_Joint):
     teeth: tuple[Expr, Expr]
     internal: bool = Field(default=False, description="The second gear is an internal (ring) gear.")
     carrier: BodyId = GROUND
+    axes: tuple[tuple[PointName, PointName], tuple[PointName, PointName]] | None = Field(
+        default=None,
+        description="Spatial only: the axis of each gear, fixed in the carrier (bevel gears).",
+    )
+    pitch: PointName | None = Field(
+        default=None,
+        description="Spatial only: the pitch point, where the two pitch circles touch.",
+    )
 
 
 class RackMesh(_Joint):
@@ -682,10 +705,74 @@ class Tendon(_Joint):
     )
 
 
+class Spherical(_Joint):
+    """Spatial: a ball joint. The two bodies share the point ``at`` and turn freely about it."""
+
+    type: Literal["spherical"]
+    at: PointName
+
+
+class Rod(_Joint):
+    """Spatial: a rod with a ball joint at each end, from ``at[0]`` on the first body
+    to ``at[1]`` on the second. It keeps the two points at their distance and is
+    drawn between them; it is not a body, so its spin about its own line never
+    counts. A driver that names the rod changes its length (a telescopic leg).
+    ``free: true`` constrains nothing: a taut cable whose length is read by a
+    ``distance`` output.
+    """
+
+    type: Literal["rod"]
+    at: tuple[PointName, PointName]
+    free: bool = False
+    style: Literal["rod", "cable"] = "rod"
+    width_mm: Expr | None = None
+
+
+class Couple(Record):
+    """Spatial: a fixed relation between joint coordinates, measured from the
+    reference pose: the sum of coefficient times coordinate stays zero. Angles
+    count in radians and slides in millimetres, so a cable over a pulley has the
+    pulley radius as coefficient. Used for cables, belts and screws whose shape
+    is not computed, and for a controller that makes one joint copy another.
+    """
+
+    type: Literal["couple"]
+    id: Snake | None = None
+    terms: list[tuple[Snake, Expr]] = Field(
+        min_length=2, description="(joint id, coefficient) pairs."
+    )
+
+    @property
+    def between(self) -> tuple[str, str]:
+        return (GROUND, GROUND)
+
+
+class Arc(_Joint):
+    """Spatial: a pre-curved tube leaving a straight guide. From ``start`` on the
+    first body the tube follows a circular arc of ``radius_mm`` and ends at
+    ``end`` on the second body, which it carries. The arc lies in the plane of
+    the guide ``axis`` and the point ``toward``; ``length_mm`` is its length in
+    the reference pose. ``extend`` names the sliding joint that feeds the tube
+    out and ``turn`` the turning joint that rolls it about the guide axis.
+    """
+
+    type: Literal["arc"]
+    start: PointName
+    end: PointName
+    axis: tuple[PointName, PointName]
+    toward: PointName
+    radius_mm: Expr
+    length_mm: Expr
+    extend: Snake
+    turn: Snake | None = None
+    width_mm: Expr | None = None
+
+
 Joint = Annotated[
     Revolute | Prismatic | PinInSlot | Fixed | Spin | GearMesh | RackMesh | Belt | BeltLoop | Screw
     | WormMesh | CamContact | GenevaSlot | Ratchet | Pawl | Flexure | OneWay | SlipGrip
-    | ClutchGrip | IntermittentMeshJoint | BarrelCam | Scroll | Pressed | Beam | Profile | Tendon,
+    | ClutchGrip | IntermittentMeshJoint | BarrelCam | Scroll | Pressed | Beam | Profile | Tendon
+    | Spherical | Rod | Couple | Arc,
     Field(discriminator="type"),
 ]  # fmt: skip
 
@@ -693,7 +780,7 @@ JOINT_TYPES = (
     "revolute", "prismatic", "pin_in_slot", "fixed", "spin", "gear_mesh", "rack_mesh", "belt",
     "belt_loop", "screw", "worm_mesh", "cam_contact", "geneva_slot", "ratchet", "pawl", "flexure",
     "one_way", "slip", "clutch", "intermittent_mesh", "barrel_cam", "scroll", "pressed",
-    "beam", "profile", "tendon",
+    "beam", "profile", "tendon", "spherical", "rod", "couple", "arc",
 )  # fmt: skip
 
 
@@ -754,6 +841,9 @@ class OutputKind(StrEnum):
     travel = "travel"  # displacement of a point along an axis, in millimetres
     x = "x"
     y = "y"
+    z = "z"  # spatial only
+    joint = "joint"  # spatial only: the coordinate of a joint since the reference pose
+    angle = "angle"  # spatial only: angle between a vector of the body and one of another body
     distance = "distance"  # distance between two points, in millimetres
     spin = "spin"  # turn of a spin body, in degrees
 
@@ -777,14 +867,33 @@ class Output(Record):
     primary: bool = Field(
         default=False, description="The output the summary numbers and the motion graph show first."
     )
+    joint: Snake | None = Field(default=None, description="For kind 'joint': the joint's id.")
+    minus: Snake | None = Field(
+        default=None,
+        description="For kind 'joint': a second joint whose coordinate is subtracted "
+        "(how far one shaft runs ahead of another).",
+    )
 
     @model_validator(mode="after")
     def _consistent(self) -> Output:
-        angle = self.kind in (OutputKind.rotation, OutputKind.direction, OutputKind.spin)
+        angle = self.kind in (
+            OutputKind.rotation,
+            OutputKind.direction,
+            OutputKind.spin,
+            OutputKind.angle,
+        )
         suffix = "_deg" if angle else "_mm"
+        if self.kind == OutputKind.joint:
+            if self.joint is None:
+                raise ValueError(f"output {self.name!r} of kind joint needs 'joint'")
+            if not self.name.endswith(("_deg", "_mm")):
+                raise ValueError(f"output {self.name!r} must end in _deg or _mm")
+            return self
         if not self.name.endswith(suffix):
             raise ValueError(f"output {self.name!r} of kind {self.kind} must end in {suffix}")
         need: dict[str, tuple[str, ...]] = {
+            "z": ("body", "point"),
+            "angle": ("body", "points", "axis"),
             "rotation": ("body",),
             "spin": ("body",),
             "direction": ("body", "points"),
@@ -819,6 +928,18 @@ class Plate(Record):
     size_mm: Expr
 
 
+class View(Record):
+    """Spatial only: where the plate is seen from. The picture is a parallel
+    projection; z points up."""
+
+    azimuth_deg: float = Field(
+        default=-60.0, description="Direction of the viewer round the z axis, from +x."
+    )
+    elevation_deg: float = Field(
+        default=25.0, ge=-90, le=90, description="Height of the viewer above the xy plane."
+    )
+
+
 class Description(Record):
     derived: dict[Snake, Expr] = Field(
         default_factory=dict,
@@ -832,6 +953,7 @@ class Description(Record):
     outputs: list[Output] = Field(default_factory=list)
     analysis: Analysis = Field(default_factory=Analysis)
     plate: Plate | None = None
+    view: View | None = None
 
     @model_validator(mode="after")
     def _consistent(self) -> Description:

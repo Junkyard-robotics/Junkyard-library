@@ -1,0 +1,54 @@
+id: concept.dh_joint_frames
+schema_version: 1.0.0
+canonical_name: "Denavit-Hartenberg joint frames"
+aliases:
+  en: ["DH parameters", "DH convention", "Denavit-Hartenberg parameters", "link frames", "DH table", "link length twist offset angle"]
+  fr: ["paramètres de Denavit-Hartenberg", "convention de Denavit-Hartenberg", "repères DH"]
+  de: ["Denavit-Hartenberg-Parameter", "DH-Konvention", "DH-Parameter"]
+family: concept
+functions: [position]
+input_motion: rotary_oscillating
+output_motion: spatial_general
+dof: 2
+compliant: none
+solver: spatial
+summary: "A frame on each link, z along the joint axis and x along the common normal between axes, so four numbers per joint (link length, twist, offset, joint angle) describe a whole arm."
+params:
+  - {name: link_length_mm, unit: mm, default: 65, range: [50, 80], description: "Link length: distance between two successive joint axes along their common normal."}
+  - {name: link_offset_mm, unit: mm, default: 45, range: [30, 60], description: "Link offset: distance along a joint axis from one frame origin to the foot of the next common normal."}
+  - {name: link_twist_deg, unit: deg, default: 60, range: [30, 90], description: "Link twist: angle between two successive joint axes, seen along their common normal."}
+  - {name: joint_swing_deg, unit: deg, default: 60, range: [30, 80], description: "Amplitude of the second joint angle, the one number per joint that changes while the arm moves."}
+hero_params: [link_twist_deg, link_offset_mm]
+traits:
+  backlash: null
+  backdrivable: null
+  self_locking: null
+  actuator_count: 2
+  part_count: 3
+  monolithic: false
+alternatives:
+  - target: concept.workspace
+    prefer_when: "The question is which points the arm can reach, not how its geometry is written down."
+    trade_off: "It shows an area in a plane and says nothing about frames."
+  - target: arm.six_axis_articulated
+    prefer_when: "A complete arm with six joints is wanted instead of the bookkeeping for one link."
+    trade_off: "No frames are drawn on it."
+scale_classes: [micro, desktop, mid, industrial]
+checks:
+  - quantity: outputs.origin_spacing_mm.max
+    formula: "sqrt(link_length_mm**2 + link_offset_mm**2)"
+    note: "From one frame origin to the next: the offset along the joint axis, then the length along the common normal, which is square to it."
+  - quantity: outputs.next_spacing_mm.min
+    formula: "sqrt(link_length_mm**2 + link_offset_mm**2)"
+    note: "The same holds for the second link at every joint angle."
+  - quantity: outputs.axis_twist_deg.max
+    formula: "link_twist_deg"
+    note: "The angle between the two joint axes is the twist and does not change as the joints turn."
+  - quantity: outputs.tool_height_mm.max
+    formula: "link_offset_mm * (1 + cosd(link_twist_deg)) + link_length_mm * sind(link_twist_deg) * sind(joint_swing_deg)"
+    note: "Third row of the product of the two link transforms: height of the last origin above the first, greatest at the top of the second joint's swing."
+  - quantity: outputs.tool_height_mm.stroke
+    formula: "2 * link_length_mm * sind(link_twist_deg) * sind(joint_swing_deg)"
+    note: "Only the twisted second joint changes the height; the first joint turns about the vertical."
+review_status: unreviewed
+updated_at: 2026-12-11

@@ -1,0 +1,48 @@
+id: coupling_guide.universal_joint
+schema_version: 1.0.0
+canonical_name: "Universal joint"
+aliases:
+  en: ["Cardan joint", "Hooke's joint", "U-joint", "universal coupling"]
+  fr: ["joint de cardan", "cardan"]
+  de: ["Kardangelenk", "Kreuzgelenk"]
+family: coupling_guide
+subfamily: coupling
+functions: [transmit_angled_shafts, couple_shafts]
+input_motion: rotary_continuous
+output_motion: rotary_continuous
+dof: 1
+compliant: none
+solver: spatial
+summary: "Two forks joined by a cross carry rotation round a bend between shafts; the output runs ahead and behind the input twice per turn."
+params:
+  - {name: bend_deg, unit: deg, default: 30, range: [5, 45], description: "Angle between the two shaft axes."}
+  - {name: fork_mm, unit: mm, default: 22, range: [16, 28], description: "Half width of each fork, from the shaft axis to a cross pin end."}
+  - {name: shaft_mm, unit: mm, default: 70, range: [55, 90], description: "Length of each shaft from the cross centre to its bearing."}
+hero_params: [bend_deg]
+traits:
+  backlash: null
+  backdrivable: true
+  self_locking: false
+  actuator_count: 1
+  part_count: 3
+  monolithic: false
+alternatives:
+  - target: coupling_guide.beam_coupling
+    prefer_when: "The misalignment is a degree or two and the speed must stay even."
+    trade_off: "It takes far less angle and less torque for its size."
+  - target: gear.bevel_pair
+    prefer_when: "The shafts meet at a fixed angle and the ratio must stay constant."
+    trade_off: "The angle cannot change while running, and the gears need a housing."
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.output_angle_deg.velocity_ratio.max
+    formula: "1 / cosd(bend_deg)"
+    note: "Fastest when the input fork's pins lie in the plane of the two shafts."
+  - quantity: outputs.output_angle_deg.velocity_ratio.min
+    formula: "cosd(bend_deg)"
+    note: "Slowest a quarter turn away, with the input fork's pins square to that plane, as drawn in the reference pose."
+  - quantity: outputs.lead_deg.max
+    formula: "atand((1 - cosd(bend_deg)) / (2 * sqrt(cosd(bend_deg))))"
+    note: "Largest angle by which the output is ahead of the input."
+review_status: unreviewed
+updated_at: 2026-12-11

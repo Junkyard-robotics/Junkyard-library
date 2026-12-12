@@ -1,0 +1,27 @@
+{
+  "id": "arm.cylindrical",
+  "checked_on": "2026-12-11",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Six frames looked at: a column on a turning base, a carriage sliding on the column, a boom sliding through a guide beside it with a short finger down to the tool point. Waist, lift and boom run at 1, 2 and 3 cycles, so all three freedoms are visible and the tool path closes. Mobility 3 on every frame, joint error 7e-14 mm. Clearances from the description: boom centre line 20 mm from the column axis against 7 + 3.5 mm of half widths; the tail keeps 32 mm behind the carriage with the boom fully out (guide half length 20); the carriage stays between 44 and 154 mm on a 180 mm column at the worst corner. A revolute and two prismatic joints in series, as the names say."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "dof 3 with three drivers and actuator_count 3; part_count 4 is base, column, carriage and boom. output_motion spatial_general fits a point placed in space. input_motion linear_stroke names two of the three inputs; the third is the turn of the column, and the summary and README say so plainly. family arm / serial and functions arm_segment, position fit. backlash, backdrivable and self_locking are left unknown, which is honest for an arm whose drives are not specified. The README states what the model leaves out (wrist, boom bending, tail collisions)."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Own closed form, not using the library: r = boom_mm + boom travel, x = r cos w - 20 sin w, y = r sin w + 20 cos w, z = 0.55 column_mm - 30 + lift travel, radius = hypot(r, 20). Against every frame of the computed series the largest difference is 1.1e-13 mm for the defaults and for two other parameter sets (180/110/120/100/90 and 233/61/177/47/41). Defaults: reach 110 to 190, radius 111.803 to 191.050 (sqrt(190^2 + 20^2) = 191.050), height 35 to 125 (stroke 90 = lift_mm), x 37.679 to 166.536, y -154.545 to 136.050. Worst corner: tool height 14 mm at the lowest, still above the floor. The four declared checks are the right forms: reach is the slide alone, height is the lift alone, radius is the hypotenuse of reach and the 20 mm side offset. All 32 corners pass. Bearing shift from the offset: atan(20/110) - atan(20/190) = 10.3 - 6.0 = 4.3 degrees, which agrees with 'a few degrees' in the text."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "298 words in the seven sections, in the required order, none of the banned words, plain English, reads as freshly written. Working space as a thick-walled piece of a cylinder, wall thickness from boom travel, height from carriage travel, tail room behind the column, sideways error growing with radius and the dead zone near the column are all correct. Uses (loading machines through an opening, stations in a ring, stacking, laboratory transfer) are real. Alternatives are sensible."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "Strengths: 'the vertical slide carries the load without holding torque at a joint' is true of joint torques, but the lift drive still has to hold the weight as a force along the column unless it is counterbalanced or self-locking; 'no joint torque that grows with reach' would be more exact.",
+    "input_motion can hold one value only; the waist input is rotary. The text makes this clear, so no change is required.",
+    "The 20 mm side offset of the boom and the 30 mm finger are fixed numbers inside the description, not parameters; the README names the 20 mm, not the finger."
+  ]
+}

@@ -1,0 +1,70 @@
+# Reference pose, both joint angles zero. Frame 0 sits at O0 with z0 up (the
+# first joint axis) and x0 along x. Each link goes link_offset_mm along the
+# previous z axis, then link_length_mm along the common normal (its x axis),
+# and the next z axis is the previous one turned by link_twist_deg about that
+# normal. Both links have the same numbers.
+derived:
+  a: link_length_mm
+  d: link_offset_mm
+  sa: sind(link_twist_deg)
+  ca: cosd(link_twist_deg)
+  s2: sind(2 * link_twist_deg)
+  c2: cosd(2 * link_twist_deg)
+  ax: 34
+points:
+  B: [0, 0, -46]
+  O0: [0, 0, 0]
+  X0: [ax, 0, 0]
+  Z0b: [0, 0, -20]
+  Z0t: [0, 0, d + 26]
+  # Link 1: along z0 to N1, along the common normal to O1.
+  N1: [0, 0, d]
+  O1: [a, 0, d]
+  X1: [a + ax, 0, d]
+  Z1b: "[a, 20 * sa, d - 20 * ca]"
+  Z1t: "[a, -(d + 26) * sa, d + (d + 26) * ca]"
+  # Link 2: along z1 to N2, along its common normal to O2.
+  N2: "[a, -d * sa, d + d * ca]"
+  O2: "[2 * a, -d * sa, d + d * ca]"
+  X2: "[2 * a + ax, -d * sa, d + d * ca]"
+  Z2b: "[2 * a, -d * sa + 20 * s2, d + d * ca - 20 * c2]"
+  Z2t: "[2 * a, -d * sa - ax * s2, d + d * ca + ax * c2]"
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {disc: {center: B, radius_mm: 26, axis: [B, O0]}}
+      - {bar: [B, Z0b], width_mm: 12}
+      - {bar: [Z0b, Z0t], width_mm: 2.5}
+      - {bar: [O0, X0], width_mm: 2.5}
+      - {disc: {center: O0, radius_mm: 4}}
+  - id: link_1
+    role: input
+    shapes:
+      - {bar: [O0, N1], width_mm: 9}
+      - {bar: [N1, O1], width_mm: 9}
+      - {bar: [Z1b, Z1t], width_mm: 2.5}
+      - {bar: [O1, X1], width_mm: 2.5}
+      - {disc: {center: O1, radius_mm: 4}}
+  - id: link_2
+    role: output
+    shapes:
+      - {bar: [O1, N2], width_mm: 7}
+      - {bar: [N2, O2], width_mm: 7}
+      - {bar: [Z2b, Z2t], width_mm: 2.5}
+      - {bar: [O2, X2], width_mm: 2.5}
+      - {disc: {center: O2, radius_mm: 4}}
+joints:
+  - {id: joint_1, type: revolute, between: [ground, link_1], at: O0, axis: [O0, N1]}
+  - {id: joint_2, type: revolute, between: [link_1, link_2], at: O1, axis: [O1, N2]}
+drivers:
+  - {joint: joint_1, range_deg: [-40, 40], wave: sine, name: joint_1_angle_deg}
+  - {joint: joint_2, range_deg: [-joint_swing_deg, joint_swing_deg], wave: sine, cycles: 2, name: joint_2_angle_deg}
+trace:
+  - {point: O2, body: link_2, name: tool_origin}
+outputs:
+  - {name: tool_height_mm, kind: z, body: link_2, point: O2, primary: true}
+  - {name: origin_spacing_mm, kind: distance, body: ground, points: [O0, O1], other: link_1}
+  - {name: next_spacing_mm, kind: distance, body: link_1, points: [O1, O2], other: link_2}
+  - {name: axis_twist_deg, kind: angle, body: link_1, points: [O1, N2], axis: [O0, N1]}
+view: {azimuth_deg: 118, elevation_deg: 24}

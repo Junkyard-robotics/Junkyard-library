@@ -1,0 +1,27 @@
+{
+  "id": "arm.end_over_end_walking_arm",
+  "checked_on": "2026-12-11",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Six frames looked at: foot A stays on its hold, the triangle of two equal links tips up about the held ankle, swings 140 deg round the held foot's vertical axis while the elbow opens, and sets foot B down on the drawn new hold, then returns. Mobility 4 on every frame, largest joint error 1.8e-08 mm. Nothing passes through anything; the sole never goes below the floor (own minimum 0.0 mm). The feet never swap in the picture; the README says so. All 32 corners of the ranges solve with no failed gate."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Four driven hinges (turn and pitch at the held ankle, elbow, pitch at the free ankle), dof 4, actuator_count 4, bodies ground + 4 = part_count 5. rotary_oscillating in, spatial_general out, arm/serial, functions arm_segment and locomote all fit. The README names what the model leaves out (grippers, the free foot's turn joint, the swap of the held end). Null for backlash, backdrivable and self_locking is reasonable for an arm whose gearing is not stated."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Own chain in numpy (three pitch angles added in the radial plane, then turned about z), fed with the driver values only: step, span and lift agree with the library on every frame to 5e-09 mm at the defaults and at two other parameter sets. By hand at the defaults: span 2*110*cos60 = 110.000 and 2*110*cos42 = 163.492; lift 163.492*sin22 = 61.245; step sqrt(110^2 + 163.492^2 - 2*110*163.492*cos140) = 257.649; computed 110.0, 163.492, 61.2451, 257.649. Second set (95, 66, 10, 28, 105): 77.280, 106.247, 49.880, 146.665, all matching. Sum of the three pitch angles is 0 to 1e-14 deg on every frame, so the foot stays level. The lift maximum is the span times sin(lift) because held ankle plus half the elbow angle stays at lift_deg during the swing; the step maximum is at set-down because the turn is above 90 deg over the whole range (100 to 170). The checks are the right closed forms."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "297 words in the section bodies, seven sections in order, none of the banned words. Each sentence agrees with the model: the tip-up, the turn with the elbow opening, the counter-turning free ankle, the span formula, the list of what is not modelled. Uses (station arms, truss and pole climbers) are real; the three alternatives exist in the library and are sensible. Reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The foot_tilt_deg check measures the foot axis against the x axis only, so it is blind to a tilt when the turn is near 90 deg, and only .min is checked; the result is right (own pitch sum is zero), but an angle against a second horizontal axis or a z output of a second foot point would make the check tighter.",
+    "The swing goes round the held foot, not over it; 'end-over-end' here means the ends swap roles, which the plate cannot show. A real symmetric arm has at least one more joint (the free foot's turn) and two grippers, so actuator_count 4 and part_count 5 describe the model, as the README states.",
+    "Both ankle bodies look alike but are coloured as input and output; harmless."
+  ]
+}
