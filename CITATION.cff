@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use the Junkyard library or its data, please cite it as below."
+type: software
+title: "Junkyard library: an open library of mechanisms with computed motion"
+abstract: >-
+  An open library of robot mechanisms and compliant mechanisms. Each entry is a
+  record, a kinematic description and a short explanation; the library's own
+  kinematics core computes the motion. Computed kinematics, not checked for
+  strength, fit or manufacture.
+authors:
+  - name: "Junkyard contributors"
+version: "0.1.0.dev0"
+license:
+  - Apache-2.0
+  - CC-BY-4.0
+repository-code: "https://github.com/Junkyard-robotics/Junkyard-library"
+url: "https://junkyard-robotics.github.io/Junkyard-library/"
+keywords:
+  - robotics
+  - mechanisms
+  - kinematics
+  - linkages
+  - compliant-mechanisms
+  - mcp
