@@ -6,9 +6,11 @@ explanation. Junkyard's own kinematics core solves the description, and the
 build turns the result into motion data, an animation, and files that people
 and AI agents can query.
 
-> **Status: early development (Phase 1).** Five reference mechanisms build
-> today: pin joint, crank-rocker, slider-crank, spur gear pair and planetary
-> gear set. The website and the MCP server are not built yet.
+> **Status: early development (Phase 1).** 156 mechanisms build today, in 13
+> families (28 of them compliant), each passing every gate. The website is at
+> <https://junkyard-robotics.github.io/Junkyard-library/>, and an MCP server
+> serves the library to AI agents (`uv run junkyard mcp`; see
+> [`docs/agents.md`](docs/agents.md)).
 
 Computed kinematics. Not checked for strength, fit or manufacture.
 
@@ -16,11 +18,16 @@ Computed kinematics. Not checked for strength, fit or manufacture.
 
 ```sh
 uv sync
-uv run junkyard build                       # solve, gate, render, write dist/
 uv run junkyard search "turn rotation into a straight push"
 uv run junkyard get linkage.slider_crank
 uv run junkyard simulate linkage.slider_crank --set crank_mm=20 --json
+uv run junkyard build                       # solve, gate, render, write dist/
 ```
+
+The first three commands answer in seconds on a fresh checkout: they read the
+solved results shipped in `prebuilt/` and solve only a mechanism whose files
+changed since. `junkyard build` solves every mechanism and takes much longer
+the first time (it is cached in `.cache/build/` after that).
 
 ## What is here
 
@@ -31,7 +38,9 @@ uv run junkyard simulate linkage.slider_crank --set crank_mm=20 --json
 | `src/junkyard/kin/` | Kinematics core: planar constraint solver, exact train ratios, cams, stepping mechanisms, flexure hinges, gates |
 | `src/junkyard/shapes/`, `render/` | Display geometry from parameters; SVG, PNG and glTF output |
 | `src/junkyard/build/` | The pipeline from text files to `dist/` |
-| `src/junkyard/api.py`, `cli.py` | Search, get, compare and simulate, from Python or the command line |
+| `src/junkyard/api.py`, `cli.py`, `mcp_server.py` | Search, get, compare and simulate, from Python, the command line or an MCP client |
+| `prebuilt/` | Solved results of a full build, keyed by content, so a fresh checkout need not solve the catalog |
+| `web/` | The website, generated from `dist/` |
 | `schemas/` | JSON Schemas generated from the models |
 | `docs/decisions/` | Decisions and the defaults taken along the way |
 

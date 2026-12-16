@@ -29,6 +29,32 @@ Register it with a client that speaks the Model Context Protocol (stdio):
 }
 ```
 
+### The first run
+
+A fresh checkout does not solve the catalog. Each mechanism's record comes
+from the local build cache (`.cache/build/`), else from the solved results
+shipped in `prebuilt/`, used only when their content key (the mechanism's
+three files and the engine code) matches the files in the checkout. Only a
+mechanism that neither has is solved, with progress on stderr (never on
+stdout, which carries the MCP messages). Measured on a fresh clone with no
+build cache, on a 14-core Apple-silicon Mac busy with other work
+(16 December 2026):
+
+| Step | Time |
+|---|---|
+| `uv sync` (Python packages already in uv's download cache; a first install also downloads them) | under 1 s |
+| `uv run junkyard simulate cam_intermittent.geneva_drive --set slots_count=6 --json` | 1.8 s |
+| MCP: start `uv run junkyard mcp` and initialise the session | 1.3 s |
+| MCP: first `search_mechanisms` call | 0.9 s |
+| for comparison, a full `uv run junkyard build` with no cache | 35 min |
+
+The answers, `catalog_hash` included, are the same bytes as after a full
+`junkyard build`. If `prebuilt/` is out of date (a record or the engine code
+changed and nobody ran a full build), the changed mechanisms are solved on
+the first call, since every answer carries the `catalog_hash` of the whole
+catalog: seconds for most mechanisms, minutes for some compliant ones, and
+the 35 minutes above if the engine code changed.
+
 | Tool | Use it to | Main arguments |
 |---|---|---|
 | `search_mechanisms` | find mechanisms for a need in plain words | `query`, `family`, `function`, `input_motion`, `output_motion`, `compliant`, `limit` |
