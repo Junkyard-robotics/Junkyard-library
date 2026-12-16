@@ -1,0 +1,340 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": -14.5225,
+   "input": "rocker_angle_deg",
+   "mode": "there_and_back",
+   "to": 13.4325,
+   "unit": "deg"
+  },
+  "four_bar": {
+   "class": "double_rocker",
+   "coupler_mm": 50.0,
+   "grashof_margin_mm": 50.0,
+   "ground_mm": 100.0,
+   "input_mm": 100.0,
+   "is_grashof": true,
+   "output_mm": 100.0
+  },
+  "grubler_count": 1,
+  "mobility": 1,
+  "outputs": {
+   "follower_angle_deg": {
+    "at_max": 13.4325,
+    "at_min": -14.5225,
+    "dwell_fraction": 0.0,
+    "max": 120.0,
+    "mechanical_advantage": {
+     "max": 1.34417,
+     "min": 0.723607,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": 91.7788,
+    "net_per_cycle": 0.0,
+    "stroke": 28.2212,
+    "unit": "deg",
+    "velocity_ratio": {
+     "max": 1.38197,
+     "mean": 1.00952,
+     "min": 0.743952,
+     "start": 0.743952,
+     "unit": "deg/deg"
+    }
+   },
+   "pen_x_mm": {
+    "at_max": -14.5225,
+    "at_min": 13.4325,
+    "dwell_fraction": 0.0,
+    "max": 46.8749,
+    "min": -50.0,
+    "net_per_cycle": 0.0,
+    "stroke": 96.8749,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": -3.12878,
+     "mean": -3.46538,
+     "min": -4.31397,
+     "start": -3.12878,
+     "unit": "mm/deg"
+    }
+   },
+   "pen_y_mm": {
+    "at_max": 13.4325,
+    "at_min": -10.9334,
+    "dwell_fraction": 0.0,
+    "max": -1.42109e-14,
+    "min": -0.110722,
+    "net_per_cycle": 0.0,
+    "stroke": 0.110722,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": 0.0786881,
+     "mean": 0.00172375,
+     "min": -0.039921,
+     "start": -0.039921,
+     "unit": "mm/deg"
+    }
+   }
+  },
+  "primary_output": "pen_x_mm",
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "deg"
+  },
+  "traces": {
+   "pen": {
+    "aspect_ratio": 0.0012,
+    "closed": true,
+    "height_mm": 0.111,
+    "length_mm": 193.752,
+    "straight_fraction": 0.9924,
+    "width_mm": 96.875
+   }
+  },
+  "transmission_angle_deg": {
+   "max": 89.9758,
+   "min": 44.4775,
+   "note": "acute angle between coupler and output bar; force passes best near 90 and poorly below about 40"
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "largest joint error 2.9e-10 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "no jump between consecutive frames (4 step halvings)",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "outputs.pen_x_mm.min within 0%; outputs.follower_angle_deg.max within 0%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "swept extent 114.8 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "all sections present, 297 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "linkage.roberts_straight_line",
+ "key": "40592b5d8a407ae78d7aae8154aee83b458bd3dbbc7cfef3e1a4b26962dc413d",
+ "motion_signature": {
+  "input": "rotary_oscillating",
+  "output": "path_straight",
+  "paths": {
+   "pen": [
+    0.70198,
+    -3e-05,
+    0.0,
+    -0.00078,
+    0.07812,
+    -0.00018,
+    0.0,
+    0.00044,
+    0.02821,
+    -7e-05,
+    0.0,
+    0.00025,
+    0.01446,
+    -4e-05,
+    0.0,
+    0.00016,
+    0.00881,
+    -2e-05,
+    0.0,
+    0.0001,
+    0.00594,
+    -2e-05,
+    0.0,
+    7e-05,
+    0.70198,
+    -3e-05,
+    0.0,
+    -0.00078,
+    0.07812,
+    -0.00018,
+    0.0,
+    0.00044,
+    0.02821,
+    -7e-05,
+    0.0,
+    0.00025,
+    0.01446,
+    -4e-05,
+    0.0,
+    0.00016,
+    0.00881,
+    -2e-05,
+    0.0,
+    0.0001,
+    0.00594,
+    -2e-05,
+    0.0,
+    7e-05
+   ]
+  },
+  "profiles": {
+   "follower_angle_deg": [
+    -0.98977,
+    -0.0,
+    0.06727,
+    -0.0,
+    -0.11471,
+    -0.0,
+    0.01869,
+    -0.0,
+    -0.0419,
+    -0.0,
+    0.00859,
+    -0.0,
+    -0.02159,
+    -0.0,
+    0.00492,
+    -0.0
+   ],
+   "pen_x_mm": [
+    0.99127,
+    0.0,
+    -0.03377,
+    0.0,
+    0.11739,
+    0.0,
+    -0.00986,
+    0.0,
+    0.04296,
+    0.0,
+    -0.0046,
+    0.0,
+    0.02214,
+    0.0,
+    -0.00265,
+    0.0
+   ],
+   "pen_y_mm": [
+    -0.11696,
+    -0.0,
+    -0.84066,
+    -0.0,
+    0.02478,
+    -0.0,
+    0.41437,
+    -0.0,
+    -0.07217,
+    -0.0,
+    0.26521,
+    -0.0,
+    -0.05617,
+    -0.0,
+    0.1691,
+    -0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "ground_mm": 100.0,
+    "rocker_mm": 100.0
+   }
+  },
+  {
+   "name": "ground_mm-0",
+   "params": {
+    "ground_mm": 80.0,
+    "rocker_mm": 100.0
+   }
+  },
+  {
+   "name": "ground_mm-1",
+   "params": {
+    "ground_mm": 90.0,
+    "rocker_mm": 100.0
+   }
+  },
+  {
+   "name": "ground_mm-3",
+   "params": {
+    "ground_mm": 110.0,
+    "rocker_mm": 100.0
+   }
+  },
+  {
+   "name": "ground_mm-4",
+   "params": {
+    "ground_mm": 120.0,
+    "rocker_mm": 100.0
+   }
+  },
+  {
+   "name": "rocker_mm-0",
+   "params": {
+    "ground_mm": 100.0,
+    "rocker_mm": 85.0
+   }
+  },
+  {
+   "name": "rocker_mm-1",
+   "params": {
+    "ground_mm": 100.0,
+    "rocker_mm": 96.25
+   }
+  },
+  {
+   "name": "rocker_mm-2",
+   "params": {
+    "ground_mm": 100.0,
+    "rocker_mm": 107.5
+   }
+  },
+  {
+   "name": "rocker_mm-3",
+   "params": {
+    "ground_mm": 100.0,
+    "rocker_mm": 118.75
+   }
+  },
+  {
+   "name": "rocker_mm-4",
+   "params": {
+    "ground_mm": 100.0,
+    "rocker_mm": 130.0
+   }
+  }
+ ]
+}

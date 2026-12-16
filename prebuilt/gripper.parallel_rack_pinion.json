@@ -1,0 +1,241 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": 0.0,
+   "input": "pinion_turn_deg",
+   "mode": "there_and_back",
+   "to": 90.0,
+   "unit": "deg"
+  },
+  "grubler_count": 1,
+  "mobility": 1,
+  "outputs": {
+   "jaw_gap_mm": {
+    "at_max": 90.0,
+    "at_min": 0.0,
+    "dwell_fraction": 0.0,
+    "max": 66.5487,
+    "min": 10.0,
+    "net_per_cycle": 0.0,
+    "stroke": 56.5487,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": 0.628319,
+     "mean": 0.628319,
+     "min": 0.628319,
+     "start": 0.628319,
+     "unit": "mm/deg"
+    }
+   },
+   "left_jaw_travel_mm": {
+    "at_max": 90.0,
+    "at_min": 0.0,
+    "dwell_fraction": 0.0,
+    "max": 28.2743,
+    "min": 0.0,
+    "net_per_cycle": 0.0,
+    "stroke": 28.2743,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": 0.314159,
+     "mean": 0.314159,
+     "min": 0.314159,
+     "start": 0.314159,
+     "unit": "mm/deg"
+    }
+   }
+  },
+  "primary_output": "jaw_gap_mm",
+  "ratios": {
+   "left_jaw.slide": {
+    "exact": "18",
+    "value": 18.0
+   },
+   "pinion": {
+    "direction": "same",
+    "exact": "1",
+    "value": 1.0
+   },
+   "right_jaw.slide": {
+    "exact": "18",
+    "value": 18.0
+   }
+  },
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "deg"
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "largest joint error 1.4e-14 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "no jump between consecutive frames (0 step halvings)",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "outputs.jaw_gap_mm.stroke within 5.7e-05%; ratios.left_jaw.slide.value within 0%; outputs.jaw_gap_mm.max within 4.8e-05%; 5 exact train ratio(s) within 2.8e-13%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "swept extent 193.1 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "all sections present, 272 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "gripper.parallel_rack_pinion",
+ "key": "6ed19e760e4ae133cbbfa053b9681de3b726e9ef61a16c407692544a4947e359",
+ "motion_signature": {
+  "input": "rotary_oscillating",
+  "output": "linear_stroke",
+  "paths": {},
+  "profiles": {
+   "jaw_gap_mm": [
+    -0.99286,
+    0.0,
+    0.0,
+    0.0,
+    -0.11052,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.03993,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.02049,
+    -0.0,
+    0.0,
+    0.0
+   ],
+   "left_jaw_travel_mm": [
+    -0.99286,
+    0.0,
+    -0.0,
+    0.0,
+    -0.11052,
+    0.0,
+    0.0,
+    0.0,
+    -0.03993,
+    0.0,
+    -0.0,
+    0.0,
+    -0.02049,
+    -0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "module_mm": 2.0,
+    "pinion_teeth": 18.0,
+    "turn_deg": 90.0
+   }
+  },
+  {
+   "name": "pinion_teeth-0",
+   "params": {
+    "module_mm": 2.0,
+    "pinion_teeth": 12.0,
+    "turn_deg": 90.0
+   }
+  },
+  {
+   "name": "pinion_teeth-1",
+   "params": {
+    "module_mm": 2.0,
+    "pinion_teeth": 15.0,
+    "turn_deg": 90.0
+   }
+  },
+  {
+   "name": "pinion_teeth-3",
+   "params": {
+    "module_mm": 2.0,
+    "pinion_teeth": 21.0,
+    "turn_deg": 90.0
+   }
+  },
+  {
+   "name": "pinion_teeth-4",
+   "params": {
+    "module_mm": 2.0,
+    "pinion_teeth": 24.0,
+    "turn_deg": 90.0
+   }
+  },
+  {
+   "name": "turn_deg-0",
+   "params": {
+    "module_mm": 2.0,
+    "pinion_teeth": 18.0,
+    "turn_deg": 45.0
+   }
+  },
+  {
+   "name": "turn_deg-1",
+   "params": {
+    "module_mm": 2.0,
+    "pinion_teeth": 18.0,
+    "turn_deg": 67.5
+   }
+  },
+  {
+   "name": "turn_deg-3",
+   "params": {
+    "module_mm": 2.0,
+    "pinion_teeth": 18.0,
+    "turn_deg": 112.5
+   }
+  },
+  {
+   "name": "turn_deg-4",
+   "params": {
+    "module_mm": 2.0,
+    "pinion_teeth": 18.0,
+    "turn_deg": 135.0
+   }
+  }
+ ]
+}

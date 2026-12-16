@@ -1,0 +1,453 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": -12.5664,
+   "input": "tendon_pull_mm",
+   "mode": "there_and_back",
+   "to": 12.5664,
+   "unit": "mm"
+  },
+  "elastic": {
+   "beams": [
+    {
+     "bending_stiffness_nmm2": 8333.33,
+     "hinges_count": 10,
+     "joint": "section_1",
+     "length_mm": 20.0,
+     "peak_strain_percent": 0.392699,
+     "peak_stress_mpa": 785.398,
+     "strain_limit_percent": 0.8,
+     "strain_use_percent": 49.0874,
+     "thickness_mm": 0.5
+    },
+    {
+     "bending_stiffness_nmm2": 8333.33,
+     "hinges_count": 10,
+     "joint": "section_2",
+     "length_mm": 20.0,
+     "peak_strain_percent": 0.392699,
+     "peak_stress_mpa": 785.398,
+     "strain_limit_percent": 0.8,
+     "strain_use_percent": 49.0874,
+     "thickness_mm": 0.5
+    },
+    {
+     "bending_stiffness_nmm2": 8333.33,
+     "hinges_count": 10,
+     "joint": "section_3",
+     "length_mm": 20.0,
+     "peak_strain_percent": 0.392699,
+     "peak_stress_mpa": 785.398,
+     "strain_limit_percent": 0.8,
+     "strain_use_percent": 49.0874,
+     "thickness_mm": 0.5
+    },
+    {
+     "bending_stiffness_nmm2": 8333.33,
+     "hinges_count": 10,
+     "joint": "section_4",
+     "length_mm": 20.0,
+     "peak_strain_percent": 0.392699,
+     "peak_stress_mpa": 785.398,
+     "strain_limit_percent": 0.8,
+     "strain_use_percent": 49.0874,
+     "thickness_mm": 0.5
+    },
+    {
+     "bending_stiffness_nmm2": 8333.33,
+     "hinges_count": 10,
+     "joint": "section_5",
+     "length_mm": 20.0,
+     "peak_strain_percent": 0.392699,
+     "peak_stress_mpa": 785.398,
+     "strain_limit_percent": 0.8,
+     "strain_use_percent": 49.0874,
+     "thickness_mm": 0.5
+    }
+   ],
+   "input_effort_n": {
+    "at_max": 12.5664,
+    "at_min": -12.5664,
+    "max": 16.3625,
+    "min": -16.3625
+   },
+   "input_stiffness_n_per_mm": 1.30208,
+   "note": "least elastic energy on every frame (large deflections, Euler-Bernoulli beams, no friction, no inertia); effort is the force the input needs to hold each pose; stiffness is at the reference pose",
+   "peak_energy_nmm": 102.808,
+   "peak_input_effort_n": 16.3625,
+   "strain_within_limit": true
+  },
+  "grubler_count": 50,
+  "mobility": 1,
+  "outputs": {
+   "tip_angle_deg": {
+    "at_max": -12.5664,
+    "at_min": 12.5664,
+    "dwell_fraction": 0.0,
+    "max": 90.0,
+    "min": -90.0,
+    "net_per_cycle": 0.0,
+    "stroke": 180.0,
+    "unit": "deg",
+    "velocity_ratio": {
+     "max": -7.16197,
+     "mean": null,
+     "min": -7.16197,
+     "start": -7.16197,
+     "unit": "deg/mm"
+    }
+   },
+   "tip_x_mm": {
+    "at_max": 12.5664,
+    "at_min": -12.5664,
+    "dwell_fraction": 0.0,
+    "max": 63.6567,
+    "mechanical_advantage": {
+     "max": 0.345947,
+     "min": 0.16,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": -63.6567,
+    "net_per_cycle": 0.0,
+    "stroke": 127.313,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": 6.25,
+     "mean": null,
+     "min": 2.89062,
+     "start": 6.25,
+     "unit": "mm/mm"
+    }
+   },
+   "tip_y_mm": {
+    "at_max": 0.0,
+    "at_min": -12.5664,
+    "dwell_fraction": 0.0,
+    "max": 100.0,
+    "mechanical_advantage": {
+     "max": null,
+     "min": 0.197376,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": 63.6567,
+    "net_per_cycle": 0.0,
+    "stroke": 36.3433,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": 5.06648,
+     "mean": null,
+     "min": -5.06648,
+     "start": 0.0,
+     "unit": "mm/mm"
+    }
+   }
+  },
+  "primary_output": "tip_angle_deg",
+  "redundant_constraints": -49,
+  "singular_inputs": {
+   "at": [],
+   "unit": "mm"
+  },
+  "traces": {
+   "tip": {
+    "aspect_ratio": 0.2855,
+    "closed": true,
+    "height_mm": 36.343,
+    "length_mm": 307.07,
+    "straight_fraction": 0.0829,
+    "width_mm": 127.313
+   }
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame; -49 redundant constraint(s) (overconstrained but mobile)",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 18
+  },
+  {
+   "detail": "largest joint error 4.3e-14 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 18
+  },
+  {
+   "detail": "no jump between consecutive frames (0 step halvings)",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 18
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 18
+  },
+  {
+   "detail": "outputs.tip_angle_deg.stroke within 0%; outputs.tip_x_mm.max within 0.0083%; elastic.input_stiffness_n_per_mm within 0.00026%; elastic.beams.0.peak_strain_percent within 2.1e-05%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 18
+  },
+  {
+   "detail": "swept extent 174.4 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 18
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 18
+  },
+  {
+   "detail": "all sections present, 289 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "arm.tendon_driven_continuum",
+ "key": "d067aeb7abe7105f92856ec443d789bc0372e615e2c3b0dcce917b8eb855b365",
+ "motion_signature": {
+  "input": "linear_reciprocating",
+  "output": "deformation",
+  "paths": {
+   "tip": [
+    -0.0,
+    -0.68,
+    0.0,
+    0.18158,
+    0.0,
+    0.04473,
+    -0.0,
+    -0.04218,
+    -0.0,
+    -0.01542,
+    0.0,
+    0.01854,
+    -0.0,
+    0.0078,
+    -0.0,
+    -0.01044,
+    -0.0,
+    -0.00472,
+    0.0,
+    0.00672,
+    0.0,
+    0.00317,
+    0.0,
+    -0.0047,
+    -0.0,
+    0.68,
+    -0.0,
+    0.18158,
+    0.0,
+    -0.04473,
+    0.0,
+    -0.04218,
+    -0.0,
+    0.01542,
+    -0.0,
+    0.01854,
+    0.0,
+    -0.0078,
+    0.0,
+    -0.01044,
+    0.0,
+    0.00472,
+    -0.0,
+    0.00672,
+    0.0,
+    -0.00317,
+    0.0,
+    -0.0047
+   ]
+  },
+  "profiles": {
+   "tip_angle_deg": [
+    0.0,
+    1.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0
+   ],
+   "tip_x_mm": [
+    -0.0,
+    -0.99853,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0541,
+    -0.0,
+    0.0,
+    0.0,
+    -0.00114,
+    -0.0,
+    -0.0,
+    -0.0,
+    -1e-05,
+    0.0,
+    -0.0
+   ],
+   "tip_y_mm": [
+    -0.0,
+    0.0,
+    0.99949,
+    -0.0,
+    0.0,
+    -0.0,
+    0.03196,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.00048,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "bend_deg": 90.0,
+    "length_mm": 100.0,
+    "max_strain_percent": 0.8,
+    "modulus_mpa": 200000.0,
+    "offset_mm": 8.0,
+    "thickness_mm": 0.5
+   }
+  },
+  {
+   "name": "offset_mm-0",
+   "params": {
+    "bend_deg": 90.0,
+    "length_mm": 100.0,
+    "max_strain_percent": 0.8,
+    "modulus_mpa": 200000.0,
+    "offset_mm": 6.0,
+    "thickness_mm": 0.5
+   }
+  },
+  {
+   "name": "offset_mm-1",
+   "params": {
+    "bend_deg": 90.0,
+    "length_mm": 100.0,
+    "max_strain_percent": 0.8,
+    "modulus_mpa": 200000.0,
+    "offset_mm": 7.5,
+    "thickness_mm": 0.5
+   }
+  },
+  {
+   "name": "offset_mm-2",
+   "params": {
+    "bend_deg": 90.0,
+    "length_mm": 100.0,
+    "max_strain_percent": 0.8,
+    "modulus_mpa": 200000.0,
+    "offset_mm": 9.0,
+    "thickness_mm": 0.5
+   }
+  },
+  {
+   "name": "offset_mm-3",
+   "params": {
+    "bend_deg": 90.0,
+    "length_mm": 100.0,
+    "max_strain_percent": 0.8,
+    "modulus_mpa": 200000.0,
+    "offset_mm": 10.5,
+    "thickness_mm": 0.5
+   }
+  },
+  {
+   "name": "offset_mm-4",
+   "params": {
+    "bend_deg": 90.0,
+    "length_mm": 100.0,
+    "max_strain_percent": 0.8,
+    "modulus_mpa": 200000.0,
+    "offset_mm": 12.0,
+    "thickness_mm": 0.5
+   }
+  },
+  {
+   "name": "bend_deg-0",
+   "params": {
+    "bend_deg": 45.0,
+    "length_mm": 100.0,
+    "max_strain_percent": 0.8,
+    "modulus_mpa": 200000.0,
+    "offset_mm": 8.0,
+    "thickness_mm": 0.5
+   }
+  },
+  {
+   "name": "bend_deg-1",
+   "params": {
+    "bend_deg": 63.75,
+    "length_mm": 100.0,
+    "max_strain_percent": 0.8,
+    "modulus_mpa": 200000.0,
+    "offset_mm": 8.0,
+    "thickness_mm": 0.5
+   }
+  },
+  {
+   "name": "bend_deg-2",
+   "params": {
+    "bend_deg": 82.5,
+    "length_mm": 100.0,
+    "max_strain_percent": 0.8,
+    "modulus_mpa": 200000.0,
+    "offset_mm": 8.0,
+    "thickness_mm": 0.5
+   }
+  },
+  {
+   "name": "bend_deg-3",
+   "params": {
+    "bend_deg": 101.25,
+    "length_mm": 100.0,
+    "max_strain_percent": 0.8,
+    "modulus_mpa": 200000.0,
+    "offset_mm": 8.0,
+    "thickness_mm": 0.5
+   }
+  },
+  {
+   "name": "bend_deg-4",
+   "params": {
+    "bend_deg": 120.0,
+    "length_mm": 100.0,
+    "max_strain_percent": 0.8,
+    "modulus_mpa": 200000.0,
+    "offset_mm": 8.0,
+    "thickness_mm": 0.5
+   }
+  }
+ ]
+}

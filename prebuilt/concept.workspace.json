@@ -1,0 +1,261 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": 0.0,
+   "input": "elbow_angle_deg",
+   "mode": "there_and_back",
+   "other_inputs": [
+    {
+     "from": -60.0,
+     "input": "shoulder_angle_deg",
+     "to": 60.0,
+     "unit": "deg"
+    }
+   ],
+   "to": 135.0,
+   "unit": "deg"
+  },
+  "grubler_count": 2,
+  "mobility": 2,
+  "outputs": {
+   "reach_mm": {
+    "at_max": 0.0,
+    "at_min": 135.0,
+    "max": 160.0,
+    "min": 63.9567,
+    "net_per_cycle": 0.0,
+    "stroke": 96.0433,
+    "unit": "mm"
+   }
+  },
+  "primary_output": "reach_mm",
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "deg"
+  },
+  "traces": {
+   "tip": {
+    "aspect_ratio": 0.5507,
+    "closed": true,
+    "height_mm": 184.758,
+    "length_mm": 3089.477,
+    "straight_fraction": 0.0164,
+    "width_mm": 283.94
+   }
+  }
+ },
+ "gates": [
+  {
+   "detail": "2 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "largest joint error 7.9e-14 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "solved by continuation; direction test skipped for stepping or multi-input motion",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "outputs.reach_mm.max within 0%; outputs.reach_mm.min within 6e-05%; outputs.reach_mm.stroke within 4e-05%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "swept extent 286.2 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "all sections present, 288 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "concept.workspace",
+ "key": "6bd4008b31678b457d02e6f3a5dd793711a845c09b4bddd7116791d5f3bed448",
+ "motion_signature": {
+  "input": "rotary_oscillating",
+  "output": "planar_general",
+  "paths": {
+   "tip": [
+    0.16099,
+    0.26932,
+    0.06053,
+    -0.10342,
+    0.0022,
+    0.01855,
+    0.00923,
+    0.24767,
+    -0.13841,
+    0.47351,
+    0.06148,
+    0.05802,
+    0.08374,
+    -0.12256,
+    -0.07171,
+    0.11266,
+    0.07783,
+    0.04511,
+    -0.09471,
+    0.12671,
+    0.03384,
+    -0.03885,
+    0.00665,
+    -0.00604,
+    0.16663,
+    0.26794,
+    0.05847,
+    -0.08728,
+    -0.06584,
+    0.01512,
+    0.00501,
+    -0.25454,
+    0.09824,
+    -0.47775,
+    -0.061,
+    -0.05756,
+    -0.06634,
+    0.11979,
+    0.11416,
+    -0.07551,
+    -0.05747,
+    0.16265,
+    0.01664,
+    0.06002,
+    -0.03222,
+    0.00334,
+    0.03573,
+    -0.02869
+   ]
+  },
+  "profiles": {
+   "reach_mm": [
+    0.97646,
+    -0.0,
+    -0.21505,
+    0.0,
+    -0.01682,
+    0.0,
+    0.00234,
+    0.0,
+    -0.00016,
+    0.0,
+    7e-05,
+    0.0,
+    -2e-05,
+    0.0,
+    1e-05,
+    0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "fold_deg": 135.0,
+    "forearm_mm": 70.0,
+    "sweep_deg": 60.0,
+    "upper_mm": 90.0
+   }
+  },
+  {
+   "name": "forearm_mm-0",
+   "params": {
+    "fold_deg": 135.0,
+    "forearm_mm": 50.0,
+    "sweep_deg": 60.0,
+    "upper_mm": 90.0
+   }
+  },
+  {
+   "name": "forearm_mm-1",
+   "params": {
+    "fold_deg": 135.0,
+    "forearm_mm": 60.0,
+    "sweep_deg": 60.0,
+    "upper_mm": 90.0
+   }
+  },
+  {
+   "name": "forearm_mm-3",
+   "params": {
+    "fold_deg": 135.0,
+    "forearm_mm": 80.0,
+    "sweep_deg": 60.0,
+    "upper_mm": 90.0
+   }
+  },
+  {
+   "name": "forearm_mm-4",
+   "params": {
+    "fold_deg": 135.0,
+    "forearm_mm": 90.0,
+    "sweep_deg": 60.0,
+    "upper_mm": 90.0
+   }
+  },
+  {
+   "name": "fold_deg-0",
+   "params": {
+    "fold_deg": 90.0,
+    "forearm_mm": 70.0,
+    "sweep_deg": 60.0,
+    "upper_mm": 90.0
+   }
+  },
+  {
+   "name": "fold_deg-1",
+   "params": {
+    "fold_deg": 105.0,
+    "forearm_mm": 70.0,
+    "sweep_deg": 60.0,
+    "upper_mm": 90.0
+   }
+  },
+  {
+   "name": "fold_deg-2",
+   "params": {
+    "fold_deg": 120.0,
+    "forearm_mm": 70.0,
+    "sweep_deg": 60.0,
+    "upper_mm": 90.0
+   }
+  },
+  {
+   "name": "fold_deg-4",
+   "params": {
+    "fold_deg": 150.0,
+    "forearm_mm": 70.0,
+    "sweep_deg": 60.0,
+    "upper_mm": 90.0
+   }
+  }
+ ]
+}

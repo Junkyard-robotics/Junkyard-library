@@ -2,7 +2,10 @@
 
 A mechanism is a folder `mechanisms/<family>/<slug>/` with three files. Start
 from a working one (`junkyard new-mechanism <id> --template four_bar`), change
-it, and run `junkyard build --only <id>` until every gate passes.
+it, and run `junkyard build --only <id>` until every gate passes. Before
+committing, run a full `junkyard build` (it reuses the cache) and commit the
+files it changes in `prebuilt/` with the record: a fresh checkout reads them
+instead of solving (decision A59).
 
 ## `mechanism.yaml`: the record
 

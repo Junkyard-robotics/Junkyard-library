@@ -1,0 +1,232 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": -12.0,
+   "input": "input_travel_mm",
+   "mode": "there_and_back",
+   "to": 12.0,
+   "unit": "mm"
+  },
+  "grubler_count": 1,
+  "mobility": 1,
+  "outputs": {
+   "crank_turn_deg": {
+    "at_max": -12.0,
+    "at_min": 12.0,
+    "dwell_fraction": 0.0,
+    "max": 17.4576,
+    "min": -17.4576,
+    "net_per_cycle": 0.0,
+    "stroke": 34.9152,
+    "unit": "deg",
+    "velocity_ratio": {
+     "max": -1.43239,
+     "mean": -1.4548,
+     "min": -1.50156,
+     "start": -1.50156,
+     "unit": "deg/mm"
+    }
+   },
+   "output_travel_mm": {
+    "at_max": 12.0,
+    "at_min": -12.0,
+    "dwell_fraction": 0.0,
+    "max": 18.0,
+    "mechanical_advantage": {
+     "max": 0.666667,
+     "min": 0.666667,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": -18.0,
+    "net_per_cycle": 0.0,
+    "stroke": 36.0,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": 1.5,
+     "mean": 1.5,
+     "min": 1.5,
+     "start": 1.5,
+     "unit": "mm/mm"
+    }
+   }
+  },
+  "primary_output": "output_travel_mm",
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "mm"
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "largest joint error 3.6e-09 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "no jump between consecutive frames (4 step halvings)",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "outputs.output_travel_mm.stroke within 0%; outputs.output_travel_mm.velocity_ratio.max within 0%; outputs.crank_turn_deg.stroke within 1.8e-05%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "swept extent 171.1 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "all sections present, 299 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "linkage.bell_crank",
+ "key": "c3d68b2da3548e0d42a0626952971dd38c7f3c7a81149cc3d8becc49792d6a15",
+ "motion_signature": {
+  "input": "linear_reciprocating",
+  "output": "linear_reciprocating",
+  "paths": {},
+  "profiles": {
+   "crank_turn_deg": [
+    0.99237,
+    0.0,
+    0.0,
+    0.0,
+    0.11417,
+    0.0,
+    0.0,
+    0.0,
+    0.04139,
+    0.0,
+    0.0,
+    0.0,
+    0.02126,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "output_travel_mm": [
+    -0.99286,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.11052,
+    0.0,
+    0.0,
+    -0.0,
+    -0.03993,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.02049,
+    0.0,
+    -0.0,
+    0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "input_arm_mm": 40.0,
+    "output_arm_mm": 60.0,
+    "stroke_mm": 12.0
+   }
+  },
+  {
+   "name": "output_arm_mm-0",
+   "params": {
+    "input_arm_mm": 40.0,
+    "output_arm_mm": 40.0,
+    "stroke_mm": 12.0
+   }
+  },
+  {
+   "name": "output_arm_mm-1",
+   "params": {
+    "input_arm_mm": 40.0,
+    "output_arm_mm": 50.0,
+    "stroke_mm": 12.0
+   }
+  },
+  {
+   "name": "output_arm_mm-3",
+   "params": {
+    "input_arm_mm": 40.0,
+    "output_arm_mm": 70.0,
+    "stroke_mm": 12.0
+   }
+  },
+  {
+   "name": "output_arm_mm-4",
+   "params": {
+    "input_arm_mm": 40.0,
+    "output_arm_mm": 80.0,
+    "stroke_mm": 12.0
+   }
+  },
+  {
+   "name": "stroke_mm-0",
+   "params": {
+    "input_arm_mm": 40.0,
+    "output_arm_mm": 60.0,
+    "stroke_mm": 6.0
+   }
+  },
+  {
+   "name": "stroke_mm-1",
+   "params": {
+    "input_arm_mm": 40.0,
+    "output_arm_mm": 60.0,
+    "stroke_mm": 9.0
+   }
+  },
+  {
+   "name": "stroke_mm-3",
+   "params": {
+    "input_arm_mm": 40.0,
+    "output_arm_mm": 60.0,
+    "stroke_mm": 15.0
+   }
+  },
+  {
+   "name": "stroke_mm-4",
+   "params": {
+    "input_arm_mm": 40.0,
+    "output_arm_mm": 60.0,
+    "stroke_mm": 18.0
+   }
+  }
+ ]
+}

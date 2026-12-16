@@ -1,0 +1,314 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": -45.0,
+   "input": "arm_angle_deg",
+   "mode": "there_and_back",
+   "to": 45.0,
+   "unit": "deg"
+  },
+  "grubler_count": 1,
+  "mobility": 1,
+  "outputs": {
+   "load_height_mm": {
+    "at_max": 45.0,
+    "at_min": -45.0,
+    "dwell_fraction": 0.0,
+    "max": 113.137,
+    "min": -113.137,
+    "net_per_cycle": 0.0,
+    "stroke": 226.274,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": 2.79253,
+     "mean": null,
+     "min": 1.97461,
+     "start": 2.79253,
+     "unit": "mm/deg"
+    }
+   },
+   "spring_length_mm": {
+    "at_max": -45.0,
+    "at_min": 45.0,
+    "dwell_fraction": 0.0,
+    "max": 101.699,
+    "min": 43.0971,
+    "net_per_cycle": 0.0,
+    "stroke": 58.6017,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": -0.364056,
+     "mean": null,
+     "min": -0.859084,
+     "start": -0.6704,
+     "unit": "mm/deg"
+    }
+   }
+  },
+  "primary_output": "spring_length_mm",
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "deg"
+  },
+  "traces": {
+   "load": {
+    "aspect_ratio": 0.2071,
+    "closed": true,
+    "height_mm": 226.274,
+    "length_mm": 502.631,
+    "straight_fraction": 0.0993,
+    "width_mm": 46.863
+   }
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "largest joint error 2.1e-08 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "no jump between consecutive frames (0 step halvings)",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "outputs.spring_length_mm.max within 0.00022%; outputs.spring_length_mm.min within 1.9e-05%; outputs.load_height_mm.stroke within 7.5e-05%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "swept extent 254.3 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "all sections present, 292 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "arm.gravity_balanced_arm",
+ "key": "270562c419f579dd692d1a1da5d5511211cf37886955b4a1607ddc6cd3b8db19",
+ "motion_signature": {
+  "input": "rotary_oscillating",
+  "output": "force",
+  "paths": {
+   "load": [
+    0.68953,
+    -0.0,
+    0.13793,
+    -0.0,
+    -0.05922,
+    0.0,
+    -0.03292,
+    0.0,
+    0.021,
+    -0.0,
+    0.01456,
+    -0.0,
+    -0.01072,
+    0.0,
+    -0.00821,
+    0.0,
+    0.00651,
+    -0.0,
+    0.00529,
+    0.0,
+    -0.00439,
+    0.0,
+    -0.00371,
+    0.0,
+    -0.68953,
+    -0.0,
+    0.13793,
+    -0.0,
+    0.05922,
+    0.0,
+    -0.03292,
+    -0.0,
+    -0.021,
+    -0.0,
+    0.01456,
+    0.0,
+    0.01072,
+    0.0,
+    -0.00821,
+    -0.0,
+    -0.00651,
+    0.0,
+    0.00529,
+    0.0,
+    0.00439,
+    0.0,
+    -0.00371,
+    -0.0
+   ]
+  },
+  "profiles": {
+   "load_height_mm": [
+    -0.0,
+    -0.99964,
+    -0.0,
+    0.0,
+    0.0,
+    -0.02673,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.00021,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0
+   ],
+   "spring_length_mm": [
+    0.0,
+    0.99534,
+    0.09619,
+    -0.0,
+    -0.0,
+    0.00735,
+    0.00054,
+    0.0,
+    0.0,
+    -4e-05,
+    -1e-05,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "anchor_mm": 50.0,
+    "arm_mm": 160.0,
+    "attach_mm": 60.0,
+    "swing_deg": 45.0
+   }
+  },
+  {
+   "name": "anchor_mm-0",
+   "params": {
+    "anchor_mm": 35.0,
+    "arm_mm": 160.0,
+    "attach_mm": 60.0,
+    "swing_deg": 45.0
+   }
+  },
+  {
+   "name": "anchor_mm-1",
+   "params": {
+    "anchor_mm": 43.75,
+    "arm_mm": 160.0,
+    "attach_mm": 60.0,
+    "swing_deg": 45.0
+   }
+  },
+  {
+   "name": "anchor_mm-2",
+   "params": {
+    "anchor_mm": 52.5,
+    "arm_mm": 160.0,
+    "attach_mm": 60.0,
+    "swing_deg": 45.0
+   }
+  },
+  {
+   "name": "anchor_mm-3",
+   "params": {
+    "anchor_mm": 61.25,
+    "arm_mm": 160.0,
+    "attach_mm": 60.0,
+    "swing_deg": 45.0
+   }
+  },
+  {
+   "name": "anchor_mm-4",
+   "params": {
+    "anchor_mm": 70.0,
+    "arm_mm": 160.0,
+    "attach_mm": 60.0,
+    "swing_deg": 45.0
+   }
+  },
+  {
+   "name": "swing_deg-0",
+   "params": {
+    "anchor_mm": 50.0,
+    "arm_mm": 160.0,
+    "attach_mm": 60.0,
+    "swing_deg": 20.0
+   }
+  },
+  {
+   "name": "swing_deg-1",
+   "params": {
+    "anchor_mm": 50.0,
+    "arm_mm": 160.0,
+    "attach_mm": 60.0,
+    "swing_deg": 30.0
+   }
+  },
+  {
+   "name": "swing_deg-2",
+   "params": {
+    "anchor_mm": 50.0,
+    "arm_mm": 160.0,
+    "attach_mm": 60.0,
+    "swing_deg": 40.0
+   }
+  },
+  {
+   "name": "swing_deg-3",
+   "params": {
+    "anchor_mm": 50.0,
+    "arm_mm": 160.0,
+    "attach_mm": 60.0,
+    "swing_deg": 50.0
+   }
+  },
+  {
+   "name": "swing_deg-4",
+   "params": {
+    "anchor_mm": 50.0,
+    "arm_mm": 160.0,
+    "attach_mm": 60.0,
+    "swing_deg": 60.0
+   }
+  }
+ ]
+}

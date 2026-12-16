@@ -1,0 +1,354 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": -15.0,
+   "input": "tracer_x_mm",
+   "mode": "there_and_back",
+   "other_inputs": [
+    {
+     "from": -15.0,
+     "input": "tracer_y_mm",
+     "to": 15.0,
+     "unit": "mm"
+    }
+   ],
+   "to": 15.0,
+   "unit": "mm"
+  },
+  "grubler_count": 2,
+  "mobility": 2,
+  "outputs": {
+   "pen_x_mm": {
+    "at_max": 15.0,
+    "at_min": -15.0,
+    "max": 145.911,
+    "min": 85.9111,
+    "net_per_cycle": 0.0,
+    "stroke": 60.0,
+    "unit": "mm"
+   },
+   "pen_y_mm": {
+    "at_max": -10.6066,
+    "at_min": -10.6066,
+    "max": 61.0583,
+    "min": 1.05829,
+    "net_per_cycle": 0.0,
+    "stroke": 60.0,
+    "unit": "mm"
+   },
+   "tracer_x_mm": {
+    "at_max": 15.0,
+    "at_min": -15.0,
+    "max": 72.9555,
+    "min": 42.9555,
+    "net_per_cycle": 0.0,
+    "stroke": 30.0,
+    "unit": "mm"
+   }
+  },
+  "primary_output": "pen_x_mm",
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "mm"
+  },
+  "traces": {
+   "pen": {
+    "aspect_ratio": 1.0,
+    "closed": true,
+    "height_mm": 60.0,
+    "length_mm": 282.778,
+    "straight_fraction": 0.1799,
+    "width_mm": 60.0
+   },
+   "tracer": {
+    "aspect_ratio": 1.0,
+    "closed": true,
+    "height_mm": 30.0,
+    "length_mm": 141.389,
+    "straight_fraction": 0.1799,
+    "width_mm": 30.0
+   }
+  }
+ },
+ "gates": [
+  {
+   "detail": "2 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "largest joint error 1.2e-08 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "solved by continuation; direction test skipped for stepping or multi-input motion",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "outputs.pen_x_mm.stroke within 0%; outputs.pen_y_mm.stroke within 0%; traces.pen.width_mm within 0%; traces.tracer.width_mm within 0%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "swept extent 166.4 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "all sections present, 297 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "linkage.pantograph",
+ "key": "f81797806cc5bace073e7b9aa732976268e41159da60e0714b7f9fac48fe4066",
+ "motion_signature": {
+  "input": "planar_general",
+  "output": "planar_general",
+  "paths": {
+   "pen": [
+    -0.52316,
+    0.0,
+    0.47039,
+    -0.0,
+    -0.0434,
+    0.0,
+    0.02099,
+    -0.0,
+    0.02291,
+    -0.0,
+    -0.04164,
+    0.0,
+    0.01272,
+    -0.0,
+    -0.00949,
+    0.0,
+    -0.00453,
+    0.0,
+    0.01096,
+    -0.0,
+    -0.00562,
+    0.0,
+    0.00517,
+    -0.0,
+    -0.52316,
+    -0.0,
+    -0.47039,
+    -0.0,
+    -0.0434,
+    0.0,
+    -0.02099,
+    -0.0,
+    0.02291,
+    0.0,
+    0.04164,
+    0.0,
+    0.01272,
+    -0.0,
+    0.00949,
+    0.0,
+    -0.00453,
+    -0.0,
+    -0.01096,
+    -0.0,
+    -0.00562,
+    0.0,
+    -0.00517,
+    -0.0
+   ],
+   "tracer": [
+    -0.52316,
+    0.0,
+    0.47039,
+    -0.0,
+    -0.0434,
+    0.0,
+    0.02099,
+    0.0,
+    0.02291,
+    -0.0,
+    -0.04164,
+    0.0,
+    0.01272,
+    0.0,
+    -0.00949,
+    0.0,
+    -0.00453,
+    0.0,
+    0.01096,
+    -0.0,
+    -0.00562,
+    0.0,
+    0.00517,
+    0.0,
+    -0.52316,
+    0.0,
+    -0.47039,
+    0.0,
+    -0.0434,
+    0.0,
+    -0.02099,
+    0.0,
+    0.02291,
+    -0.0,
+    0.04164,
+    0.0,
+    0.01272,
+    -0.0,
+    0.00949,
+    0.0,
+    -0.00453,
+    -0.0,
+    -0.01096,
+    0.0,
+    -0.00562,
+    0.0,
+    -0.00517,
+    -0.0
+   ]
+  },
+  "profiles": {
+   "pen_x_mm": [
+    -1.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0
+   ],
+   "pen_y_mm": [
+    0.0,
+    0.0,
+    0.0,
+    -1.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "arm_mm": 120.0,
+    "scale_ratio": 2.0,
+    "stroke_mm": 30.0
+   }
+  },
+  {
+   "name": "arm_mm-0",
+   "params": {
+    "arm_mm": 90.0,
+    "scale_ratio": 2.0,
+    "stroke_mm": 30.0
+   }
+  },
+  {
+   "name": "arm_mm-1",
+   "params": {
+    "arm_mm": 105.0,
+    "scale_ratio": 2.0,
+    "stroke_mm": 30.0
+   }
+  },
+  {
+   "name": "arm_mm-3",
+   "params": {
+    "arm_mm": 135.0,
+    "scale_ratio": 2.0,
+    "stroke_mm": 30.0
+   }
+  },
+  {
+   "name": "arm_mm-4",
+   "params": {
+    "arm_mm": 150.0,
+    "scale_ratio": 2.0,
+    "stroke_mm": 30.0
+   }
+  },
+  {
+   "name": "scale_ratio-0",
+   "params": {
+    "arm_mm": 120.0,
+    "scale_ratio": 1.5,
+    "stroke_mm": 30.0
+   }
+  },
+  {
+   "name": "scale_ratio-1",
+   "params": {
+    "arm_mm": 120.0,
+    "scale_ratio": 1.875,
+    "stroke_mm": 30.0
+   }
+  },
+  {
+   "name": "scale_ratio-2",
+   "params": {
+    "arm_mm": 120.0,
+    "scale_ratio": 2.25,
+    "stroke_mm": 30.0
+   }
+  },
+  {
+   "name": "scale_ratio-3",
+   "params": {
+    "arm_mm": 120.0,
+    "scale_ratio": 2.625,
+    "stroke_mm": 30.0
+   }
+  },
+  {
+   "name": "scale_ratio-4",
+   "params": {
+    "arm_mm": 120.0,
+    "scale_ratio": 3.0,
+    "stroke_mm": 30.0
+   }
+  }
+ ]
+}

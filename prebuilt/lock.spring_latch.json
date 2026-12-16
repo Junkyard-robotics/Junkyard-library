@@ -1,0 +1,283 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": 0.0,
+   "input": "lid_angle_deg",
+   "mode": "there_and_back",
+   "other_inputs": [
+    {
+     "from": 0.0,
+     "input": "button_travel_mm",
+     "to": 8.0,
+     "unit": "mm",
+     "wave": "keyframes"
+    }
+   ],
+   "to": 25.0,
+   "unit": "deg",
+   "wave": "keyframes"
+  },
+  "grubler_count": 2,
+  "mobility": 2,
+  "outputs": {
+   "button_travel_mm": {
+    "at_max": 0.0,
+    "at_max_cycle_percent": 20.0,
+    "at_min": 0.0,
+    "at_min_cycle_percent": 0.0,
+    "max": 8.0,
+    "min": 0.0,
+    "net_per_cycle": 0.0,
+    "stroke": 8.0,
+    "unit": "mm"
+   },
+   "hook_swing_deg": {
+    "at_max": 0.0,
+    "at_max_cycle_percent": 0.0,
+    "at_min": 0.0,
+    "at_min_cycle_percent": 20.0,
+    "max": 0.0,
+    "min": -29.1087,
+    "net_per_cycle": 0.0,
+    "stroke": 29.1087,
+    "unit": "deg"
+   },
+   "lid_angle_deg": {
+    "at_max": 25.0,
+    "at_max_cycle_percent": 45.0,
+    "at_min": 0.0,
+    "at_min_cycle_percent": 90.0,
+    "max": 25.0,
+    "min": -5.90511e-24,
+    "net_per_cycle": 0.0,
+    "stroke": 25.0,
+    "unit": "deg"
+   }
+  },
+  "primary_output": "hook_swing_deg",
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "deg"
+  },
+  "traces": {
+   "striker": {
+    "aspect_ratio": 0.0578,
+    "closed": true,
+    "height_mm": 27.466,
+    "length_mm": 55.5,
+    "straight_fraction": 0.2013,
+    "width_mm": 2.6
+   }
+  }
+ },
+ "gates": [
+  {
+   "detail": "2 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "largest joint error 6.3e-14 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "solved by continuation; direction test skipped for stepping or multi-input motion",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "outputs.hook_swing_deg.stroke within 7.9e-05%; outputs.lid_angle_deg.stroke within 0%; outputs.button_travel_mm.stroke within 0%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "swept extent 97.1 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "all sections present, 296 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "lock.spring_latch",
+ "key": "6b26d8dd8c3127666b78623b601928d579f78e0b4abf10e92d75a8e4e1fa6a04",
+ "motion_signature": {
+  "input": "rotary_oscillating",
+  "output": "rotary_oscillating",
+  "paths": {
+   "striker": [
+    -0.04816,
+    -0.69927,
+    -0.03808,
+    0.00262,
+    -0.00527,
+    -0.07651,
+    -0.00951,
+    0.00065,
+    -0.0019,
+    -0.02759,
+    -0.00425,
+    0.00029,
+    -0.00097,
+    -0.01414,
+    -0.0024,
+    0.00016,
+    -0.00059,
+    -0.00861,
+    -0.00155,
+    0.00011,
+    -0.0004,
+    -0.00581,
+    -0.00108,
+    7e-05,
+    -0.04819,
+    -0.69951,
+    -0.03809,
+    0.00262,
+    -0.00527,
+    -0.07651,
+    -0.00951,
+    0.00066,
+    -0.0019,
+    -0.02759,
+    -0.00425,
+    0.00029,
+    -0.00098,
+    -0.01414,
+    -0.0024,
+    0.00017,
+    -0.00059,
+    -0.0086,
+    -0.00155,
+    0.00011,
+    -0.0004,
+    -0.00581,
+    -0.00108,
+    7e-05
+   ]
+  },
+  "profiles": {
+   "hook_swing_deg": [
+    0.40978,
+    0.60617,
+    0.31135,
+    -0.40827,
+    0.2866,
+    0.09862,
+    -0.16902,
+    -0.03819,
+    -0.1558,
+    0.05083,
+    -0.14813,
+    -0.10163,
+    0.12485,
+    0.01987,
+    0.03989,
+    0.04922
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "lid_open_deg": 25.0,
+    "release_mm": 8.0
+   }
+  },
+  {
+   "name": "lid_open_deg-0",
+   "params": {
+    "lid_open_deg": 18.0,
+    "release_mm": 8.0
+   }
+  },
+  {
+   "name": "lid_open_deg-1",
+   "params": {
+    "lid_open_deg": 22.25,
+    "release_mm": 8.0
+   }
+  },
+  {
+   "name": "lid_open_deg-2",
+   "params": {
+    "lid_open_deg": 26.5,
+    "release_mm": 8.0
+   }
+  },
+  {
+   "name": "lid_open_deg-3",
+   "params": {
+    "lid_open_deg": 30.75,
+    "release_mm": 8.0
+   }
+  },
+  {
+   "name": "lid_open_deg-4",
+   "params": {
+    "lid_open_deg": 35.0,
+    "release_mm": 8.0
+   }
+  },
+  {
+   "name": "release_mm-0",
+   "params": {
+    "lid_open_deg": 25.0,
+    "release_mm": 7.0
+   }
+  },
+  {
+   "name": "release_mm-1",
+   "params": {
+    "lid_open_deg": 25.0,
+    "release_mm": 7.75
+   }
+  },
+  {
+   "name": "release_mm-2",
+   "params": {
+    "lid_open_deg": 25.0,
+    "release_mm": 8.5
+   }
+  },
+  {
+   "name": "release_mm-3",
+   "params": {
+    "lid_open_deg": 25.0,
+    "release_mm": 9.25
+   }
+  },
+  {
+   "name": "release_mm-4",
+   "params": {
+    "lid_open_deg": 25.0,
+    "release_mm": 10.0
+   }
+  }
+ ]
+}

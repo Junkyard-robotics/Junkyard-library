@@ -1,0 +1,322 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": -25.0,
+   "input": "base_x_mm",
+   "mode": "there_and_back",
+   "other_inputs": [
+    {
+     "from": -25.0,
+     "input": "base_y_mm",
+     "to": 25.0,
+     "unit": "mm"
+    }
+   ],
+   "to": 25.0,
+   "unit": "mm"
+  },
+  "grubler_count": 2,
+  "mobility": 2,
+  "outputs": {
+   "wheel_a_turn_deg": {
+    "at_max": 25.0,
+    "at_min": -25.0,
+    "max": 57.2958,
+    "min": -57.2958,
+    "net_per_cycle": 0.0,
+    "stroke": 114.592,
+    "unit": "deg"
+   },
+   "wheel_b_turn_deg": {
+    "at_max": -12.5,
+    "at_min": 12.5,
+    "max": 57.2958,
+    "min": -57.2958,
+    "net_per_cycle": 0.0,
+    "stroke": 114.592,
+    "unit": "deg"
+   },
+   "wheel_c_turn_deg": {
+    "at_max": -12.5,
+    "at_min": 12.5,
+    "max": 57.2958,
+    "min": -57.2958,
+    "net_per_cycle": 0.0,
+    "stroke": 114.592,
+    "unit": "deg"
+   }
+  },
+  "primary_output": "wheel_a_turn_deg",
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "mm"
+  },
+  "traces": {
+   "base_pointer": {
+    "aspect_ratio": 1.0,
+    "closed": true,
+    "height_mm": 50.0,
+    "length_mm": 157.062,
+    "straight_fraction": 0.05,
+    "width_mm": 50.0
+   }
+  }
+ },
+ "gates": [
+  {
+   "detail": "2 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "largest joint error 2.8e-14 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "solved by continuation; direction test skipped for stepping or multi-input motion",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "outputs.wheel_a_turn_deg.stroke within 0.00038%; outputs.wheel_b_turn_deg.stroke within 0.00038%; outputs.wheel_c_turn_deg.stroke within 0.00038%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "swept extent 265.4 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "all sections present, 282 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "mobility.omni_wheel_drive",
+ "key": "6d94f5dfaba38685ba346b3e53e00a472e0cba972bbeded081e00f1dd774664a",
+ "motion_signature": {
+  "input": "rotary_continuous",
+  "output": "planar_general",
+  "paths": {
+   "base_pointer": [
+    1.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    7e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    7e-05,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  "profiles": {
+   "wheel_a_turn_deg": [
+    1.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "wheel_b_turn_deg": [
+    -0.5,
+    -0.86603,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0
+   ],
+   "wheel_c_turn_deg": [
+    -0.5,
+    0.86603,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "base_radius_mm": 80.0,
+    "circle_mm": 25.0,
+    "wheel_radius_mm": 25.0
+   }
+  },
+  {
+   "name": "wheel_radius_mm-0",
+   "params": {
+    "base_radius_mm": 80.0,
+    "circle_mm": 25.0,
+    "wheel_radius_mm": 18.0
+   }
+  },
+  {
+   "name": "wheel_radius_mm-1",
+   "params": {
+    "base_radius_mm": 80.0,
+    "circle_mm": 25.0,
+    "wheel_radius_mm": 22.25
+   }
+  },
+  {
+   "name": "wheel_radius_mm-2",
+   "params": {
+    "base_radius_mm": 80.0,
+    "circle_mm": 25.0,
+    "wheel_radius_mm": 26.5
+   }
+  },
+  {
+   "name": "wheel_radius_mm-3",
+   "params": {
+    "base_radius_mm": 80.0,
+    "circle_mm": 25.0,
+    "wheel_radius_mm": 30.75
+   }
+  },
+  {
+   "name": "wheel_radius_mm-4",
+   "params": {
+    "base_radius_mm": 80.0,
+    "circle_mm": 25.0,
+    "wheel_radius_mm": 35.0
+   }
+  },
+  {
+   "name": "circle_mm-0",
+   "params": {
+    "base_radius_mm": 80.0,
+    "circle_mm": 12.0,
+    "wheel_radius_mm": 25.0
+   }
+  },
+  {
+   "name": "circle_mm-1",
+   "params": {
+    "base_radius_mm": 80.0,
+    "circle_mm": 19.0,
+    "wheel_radius_mm": 25.0
+   }
+  },
+  {
+   "name": "circle_mm-2",
+   "params": {
+    "base_radius_mm": 80.0,
+    "circle_mm": 26.0,
+    "wheel_radius_mm": 25.0
+   }
+  },
+  {
+   "name": "circle_mm-3",
+   "params": {
+    "base_radius_mm": 80.0,
+    "circle_mm": 33.0,
+    "wheel_radius_mm": 25.0
+   }
+  },
+  {
+   "name": "circle_mm-4",
+   "params": {
+    "base_radius_mm": 80.0,
+    "circle_mm": 40.0,
+    "wheel_radius_mm": 25.0
+   }
+  }
+ ]
+}

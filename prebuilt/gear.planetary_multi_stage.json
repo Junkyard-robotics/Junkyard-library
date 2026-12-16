@@ -1,0 +1,261 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": 0.0,
+   "input": "sun_turn_deg",
+   "mode": "rotate",
+   "to": 5760.0,
+   "unit": "deg"
+  },
+  "grubler_count": -3,
+  "mobility": 1,
+  "outputs": {
+   "first_carrier_turn_deg": {
+    "at_max": 5760.0,
+    "at_min": 0.0,
+    "dwell_fraction": 0.0,
+    "max": 1440.0,
+    "mechanical_advantage": {
+     "max": 4.0,
+     "min": 4.0,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": 0.0,
+    "net_per_cycle": 1440.0,
+    "stroke": 1440.0,
+    "unit": "deg",
+    "velocity_ratio": {
+     "max": 0.25,
+     "mean": 0.25,
+     "min": 0.25,
+     "start": 0.25,
+     "unit": "deg/deg"
+    }
+   },
+   "output_turn_deg": {
+    "at_max": 5760.0,
+    "at_min": 0.0,
+    "dwell_fraction": 0.0,
+    "max": 360.0,
+    "mechanical_advantage": {
+     "max": 16.0,
+     "min": 16.0,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": 0.0,
+    "net_per_cycle": 360.0,
+    "stroke": 360.0,
+    "unit": "deg",
+    "velocity_ratio": {
+     "max": 0.0625,
+     "mean": 0.0625,
+     "min": 0.0625,
+     "start": 0.0625,
+     "unit": "deg/deg"
+    }
+   }
+  },
+  "primary_output": "output_turn_deg",
+  "ratios": {
+   "back_planet_a": {
+    "direction": "opposite",
+    "exact": "1/8",
+    "value": 0.125
+   },
+   "back_planet_b": {
+    "direction": "opposite",
+    "exact": "1/8",
+    "value": 0.125
+   },
+   "back_planet_c": {
+    "direction": "opposite",
+    "exact": "1/8",
+    "value": 0.125
+   },
+   "first_carrier": {
+    "direction": "same",
+    "exact": "1/4",
+    "value": 0.25
+   },
+   "output_carrier": {
+    "direction": "same",
+    "exact": "1/16",
+    "value": 0.0625
+   },
+   "planet_a": {
+    "direction": "opposite",
+    "exact": "1/2",
+    "value": 0.5
+   },
+   "planet_b": {
+    "direction": "opposite",
+    "exact": "1/2",
+    "value": 0.5
+   },
+   "planet_c": {
+    "direction": "opposite",
+    "exact": "1/2",
+    "value": 0.5
+   },
+   "sun": {
+    "direction": "same",
+    "exact": "1",
+    "value": 1.0
+   }
+  },
+  "redundant_constraints": 4,
+  "singular_inputs": {
+   "at": [],
+   "unit": "deg"
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame; 4 redundant constraint(s) (overconstrained but mobile)",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 8
+  },
+  {
+   "detail": "largest joint error 8e-13 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 8
+  },
+  {
+   "detail": "no jump between consecutive frames (1080 step halvings)",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 8
+  },
+  {
+   "detail": "full 5760 deg rotation completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 8
+  },
+  {
+   "detail": "ratios.output_carrier.value within 0%; ratios.first_carrier.value within 0%; outputs.output_turn_deg.net_per_cycle within 0%; 9 exact train ratio(s) within 6e-12%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 8
+  },
+  {
+   "detail": "swept extent 125.0 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 8
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 8
+  },
+  {
+   "detail": "all sections present, 281 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "gear.planetary_multi_stage",
+ "key": "6bcd39f120d7e1b1857e494dfb83ebb9bdcbc8de999f4022730dcca9880eab39",
+ "motion_signature": {
+  "input": "rotary_continuous",
+  "output": "rotary_continuous",
+  "paths": {},
+  "profiles": {
+   "first_carrier_turn_deg": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "output_turn_deg": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "module_mm": 2.0,
+    "planet_multiple_count": 1.0,
+    "sun_teeth": 18.0
+   }
+  },
+  {
+   "name": "sun_teeth-0",
+   "params": {
+    "module_mm": 2.0,
+    "planet_multiple_count": 1.0,
+    "sun_teeth": 12.0
+   }
+  },
+  {
+   "name": "sun_teeth-1",
+   "params": {
+    "module_mm": 2.0,
+    "planet_multiple_count": 1.0,
+    "sun_teeth": 15.0
+   }
+  },
+  {
+   "name": "sun_teeth-3",
+   "params": {
+    "module_mm": 2.0,
+    "planet_multiple_count": 1.0,
+    "sun_teeth": 21.0
+   }
+  },
+  {
+   "name": "sun_teeth-4",
+   "params": {
+    "module_mm": 2.0,
+    "planet_multiple_count": 1.0,
+    "sun_teeth": 24.0
+   }
+  },
+  {
+   "name": "planet_multiple_count-1",
+   "params": {
+    "module_mm": 2.0,
+    "planet_multiple_count": 2.0,
+    "sun_teeth": 18.0
+   }
+  }
+ ]
+}

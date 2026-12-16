@@ -1,0 +1,383 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": 0.0,
+   "input": "crank_angle_deg",
+   "mode": "rotate",
+   "to": 360.0,
+   "unit": "deg"
+  },
+  "dead_points": {
+   "at": [
+    47.1345,
+    186.962
+   ],
+   "note": "input positions where the primary output reverses; it cannot drive the input from here",
+   "unit": "deg"
+  },
+  "grubler_count": 1,
+  "mobility": 1,
+  "outputs": {
+   "foot_x_mm": {
+    "at_max": 47.1345,
+    "at_min": 186.962,
+    "dwell_fraction": 0.0,
+    "max": -3.6128,
+    "min": -71.5219,
+    "net_per_cycle": 0.0,
+    "stroke": 67.9091,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": 0.427932,
+     "mean": -5.92119e-16,
+     "min": -0.825373,
+     "start": 0.374306,
+     "unit": "mm/deg"
+    }
+   },
+   "foot_y_mm": {
+    "at_max": 122.117,
+    "at_min": 259.376,
+    "dwell_fraction": 0.266667,
+    "max": -69.3799,
+    "min": -91.834,
+    "net_per_cycle": 0.0,
+    "stroke": 22.454,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": 0.561561,
+     "mean": -5.1317e-16,
+     "min": -0.461723,
+     "start": 0.034261,
+     "unit": "mm/deg"
+    }
+   },
+   "lower_rocker_angle_deg": {
+    "at_max": 355.179,
+    "at_min": 131.797,
+    "dwell_fraction": 0.025,
+    "max": -62.219,
+    "mechanical_advantage": {
+     "max": null,
+     "min": 0.746942,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": -148.349,
+    "net_per_cycle": 0.0,
+    "stroke": 86.1302,
+    "unit": "deg",
+    "velocity_ratio": {
+     "max": 0.569944,
+     "mean": -1.02634e-15,
+     "min": -1.33879,
+     "start": -0.0313309,
+     "unit": "deg/deg"
+    }
+   },
+   "upper_triangle_angle_deg": {
+    "at_max": 84.1913,
+    "at_min": 233.392,
+    "dwell_fraction": 0.0,
+    "max": 119.655,
+    "mechanical_advantage": {
+     "max": null,
+     "min": 1.37925,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": 63.1509,
+    "net_per_cycle": 0.0,
+    "stroke": 56.5038,
+    "unit": "deg",
+    "velocity_ratio": {
+     "max": 0.407975,
+     "mean": 0.0,
+     "min": -0.725029,
+     "start": 0.405039,
+     "unit": "deg/deg"
+    }
+   }
+  },
+  "primary_output": "foot_x_mm",
+  "quick_return_ratio": 1.5746,
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "deg"
+  },
+  "traces": {
+   "foot": {
+    "aspect_ratio": 0.3349,
+    "closed": true,
+    "height_mm": 22.428,
+    "length_mm": 148.934,
+    "straight_fraction": 0.3178,
+    "width_mm": 67.899
+   }
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "largest joint error 6.1e-09 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "no jump between consecutive frames (0 step halvings)",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "full 360 deg rotation completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "outputs.upper_triangle_angle_deg.min within 1.9e-05%; outputs.upper_triangle_angle_deg.max within 0.00017%; outputs.lower_rocker_angle_deg.max within 0.0002%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "swept extent 132.7 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "all sections present, 296 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "linkage.jansen_leg",
+ "key": "9224d136c84b9f27e477aa0060352770337c2a391dd5bf7486e4c8f6ff71c194",
+ "motion_signature": {
+  "input": "rotary_continuous",
+  "output": "path_closed",
+  "paths": {
+   "foot": [
+    0.74021,
+    -0.49744,
+    -0.04562,
+    0.01779,
+    0.01259,
+    -0.06964,
+    0.01672,
+    -0.02266,
+    -0.035,
+    -0.00606,
+    0.00188,
+    -0.00934,
+    -0.00979,
+    0.006,
+    -0.01016,
+    0.00046,
+    0.0038,
+    0.00603,
+    -0.00412,
+    0.00459,
+    0.00271,
+    0.00127,
+    0.0034,
+    0.00389,
+    0.37502,
+    0.18993,
+    0.11137,
+    -0.00972,
+    -0.0201,
+    0.06885,
+    0.00172,
+    0.00739,
+    -0.00945,
+    0.00451,
+    -0.00686,
+    0.00884,
+    -0.0047,
+    -0.00541,
+    -0.00413,
+    -0.00068,
+    -0.00026,
+    -0.00216,
+    -0.00085,
+    -0.00368,
+    0.00116,
+    -0.00053,
+    0.00148,
+    -0.00152
+   ]
+  },
+  "profiles": {
+   "foot_x_mm": [
+    0.86431,
+    -0.47214,
+    -0.12261,
+    -0.12029,
+    -0.00333,
+    0.01626,
+    -0.00673,
+    0.00057,
+    0.00449,
+    0.0088,
+    0.00506,
+    -0.0064,
+    -0.00599,
+    -0.0014,
+    0.00103,
+    0.00434
+   ],
+   "foot_y_mm": [
+    -0.4295,
+    -0.70184,
+    -0.16623,
+    0.42443,
+    0.24625,
+    -0.07305,
+    -0.11717,
+    -0.12657,
+    -0.03567,
+    0.10283,
+    0.06835,
+    -0.01112,
+    -0.0276,
+    -0.03477,
+    -0.01078,
+    0.02693
+   ],
+   "lower_rocker_angle_deg": [
+    0.87869,
+    0.3917,
+    0.00807,
+    -0.24888,
+    -0.09219,
+    0.03491,
+    0.03268,
+    0.03109,
+    0.00618,
+    -0.02177,
+    -0.01177,
+    0.00278,
+    0.00466,
+    0.00493,
+    0.00109,
+    -0.0038
+   ],
+   "upper_triangle_angle_deg": [
+    0.36642,
+    -0.91234,
+    -0.17564,
+    0.00889,
+    0.02906,
+    0.03708,
+    0.00429,
+    -0.01342,
+    -0.00433,
+    0.00129,
+    0.00117,
+    0.00096,
+    5e-05,
+    -0.00052,
+    -0.00016,
+    9e-05
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "crank_mm": 15.0,
+    "scale_ratio": 1.0
+   }
+  },
+  {
+   "name": "scale_ratio-0",
+   "params": {
+    "crank_mm": 15.0,
+    "scale_ratio": 0.5
+   }
+  },
+  {
+   "name": "scale_ratio-1",
+   "params": {
+    "crank_mm": 15.0,
+    "scale_ratio": 0.875
+   }
+  },
+  {
+   "name": "scale_ratio-2",
+   "params": {
+    "crank_mm": 15.0,
+    "scale_ratio": 1.25
+   }
+  },
+  {
+   "name": "scale_ratio-3",
+   "params": {
+    "crank_mm": 15.0,
+    "scale_ratio": 1.625
+   }
+  },
+  {
+   "name": "scale_ratio-4",
+   "params": {
+    "crank_mm": 15.0,
+    "scale_ratio": 2.0
+   }
+  },
+  {
+   "name": "crank_mm-0",
+   "params": {
+    "crank_mm": 12.0,
+    "scale_ratio": 1.0
+   }
+  },
+  {
+   "name": "crank_mm-1",
+   "params": {
+    "crank_mm": 12.875,
+    "scale_ratio": 1.0
+   }
+  },
+  {
+   "name": "crank_mm-2",
+   "params": {
+    "crank_mm": 13.75,
+    "scale_ratio": 1.0
+   }
+  },
+  {
+   "name": "crank_mm-3",
+   "params": {
+    "crank_mm": 14.625,
+    "scale_ratio": 1.0
+   }
+  },
+  {
+   "name": "crank_mm-4",
+   "params": {
+    "crank_mm": 15.5,
+    "scale_ratio": 1.0
+   }
+  }
+ ]
+}

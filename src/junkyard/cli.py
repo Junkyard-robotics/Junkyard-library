@@ -95,6 +95,14 @@ def build(
         _fail(str(exc))
     except KeyError as exc:
         _fail(str(exc.args[0]))
+    if not only:
+        # The solved results a fresh checkout reads instead of solving (prebuilt/).
+        import junkyard
+        from junkyard import prebuilt
+        from junkyard.build.mechanism import engine_fingerprint
+
+        engine = engine_fingerprint(Path(junkyard.__file__).parent)
+        prebuilt.write(root, builds, engine)
     if as_json:
         if only:
             _print_json(

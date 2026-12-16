@@ -1,0 +1,389 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": 0.0,
+   "input": "pusher_travel_mm",
+   "mode": "there_and_back",
+   "to": 2.4,
+   "unit": "mm"
+  },
+  "elastic": {
+   "beams": [
+    {
+     "bending_stiffness_nmm2": 166.667,
+     "hinges_count": 24,
+     "joint": "f1",
+     "length_mm": 3.0,
+     "peak_strain_percent": 1.55638,
+     "peak_stress_mpa": 31.1275,
+     "strain_limit_percent": 3.0,
+     "strain_use_percent": 51.8792,
+     "thickness_mm": 0.5
+    },
+    {
+     "bending_stiffness_nmm2": 166.667,
+     "hinges_count": 24,
+     "joint": "f2",
+     "length_mm": 3.0,
+     "peak_strain_percent": 1.55638,
+     "peak_stress_mpa": 31.1275,
+     "strain_limit_percent": 3.0,
+     "strain_use_percent": 51.8792,
+     "thickness_mm": 0.5
+    },
+    {
+     "bending_stiffness_nmm2": 166.667,
+     "hinges_count": 24,
+     "joint": "f3",
+     "length_mm": 3.0,
+     "peak_strain_percent": 1.55638,
+     "peak_stress_mpa": 31.1275,
+     "strain_limit_percent": 3.0,
+     "strain_use_percent": 51.8792,
+     "thickness_mm": 0.5
+    },
+    {
+     "bending_stiffness_nmm2": 166.667,
+     "hinges_count": 24,
+     "joint": "f4",
+     "length_mm": 3.0,
+     "peak_strain_percent": 1.55638,
+     "peak_stress_mpa": 31.1275,
+     "strain_limit_percent": 3.0,
+     "strain_use_percent": 51.8792,
+     "thickness_mm": 0.5
+    }
+   ],
+   "input_effort_n": {
+    "at_max": 2.4,
+    "at_min": 0.0,
+    "max": 2.27769,
+    "min": 0.0
+   },
+   "input_stiffness_n_per_mm": 0.96981,
+   "note": "least elastic energy on every frame (large deflections, Euler-Bernoulli beams, no friction, no inertia); effort is the force the input needs to hold each pose; stiffness is at the reference pose",
+   "peak_energy_nmm": 2.74621,
+   "peak_input_effort_n": 2.27769,
+   "strain_within_limit": true
+  },
+  "grubler_count": 94,
+  "mobility": 1,
+  "outputs": {
+   "die_travel_mm": {
+    "at_max": 2.4,
+    "at_min": 0.0,
+    "dwell_fraction": 0.0,
+    "max": 0.4431,
+    "mechanical_advantage": {
+     "max": 26.3882,
+     "min": 3.0,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": 0.0,
+    "net_per_cycle": 0.0,
+    "stroke": 0.4431,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": 0.333333,
+     "mean": 0.184625,
+     "min": 0.0378957,
+     "start": 0.333333,
+     "unit": "mm/mm"
+    }
+   },
+   "pusher_travel_mm": {
+    "at_max": 2.4,
+    "at_min": 0.0,
+    "dwell_fraction": 0.0,
+    "max": 2.4,
+    "mechanical_advantage": {
+     "max": 1.0,
+     "min": 1.0,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": 0.0,
+    "net_per_cycle": 0.0,
+    "stroke": 2.4,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": 1.0,
+     "mean": 1.0,
+     "min": 1.0,
+     "start": 1.0,
+     "unit": "mm/mm"
+    }
+   }
+  },
+  "primary_output": "die_travel_mm",
+  "redundant_constraints": -93,
+  "singular_inputs": {
+   "at": [],
+   "unit": "mm"
+  },
+  "traces": {
+   "knee": {
+    "aspect_ratio": 0.0185,
+    "closed": true,
+    "height_mm": 0.222,
+    "length_mm": 4.825,
+    "straight_fraction": 0.3595,
+    "width_mm": 2.4
+   }
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame; -93 redundant constraint(s) (overconstrained but mobile)",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 17
+  },
+  {
+   "detail": "largest joint error 8.7e-13 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 17
+  },
+  {
+   "detail": "no jump between consecutive frames (0 step halvings)",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 17
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 17
+  },
+  {
+   "detail": "outputs.die_travel_mm.velocity_ratio.max within 0.0001%; elastic.input_stiffness_n_per_mm within 0.0023%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 17
+  },
+  {
+   "detail": "swept extent 55.0 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 17
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 17
+  },
+  {
+   "detail": "all sections present, 294 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "compliant.crimper",
+ "key": "a11255e2beacb146d9a1f91fd06505cba1b25fa0f2341486ed9ef8cecb7e45b9",
+ "motion_signature": {
+  "input": "linear_stroke",
+  "output": "linear_stroke",
+  "paths": {
+   "knee": [
+    0.6989,
+    0.06452,
+    -0.00118,
+    0.01278,
+    0.07763,
+    0.00717,
+    -0.0003,
+    0.0032,
+    0.02803,
+    0.00259,
+    -0.00013,
+    0.00143,
+    0.01437,
+    0.00133,
+    -7e-05,
+    0.00081,
+    0.00875,
+    0.00081,
+    -5e-05,
+    0.00052,
+    0.0059,
+    0.00054,
+    -3e-05,
+    0.00036,
+    0.6989,
+    0.06452,
+    -0.00118,
+    0.01278,
+    0.07763,
+    0.00717,
+    -0.0003,
+    0.0032,
+    0.02803,
+    0.00259,
+    -0.00013,
+    0.00143,
+    0.01437,
+    0.00133,
+    -7e-05,
+    0.00081,
+    0.00875,
+    0.00081,
+    -5e-05,
+    0.00052,
+    0.0059,
+    0.00054,
+    -3e-05,
+    0.00036
+   ]
+  },
+  "profiles": {
+   "die_travel_mm": [
+    -0.97229,
+    -0.0,
+    -0.19451,
+    -0.0,
+    -0.10885,
+    -0.0,
+    -0.04882,
+    -0.0,
+    -0.03935,
+    -0.0,
+    -0.0218,
+    -0.0,
+    -0.02019,
+    -0.0,
+    -0.01234,
+    -0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "flexure_mm": 3.0,
+    "flexure_t_mm": 0.5,
+    "max_strain_percent": 3.0,
+    "modulus_mpa": 2000.0,
+    "offset_mm": 3.0,
+    "span_mm": 18.0
+   }
+  },
+  {
+   "name": "span_mm-0",
+   "params": {
+    "flexure_mm": 3.0,
+    "flexure_t_mm": 0.5,
+    "max_strain_percent": 3.0,
+    "modulus_mpa": 2000.0,
+    "offset_mm": 3.0,
+    "span_mm": 15.0
+   }
+  },
+  {
+   "name": "span_mm-1",
+   "params": {
+    "flexure_mm": 3.0,
+    "flexure_t_mm": 0.5,
+    "max_strain_percent": 3.0,
+    "modulus_mpa": 2000.0,
+    "offset_mm": 3.0,
+    "span_mm": 16.75
+   }
+  },
+  {
+   "name": "span_mm-2",
+   "params": {
+    "flexure_mm": 3.0,
+    "flexure_t_mm": 0.5,
+    "max_strain_percent": 3.0,
+    "modulus_mpa": 2000.0,
+    "offset_mm": 3.0,
+    "span_mm": 18.5
+   }
+  },
+  {
+   "name": "span_mm-3",
+   "params": {
+    "flexure_mm": 3.0,
+    "flexure_t_mm": 0.5,
+    "max_strain_percent": 3.0,
+    "modulus_mpa": 2000.0,
+    "offset_mm": 3.0,
+    "span_mm": 20.25
+   }
+  },
+  {
+   "name": "span_mm-4",
+   "params": {
+    "flexure_mm": 3.0,
+    "flexure_t_mm": 0.5,
+    "max_strain_percent": 3.0,
+    "modulus_mpa": 2000.0,
+    "offset_mm": 3.0,
+    "span_mm": 22.0
+   }
+  },
+  {
+   "name": "offset_mm-0",
+   "params": {
+    "flexure_mm": 3.0,
+    "flexure_t_mm": 0.5,
+    "max_strain_percent": 3.0,
+    "modulus_mpa": 2000.0,
+    "offset_mm": 2.5,
+    "span_mm": 18.0
+   }
+  },
+  {
+   "name": "offset_mm-1",
+   "params": {
+    "flexure_mm": 3.0,
+    "flexure_t_mm": 0.5,
+    "max_strain_percent": 3.0,
+    "modulus_mpa": 2000.0,
+    "offset_mm": 2.875,
+    "span_mm": 18.0
+   }
+  },
+  {
+   "name": "offset_mm-2",
+   "params": {
+    "flexure_mm": 3.0,
+    "flexure_t_mm": 0.5,
+    "max_strain_percent": 3.0,
+    "modulus_mpa": 2000.0,
+    "offset_mm": 3.25,
+    "span_mm": 18.0
+   }
+  },
+  {
+   "name": "offset_mm-3",
+   "params": {
+    "flexure_mm": 3.0,
+    "flexure_t_mm": 0.5,
+    "max_strain_percent": 3.0,
+    "modulus_mpa": 2000.0,
+    "offset_mm": 3.625,
+    "span_mm": 18.0
+   }
+  },
+  {
+   "name": "offset_mm-4",
+   "params": {
+    "flexure_mm": 3.0,
+    "flexure_t_mm": 0.5,
+    "max_strain_percent": 3.0,
+    "modulus_mpa": 2000.0,
+    "offset_mm": 4.0,
+    "span_mm": 18.0
+   }
+  }
+ ]
+}

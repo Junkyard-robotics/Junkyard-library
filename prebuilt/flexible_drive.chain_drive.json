@@ -1,0 +1,295 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": 0.0,
+   "input": "driver_turn_deg",
+   "mode": "rotate",
+   "to": 13680.0,
+   "unit": "deg"
+  },
+  "grubler_count": 1,
+  "mobility": 1,
+  "outputs": {
+   "driven_pitch_radius_mm": {
+    "at_max": 342.0,
+    "at_min": 240.0,
+    "dwell_fraction": 0.966667,
+    "max": 76.8957,
+    "min": 76.8957,
+    "net_per_cycle": 0.0,
+    "stroke": 2.84217e-14,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": 2.48026e-10,
+     "mean": 0.0,
+     "min": 0.0,
+     "start": 0.0,
+     "unit": "mm/deg"
+    }
+   },
+   "driven_turn_deg": {
+    "at_max": 13680.0,
+    "at_min": 0.0,
+    "dwell_fraction": 0.0,
+    "max": 6120.0,
+    "mechanical_advantage": {
+     "max": 2.23529,
+     "min": 2.23529,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": 0.0,
+    "net_per_cycle": 6120.0,
+    "stroke": 6120.0,
+    "unit": "deg",
+    "velocity_ratio": {
+     "max": 0.447368,
+     "mean": 0.447368,
+     "min": 0.447368,
+     "start": 0.447368,
+     "unit": "deg/deg"
+    }
+   },
+   "driver_pitch_radius_mm": {
+    "at_max": 0.0,
+    "at_min": 0.0,
+    "dwell_fraction": 1.0,
+    "max": 34.5579,
+    "min": 34.5579,
+    "net_per_cycle": 0.0,
+    "stroke": 0.0,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": 0.0,
+     "mean": 0.0,
+     "min": 0.0,
+     "start": 0.0,
+     "unit": "mm/deg"
+    }
+   }
+  },
+  "primary_output": "driven_turn_deg",
+  "ratios": {
+   "driven": {
+    "direction": "same",
+    "exact": "0.447368",
+    "value": 0.447368
+   },
+   "driver": {
+    "direction": "same",
+    "exact": "1",
+    "value": 1.0
+   }
+  },
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "deg"
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "largest joint error 3.4e-12 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "no jump between consecutive frames (4200 step halvings)",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "full 13680 deg rotation completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "ratios.driven.value within 9.4e-05%; outputs.driven_turn_deg.net_per_cycle within 0%; outputs.driver_pitch_radius_mm.max within 4e-05%; outputs.driven_pitch_radius_mm.max within 5.4e-05%; 2 exact train ratio(s) within 2.5e-14%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "swept extent 329.1 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "all sections present, 288 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "flexible_drive.chain_drive",
+ "key": "969fe975fadff8ff0e686d8db187eadee0c42b9f7e96efc5120c670309eec187",
+ "motion_signature": {
+  "input": "rotary_continuous",
+  "output": "rotary_continuous",
+  "paths": {},
+  "profiles": {
+   "driven_pitch_radius_mm": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "driven_turn_deg": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "driver_pitch_radius_mm": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "driven_teeth": 38.0,
+    "driver_teeth": 17.0,
+    "pitch_mm": 12.7
+   }
+  },
+  {
+   "name": "driver_teeth-0",
+   "params": {
+    "driven_teeth": 38.0,
+    "driver_teeth": 11.0,
+    "pitch_mm": 12.7
+   }
+  },
+  {
+   "name": "driver_teeth-1",
+   "params": {
+    "driven_teeth": 38.0,
+    "driver_teeth": 14.0,
+    "pitch_mm": 12.7
+   }
+  },
+  {
+   "name": "driver_teeth-2",
+   "params": {
+    "driven_teeth": 38.0,
+    "driver_teeth": 18.0,
+    "pitch_mm": 12.7
+   }
+  },
+  {
+   "name": "driver_teeth-3",
+   "params": {
+    "driven_teeth": 38.0,
+    "driver_teeth": 22.0,
+    "pitch_mm": 12.7
+   }
+  },
+  {
+   "name": "driver_teeth-4",
+   "params": {
+    "driven_teeth": 38.0,
+    "driver_teeth": 25.0,
+    "pitch_mm": 12.7
+   }
+  },
+  {
+   "name": "driven_teeth-0",
+   "params": {
+    "driven_teeth": 26.0,
+    "driver_teeth": 17.0,
+    "pitch_mm": 12.7
+   }
+  },
+  {
+   "name": "driven_teeth-1",
+   "params": {
+    "driven_teeth": 34.0,
+    "driver_teeth": 17.0,
+    "pitch_mm": 12.7
+   }
+  },
+  {
+   "name": "driven_teeth-2",
+   "params": {
+    "driven_teeth": 42.0,
+    "driver_teeth": 17.0,
+    "pitch_mm": 12.7
+   }
+  },
+  {
+   "name": "driven_teeth-3",
+   "params": {
+    "driven_teeth": 49.0,
+    "driver_teeth": 17.0,
+    "pitch_mm": 12.7
+   }
+  },
+  {
+   "name": "driven_teeth-4",
+   "params": {
+    "driven_teeth": 57.0,
+    "driver_teeth": 17.0,
+    "pitch_mm": 12.7
+   }
+  }
+ ]
+}

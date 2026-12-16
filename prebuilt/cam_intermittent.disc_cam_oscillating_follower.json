@@ -1,0 +1,335 @@
+{
+ "computed": {
+  "cams": [
+   {
+    "arm_mm": 70.0,
+    "base_radius_mm": 36.0,
+    "dwell_fraction": 0.333333,
+    "follower": "roller",
+    "joint": "contact",
+    "max_lift_deg": 20.0,
+    "motion": "oscillating",
+    "pitch_curve_min_radius_mm": 40.0319,
+    "pressure_angle_max_deg": 30.4655,
+    "profile_radius_max_mm": 60.0744,
+    "profile_radius_min_mm": 36.0
+   }
+  ],
+  "cycle": {
+   "frames": 120,
+   "from": 0.0,
+   "input": "cam_angle_deg",
+   "mode": "rotate",
+   "to": 360.0,
+   "unit": "deg"
+  },
+  "grubler_count": 1,
+  "mobility": 1,
+  "outputs": {
+   "follower_swing_deg": {
+    "at_max": 120.0,
+    "at_min": 300.0,
+    "dwell_fraction": 0.383333,
+    "max": 20.0,
+    "mechanical_advantage": {
+     "max": null,
+     "min": 3.0,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": -7.20596e-24,
+    "net_per_cycle": 0.0,
+    "stroke": 20.0,
+    "unit": "deg",
+    "velocity_ratio": {
+     "max": 0.333333,
+     "mean": 0.0,
+     "min": -0.333333,
+     "start": 0.0,
+     "unit": "deg/deg"
+    }
+   },
+   "roller_centre_radius_mm": {
+    "at_max": 120.0,
+    "at_min": 300.0,
+    "dwell_fraction": 0.383333,
+    "max": 67.0744,
+    "min": 43.0,
+    "net_per_cycle": 0.0,
+    "stroke": 24.0744,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": 0.402345,
+     "mean": 0.0,
+     "min": -0.402345,
+     "start": 0.0,
+     "unit": "mm/deg"
+    }
+   }
+  },
+  "primary_output": "follower_swing_deg",
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "deg"
+  },
+  "traces": {
+   "arm_tip": {
+    "aspect_ratio": 0.0439,
+    "closed": true,
+    "height_mm": 32.321,
+    "length_mm": 65.973,
+    "straight_fraction": 0.2343,
+    "width_mm": 5.699
+   }
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "largest joint error 1.4e-14 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "no jump between consecutive frames (0 step halvings)",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "full 360 deg rotation completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "outputs.follower_swing_deg.stroke within 0%; cams.0.dwell_fraction within 0.0001%; cams.0.profile_radius_max_mm within 1.9e-05%; cams.0.profile_radius_min_mm within 0%; outputs.roller_centre_radius_mm.max within 1.7e-05%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "swept extent 150.6 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "follower stays on the cam profile (largest gap 1.9e-14 mm)",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "all sections present, 299 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "cam_intermittent.disc_cam_oscillating_follower",
+ "key": "c5112360f6e64d962dfdaecdd1e468bdcf906bda804c70588b6d63c4830b0ba3",
+ "motion_signature": {
+  "input": "rotary_continuous",
+  "output": "rotary_oscillating",
+  "paths": {
+   "arm_tip": [
+    0.12179,
+    -0.69073,
+    -0.03013,
+    -0.00531,
+    0.01341,
+    -0.07603,
+    -0.00753,
+    -0.00133,
+    0.00484,
+    -0.02743,
+    -0.00336,
+    -0.00059,
+    0.00248,
+    -0.01406,
+    -0.0019,
+    -0.00033,
+    0.00151,
+    -0.00856,
+    -0.00123,
+    -0.00022,
+    0.00102,
+    -0.00578,
+    -0.00086,
+    -0.00015,
+    0.12179,
+    -0.69073,
+    -0.03013,
+    -0.00531,
+    0.01341,
+    -0.07603,
+    -0.00753,
+    -0.00133,
+    0.00484,
+    -0.02743,
+    -0.00336,
+    -0.00059,
+    0.00248,
+    -0.01406,
+    -0.0019,
+    -0.00033,
+    0.00151,
+    -0.00856,
+    -0.00123,
+    -0.00022,
+    0.00102,
+    -0.00578,
+    -0.00086,
+    -0.00015
+   ]
+  },
+  "profiles": {
+   "follower_swing_deg": [
+    -0.85228,
+    -0.49207,
+    -0.0,
+    -0.0,
+    0.0,
+    0.1763,
+    0.0,
+    0.0,
+    0.01705,
+    -0.00984,
+    -0.0,
+    -0.0,
+    0.00348,
+    0.00201,
+    0.0,
+    0.0
+   ],
+   "roller_centre_radius_mm": [
+    -0.85221,
+    -0.49202,
+    -0.00196,
+    -0.0034,
+    0.0,
+    0.17668,
+    -0.001,
+    0.00173,
+    0.01735,
+    -0.01001,
+    0.00052,
+    -0.0,
+    0.00336,
+    0.00194,
+    -0.0,
+    -1e-05
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "arm_mm": 70.0,
+    "base_radius_mm": 36.0,
+    "roller_radius_mm": 7.0,
+    "swing_deg": 20.0
+   }
+  },
+  {
+   "name": "swing_deg-0",
+   "params": {
+    "arm_mm": 70.0,
+    "base_radius_mm": 36.0,
+    "roller_radius_mm": 7.0,
+    "swing_deg": 8.0
+   }
+  },
+  {
+   "name": "swing_deg-1",
+   "params": {
+    "arm_mm": 70.0,
+    "base_radius_mm": 36.0,
+    "roller_radius_mm": 7.0,
+    "swing_deg": 13.0
+   }
+  },
+  {
+   "name": "swing_deg-2",
+   "params": {
+    "arm_mm": 70.0,
+    "base_radius_mm": 36.0,
+    "roller_radius_mm": 7.0,
+    "swing_deg": 18.0
+   }
+  },
+  {
+   "name": "swing_deg-3",
+   "params": {
+    "arm_mm": 70.0,
+    "base_radius_mm": 36.0,
+    "roller_radius_mm": 7.0,
+    "swing_deg": 23.0
+   }
+  },
+  {
+   "name": "swing_deg-4",
+   "params": {
+    "arm_mm": 70.0,
+    "base_radius_mm": 36.0,
+    "roller_radius_mm": 7.0,
+    "swing_deg": 28.0
+   }
+  },
+  {
+   "name": "base_radius_mm-0",
+   "params": {
+    "arm_mm": 70.0,
+    "base_radius_mm": 28.0,
+    "roller_radius_mm": 7.0,
+    "swing_deg": 20.0
+   }
+  },
+  {
+   "name": "base_radius_mm-1",
+   "params": {
+    "arm_mm": 70.0,
+    "base_radius_mm": 32.5,
+    "roller_radius_mm": 7.0,
+    "swing_deg": 20.0
+   }
+  },
+  {
+   "name": "base_radius_mm-2",
+   "params": {
+    "arm_mm": 70.0,
+    "base_radius_mm": 37.0,
+    "roller_radius_mm": 7.0,
+    "swing_deg": 20.0
+   }
+  },
+  {
+   "name": "base_radius_mm-3",
+   "params": {
+    "arm_mm": 70.0,
+    "base_radius_mm": 41.5,
+    "roller_radius_mm": 7.0,
+    "swing_deg": 20.0
+   }
+  },
+  {
+   "name": "base_radius_mm-4",
+   "params": {
+    "arm_mm": 70.0,
+    "base_radius_mm": 46.0,
+    "roller_radius_mm": 7.0,
+    "swing_deg": 20.0
+   }
+  }
+ ]
+}

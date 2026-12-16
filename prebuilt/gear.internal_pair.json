@@ -1,0 +1,244 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": 0.0,
+   "input": "pinion_turn_deg",
+   "mode": "rotate",
+   "to": 17280.0,
+   "unit": "deg"
+  },
+  "grubler_count": 1,
+  "mobility": 1,
+  "outputs": {
+   "centre_distance_mm": {
+    "at_max": 0.0,
+    "at_min": 0.0,
+    "dwell_fraction": 1.0,
+    "max": 32.0,
+    "min": 32.0,
+    "net_per_cycle": 0.0,
+    "stroke": 0.0,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": 0.0,
+     "mean": 0.0,
+     "min": 0.0,
+     "start": 0.0,
+     "unit": "mm/deg"
+    }
+   },
+   "ring_turn_deg": {
+    "at_max": 17280.0,
+    "at_min": 0.0,
+    "dwell_fraction": 0.0,
+    "max": 5760.0,
+    "mechanical_advantage": {
+     "max": 3.0,
+     "min": 3.0,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": 0.0,
+    "net_per_cycle": 5760.0,
+    "stroke": 5760.0,
+    "unit": "deg",
+    "velocity_ratio": {
+     "max": 0.333333,
+     "mean": 0.333333,
+     "min": 0.333333,
+     "start": 0.333333,
+     "unit": "deg/deg"
+    }
+   }
+  },
+  "primary_output": "ring_turn_deg",
+  "ratios": {
+   "pinion": {
+    "direction": "same",
+    "exact": "1",
+    "value": 1.0
+   },
+   "ring": {
+    "direction": "same",
+    "exact": "1/3",
+    "value": 0.333333
+   }
+  },
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "deg"
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "largest joint error 6.1e-13 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "no jump between consecutive frames (4200 step halvings)",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "full 17280 deg rotation completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "ratios.ring.value within 0.0001%; outputs.ring_turn_deg.net_per_cycle within 0%; outputs.centre_distance_mm.max within 0%; 2 exact train ratio(s) within 0%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "swept extent 113.0 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "all sections present, 269 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "gear.internal_pair",
+ "key": "aa5b5eca47fb9351e1e60fb18dee83e18ffd32a6e9656f6979bb421c8af836cf",
+ "motion_signature": {
+  "input": "rotary_continuous",
+  "output": "rotary_continuous",
+  "paths": {},
+  "profiles": {
+   "centre_distance_mm": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "ring_turn_deg": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "module_mm": 2.0,
+    "pinion_teeth": 16.0,
+    "ring_teeth": 48.0
+   }
+  },
+  {
+   "name": "pinion_teeth-0",
+   "params": {
+    "module_mm": 2.0,
+    "pinion_teeth": 12.0,
+    "ring_teeth": 48.0
+   }
+  },
+  {
+   "name": "pinion_teeth-1",
+   "params": {
+    "module_mm": 2.0,
+    "pinion_teeth": 14.0,
+    "ring_teeth": 48.0
+   }
+  },
+  {
+   "name": "pinion_teeth-3",
+   "params": {
+    "module_mm": 2.0,
+    "pinion_teeth": 18.0,
+    "ring_teeth": 48.0
+   }
+  },
+  {
+   "name": "pinion_teeth-4",
+   "params": {
+    "module_mm": 2.0,
+    "pinion_teeth": 20.0,
+    "ring_teeth": 48.0
+   }
+  },
+  {
+   "name": "ring_teeth-0",
+   "params": {
+    "module_mm": 2.0,
+    "pinion_teeth": 16.0,
+    "ring_teeth": 36.0
+   }
+  },
+  {
+   "name": "ring_teeth-1",
+   "params": {
+    "module_mm": 2.0,
+    "pinion_teeth": 16.0,
+    "ring_teeth": 42.0
+   }
+  },
+  {
+   "name": "ring_teeth-3",
+   "params": {
+    "module_mm": 2.0,
+    "pinion_teeth": 16.0,
+    "ring_teeth": 54.0
+   }
+  },
+  {
+   "name": "ring_teeth-4",
+   "params": {
+    "module_mm": 2.0,
+    "pinion_teeth": 16.0,
+    "ring_teeth": 60.0
+   }
+  }
+ ]
+}

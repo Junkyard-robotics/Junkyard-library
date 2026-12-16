@@ -1,0 +1,223 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": 0.0,
+   "input": "drum_turn_deg",
+   "mode": "there_and_back",
+   "to": 458.366,
+   "unit": "deg"
+  },
+  "grubler_count": 1,
+  "mobility": 1,
+  "outputs": {
+   "drum_turn_deg": {
+    "at_max": 458.366,
+    "at_min": 0.0,
+    "dwell_fraction": 0.0,
+    "max": 458.366,
+    "mechanical_advantage": {
+     "max": 1.0,
+     "min": 1.0,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": 0.0,
+    "net_per_cycle": 0.0,
+    "stroke": 458.366,
+    "unit": "deg",
+    "velocity_ratio": {
+     "max": 1.0,
+     "mean": 1.0,
+     "min": 1.0,
+     "start": 1.0,
+     "unit": "deg/deg"
+    }
+   },
+   "load_lift_mm": {
+    "at_max": 458.366,
+    "at_min": 0.0,
+    "dwell_fraction": 0.0,
+    "max": 120.0,
+    "min": 0.0,
+    "net_per_cycle": 0.0,
+    "stroke": 120.0,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": 0.261799,
+     "mean": 0.261799,
+     "min": 0.261799,
+     "start": 0.261799,
+     "unit": "mm/deg"
+    }
+   }
+  },
+  "primary_output": "load_lift_mm",
+  "ratios": {
+   "drum": {
+    "direction": "same",
+    "exact": "1",
+    "value": 1.0
+   },
+   "load.slide": {
+    "exact": "15",
+    "value": 15.0
+   }
+  },
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "deg"
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "largest joint error 4.3e-14 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "no jump between consecutive frames (120 step halvings)",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "ratios.load.slide.value within 0%; outputs.load_lift_mm.stroke within 0%; outputs.drum_turn_deg.stroke within 5.2e-05%; 5 exact train ratio(s) within 6.7e-14%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "swept extent 199.0 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "all sections present, 272 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "flexible_drive.winch",
+ "key": "fc45a32c9f80f0c55c381fbb1adabf6e6b848e5f17b5581bc1deba28fd41b088",
+ "motion_signature": {
+  "input": "rotary_continuous",
+  "output": "linear_stroke",
+  "paths": {},
+  "profiles": {
+   "load_lift_mm": [
+    -0.99286,
+    0.0,
+    -0.0,
+    0.0,
+    -0.11052,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.03993,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.02049,
+    0.0,
+    -0.0,
+    0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "drum_radius_mm": 15.0,
+    "lift_mm": 120.0
+   }
+  },
+  {
+   "name": "drum_radius_mm-0",
+   "params": {
+    "drum_radius_mm": 10.0,
+    "lift_mm": 120.0
+   }
+  },
+  {
+   "name": "drum_radius_mm-1",
+   "params": {
+    "drum_radius_mm": 13.75,
+    "lift_mm": 120.0
+   }
+  },
+  {
+   "name": "drum_radius_mm-2",
+   "params": {
+    "drum_radius_mm": 17.5,
+    "lift_mm": 120.0
+   }
+  },
+  {
+   "name": "drum_radius_mm-3",
+   "params": {
+    "drum_radius_mm": 21.25,
+    "lift_mm": 120.0
+   }
+  },
+  {
+   "name": "drum_radius_mm-4",
+   "params": {
+    "drum_radius_mm": 25.0,
+    "lift_mm": 120.0
+   }
+  },
+  {
+   "name": "lift_mm-0",
+   "params": {
+    "drum_radius_mm": 15.0,
+    "lift_mm": 60.0
+   }
+  },
+  {
+   "name": "lift_mm-1",
+   "params": {
+    "drum_radius_mm": 15.0,
+    "lift_mm": 90.0
+   }
+  },
+  {
+   "name": "lift_mm-3",
+   "params": {
+    "drum_radius_mm": 15.0,
+    "lift_mm": 150.0
+   }
+  },
+  {
+   "name": "lift_mm-4",
+   "params": {
+    "drum_radius_mm": 15.0,
+    "lift_mm": 180.0
+   }
+  }
+ ]
+}

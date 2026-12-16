@@ -1,0 +1,199 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": 0.0,
+   "input": "worm_turn_deg",
+   "mode": "rotate",
+   "to": 10800.0,
+   "unit": "deg"
+  },
+  "grubler_count": 1,
+  "mobility": 1,
+  "outputs": {
+   "wheel_turn_deg": {
+    "at_max": 10800.0,
+    "at_min": 0.0,
+    "dwell_fraction": 0.0,
+    "max": 360.0,
+    "mechanical_advantage": {
+     "max": 30.0,
+     "min": 30.0,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": 0.0,
+    "net_per_cycle": 360.0,
+    "stroke": 360.0,
+    "unit": "deg",
+    "velocity_ratio": {
+     "max": 0.0333333,
+     "mean": 0.0333333,
+     "min": 0.0333333,
+     "start": 0.0333333,
+     "unit": "deg/deg"
+    }
+   }
+  },
+  "primary_output": "wheel_turn_deg",
+  "ratios": {
+   "wheel": {
+    "exact": "1/30",
+    "value": 0.0333333
+   },
+   "worm.spin": {
+    "exact": "1",
+    "value": 1.0
+   }
+  },
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "deg"
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "largest joint error 6.3e-14 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "no jump between consecutive frames (2160 step halvings)",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "full 10800 deg rotation completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "ratios.wheel.value within 0.0001%; outputs.wheel_turn_deg.stroke within 0%; 2 exact train ratio(s) within 3.5e-13%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "swept extent 78.0 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "all sections present, 246 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "gear.worm_drive",
+ "key": "9dafb31e14519ae6e87eab7e486960c029aabcfa7e44f445316ee918f58ba64c",
+ "motion_signature": {
+  "input": "rotary_continuous",
+  "output": "rotary_continuous",
+  "paths": {},
+  "profiles": {
+   "wheel_turn_deg": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "module_mm": 2.0,
+    "wheel_teeth": 30.0,
+    "worm_starts": 1.0
+   }
+  },
+  {
+   "name": "worm_starts-1",
+   "params": {
+    "module_mm": 2.0,
+    "wheel_teeth": 30.0,
+    "worm_starts": 2.0
+   }
+  },
+  {
+   "name": "worm_starts-2",
+   "params": {
+    "module_mm": 2.0,
+    "wheel_teeth": 30.0,
+    "worm_starts": 3.0
+   }
+  },
+  {
+   "name": "worm_starts-3",
+   "params": {
+    "module_mm": 2.0,
+    "wheel_teeth": 30.0,
+    "worm_starts": 4.0
+   }
+  },
+  {
+   "name": "wheel_teeth-0",
+   "params": {
+    "module_mm": 2.0,
+    "wheel_teeth": 20.0,
+    "worm_starts": 1.0
+   }
+  },
+  {
+   "name": "wheel_teeth-1",
+   "params": {
+    "module_mm": 2.0,
+    "wheel_teeth": 25.0,
+    "worm_starts": 1.0
+   }
+  },
+  {
+   "name": "wheel_teeth-3",
+   "params": {
+    "module_mm": 2.0,
+    "wheel_teeth": 35.0,
+    "worm_starts": 1.0
+   }
+  },
+  {
+   "name": "wheel_teeth-4",
+   "params": {
+    "module_mm": 2.0,
+    "wheel_teeth": 40.0,
+    "worm_starts": 1.0
+   }
+  }
+ ]
+}

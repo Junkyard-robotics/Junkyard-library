@@ -1,0 +1,410 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": -0.4,
+   "input": "plunger_travel_mm",
+   "mode": "there_and_back",
+   "to": 0.4,
+   "unit": "mm"
+  },
+  "flexures": {
+   "hinges": [
+    {
+     "joint": "lever_hinge",
+     "max_angle_deg": 22.9183,
+     "model": "leaf",
+     "peak_angle_deg": 1.91022,
+     "peak_strain_percent": 0.125023,
+     "stiffness_nmm_per_rad": 11.25
+    },
+    {
+     "joint": "plunger_hinge",
+     "max_angle_deg": 22.9183,
+     "model": "leaf",
+     "peak_angle_deg": 0.012736,
+     "peak_strain_percent": 0.000833568,
+     "stiffness_nmm_per_rad": 11.25
+    },
+    {
+     "joint": "link_a_tip",
+     "max_angle_deg": 22.9183,
+     "model": "leaf",
+     "peak_angle_deg": 1.92295,
+     "peak_strain_percent": 0.125857,
+     "stiffness_nmm_per_rad": 11.25
+    },
+    {
+     "joint": "link_b_root",
+     "max_angle_deg": 22.9183,
+     "model": "leaf",
+     "peak_angle_deg": 2.20673,
+     "peak_strain_percent": 0.14443,
+     "stiffness_nmm_per_rad": 11.25
+    },
+    {
+     "joint": "link_b_tip",
+     "max_angle_deg": 22.9183,
+     "model": "leaf",
+     "peak_angle_deg": 9.89226,
+     "peak_strain_percent": 0.647447,
+     "stiffness_nmm_per_rad": 11.25
+    },
+    {
+     "joint": "pointer_hinge",
+     "max_angle_deg": 22.9183,
+     "model": "leaf",
+     "peak_angle_deg": 9.59574,
+     "peak_strain_percent": 0.628039,
+     "stiffness_nmm_per_rad": 11.25
+    }
+   ],
+   "note": "small-strain beam theory with the pseudo-rigid-body model; effort is the input force needed to hold the pose",
+   "peak_energy_nmm": 0.346214,
+   "peak_input_effort_n": 1.77806
+  },
+  "grubler_count": 1,
+  "mobility": 1,
+  "outputs": {
+   "lever_angle_deg": {
+    "at_max": 0.4,
+    "at_min": -0.4,
+    "dwell_fraction": 0.0,
+    "max": 1.91021,
+    "min": -1.91022,
+    "net_per_cycle": 0.0,
+    "stroke": 3.82043,
+    "unit": "deg",
+    "velocity_ratio": {
+     "max": 4.77734,
+     "mean": 4.77553,
+     "min": 4.77465,
+     "start": 4.77734,
+     "unit": "deg/mm"
+    }
+   },
+   "pointer_angle_deg": {
+    "at_max": 0.4,
+    "at_min": -0.4,
+    "dwell_fraction": 0.0,
+    "max": 9.59574,
+    "min": -9.5924,
+    "net_per_cycle": 0.0,
+    "stroke": 19.1881,
+    "unit": "deg",
+    "velocity_ratio": {
+     "max": 24.2288,
+     "mean": 23.9852,
+     "min": 23.8732,
+     "start": 24.195,
+     "unit": "deg/mm"
+    }
+   },
+   "tip_travel_mm": {
+    "at_max": -0.4,
+    "at_min": 0.4,
+    "dwell_fraction": 0.0,
+    "max": 13.401,
+    "mechanical_advantage": {
+     "max": 0.0302993,
+     "min": 0.029707,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": -13.2657,
+    "net_per_cycle": 0.0,
+    "stroke": 26.6666,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": -33.0041,
+     "mean": -33.3333,
+     "min": -33.6621,
+     "start": -33.6621,
+     "unit": "mm/mm"
+    }
+   }
+  },
+  "primary_output": "pointer_angle_deg",
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "mm"
+  },
+  "traces": {
+   "pointer_tip": {
+    "aspect_ratio": 0.0426,
+    "closed": true,
+    "height_mm": 2.109,
+    "length_mm": 53.688,
+    "straight_fraction": 0.2339,
+    "width_mm": 26.667
+   }
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "largest joint error 2.9e-10 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "no jump between consecutive frames (1 step halvings)",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "outputs.pointer_angle_deg.velocity_ratio.min within 0.00017%; outputs.pointer_angle_deg.stroke within 0.00019%; flexures.hinges.0.stiffness_nmm_per_rad within 1.6e-14%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "swept extent 193.0 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "all sections present, 290 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "compliant.dial_indicator",
+ "key": "452153f94e73e18260778c4d558817e90b8eaf6bf763a7ae9bbcedaa72d21bde",
+ "motion_signature": {
+  "input": "linear_stroke",
+  "output": "rotary_oscillating",
+  "paths": {
+   "pointer_tip": [
+    0.70006,
+    0.04377,
+    0.00184,
+    -0.02935,
+    0.07712,
+    0.00482,
+    0.00046,
+    -0.00734,
+    0.02783,
+    0.00174,
+    0.0002,
+    -0.00328,
+    0.01427,
+    0.00089,
+    0.00012,
+    -0.00184,
+    0.00868,
+    0.00054,
+    7e-05,
+    -0.00119,
+    0.00586,
+    0.00037,
+    5e-05,
+    -0.00084,
+    0.70006,
+    0.04377,
+    0.00184,
+    -0.02935,
+    0.07712,
+    0.00482,
+    0.00046,
+    -0.00734,
+    0.02783,
+    0.00174,
+    0.0002,
+    -0.00328,
+    0.01427,
+    0.00089,
+    0.00012,
+    -0.00184,
+    0.00868,
+    0.00054,
+    7e-05,
+    -0.00119,
+    0.00586,
+    0.00037,
+    5e-05,
+    -0.00084
+   ]
+  },
+  "profiles": {
+   "lever_angle_deg": [
+    -0.99285,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.11056,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.03995,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0205,
+    -0.0,
+    -0.0,
+    -0.0
+   ],
+   "pointer_angle_deg": [
+    -0.99271,
+    0.0,
+    7e-05,
+    0.0,
+    -0.11162,
+    0.0,
+    4e-05,
+    0.0,
+    -0.04037,
+    0.0,
+    2e-05,
+    0.0,
+    -0.02071,
+    0.0,
+    1e-05,
+    0.0
+   ],
+   "tip_travel_mm": [
+    0.99286,
+    -0.0,
+    0.00253,
+    -0.0,
+    0.11052,
+    -0.0,
+    0.00062,
+    -0.0,
+    0.03993,
+    -0.0,
+    0.00028,
+    -0.0,
+    0.02049,
+    -0.0,
+    0.00016,
+    -0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "input_arm_mm": 12.0,
+    "long_arm_mm": 60.0,
+    "pointer_arm_mm": 12.0,
+    "travel_mm": 0.4
+   }
+  },
+  {
+   "name": "long_arm_mm-0",
+   "params": {
+    "input_arm_mm": 12.0,
+    "long_arm_mm": 45.0,
+    "pointer_arm_mm": 12.0,
+    "travel_mm": 0.4
+   }
+  },
+  {
+   "name": "long_arm_mm-1",
+   "params": {
+    "input_arm_mm": 12.0,
+    "long_arm_mm": 51.25,
+    "pointer_arm_mm": 12.0,
+    "travel_mm": 0.4
+   }
+  },
+  {
+   "name": "long_arm_mm-2",
+   "params": {
+    "input_arm_mm": 12.0,
+    "long_arm_mm": 57.5,
+    "pointer_arm_mm": 12.0,
+    "travel_mm": 0.4
+   }
+  },
+  {
+   "name": "long_arm_mm-3",
+   "params": {
+    "input_arm_mm": 12.0,
+    "long_arm_mm": 63.75,
+    "pointer_arm_mm": 12.0,
+    "travel_mm": 0.4
+   }
+  },
+  {
+   "name": "long_arm_mm-4",
+   "params": {
+    "input_arm_mm": 12.0,
+    "long_arm_mm": 70.0,
+    "pointer_arm_mm": 12.0,
+    "travel_mm": 0.4
+   }
+  },
+  {
+   "name": "pointer_arm_mm-0",
+   "params": {
+    "input_arm_mm": 12.0,
+    "long_arm_mm": 60.0,
+    "pointer_arm_mm": 10.0,
+    "travel_mm": 0.4
+   }
+  },
+  {
+   "name": "pointer_arm_mm-1",
+   "params": {
+    "input_arm_mm": 12.0,
+    "long_arm_mm": 60.0,
+    "pointer_arm_mm": 11.25,
+    "travel_mm": 0.4
+   }
+  },
+  {
+   "name": "pointer_arm_mm-2",
+   "params": {
+    "input_arm_mm": 12.0,
+    "long_arm_mm": 60.0,
+    "pointer_arm_mm": 12.5,
+    "travel_mm": 0.4
+   }
+  },
+  {
+   "name": "pointer_arm_mm-3",
+   "params": {
+    "input_arm_mm": 12.0,
+    "long_arm_mm": 60.0,
+    "pointer_arm_mm": 13.75,
+    "travel_mm": 0.4
+   }
+  },
+  {
+   "name": "pointer_arm_mm-4",
+   "params": {
+    "input_arm_mm": 12.0,
+    "long_arm_mm": 60.0,
+    "pointer_arm_mm": 15.0,
+    "travel_mm": 0.4
+   }
+  }
+ ]
+}

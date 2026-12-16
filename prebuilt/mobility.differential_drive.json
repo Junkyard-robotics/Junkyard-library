@@ -1,0 +1,390 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": 0.0,
+   "input": "heading_deg",
+   "mode": "there_and_back",
+   "to": 90.0,
+   "unit": "deg"
+  },
+  "grubler_count": 1,
+  "mobility": 1,
+  "outputs": {
+   "base_heading_deg": {
+    "at_max": 90.0,
+    "at_min": 0.0,
+    "dwell_fraction": 0.0,
+    "max": 90.0,
+    "mechanical_advantage": {
+     "max": 1.0,
+     "min": 1.0,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": 0.0,
+    "net_per_cycle": 0.0,
+    "stroke": 90.0,
+    "unit": "deg",
+    "velocity_ratio": {
+     "max": 1.0,
+     "mean": 1.0,
+     "min": 1.0,
+     "start": 1.0,
+     "unit": "deg/deg"
+    }
+   }
+  },
+  "primary_output": "base_heading_deg",
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "deg"
+  },
+  "traces": {
+   "axle_centre": {
+    "aspect_ratio": 0.2103,
+    "closed": true,
+    "height_mm": 240.0,
+    "length_mm": 753.961,
+    "straight_fraction": 0.1,
+    "width_mm": 240.0
+   },
+   "inner_wheel": {
+    "aspect_ratio": 0.2103,
+    "closed": true,
+    "height_mm": 160.0,
+    "length_mm": 502.64,
+    "straight_fraction": 0.1,
+    "width_mm": 160.0
+   },
+   "outer_wheel": {
+    "aspect_ratio": 0.2103,
+    "closed": true,
+    "height_mm": 320.0,
+    "length_mm": 1005.281,
+    "straight_fraction": 0.1,
+    "width_mm": 320.0
+   }
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "largest joint error 5.7e-14 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "no jump between consecutive frames (0 step halvings)",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "traces.outer_wheel.length_mm within 0.0028%; traces.inner_wheel.length_mm within 0.0029%; traces.axle_centre.length_mm within 0.0028%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "swept extent 438.2 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "all sections present, 289 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "mobility.differential_drive",
+ "key": "ac7ec6c230ae40cc14467ee75e81880d2402cd71da4339d3d4ac70a18e61125b",
+ "motion_signature": {
+  "input": "rotary_continuous",
+  "output": "planar_general",
+  "paths": {
+   "axle_centre": [
+    0.48756,
+    -0.48756,
+    -0.09757,
+    -0.09757,
+    0.04186,
+    -0.04186,
+    -0.02329,
+    -0.02329,
+    0.01485,
+    -0.01485,
+    -0.0103,
+    -0.0103,
+    0.00758,
+    -0.00758,
+    -0.00578,
+    -0.00578,
+    0.00461,
+    -0.00461,
+    -0.00374,
+    -0.00374,
+    0.0031,
+    -0.0031,
+    -0.00262,
+    -0.00262,
+    0.48756,
+    -0.48756,
+    -0.09757,
+    -0.09757,
+    0.04186,
+    -0.04186,
+    -0.02329,
+    -0.02329,
+    0.01485,
+    -0.01485,
+    -0.0103,
+    -0.0103,
+    0.00758,
+    -0.00758,
+    -0.00578,
+    -0.00578,
+    0.00461,
+    -0.00461,
+    -0.00374,
+    -0.00374,
+    0.0031,
+    -0.0031,
+    -0.00262,
+    -0.00262
+   ],
+   "inner_wheel": [
+    0.48756,
+    -0.48756,
+    -0.09757,
+    -0.09757,
+    0.04186,
+    -0.04186,
+    -0.02329,
+    -0.02329,
+    0.01485,
+    -0.01485,
+    -0.0103,
+    -0.0103,
+    0.00758,
+    -0.00758,
+    -0.00578,
+    -0.00578,
+    0.00461,
+    -0.00461,
+    -0.00374,
+    -0.00374,
+    0.0031,
+    -0.0031,
+    -0.00262,
+    -0.00262,
+    0.48756,
+    -0.48756,
+    -0.09757,
+    -0.09757,
+    0.04186,
+    -0.04186,
+    -0.02329,
+    -0.02329,
+    0.01485,
+    -0.01485,
+    -0.0103,
+    -0.0103,
+    0.00758,
+    -0.00758,
+    -0.00578,
+    -0.00578,
+    0.00461,
+    -0.00461,
+    -0.00374,
+    -0.00374,
+    0.0031,
+    -0.0031,
+    -0.00262,
+    -0.00262
+   ],
+   "outer_wheel": [
+    0.48756,
+    -0.48756,
+    -0.09757,
+    -0.09757,
+    0.04186,
+    -0.04186,
+    -0.02329,
+    -0.02329,
+    0.01485,
+    -0.01485,
+    -0.0103,
+    -0.0103,
+    0.00758,
+    -0.00758,
+    -0.00578,
+    -0.00578,
+    0.00461,
+    -0.00461,
+    -0.00374,
+    -0.00374,
+    0.0031,
+    -0.0031,
+    -0.00262,
+    -0.00262,
+    0.48756,
+    -0.48756,
+    -0.09757,
+    -0.09757,
+    0.04186,
+    -0.04186,
+    -0.02329,
+    -0.02329,
+    0.01485,
+    -0.01485,
+    -0.0103,
+    -0.0103,
+    0.00758,
+    -0.00758,
+    -0.00578,
+    -0.00578,
+    0.00461,
+    -0.00461,
+    -0.00374,
+    -0.00374,
+    0.0031,
+    -0.0031,
+    -0.00262,
+    -0.00262
+   ]
+  },
+  "profiles": {
+   "base_heading_deg": [
+    -0.99286,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.11052,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.03993,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.02049,
+    -0.0,
+    -0.0,
+    0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "speed_ratio": 0.5,
+    "track_mm": 160.0,
+    "turn_deg": 90.0
+   }
+  },
+  {
+   "name": "track_mm-0",
+   "params": {
+    "speed_ratio": 0.5,
+    "track_mm": 100.0,
+    "turn_deg": 90.0
+   }
+  },
+  {
+   "name": "track_mm-1",
+   "params": {
+    "speed_ratio": 0.5,
+    "track_mm": 135.0,
+    "turn_deg": 90.0
+   }
+  },
+  {
+   "name": "track_mm-2",
+   "params": {
+    "speed_ratio": 0.5,
+    "track_mm": 170.0,
+    "turn_deg": 90.0
+   }
+  },
+  {
+   "name": "track_mm-3",
+   "params": {
+    "speed_ratio": 0.5,
+    "track_mm": 205.0,
+    "turn_deg": 90.0
+   }
+  },
+  {
+   "name": "track_mm-4",
+   "params": {
+    "speed_ratio": 0.5,
+    "track_mm": 240.0,
+    "turn_deg": 90.0
+   }
+  },
+  {
+   "name": "speed_ratio-0",
+   "params": {
+    "speed_ratio": 0.2,
+    "track_mm": 160.0,
+    "turn_deg": 90.0
+   }
+  },
+  {
+   "name": "speed_ratio-1",
+   "params": {
+    "speed_ratio": 0.325,
+    "track_mm": 160.0,
+    "turn_deg": 90.0
+   }
+  },
+  {
+   "name": "speed_ratio-2",
+   "params": {
+    "speed_ratio": 0.45,
+    "track_mm": 160.0,
+    "turn_deg": 90.0
+   }
+  },
+  {
+   "name": "speed_ratio-3",
+   "params": {
+    "speed_ratio": 0.575,
+    "track_mm": 160.0,
+    "turn_deg": 90.0
+   }
+  },
+  {
+   "name": "speed_ratio-4",
+   "params": {
+    "speed_ratio": 0.7,
+    "track_mm": 160.0,
+    "turn_deg": 90.0
+   }
+  }
+ ]
+}

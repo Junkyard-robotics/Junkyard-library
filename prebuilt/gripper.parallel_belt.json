@@ -1,0 +1,254 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": 0.0,
+   "input": "pulley_turn_deg",
+   "mode": "there_and_back",
+   "to": 180.0,
+   "unit": "deg"
+  },
+  "grubler_count": 1,
+  "mobility": 1,
+  "outputs": {
+   "jaw_gap_mm": {
+    "at_max": 180.0,
+    "at_min": 0.0,
+    "dwell_fraction": 0.0,
+    "max": 72.8319,
+    "min": 10.0,
+    "net_per_cycle": 0.0,
+    "stroke": 62.8319,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": 0.349066,
+     "mean": 0.349066,
+     "min": 0.349066,
+     "start": 0.349066,
+     "unit": "mm/deg"
+    }
+   },
+   "right_jaw_travel_mm": {
+    "at_max": 180.0,
+    "at_min": 0.0,
+    "dwell_fraction": 0.0,
+    "max": 31.4159,
+    "min": 0.0,
+    "net_per_cycle": 0.0,
+    "stroke": 31.4159,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": 0.174533,
+     "mean": 0.174533,
+     "min": 0.174533,
+     "start": 0.174533,
+     "unit": "mm/deg"
+    }
+   }
+  },
+  "primary_output": "jaw_gap_mm",
+  "ratios": {
+   "drive_pulley": {
+    "direction": "same",
+    "exact": "1",
+    "value": 1.0
+   },
+   "idler_pulley": {
+    "direction": "same",
+    "exact": "1",
+    "value": 1.0
+   },
+   "left_jaw.slide": {
+    "exact": "10",
+    "value": 10.0
+   },
+   "right_jaw.slide": {
+    "exact": "10",
+    "value": 10.0
+   }
+  },
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "deg"
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "largest joint error 1.4e-14 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "no jump between consecutive frames (0 step halvings)",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "outputs.jaw_gap_mm.stroke within 7.5e-05%; outputs.jaw_gap_mm.max within 6.4e-05%; ratios.left_jaw.slide.value within 0%; 6 exact train ratio(s) within 5.3e-14%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "swept extent 156.8 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "all sections present, 264 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "gripper.parallel_belt",
+ "key": "fc9401934814e87f450b6816c09bb4afc9d24694a2e6bc7a210eb53579254a82",
+ "motion_signature": {
+  "input": "rotary_oscillating",
+  "output": "linear_stroke",
+  "paths": {},
+  "profiles": {
+   "jaw_gap_mm": [
+    -0.99286,
+    0.0,
+    -0.0,
+    0.0,
+    -0.11052,
+    -0.0,
+    0.0,
+    0.0,
+    -0.03993,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.02049,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "right_jaw_travel_mm": [
+    -0.99286,
+    0.0,
+    -0.0,
+    0.0,
+    -0.11052,
+    0.0,
+    -0.0,
+    0.0,
+    -0.03993,
+    0.0,
+    -0.0,
+    0.0,
+    -0.02049,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "closed_gap_mm": 10.0,
+    "pulley_radius_mm": 10.0,
+    "turn_deg": 180.0
+   }
+  },
+  {
+   "name": "pulley_radius_mm-0",
+   "params": {
+    "closed_gap_mm": 10.0,
+    "pulley_radius_mm": 8.0,
+    "turn_deg": 180.0
+   }
+  },
+  {
+   "name": "pulley_radius_mm-1",
+   "params": {
+    "closed_gap_mm": 10.0,
+    "pulley_radius_mm": 9.5,
+    "turn_deg": 180.0
+   }
+  },
+  {
+   "name": "pulley_radius_mm-2",
+   "params": {
+    "closed_gap_mm": 10.0,
+    "pulley_radius_mm": 11.0,
+    "turn_deg": 180.0
+   }
+  },
+  {
+   "name": "pulley_radius_mm-3",
+   "params": {
+    "closed_gap_mm": 10.0,
+    "pulley_radius_mm": 12.5,
+    "turn_deg": 180.0
+   }
+  },
+  {
+   "name": "pulley_radius_mm-4",
+   "params": {
+    "closed_gap_mm": 10.0,
+    "pulley_radius_mm": 14.0,
+    "turn_deg": 180.0
+   }
+  },
+  {
+   "name": "turn_deg-0",
+   "params": {
+    "closed_gap_mm": 10.0,
+    "pulley_radius_mm": 10.0,
+    "turn_deg": 90.0
+   }
+  },
+  {
+   "name": "turn_deg-1",
+   "params": {
+    "closed_gap_mm": 10.0,
+    "pulley_radius_mm": 10.0,
+    "turn_deg": 135.0
+   }
+  },
+  {
+   "name": "turn_deg-3",
+   "params": {
+    "closed_gap_mm": 10.0,
+    "pulley_radius_mm": 10.0,
+    "turn_deg": 225.0
+   }
+  },
+  {
+   "name": "turn_deg-4",
+   "params": {
+    "closed_gap_mm": 10.0,
+    "pulley_radius_mm": 10.0,
+    "turn_deg": 270.0
+   }
+  }
+ ]
+}

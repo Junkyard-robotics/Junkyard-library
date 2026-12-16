@@ -1,0 +1,350 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": 0.0,
+   "input": "wrist_command_deg",
+   "mode": "there_and_back",
+   "other_inputs": [
+    {
+     "from": 0.0,
+     "input": "elbow_command_deg",
+     "to": 29.4387,
+     "unit": "deg",
+     "wave": "keyframes"
+    },
+    {
+     "from": 0.0,
+     "input": "shoulder_command_deg",
+     "to": 14.6938,
+     "unit": "deg",
+     "wave": "keyframes"
+    }
+   ],
+   "to": 116.037,
+   "unit": "deg",
+   "wave": "keyframes"
+  },
+  "grubler_count": 3,
+  "mobility": 3,
+  "outputs": {
+   "elbow_turn_deg": {
+    "at_max": 116.037,
+    "at_max_cycle_percent": 37.5,
+    "at_min": 0.0,
+    "at_min_cycle_percent": 0.0,
+    "max": 29.4387,
+    "min": -5.32733e-18,
+    "net_per_cycle": 0.0,
+    "stroke": 29.4387,
+    "unit": "deg"
+   },
+   "shoulder_turn_deg": {
+    "at_max": 116.037,
+    "at_max_cycle_percent": 54.1667,
+    "at_min": 116.037,
+    "at_min_cycle_percent": 74.1667,
+    "max": 14.6938,
+    "min": -5.68168e-17,
+    "net_per_cycle": 0.0,
+    "stroke": 14.6938,
+    "unit": "deg"
+   },
+   "tip_to_target_mm": {
+    "at_max": 0.0,
+    "at_max_cycle_percent": 0.0,
+    "at_min": 116.037,
+    "at_min_cycle_percent": 53.3333,
+    "max": 160.935,
+    "min": 40.6805,
+    "net_per_cycle": 0.0,
+    "stroke": 120.254,
+    "unit": "mm"
+   },
+   "wrist_turn_deg": {
+    "at_max": 116.037,
+    "at_max_cycle_percent": 20.8333,
+    "at_min": 0.0,
+    "at_min_cycle_percent": 0.0,
+    "max": 116.037,
+    "min": 0.0,
+    "net_per_cycle": 0.0,
+    "stroke": 116.037,
+    "unit": "deg"
+   }
+  },
+  "primary_output": "tip_to_target_mm",
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "deg"
+  },
+  "traces": {
+   "tip": {
+    "aspect_ratio": 0.2148,
+    "closed": true,
+    "height_mm": 77.353,
+    "length_mm": 353.721,
+    "straight_fraction": 0.1196,
+    "width_mm": 135.34
+   }
+  }
+ },
+ "gates": [
+  {
+   "detail": "3 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "largest joint error 2.8e-14 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "solved by continuation; direction test skipped for stepping or multi-input motion",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "outputs.tip_to_target_mm.max within 0.00014%; outputs.tip_to_target_mm.min within 0.0001%; outputs.wrist_turn_deg.max within 0.0002%; outputs.elbow_turn_deg.max within 2.2e-05%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "swept extent 207.3 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "all sections present, 285 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "concept.numerical_ik_ccd",
+ "key": "5f61357ebc91294522680b226216f99ec4c2ee77fb112fa6b1cd8226eb71cb2b",
+ "motion_signature": {
+  "input": "rotary_oscillating",
+  "output": "planar_general",
+  "paths": {
+   "tip": [
+    0.64722,
+    -0.24099,
+    -0.05279,
+    -0.09751,
+    0.03276,
+    -0.09606,
+    -0.0208,
+    0.00241,
+    0.01322,
+    -0.02395,
+    -0.0074,
+    -0.01024,
+    0.00429,
+    -0.01046,
+    -0.00269,
+    0.001,
+    0.00251,
+    -0.01393,
+    -0.00265,
+    0.0031,
+    0.0029,
+    -0.00595,
+    -0.00282,
+    -0.00341,
+    0.64599,
+    -0.23883,
+    -0.05361,
+    -0.09735,
+    0.03342,
+    -0.09541,
+    -0.02083,
+    0.00215,
+    0.01328,
+    -0.02383,
+    -0.0074,
+    -0.01036,
+    0.00443,
+    -0.01038,
+    -0.00292,
+    0.00092,
+    0.00275,
+    -0.01385,
+    -0.00281,
+    0.00299,
+    0.00296,
+    -0.00588,
+    -0.00272,
+    -0.00352
+   ]
+  },
+  "profiles": {
+   "elbow_turn_deg": [
+    -0.91334,
+    0.24473,
+    -0.00457,
+    -0.00792,
+    0.20085,
+    -0.20085,
+    0.01396,
+    0.00806,
+    -0.03573,
+    0.13335,
+    -0.0195,
+    0.0,
+    -0.01848,
+    -0.06897,
+    0.01647,
+    -0.00951
+   ],
+   "shoulder_turn_deg": [
+    -0.68438,
+    0.31419,
+    0.35816,
+    -0.42377,
+    -0.07109,
+    0.29648,
+    -0.03279,
+    -0.07785,
+    -0.0161,
+    -0.06014,
+    0.08626,
+    0.06375,
+    -0.08717,
+    -0.00337,
+    0.03188,
+    -0.03082
+   ],
+   "tip_to_target_mm": [
+    0.83294,
+    -0.11863,
+    0.4475,
+    -0.05112,
+    0.24042,
+    -0.04827,
+    0.0886,
+    -0.01245,
+    -0.01345,
+    0.01112,
+    -0.08344,
+    0.038,
+    -0.06792,
+    0.06457,
+    -0.0487,
+    0.03556
+   ],
+   "wrist_turn_deg": [
+    -0.74979,
+    0.07009,
+    -0.54608,
+    0.09829,
+    -0.29648,
+    0.07109,
+    -0.08381,
+    0.01053,
+    0.04401,
+    -0.04404,
+    0.08626,
+    -0.06375,
+    0.0738,
+    -0.0465,
+    0.04263,
+    -0.0122
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "link_mm": 60.0,
+    "target_deg": 60.0,
+    "target_mm": 130.0
+   }
+  },
+  {
+   "name": "target_mm-0",
+   "params": {
+    "link_mm": 60.0,
+    "target_deg": 60.0,
+    "target_mm": 110.0
+   }
+  },
+  {
+   "name": "target_mm-1",
+   "params": {
+    "link_mm": 60.0,
+    "target_deg": 60.0,
+    "target_mm": 120.0
+   }
+  },
+  {
+   "name": "target_mm-3",
+   "params": {
+    "link_mm": 60.0,
+    "target_deg": 60.0,
+    "target_mm": 140.0
+   }
+  },
+  {
+   "name": "target_mm-4",
+   "params": {
+    "link_mm": 60.0,
+    "target_deg": 60.0,
+    "target_mm": 150.0
+   }
+  },
+  {
+   "name": "target_deg-0",
+   "params": {
+    "link_mm": 60.0,
+    "target_deg": 45.0,
+    "target_mm": 130.0
+   }
+  },
+  {
+   "name": "target_deg-1",
+   "params": {
+    "link_mm": 60.0,
+    "target_deg": 52.5,
+    "target_mm": 130.0
+   }
+  },
+  {
+   "name": "target_deg-3",
+   "params": {
+    "link_mm": 60.0,
+    "target_deg": 67.5,
+    "target_mm": 130.0
+   }
+  },
+  {
+   "name": "target_deg-4",
+   "params": {
+    "link_mm": 60.0,
+    "target_deg": 75.0,
+    "target_mm": 130.0
+   }
+  }
+ ]
+}

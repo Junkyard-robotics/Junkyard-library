@@ -1,0 +1,289 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": -12.0,
+   "input": "rail_travel_mm",
+   "mode": "there_and_back",
+   "to": 12.0,
+   "unit": "mm"
+  },
+  "grubler_count": 1,
+  "mobility": 1,
+  "outputs": {
+   "ball_lift_mm": {
+    "at_max": 4.88084,
+    "at_min": -12.0,
+    "dwell_fraction": 0.2,
+    "max": 2.06812,
+    "mechanical_advantage": {
+     "max": null,
+     "min": 1.8,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": 5.50906e-11,
+    "net_per_cycle": 0.0,
+    "stroke": 2.06812,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": 0.555556,
+     "mean": null,
+     "min": -0.555556,
+     "start": -2.04281e-08,
+     "unit": "mm/mm"
+    }
+   },
+   "rail_travel_mm": {
+    "at_max": 12.0,
+    "at_min": -12.0,
+    "dwell_fraction": 0.0,
+    "max": 12.0,
+    "mechanical_advantage": {
+     "max": 1.0,
+     "min": 1.0,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": -12.0,
+    "net_per_cycle": 0.0,
+    "stroke": 24.0,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": 1.0,
+     "mean": null,
+     "min": 1.0,
+     "start": 1.0,
+     "unit": "mm/mm"
+    }
+   }
+  },
+  "primary_output": "ball_lift_mm",
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "mm"
+  },
+  "traces": {
+   "ball_centre": {
+    "aspect_ratio": 0.0,
+    "closed": true,
+    "height_mm": 2.068,
+    "length_mm": 16.545,
+    "straight_fraction": 1.0,
+    "width_mm": 0.0
+   }
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "largest joint error 2.6e-09 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "solved by continuation; direction test skipped for stepping or multi-input motion",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "outputs.ball_lift_mm.stroke within 0.00016%; outputs.rail_travel_mm.stroke within 0%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "swept extent 76.8 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "all sections present, 280 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "lock.detent",
+ "key": "55065400a042e2134f15ccb75740eda5ca6430d6478326ae17bf222acafc95b2",
+ "motion_signature": {
+  "input": "linear_reciprocating",
+  "output": "linear_reciprocating",
+  "paths": {
+   "ball_centre": [
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.70256,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0801,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.70256,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0801
+   ]
+  },
+  "profiles": {
+   "ball_lift_mm": [
+    0.0,
+    -0.0,
+    0.61942,
+    -0.0,
+    0.0,
+    0.0,
+    -0.69948,
+    0.0,
+    0.0,
+    0.0,
+    -0.32938,
+    -0.0,
+    0.0,
+    0.0,
+    -0.13622,
+    -0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "ball_radius_mm": 3.0,
+    "notch_depth_mm": 2.5,
+    "notch_pitch_mm": 12.0
+   }
+  },
+  {
+   "name": "notch_depth_mm-0",
+   "params": {
+    "ball_radius_mm": 3.0,
+    "notch_depth_mm": 1.5,
+    "notch_pitch_mm": 12.0
+   }
+  },
+  {
+   "name": "notch_depth_mm-1",
+   "params": {
+    "ball_radius_mm": 3.0,
+    "notch_depth_mm": 2.0,
+    "notch_pitch_mm": 12.0
+   }
+  },
+  {
+   "name": "notch_depth_mm-3",
+   "params": {
+    "ball_radius_mm": 3.0,
+    "notch_depth_mm": 3.0,
+    "notch_pitch_mm": 12.0
+   }
+  },
+  {
+   "name": "notch_depth_mm-4",
+   "params": {
+    "ball_radius_mm": 3.0,
+    "notch_depth_mm": 3.5,
+    "notch_pitch_mm": 12.0
+   }
+  },
+  {
+   "name": "ball_radius_mm-0",
+   "params": {
+    "ball_radius_mm": 2.0,
+    "notch_depth_mm": 2.5,
+    "notch_pitch_mm": 12.0
+   }
+  },
+  {
+   "name": "ball_radius_mm-1",
+   "params": {
+    "ball_radius_mm": 2.375,
+    "notch_depth_mm": 2.5,
+    "notch_pitch_mm": 12.0
+   }
+  },
+  {
+   "name": "ball_radius_mm-2",
+   "params": {
+    "ball_radius_mm": 2.75,
+    "notch_depth_mm": 2.5,
+    "notch_pitch_mm": 12.0
+   }
+  },
+  {
+   "name": "ball_radius_mm-3",
+   "params": {
+    "ball_radius_mm": 3.125,
+    "notch_depth_mm": 2.5,
+    "notch_pitch_mm": 12.0
+   }
+  },
+  {
+   "name": "ball_radius_mm-4",
+   "params": {
+    "ball_radius_mm": 3.5,
+    "notch_depth_mm": 2.5,
+    "notch_pitch_mm": 12.0
+   }
+  }
+ ]
+}

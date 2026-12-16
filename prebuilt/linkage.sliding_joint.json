@@ -1,0 +1,256 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": 0.0,
+   "input": "slide_mm",
+   "mode": "there_and_back",
+   "to": 80.0,
+   "unit": "mm"
+  },
+  "grubler_count": 1,
+  "mobility": 1,
+  "outputs": {
+   "slide_travel_mm": {
+    "at_max": 80.0,
+    "at_min": 0.0,
+    "dwell_fraction": 0.0,
+    "max": 80.0,
+    "mechanical_advantage": {
+     "max": 1.0,
+     "min": 1.0,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": 0.0,
+    "net_per_cycle": 0.0,
+    "stroke": 80.0,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": 1.0,
+     "mean": 1.0,
+     "min": 1.0,
+     "start": 1.0,
+     "unit": "mm/mm"
+    }
+   }
+  },
+  "primary_output": "slide_travel_mm",
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "mm"
+  },
+  "traces": {
+   "block_centre": {
+    "aspect_ratio": 0.0,
+    "closed": true,
+    "height_mm": 0.0,
+    "length_mm": 160.0,
+    "straight_fraction": 0.9917,
+    "width_mm": 80.0
+   }
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "largest joint error 1.4e-14 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "no jump between consecutive frames (0 step halvings)",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "outputs.slide_travel_mm.stroke within 0%; traces.block_centre.width_mm within 0%; traces.block_centre.length_mm within 0%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "swept extent 145.8 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "all sections present, 260 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "linkage.sliding_joint",
+ "key": "79117ab090cfdb5c618c06cea5c0b0b7ab22ddd6c9d810e8d8b52db598a2747e",
+ "motion_signature": {
+  "input": "linear_stroke",
+  "output": "linear_stroke",
+  "paths": {
+   "block_centre": [
+    -0.70198,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.07812,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.02821,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.01447,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.00881,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.00594,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.70198,
+    0.0,
+    -0.0,
+    0.0,
+    -0.07812,
+    0.0,
+    -0.0,
+    0.0,
+    -0.02821,
+    0.0,
+    -0.0,
+    0.0,
+    -0.01447,
+    0.0,
+    0.0,
+    0.0,
+    -0.00881,
+    0.0,
+    0.0,
+    0.0,
+    -0.00594,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "profiles": {
+   "slide_travel_mm": [
+    -0.99286,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.11052,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.03993,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.02049,
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "incline_deg": 0.0,
+    "travel_mm": 80.0
+   }
+  },
+  {
+   "name": "travel_mm-0",
+   "params": {
+    "incline_deg": 0.0,
+    "travel_mm": 20.0
+   }
+  },
+  {
+   "name": "travel_mm-1",
+   "params": {
+    "incline_deg": 0.0,
+    "travel_mm": 52.5
+   }
+  },
+  {
+   "name": "travel_mm-2",
+   "params": {
+    "incline_deg": 0.0,
+    "travel_mm": 85.0
+   }
+  },
+  {
+   "name": "travel_mm-3",
+   "params": {
+    "incline_deg": 0.0,
+    "travel_mm": 117.5
+   }
+  },
+  {
+   "name": "travel_mm-4",
+   "params": {
+    "incline_deg": 0.0,
+    "travel_mm": 150.0
+   }
+  },
+  {
+   "name": "incline_deg-1",
+   "params": {
+    "incline_deg": 15.0,
+    "travel_mm": 80.0
+   }
+  },
+  {
+   "name": "incline_deg-2",
+   "params": {
+    "incline_deg": 30.0,
+    "travel_mm": 80.0
+   }
+  },
+  {
+   "name": "incline_deg-3",
+   "params": {
+    "incline_deg": 45.0,
+    "travel_mm": 80.0
+   }
+  },
+  {
+   "name": "incline_deg-4",
+   "params": {
+    "incline_deg": 60.0,
+    "travel_mm": 80.0
+   }
+  }
+ ]
+}

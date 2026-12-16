@@ -1,0 +1,262 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": 0.0,
+   "input": "pinion_turn_deg",
+   "mode": "rotate",
+   "to": 12960.0,
+   "unit": "deg"
+  },
+  "grubler_count": 1,
+  "mobility": 1,
+  "outputs": {
+   "centre_distance_mm": {
+    "at_max": 0.0,
+    "at_min": 0.0,
+    "dwell_fraction": 1.0,
+    "max": 57.4656,
+    "min": 57.4656,
+    "net_per_cycle": 0.0,
+    "stroke": 0.0,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": 0.0,
+     "mean": 0.0,
+     "min": 0.0,
+     "start": 0.0,
+     "unit": "mm/deg"
+    }
+   },
+   "gear_turn_deg": {
+    "at_max": 0.0,
+    "at_min": 12960.0,
+    "dwell_fraction": 0.0,
+    "max": 0.0,
+    "mechanical_advantage": {
+     "max": 2.0,
+     "min": 2.0,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": -6480.0,
+    "net_per_cycle": -6480.0,
+    "stroke": 6480.0,
+    "unit": "deg",
+    "velocity_ratio": {
+     "max": -0.5,
+     "mean": -0.5,
+     "min": -0.5,
+     "start": -0.5,
+     "unit": "deg/deg"
+    }
+   }
+  },
+  "primary_output": "gear_turn_deg",
+  "ratios": {
+   "gear": {
+    "direction": "opposite",
+    "exact": "1/2",
+    "value": 0.5
+   },
+   "pinion": {
+    "direction": "same",
+    "exact": "1",
+    "value": 1.0
+   }
+  },
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "deg"
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 14
+  },
+  {
+   "detail": "largest joint error 1.3e-15 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 14
+  },
+  {
+   "detail": "no jump between consecutive frames (2160 step halvings)",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 14
+  },
+  {
+   "detail": "full 12960 deg rotation completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 14
+  },
+  {
+   "detail": "ratios.gear.value within 0%; outputs.centre_distance_mm.max within 5e-07%; outputs.gear_turn_deg.stroke within 0%; 2 exact train ratio(s) within 4.4e-14%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 14
+  },
+  {
+   "detail": "swept extent 119.2 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 14
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 14
+  },
+  {
+   "detail": "all sections present, 286 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "gear.helical_pair",
+ "key": "55ea9b81c42825e6088d05672f72e35f82a77e1a522a7f7944839601acdbf484",
+ "motion_signature": {
+  "input": "rotary_continuous",
+  "output": "rotary_continuous",
+  "paths": {},
+  "profiles": {
+   "centre_distance_mm": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "gear_turn_deg": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "gear_teeth": 36.0,
+    "helix_deg": 20.0,
+    "normal_module_mm": 2.0,
+    "pinion_teeth": 18.0
+   }
+  },
+  {
+   "name": "gear_teeth-0",
+   "params": {
+    "gear_teeth": 24.0,
+    "helix_deg": 20.0,
+    "normal_module_mm": 2.0,
+    "pinion_teeth": 18.0
+   }
+  },
+  {
+   "name": "gear_teeth-1",
+   "params": {
+    "gear_teeth": 30.0,
+    "helix_deg": 20.0,
+    "normal_module_mm": 2.0,
+    "pinion_teeth": 18.0
+   }
+  },
+  {
+   "name": "gear_teeth-3",
+   "params": {
+    "gear_teeth": 42.0,
+    "helix_deg": 20.0,
+    "normal_module_mm": 2.0,
+    "pinion_teeth": 18.0
+   }
+  },
+  {
+   "name": "gear_teeth-4",
+   "params": {
+    "gear_teeth": 48.0,
+    "helix_deg": 20.0,
+    "normal_module_mm": 2.0,
+    "pinion_teeth": 18.0
+   }
+  },
+  {
+   "name": "helix_deg-0",
+   "params": {
+    "gear_teeth": 36.0,
+    "helix_deg": 8.0,
+    "normal_module_mm": 2.0,
+    "pinion_teeth": 18.0
+   }
+  },
+  {
+   "name": "helix_deg-1",
+   "params": {
+    "gear_teeth": 36.0,
+    "helix_deg": 14.75,
+    "normal_module_mm": 2.0,
+    "pinion_teeth": 18.0
+   }
+  },
+  {
+   "name": "helix_deg-2",
+   "params": {
+    "gear_teeth": 36.0,
+    "helix_deg": 21.5,
+    "normal_module_mm": 2.0,
+    "pinion_teeth": 18.0
+   }
+  },
+  {
+   "name": "helix_deg-3",
+   "params": {
+    "gear_teeth": 36.0,
+    "helix_deg": 28.25,
+    "normal_module_mm": 2.0,
+    "pinion_teeth": 18.0
+   }
+  },
+  {
+   "name": "helix_deg-4",
+   "params": {
+    "gear_teeth": 36.0,
+    "helix_deg": 35.0,
+    "normal_module_mm": 2.0,
+    "pinion_teeth": 18.0
+   }
+  }
+ ]
+}

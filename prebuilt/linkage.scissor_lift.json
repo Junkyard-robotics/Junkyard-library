@@ -1,0 +1,240 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": 0.0,
+   "input": "slider_travel_mm",
+   "mode": "there_and_back",
+   "to": 55.9111,
+   "unit": "mm"
+  },
+  "grubler_count": 1,
+  "mobility": 1,
+  "outputs": {
+   "bar_angle_deg": {
+    "at_max": 55.9111,
+    "at_min": 0.0,
+    "dwell_fraction": 0.0,
+    "max": 60.0,
+    "min": 15.0,
+    "net_per_cycle": 0.0,
+    "stroke": 45.0,
+    "unit": "deg",
+    "velocity_ratio": {
+     "max": 1.84478,
+     "mean": 0.804849,
+     "min": 0.551329,
+     "start": 1.84478,
+     "unit": "deg/mm"
+    }
+   },
+   "platform_height_mm": {
+    "at_max": 55.9111,
+    "at_min": 0.0,
+    "dwell_fraction": 0.0,
+    "max": 207.846,
+    "mechanical_advantage": {
+     "max": 0.866025,
+     "min": 0.133975,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": 62.1166,
+    "net_per_cycle": 0.0,
+    "stroke": 145.73,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": 7.4641,
+     "mean": 2.60645,
+     "min": 1.1547,
+     "start": 7.4641,
+     "unit": "mm/mm"
+    }
+   }
+  },
+  "primary_output": "platform_height_mm",
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "mm"
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "largest joint error 4.2e-10 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "no jump between consecutive frames (0 step halvings)",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "outputs.platform_height_mm.max within 4.7e-05%; outputs.platform_height_mm.min within 4.7e-05%; outputs.bar_angle_deg.max within 0%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "swept extent 224.7 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "all sections present, 292 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "linkage.scissor_lift",
+ "key": "9a04e227344d8b3e2b411f0b2b8743646edf07dce90043a3cd92c89ec550549b",
+ "motion_signature": {
+  "input": "linear_stroke",
+  "output": "linear_stroke",
+  "paths": {},
+  "profiles": {
+   "bar_angle_deg": [
+    -0.98089,
+    -0.0,
+    -0.1116,
+    -0.0,
+    -0.13993,
+    -0.0,
+    -0.03785,
+    -0.0,
+    -0.05502,
+    -0.0,
+    -0.0191,
+    -0.0,
+    -0.02946,
+    -0.0,
+    -0.01154,
+    -0.0
+   ],
+   "platform_height_mm": [
+    -0.96584,
+    -0.0,
+    -0.1877,
+    -0.0,
+    -0.14964,
+    -0.0,
+    -0.06046,
+    -0.0,
+    -0.06007,
+    -0.0,
+    -0.02994,
+    -0.0,
+    -0.03247,
+    -0.0,
+    -0.01792,
+    -0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "bar_mm": 120.0,
+    "high_angle_deg": 60.0,
+    "low_angle_deg": 15.0
+   }
+  },
+  {
+   "name": "bar_mm-0",
+   "params": {
+    "bar_mm": 80.0,
+    "high_angle_deg": 60.0,
+    "low_angle_deg": 15.0
+   }
+  },
+  {
+   "name": "bar_mm-1",
+   "params": {
+    "bar_mm": 100.0,
+    "high_angle_deg": 60.0,
+    "low_angle_deg": 15.0
+   }
+  },
+  {
+   "name": "bar_mm-3",
+   "params": {
+    "bar_mm": 140.0,
+    "high_angle_deg": 60.0,
+    "low_angle_deg": 15.0
+   }
+  },
+  {
+   "name": "bar_mm-4",
+   "params": {
+    "bar_mm": 160.0,
+    "high_angle_deg": 60.0,
+    "low_angle_deg": 15.0
+   }
+  },
+  {
+   "name": "high_angle_deg-0",
+   "params": {
+    "bar_mm": 120.0,
+    "high_angle_deg": 45.0,
+    "low_angle_deg": 15.0
+   }
+  },
+  {
+   "name": "high_angle_deg-1",
+   "params": {
+    "bar_mm": 120.0,
+    "high_angle_deg": 51.25,
+    "low_angle_deg": 15.0
+   }
+  },
+  {
+   "name": "high_angle_deg-2",
+   "params": {
+    "bar_mm": 120.0,
+    "high_angle_deg": 57.5,
+    "low_angle_deg": 15.0
+   }
+  },
+  {
+   "name": "high_angle_deg-3",
+   "params": {
+    "bar_mm": 120.0,
+    "high_angle_deg": 63.75,
+    "low_angle_deg": 15.0
+   }
+  },
+  {
+   "name": "high_angle_deg-4",
+   "params": {
+    "bar_mm": 120.0,
+    "high_angle_deg": 70.0,
+    "low_angle_deg": 15.0
+   }
+  }
+ ]
+}

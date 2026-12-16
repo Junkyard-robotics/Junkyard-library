@@ -1,0 +1,204 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": 0.0,
+   "input": "stack_extension_mm",
+   "mode": "there_and_back",
+   "other_inputs": [
+    {
+     "from": 0.0,
+     "input": "front_clamp_mm",
+     "to": 1.5,
+     "unit": "mm",
+     "wave": "keyframes"
+    },
+    {
+     "from": 0.0,
+     "input": "rear_clamp_mm",
+     "to": 1.5,
+     "unit": "mm",
+     "wave": "keyframes"
+    }
+   ],
+   "to": 2.0,
+   "unit": "mm",
+   "wave": "keyframes"
+  },
+  "grubler_count": 3,
+  "mobility": 3,
+  "outputs": {
+   "rod_travel_mm": {
+    "at_max": 2.0,
+    "at_max_cycle_percent": 37.5,
+    "at_min": 0.0,
+    "at_min_cycle_percent": 91.6667,
+    "max": 4.0,
+    "min": 5.45403e-15,
+    "net_per_cycle": 0.0,
+    "stroke": 4.0,
+    "unit": "mm"
+   },
+   "stack_extension_mm": {
+    "at_max": 2.0,
+    "at_max_cycle_percent": 12.5,
+    "at_min": 0.0,
+    "at_min_cycle_percent": 0.0,
+    "max": 2.0,
+    "min": 0.0,
+    "net_per_cycle": 0.0,
+    "stroke": 2.0,
+    "unit": "mm"
+   }
+  },
+  "primary_output": "rod_travel_mm",
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "mm"
+  }
+ },
+ "gates": [
+  {
+   "detail": "3 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 9
+  },
+  {
+   "detail": "largest joint error 1.4e-14 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 9
+  },
+  {
+   "detail": "solved by continuation; direction test skipped for stepping or multi-input motion",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 9
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 9
+  },
+  {
+   "detail": "outputs.rod_travel_mm.stroke within 0%; outputs.rod_travel_mm.net_per_cycle within 0%; outputs.stack_extension_mm.stroke within 0%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 9
+  },
+  {
+   "detail": "swept extent 117.9 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 9
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 9
+  },
+  {
+   "detail": "all sections present, 300 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "actuation.piezo_inchworm_motor",
+ "key": "614695377fb442c8c8bfbbbf0e78770855262666ffbbd0e1da76dd5647cf1732",
+ "motion_signature": {
+  "input": "electrical",
+  "output": "linear_intermittent",
+  "paths": {},
+  "profiles": {
+   "rod_travel_mm": [
+    -0.92162,
+    0.0,
+    -0.0,
+    0.0,
+    -0.2837,
+    0.0,
+    -0.16157,
+    0.0,
+    0.14355,
+    -0.0,
+    0.0,
+    -0.0,
+    0.07657,
+    -0.0,
+    0.1325,
+    -0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "rod_mm": 6.0,
+    "step_mm": 2.0
+   }
+  },
+  {
+   "name": "step_mm-0",
+   "params": {
+    "rod_mm": 6.0,
+    "step_mm": 1.0
+   }
+  },
+  {
+   "name": "step_mm-1",
+   "params": {
+    "rod_mm": 6.0,
+    "step_mm": 1.5
+   }
+  },
+  {
+   "name": "step_mm-3",
+   "params": {
+    "rod_mm": 6.0,
+    "step_mm": 2.5
+   }
+  },
+  {
+   "name": "step_mm-4",
+   "params": {
+    "rod_mm": 6.0,
+    "step_mm": 3.0
+   }
+  },
+  {
+   "name": "rod_mm-0",
+   "params": {
+    "rod_mm": 4.0,
+    "step_mm": 2.0
+   }
+  },
+  {
+   "name": "rod_mm-1",
+   "params": {
+    "rod_mm": 5.0,
+    "step_mm": 2.0
+   }
+  },
+  {
+   "name": "rod_mm-3",
+   "params": {
+    "rod_mm": 7.0,
+    "step_mm": 2.0
+   }
+  },
+  {
+   "name": "rod_mm-4",
+   "params": {
+    "rod_mm": 8.0,
+    "step_mm": 2.0
+   }
+  }
+ ]
+}

@@ -1,0 +1,289 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": -40.0,
+   "input": "gear_a_angle_deg",
+   "mode": "there_and_back",
+   "other_inputs": [
+    {
+     "from": -40.0,
+     "input": "gear_b_angle_deg",
+     "to": 40.0,
+     "unit": "deg"
+    }
+   ],
+   "to": 40.0,
+   "unit": "deg"
+  },
+  "grubler_count": 2,
+  "mobility": 2,
+  "outputs": {
+   "pitch_deg": {
+    "at_max": 28.2843,
+    "at_min": -28.2843,
+    "max": 28.2843,
+    "min": -28.2843,
+    "net_per_cycle": 0.0,
+    "stroke": 56.5685,
+    "unit": "deg"
+   },
+   "roll_deg": {
+    "at_max": 28.2843,
+    "at_min": -28.2843,
+    "max": 35.3553,
+    "min": -35.3553,
+    "net_per_cycle": 0.0,
+    "stroke": 70.7107,
+    "unit": "deg"
+   }
+  },
+  "primary_output": "pitch_deg",
+  "ratios": {
+   "gear_a": {
+    "exact": "1",
+    "value": 1.0
+   },
+   "reverse": {
+    "exact": "1",
+    "value": 1.0
+   }
+  },
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "deg"
+  },
+  "traces": {
+   "tool_centre": {
+    "aspect_ratio": 0.126,
+    "closed": true,
+    "height_mm": 18.066,
+    "length_mm": 106.627,
+    "straight_fraction": 0.1304,
+    "width_mm": 48.089
+   }
+  }
+ },
+ "gates": [
+  {
+   "detail": "2 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "largest joint error 8.9e-15 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "solved by continuation; direction test skipped for stepping or multi-input motion",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "outputs.pitch_deg.stroke within 7.5e-05%; outputs.roll_deg.stroke within 3.1e-05%; 2 exact train ratio(s) within 1.6e-13%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "swept extent 92.9 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "all sections present, 288 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "arm.differential_wrist",
+ "key": "51b1ab63725ea7a86112e330d8f64072894199e3455e39b527788cdd15b7b864",
+ "motion_signature": {
+  "input": "rotary_oscillating",
+  "output": "spatial_general",
+  "paths": {
+   "tool_centre": [
+    -0.69289,
+    0.07724,
+    -0.04681,
+    -0.07286,
+    -0.03625,
+    0.06052,
+    -0.02116,
+    -0.00169,
+    0.00935,
+    0.02339,
+    -0.00626,
+    0.00699,
+    0.01233,
+    0.00342,
+    0.00099,
+    0.00517,
+    0.00615,
+    -0.00467,
+    0.003,
+    0.0015,
+    1e-05,
+    -0.00515,
+    0.00208,
+    -0.00102,
+    -0.48113,
+    -0.50454,
+    0.0827,
+    -0.02572,
+    0.01113,
+    -0.06967,
+    0.01729,
+    0.01231,
+    0.02219,
+    -0.0119,
+    0.0003,
+    0.00938,
+    0.01165,
+    0.00531,
+    -0.00408,
+    0.00332,
+    0.00171,
+    0.00752,
+    -0.00326,
+    -0.00078,
+    -0.0033,
+    0.00395,
+    -0.00094,
+    -0.00212
+   ]
+  },
+  "profiles": {
+   "pitch_deg": [
+    0.70711,
+    -0.70711,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0
+   ],
+   "roll_deg": [
+    -0.70711,
+    -0.70711,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "output_teeth": 24.0,
+    "side_teeth": 30.0,
+    "swing_deg": 40.0
+   }
+  },
+  {
+   "name": "output_teeth-0",
+   "params": {
+    "output_teeth": 18.0,
+    "side_teeth": 30.0,
+    "swing_deg": 40.0
+   }
+  },
+  {
+   "name": "output_teeth-1",
+   "params": {
+    "output_teeth": 21.0,
+    "side_teeth": 30.0,
+    "swing_deg": 40.0
+   }
+  },
+  {
+   "name": "output_teeth-3",
+   "params": {
+    "output_teeth": 27.0,
+    "side_teeth": 30.0,
+    "swing_deg": 40.0
+   }
+  },
+  {
+   "name": "output_teeth-4",
+   "params": {
+    "output_teeth": 30.0,
+    "side_teeth": 30.0,
+    "swing_deg": 40.0
+   }
+  },
+  {
+   "name": "swing_deg-0",
+   "params": {
+    "output_teeth": 24.0,
+    "side_teeth": 30.0,
+    "swing_deg": 20.0
+   }
+  },
+  {
+   "name": "swing_deg-1",
+   "params": {
+    "output_teeth": 24.0,
+    "side_teeth": 30.0,
+    "swing_deg": 30.0
+   }
+  },
+  {
+   "name": "swing_deg-3",
+   "params": {
+    "output_teeth": 24.0,
+    "side_teeth": 30.0,
+    "swing_deg": 50.0
+   }
+  },
+  {
+   "name": "swing_deg-4",
+   "params": {
+    "output_teeth": 24.0,
+    "side_teeth": 30.0,
+    "swing_deg": 60.0
+   }
+  }
+ ]
+}

@@ -1,0 +1,268 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": 0.0,
+   "input": "pin_position_in_gap_mm",
+   "mode": "there_and_back",
+   "to": 3.0,
+   "unit": "mm"
+  },
+  "grubler_count": 1,
+  "mobility": 1,
+  "outputs": {
+   "play_deg": {
+    "at_max": 3.0,
+    "at_min": 0.0,
+    "dwell_fraction": 0.0,
+    "max": 4.29819,
+    "min": 0.0,
+    "net_per_cycle": 0.0,
+    "stroke": 4.29819,
+    "unit": "deg",
+    "velocity_ratio": {
+     "max": 1.4334,
+     "mean": 1.43273,
+     "min": 1.43239,
+     "start": 1.4334,
+     "unit": "deg/mm"
+    }
+   }
+  },
+  "primary_output": "play_deg",
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "mm"
+  },
+  "traces": {
+   "tip": {
+    "aspect_ratio": 0.0095,
+    "closed": true,
+    "height_mm": 0.077,
+    "length_mm": 16.504,
+    "straight_fraction": 0.5083,
+    "width_mm": 8.25
+   }
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "largest joint error 1.8e-12 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "no jump between consecutive frames (0 step halvings)",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "outputs.play_deg.stroke within 2.9e-05%; traces.tip.length_mm within 0.00079%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "swept extent 120.9 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "all sections present, 285 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "concept.backlash",
+ "key": "340522251945c8d7b060730a71160ae0fc1118fbbd69da15627ed475392fef7e",
+ "motion_signature": {
+  "input": "rotary_oscillating",
+  "output": "rotary_oscillating",
+  "paths": {
+   "tip": [
+    0.70195,
+    0.0,
+    0.0,
+    -0.00659,
+    0.07808,
+    0.0,
+    0.0,
+    -0.00165,
+    0.0282,
+    0.0,
+    0.0,
+    -0.00074,
+    0.01446,
+    0.0,
+    0.0,
+    -0.00041,
+    0.0088,
+    0.0,
+    0.0,
+    -0.00027,
+    0.00594,
+    0.0,
+    0.0,
+    -0.00019,
+    0.70195,
+    -0.0,
+    -0.0,
+    -0.00659,
+    0.07808,
+    -0.0,
+    -0.0,
+    -0.00165,
+    0.0282,
+    -0.0,
+    -0.0,
+    -0.00074,
+    0.01446,
+    -0.0,
+    -0.0,
+    -0.00041,
+    0.0088,
+    -0.0,
+    -0.0,
+    -0.00027,
+    0.00594,
+    -0.0,
+    -0.0,
+    -0.00019
+   ]
+  },
+  "profiles": {
+   "play_deg": [
+    -0.99285,
+    0.0,
+    0.0,
+    0.0,
+    -0.11057,
+    0.0,
+    0.0,
+    0.0,
+    -0.03995,
+    0.0,
+    0.0,
+    0.0,
+    -0.0205,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "arm_mm": 110.0,
+    "clearance_mm": 3.0,
+    "radius_mm": 40.0
+   }
+  },
+  {
+   "name": "clearance_mm-0",
+   "params": {
+    "arm_mm": 110.0,
+    "clearance_mm": 1.0,
+    "radius_mm": 40.0
+   }
+  },
+  {
+   "name": "clearance_mm-1",
+   "params": {
+    "arm_mm": 110.0,
+    "clearance_mm": 2.25,
+    "radius_mm": 40.0
+   }
+  },
+  {
+   "name": "clearance_mm-2",
+   "params": {
+    "arm_mm": 110.0,
+    "clearance_mm": 3.5,
+    "radius_mm": 40.0
+   }
+  },
+  {
+   "name": "clearance_mm-3",
+   "params": {
+    "arm_mm": 110.0,
+    "clearance_mm": 4.75,
+    "radius_mm": 40.0
+   }
+  },
+  {
+   "name": "clearance_mm-4",
+   "params": {
+    "arm_mm": 110.0,
+    "clearance_mm": 6.0,
+    "radius_mm": 40.0
+   }
+  },
+  {
+   "name": "radius_mm-0",
+   "params": {
+    "arm_mm": 110.0,
+    "clearance_mm": 3.0,
+    "radius_mm": 25.0
+   }
+  },
+  {
+   "name": "radius_mm-1",
+   "params": {
+    "arm_mm": 110.0,
+    "clearance_mm": 3.0,
+    "radius_mm": 31.25
+   }
+  },
+  {
+   "name": "radius_mm-2",
+   "params": {
+    "arm_mm": 110.0,
+    "clearance_mm": 3.0,
+    "radius_mm": 37.5
+   }
+  },
+  {
+   "name": "radius_mm-3",
+   "params": {
+    "arm_mm": 110.0,
+    "clearance_mm": 3.0,
+    "radius_mm": 43.75
+   }
+  },
+  {
+   "name": "radius_mm-4",
+   "params": {
+    "arm_mm": 110.0,
+    "clearance_mm": 3.0,
+    "radius_mm": 50.0
+   }
+  }
+ ]
+}

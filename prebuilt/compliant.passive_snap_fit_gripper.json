@@ -1,0 +1,345 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": 0.0,
+   "input": "object_travel_mm",
+   "mode": "there_and_back",
+   "to": 15.6,
+   "unit": "mm"
+  },
+  "elastic": {
+   "beams": [
+    {
+     "bending_stiffness_nmm2": 3375.0,
+     "hinges_count": 24,
+     "joint": "left_finger",
+     "length_mm": 25.0,
+     "peak_strain_percent": 0.53394,
+     "peak_stress_mpa": 10.6788,
+     "strain_limit_percent": 2.5,
+     "strain_use_percent": 21.3576,
+     "thickness_mm": 1.5
+    },
+    {
+     "bending_stiffness_nmm2": 3375.0,
+     "hinges_count": 24,
+     "joint": "right_finger",
+     "length_mm": 25.0,
+     "peak_strain_percent": 0.53394,
+     "peak_stress_mpa": 10.6788,
+     "strain_limit_percent": 2.5,
+     "strain_use_percent": 21.3576,
+     "thickness_mm": 1.5
+    }
+   ],
+   "input_effort_n": {
+    "at_max": 8.84,
+    "at_min": 14.82,
+    "max": 0.467363,
+    "min": -0.4253
+   },
+   "input_stiffness_n_per_mm": 0.0,
+   "note": "least elastic energy on every frame (large deflections, Euler-Bernoulli beams, no friction, no inertia); effort is the force the input needs to hold each pose; stiffness is at the reference pose",
+   "peak_energy_nmm": 1.43719,
+   "peak_input_effort_n": 0.467363,
+   "strain_within_limit": true
+  },
+  "grubler_count": 47,
+  "mobility": 1,
+  "outputs": {
+   "object_travel_mm": {
+    "at_max": 15.6,
+    "at_min": 0.0,
+    "dwell_fraction": 0.0,
+    "max": 15.6,
+    "mechanical_advantage": {
+     "max": 1.0,
+     "min": 1.0,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": 0.0,
+    "net_per_cycle": 0.0,
+    "stroke": 15.6,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": 1.0,
+     "mean": 1.0,
+     "min": 1.0,
+     "start": 1.0,
+     "unit": "mm/mm"
+    }
+   },
+   "pad_spacing_mm": {
+    "at_max": 11.7,
+    "at_min": 0.0,
+    "dwell_fraction": 0.459016,
+    "max": 17.9992,
+    "mechanical_advantage": {
+     "max": null,
+     "min": 0.736617,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": 15.0,
+    "net_per_cycle": 0.0,
+    "stroke": 2.99921,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": 1.35756,
+     "mean": 0.0893234,
+     "min": -0.849678,
+     "start": 0.0,
+     "unit": "mm/mm"
+    }
+   }
+  },
+  "primary_output": "pad_spacing_mm",
+  "redundant_constraints": -46,
+  "singular_inputs": {
+   "at": [],
+   "unit": "mm"
+  },
+  "traces": {
+   "left_pad": {
+    "aspect_ratio": 0.0127,
+    "closed": true,
+    "height_mm": 0.216,
+    "length_mm": 4.649,
+    "straight_fraction": 0.3914,
+    "width_mm": 1.5
+   }
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame; -46 redundant constraint(s) (overconstrained but mobile)",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 16
+  },
+  {
+   "detail": "largest joint error 6.5e-13 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 16
+  },
+  {
+   "detail": "solved by continuation; direction test skipped for stepping or multi-input motion",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 16
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 16
+  },
+  {
+   "detail": "outputs.pad_spacing_mm.max within 0.0044%; elastic.beams.0.peak_strain_percent within 0.21%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 16
+  },
+  {
+   "detail": "swept extent 51.0 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 16
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 16
+  },
+  {
+   "detail": "all sections present, 287 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "compliant.passive_snap_fit_gripper",
+ "key": "96116b166f444f09f6220bf059eb38f70018173ac157e891d716c849c724f9f3",
+ "motion_signature": {
+  "input": "linear_stroke",
+  "output": "deformation",
+  "paths": {
+   "left_pad": [
+    0.51582,
+    -0.07808,
+    0.44401,
+    -0.0608,
+    -0.12442,
+    0.01223,
+    0.09363,
+    -0.01455,
+    0.03089,
+    -0.00349,
+    0.00127,
+    -0.00164,
+    0.00448,
+    -0.00107,
+    0.03148,
+    -0.00418,
+    -0.01272,
+    0.00131,
+    0.01211,
+    -0.00209,
+    0.00796,
+    -0.0009,
+    0.0014,
+    -0.00049,
+    0.51582,
+    -0.07808,
+    0.44401,
+    -0.0608,
+    -0.12442,
+    0.01223,
+    0.09363,
+    -0.01455,
+    0.03089,
+    -0.00349,
+    0.00127,
+    -0.00164,
+    0.00448,
+    -0.00107,
+    0.03148,
+    -0.00418,
+    -0.01272,
+    0.00131,
+    0.01211,
+    -0.00209,
+    0.00796,
+    -0.0009,
+    0.0014,
+    -0.00049
+   ]
+  },
+  "profiles": {
+   "pad_spacing_mm": [
+    -0.90277,
+    0.0,
+    0.00187,
+    0.0,
+    0.3808,
+    -0.0,
+    -0.17636,
+    -0.0,
+    -0.02997,
+    0.0,
+    -0.01746,
+    0.0,
+    0.08301,
+    -0.0,
+    -0.02836,
+    -0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "jaw_gap_mm": 13.0,
+    "jaw_length_mm": 25.0,
+    "max_strain_percent": 2.5,
+    "modulus_mpa": 2000.0,
+    "object_diameter_mm": 16.0,
+    "thickness_mm": 1.5
+   }
+  },
+  {
+   "name": "object_diameter_mm-0",
+   "params": {
+    "jaw_gap_mm": 13.0,
+    "jaw_length_mm": 25.0,
+    "max_strain_percent": 2.5,
+    "modulus_mpa": 2000.0,
+    "object_diameter_mm": 15.0,
+    "thickness_mm": 1.5
+   }
+  },
+  {
+   "name": "object_diameter_mm-1",
+   "params": {
+    "jaw_gap_mm": 13.0,
+    "jaw_length_mm": 25.0,
+    "max_strain_percent": 2.5,
+    "modulus_mpa": 2000.0,
+    "object_diameter_mm": 15.5,
+    "thickness_mm": 1.5
+   }
+  },
+  {
+   "name": "object_diameter_mm-3",
+   "params": {
+    "jaw_gap_mm": 13.0,
+    "jaw_length_mm": 25.0,
+    "max_strain_percent": 2.5,
+    "modulus_mpa": 2000.0,
+    "object_diameter_mm": 16.5,
+    "thickness_mm": 1.5
+   }
+  },
+  {
+   "name": "object_diameter_mm-4",
+   "params": {
+    "jaw_gap_mm": 13.0,
+    "jaw_length_mm": 25.0,
+    "max_strain_percent": 2.5,
+    "modulus_mpa": 2000.0,
+    "object_diameter_mm": 17.0,
+    "thickness_mm": 1.5
+   }
+  },
+  {
+   "name": "jaw_length_mm-0",
+   "params": {
+    "jaw_gap_mm": 13.0,
+    "jaw_length_mm": 20.0,
+    "max_strain_percent": 2.5,
+    "modulus_mpa": 2000.0,
+    "object_diameter_mm": 16.0,
+    "thickness_mm": 1.5
+   }
+  },
+  {
+   "name": "jaw_length_mm-1",
+   "params": {
+    "jaw_gap_mm": 13.0,
+    "jaw_length_mm": 22.5,
+    "max_strain_percent": 2.5,
+    "modulus_mpa": 2000.0,
+    "object_diameter_mm": 16.0,
+    "thickness_mm": 1.5
+   }
+  },
+  {
+   "name": "jaw_length_mm-3",
+   "params": {
+    "jaw_gap_mm": 13.0,
+    "jaw_length_mm": 27.5,
+    "max_strain_percent": 2.5,
+    "modulus_mpa": 2000.0,
+    "object_diameter_mm": 16.0,
+    "thickness_mm": 1.5
+   }
+  },
+  {
+   "name": "jaw_length_mm-4",
+   "params": {
+    "jaw_gap_mm": 13.0,
+    "jaw_length_mm": 30.0,
+    "max_strain_percent": 2.5,
+    "modulus_mpa": 2000.0,
+    "object_diameter_mm": 16.0,
+    "thickness_mm": 1.5
+   }
+  }
+ ]
+}

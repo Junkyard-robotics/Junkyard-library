@@ -1,0 +1,394 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": -4.52,
+   "input": "link_angle_deg",
+   "mode": "there_and_back",
+   "to": 4.52,
+   "unit": "deg"
+  },
+  "flexures": {
+   "hinges": [
+    {
+     "joint": "root_a",
+     "max_angle_deg": 4.52804,
+     "model": "notch_circular",
+     "peak_angle_deg": 4.52,
+     "peak_strain_percent": 1.49734,
+     "stiffness_nmm_per_rad": 632.678
+    },
+    {
+     "joint": "tip_a",
+     "max_angle_deg": 4.52804,
+     "model": "notch_circular",
+     "peak_angle_deg": 4.52,
+     "peak_strain_percent": 1.49734,
+     "stiffness_nmm_per_rad": 632.678
+    },
+    {
+     "joint": "root_b",
+     "max_angle_deg": 4.52804,
+     "model": "notch_circular",
+     "peak_angle_deg": 4.52,
+     "peak_strain_percent": 1.49734,
+     "stiffness_nmm_per_rad": 632.678
+    },
+    {
+     "joint": "tip_b",
+     "max_angle_deg": 4.52804,
+     "model": "notch_circular",
+     "peak_angle_deg": 4.52,
+     "peak_strain_percent": 1.49734,
+     "stiffness_nmm_per_rad": 632.678
+    }
+   ],
+   "note": "small-strain beam theory with the pseudo-rigid-body model; effort is the input torque needed to hold the pose",
+   "peak_energy_nmm": 7.87488,
+   "peak_input_effort_nmm": 199.645
+  },
+  "grubler_count": 1,
+  "mobility": 1,
+  "outputs": {
+   "stage_drop_mm": {
+    "at_max": 1.93566e-12,
+    "at_min": 4.52,
+    "dwell_fraction": 0.0,
+    "max": 2.28266e-26,
+    "min": -0.124405,
+    "net_per_cycle": 0.0,
+    "stroke": 0.124405,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": 0.0550177,
+     "mean": -7.85999e-16,
+     "min": -0.0550177,
+     "start": 0.0550177,
+     "unit": "mm/deg"
+    }
+   },
+   "stage_tilt_deg": {
+    "at_max": 2.57001,
+    "at_min": -1.84536,
+    "dwell_fraction": 1.0,
+    "max": 1.15295e-14,
+    "mechanical_advantage": {
+     "max": null,
+     "min": null,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": -1.0017e-14,
+    "net_per_cycle": 0.0,
+    "stroke": 2.15464e-14,
+    "unit": "deg",
+    "velocity_ratio": {
+     "max": 1.29562e-15,
+     "mean": -2.25175e-16,
+     "min": -8.27009e-16,
+     "start": 2.64186e-16,
+     "unit": "deg/deg"
+    }
+   },
+   "stage_travel_mm": {
+    "at_max": -4.52,
+    "at_min": 4.52,
+    "dwell_fraction": 0.0,
+    "max": 3.15228,
+    "min": -3.15228,
+    "net_per_cycle": 0.0,
+    "stroke": 6.30457,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": -0.69596,
+     "mean": -0.697408,
+     "min": -0.698132,
+     "start": -0.69596,
+     "unit": "mm/deg"
+    }
+   }
+  },
+  "primary_output": "stage_travel_mm",
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "deg"
+  },
+  "traces": {
+   "stage_centre": {
+    "aspect_ratio": 0.0201,
+    "closed": true,
+    "height_mm": 0.124,
+    "length_mm": 12.622,
+    "straight_fraction": 0.35,
+    "width_mm": 6.305
+   }
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "largest joint error 1.4e-14 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "no jump between consecutive frames (0 step halvings)",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "flexures.hinges.0.stiffness_nmm_per_rad within 2.9e-05%; flexures.hinges.0.max_angle_deg within 5.2e-05%; outputs.stage_travel_mm.stroke within 5.6e-05%; outputs.stage_drop_mm.stroke within 0.00034%; flexures.peak_energy_nmm within 6.1e-05%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "swept extent 85.5 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "all sections present, 285 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "compliant_joint.notch_hinge_parallelogram",
+ "key": "1fc1a94941a8c178c7e28d0528f2f8852239eeefe291eeba6c834179e6298392",
+ "motion_signature": {
+  "input": "linear_reciprocating",
+  "output": "linear_reciprocating",
+  "paths": {
+   "stage_centre": [
+    0.70186,
+    -0.0,
+    0.0,
+    -0.01385,
+    0.07793,
+    0.0,
+    0.0,
+    -0.00347,
+    0.02814,
+    0.0,
+    -0.0,
+    -0.00155,
+    0.01443,
+    0.0,
+    -0.0,
+    -0.00087,
+    0.00878,
+    0.0,
+    0.0,
+    -0.00056,
+    0.00593,
+    -0.0,
+    0.0,
+    -0.0004,
+    0.70186,
+    0.0,
+    -0.0,
+    -0.01385,
+    0.07793,
+    0.0,
+    -0.0,
+    -0.00347,
+    0.02814,
+    0.0,
+    0.0,
+    -0.00155,
+    0.01443,
+    0.0,
+    0.0,
+    -0.00087,
+    0.00878,
+    0.0,
+    -0.0,
+    -0.00056,
+    0.00593,
+    -0.0,
+    -0.0,
+    -0.0004
+   ]
+  },
+  "profiles": {
+   "stage_drop_mm": [
+    -0.0,
+    0.0,
+    -0.96256,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.24119,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.10768,
+    0.0,
+    0.0,
+    -0.0,
+    -0.06096,
+    -0.0
+   ],
+   "stage_tilt_deg": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "stage_travel_mm": [
+    0.99289,
+    0.0,
+    0.0,
+    0.0,
+    0.11028,
+    0.0,
+    -0.0,
+    0.0,
+    0.03984,
+    0.0,
+    -0.0,
+    0.0,
+    0.02044,
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "link_mm": 40.0,
+    "max_strain_percent": 1.5,
+    "radius_mm": 5.0,
+    "thickness_mm": 1.0
+   }
+  },
+  {
+   "name": "link_mm-0",
+   "params": {
+    "link_mm": 30.0,
+    "max_strain_percent": 1.5,
+    "radius_mm": 5.0,
+    "thickness_mm": 1.0
+   }
+  },
+  {
+   "name": "link_mm-1",
+   "params": {
+    "link_mm": 37.5,
+    "max_strain_percent": 1.5,
+    "radius_mm": 5.0,
+    "thickness_mm": 1.0
+   }
+  },
+  {
+   "name": "link_mm-2",
+   "params": {
+    "link_mm": 45.0,
+    "max_strain_percent": 1.5,
+    "radius_mm": 5.0,
+    "thickness_mm": 1.0
+   }
+  },
+  {
+   "name": "link_mm-3",
+   "params": {
+    "link_mm": 52.5,
+    "max_strain_percent": 1.5,
+    "radius_mm": 5.0,
+    "thickness_mm": 1.0
+   }
+  },
+  {
+   "name": "link_mm-4",
+   "params": {
+    "link_mm": 60.0,
+    "max_strain_percent": 1.5,
+    "radius_mm": 5.0,
+    "thickness_mm": 1.0
+   }
+  },
+  {
+   "name": "thickness_mm-0",
+   "params": {
+    "link_mm": 40.0,
+    "max_strain_percent": 1.5,
+    "radius_mm": 5.0,
+    "thickness_mm": 0.6
+   }
+  },
+  {
+   "name": "thickness_mm-1",
+   "params": {
+    "link_mm": 40.0,
+    "max_strain_percent": 1.5,
+    "radius_mm": 5.0,
+    "thickness_mm": 0.825
+   }
+  },
+  {
+   "name": "thickness_mm-2",
+   "params": {
+    "link_mm": 40.0,
+    "max_strain_percent": 1.5,
+    "radius_mm": 5.0,
+    "thickness_mm": 1.05
+   }
+  },
+  {
+   "name": "thickness_mm-3",
+   "params": {
+    "link_mm": 40.0,
+    "max_strain_percent": 1.5,
+    "radius_mm": 5.0,
+    "thickness_mm": 1.275
+   }
+  },
+  {
+   "name": "thickness_mm-4",
+   "params": {
+    "link_mm": 40.0,
+    "max_strain_percent": 1.5,
+    "radius_mm": 5.0,
+    "thickness_mm": 1.5
+   }
+  }
+ ]
+}

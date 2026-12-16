@@ -1,0 +1,335 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": 0.0,
+   "input": "crank_angle_deg",
+   "mode": "rotate",
+   "to": 360.0,
+   "unit": "deg"
+  },
+  "dead_points": {
+   "at": [
+    90.6817,
+    261.652
+   ],
+   "note": "input positions where the primary output reverses; it cannot drive the input from here",
+   "unit": "deg"
+  },
+  "grubler_count": 1,
+  "mobility": 1,
+  "outputs": {
+   "foot_x_mm": {
+    "at_max": 261.652,
+    "at_min": 90.6817,
+    "dwell_fraction": 0.0,
+    "max": -11.3879,
+    "min": -75.4698,
+    "net_per_cycle": 0.0,
+    "stroke": 64.0819,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": 0.988098,
+     "mean": 7.89492e-17,
+     "min": -0.451211,
+     "start": -0.451211,
+     "unit": "mm/deg"
+    }
+   },
+   "foot_y_mm": {
+    "at_max": 181.226,
+    "at_min": 312.583,
+    "dwell_fraction": 0.3,
+    "max": -2.795,
+    "min": -25.9698,
+    "net_per_cycle": 0.0,
+    "stroke": 23.1748,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": 0.387124,
+     "mean": 2.96059e-17,
+     "min": -0.657936,
+     "start": 0.0104647,
+     "unit": "mm/deg"
+    }
+   },
+   "lower_rocker_angle_deg": {
+    "at_max": 91.3752,
+    "at_min": 228.394,
+    "dwell_fraction": 0.025,
+    "max": 127.963,
+    "mechanical_advantage": {
+     "max": null,
+     "min": 0.717184,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": 42.6104,
+    "net_per_cycle": 0.0,
+    "stroke": 85.3522,
+    "unit": "deg",
+    "velocity_ratio": {
+     "max": 0.580555,
+     "mean": 0.0,
+     "min": -1.39434,
+     "start": 0.558271,
+     "unit": "deg/deg"
+    }
+   }
+  },
+  "primary_output": "foot_x_mm",
+  "quick_return_ratio": 1.10563,
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "deg"
+  },
+  "traces": {
+   "foot": {
+    "aspect_ratio": 0.3906,
+    "closed": true,
+    "height_mm": 23.156,
+    "length_mm": 150.285,
+    "straight_fraction": 0.3203,
+    "width_mm": 64.074
+   }
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "largest joint error 1.7e-09 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "no jump between consecutive frames (0 step halvings)",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "full 360 deg rotation completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "outputs.lower_rocker_angle_deg.max within 0.0015%; outputs.lower_rocker_angle_deg.min within 0.00011%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "swept extent 93.1 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "all sections present, 299 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "linkage.klann_leg",
+ "key": "1023050b2e69248f5b6694e787eb486424435519d3bb99745770244ec784d7df",
+ "motion_signature": {
+  "input": "rotary_continuous",
+  "output": "path_closed",
+  "paths": {
+   "foot": [
+    0.0916,
+    0.42112,
+    -0.08231,
+    0.21191,
+    0.0404,
+    -0.09961,
+    -0.01775,
+    -0.01593,
+    0.02783,
+    0.00288,
+    -0.02523,
+    0.01477,
+    0.00987,
+    0.00866,
+    -0.00498,
+    -0.0183,
+    0.0058,
+    0.00528,
+    -0.0001,
+    -0.00306,
+    -0.00479,
+    0.00919,
+    0.00281,
+    -0.00492,
+    -0.02869,
+    -0.85817,
+    0.02807,
+    -0.03408,
+    -0.00389,
+    0.07078,
+    -0.00898,
+    0.04641,
+    -0.00033,
+    -0.02939,
+    0.00398,
+    -0.01388,
+    -0.00312,
+    -0.00386,
+    0.00531,
+    0.01752,
+    -0.00591,
+    0.0016,
+    0.00419,
+    -0.0075,
+    -0.00396,
+    -0.0037,
+    0.00341,
+    0.00111
+   ]
+  },
+  "profiles": {
+   "foot_x_mm": [
+    0.03982,
+    0.96739,
+    -0.08124,
+    0.09708,
+    0.09256,
+    -0.16353,
+    -0.06155,
+    0.08073,
+    0.02031,
+    -0.01959,
+    0.00314,
+    -0.00238,
+    -0.0081,
+    0.0047,
+    0.00495,
+    -0.0026
+   ],
+   "foot_y_mm": [
+    -0.7996,
+    -0.16426,
+    0.48645,
+    0.17821,
+    -0.19637,
+    -0.08627,
+    0.08333,
+    -0.03928,
+    -0.04166,
+    0.07214,
+    0.02443,
+    -0.05137,
+    -0.01107,
+    0.0213,
+    0.00054,
+    -0.00323
+   ],
+   "lower_rocker_angle_deg": [
+    0.36451,
+    -0.89394,
+    -0.24022,
+    0.00261,
+    0.04831,
+    0.07775,
+    0.01852,
+    -0.03418,
+    -0.01775,
+    0.00027,
+    0.00418,
+    0.00735,
+    0.0022,
+    -0.00352,
+    -0.00208,
+    -0.00015
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "crank_mm": 11.0,
+    "scale_ratio": 1.0
+   }
+  },
+  {
+   "name": "scale_ratio-0",
+   "params": {
+    "crank_mm": 11.0,
+    "scale_ratio": 0.5
+   }
+  },
+  {
+   "name": "scale_ratio-1",
+   "params": {
+    "crank_mm": 11.0,
+    "scale_ratio": 0.875
+   }
+  },
+  {
+   "name": "scale_ratio-2",
+   "params": {
+    "crank_mm": 11.0,
+    "scale_ratio": 1.25
+   }
+  },
+  {
+   "name": "scale_ratio-3",
+   "params": {
+    "crank_mm": 11.0,
+    "scale_ratio": 1.625
+   }
+  },
+  {
+   "name": "scale_ratio-4",
+   "params": {
+    "crank_mm": 11.0,
+    "scale_ratio": 2.0
+   }
+  },
+  {
+   "name": "crank_mm-0",
+   "params": {
+    "crank_mm": 9.5,
+    "scale_ratio": 1.0
+   }
+  },
+  {
+   "name": "crank_mm-1",
+   "params": {
+    "crank_mm": 10.25,
+    "scale_ratio": 1.0
+   }
+  },
+  {
+   "name": "crank_mm-3",
+   "params": {
+    "crank_mm": 11.75,
+    "scale_ratio": 1.0
+   }
+  },
+  {
+   "name": "crank_mm-4",
+   "params": {
+    "crank_mm": 12.5,
+    "scale_ratio": 1.0
+   }
+  }
+ ]
+}

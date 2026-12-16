@@ -1,0 +1,204 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": 0.0,
+   "input": "master_height_mm",
+   "mode": "there_and_back",
+   "other_inputs": [
+    {
+     "from": 0.0,
+     "input": "piston_travel_mm",
+     "to": 12.1962,
+     "unit": "mm",
+     "wave": "keyframes"
+    }
+   ],
+   "to": 30.0,
+   "unit": "mm",
+   "wave": "keyframes"
+  },
+  "grubler_count": 2,
+  "mobility": 2,
+  "outputs": {
+   "ball_out_mm": {
+    "at_max": 0.0,
+    "at_max_cycle_percent": 29.1667,
+    "at_min": 0.0,
+    "at_min_cycle_percent": 83.3333,
+    "max": 3.0,
+    "min": -2.66454e-15,
+    "net_per_cycle": 0.0,
+    "stroke": 3.0,
+    "unit": "mm"
+   },
+   "master_height_mm": {
+    "at_max": 30.0,
+    "at_max_cycle_percent": 0.0,
+    "at_min": 0.0,
+    "at_min_cycle_percent": 20.0,
+    "max": 30.0,
+    "min": -1.77636e-15,
+    "net_per_cycle": 0.0,
+    "stroke": 30.0,
+    "unit": "mm"
+   },
+   "piston_travel_mm": {
+    "at_max": 0.0,
+    "at_max_cycle_percent": 34.1667,
+    "at_min": 30.0,
+    "at_min_cycle_percent": 0.0,
+    "max": 12.1962,
+    "min": -3.19744e-14,
+    "net_per_cycle": 0.0,
+    "stroke": 12.1962,
+    "unit": "mm"
+   },
+   "tool_lift_mm": {
+    "at_max": 21.0,
+    "at_max_cycle_percent": 52.5,
+    "at_min": 0.0,
+    "at_min_cycle_percent": 72.5,
+    "max": 21.0,
+    "min": 5.11456e-15,
+    "net_per_cycle": 0.0,
+    "stroke": 21.0,
+    "unit": "mm"
+   }
+  },
+  "primary_output": "tool_lift_mm",
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "mm"
+  }
+ },
+ "gates": [
+  {
+   "detail": "2 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 5
+  },
+  {
+   "detail": "largest joint error 8.5e-09 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 5
+  },
+  {
+   "detail": "solved by continuation; direction test skipped for stepping or multi-input motion",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 5
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 5
+  },
+  {
+   "detail": "outputs.ball_out_mm.stroke within 0%; outputs.tool_lift_mm.stroke within 0%; outputs.tool_lift_mm.net_per_cycle within 0%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 5
+  },
+  {
+   "detail": "swept extent 141.9 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 5
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 5
+  },
+  {
+   "detail": "all sections present, 300 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "lock.tool_changer",
+ "key": "d1a860309a28a440f0a84006e91d68670dfd0c9571352f3c5d3f4f544e431dea",
+ "motion_signature": {
+  "input": "linear_stroke",
+  "output": "linear_stroke",
+  "paths": {},
+  "profiles": {
+   "ball_out_mm": [
+    -0.88396,
+    0.25385,
+    -0.10267,
+    0.06399,
+    0.18889,
+    -0.21045,
+    0.05075,
+    -0.10351,
+    -0.02418,
+    0.14061,
+    0.01082,
+    0.10568,
+    -0.02906,
+    -0.06978,
+    -0.05796,
+    -0.0746
+   ],
+   "tool_lift_mm": [
+    -0.6636,
+    0.26273,
+    0.40929,
+    -0.38435,
+    -0.15206,
+    0.32314,
+    0.00972,
+    -0.15457,
+    0.0,
+    0.0,
+    0.05413,
+    0.06543,
+    -0.09048,
+    -0.04974,
+    0.07662,
+    0.00968
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "ball_out_mm": 3.0
+   }
+  },
+  {
+   "name": "ball_out_mm-0",
+   "params": {
+    "ball_out_mm": 2.0
+   }
+  },
+  {
+   "name": "ball_out_mm-1",
+   "params": {
+    "ball_out_mm": 2.25
+   }
+  },
+  {
+   "name": "ball_out_mm-2",
+   "params": {
+    "ball_out_mm": 2.5
+   }
+  },
+  {
+   "name": "ball_out_mm-3",
+   "params": {
+    "ball_out_mm": 2.75
+   }
+  }
+ ]
+}

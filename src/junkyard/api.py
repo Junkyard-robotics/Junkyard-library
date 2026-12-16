@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 import junkyard
-from junkyard import DISCLAIMER, SCHEMA_VERSION, __version__
+from junkyard import DISCLAIMER, SCHEMA_VERSION, __version__, prebuilt
 from junkyard.build import emit as emitter
 from junkyard.build.mechanism import (
     MechanismBuild,
@@ -42,9 +42,11 @@ def _report_to_stderr(result: MechanismBuild, hit: bool) -> None:
 class Library:
     """A loaded catalog whose records are solved when first needed.
 
-    Opening only reads the text files. A mechanism's record comes from the
-    local build cache or from solving it now. ``catalog_hash`` and search need
-    every record, so they solve whatever the cache does not have.
+    Opening only reads the text files. A mechanism's record comes, in this
+    order, from the local build cache, from the solved results shipped in
+    ``prebuilt/`` (used only when its content key matches) or from solving it
+    now. ``catalog_hash`` and search need every record, so they solve whatever
+    neither source has; with current ``prebuilt/`` files that is nothing.
     """
 
     def __init__(self, root: Path | str = REPO_ROOT) -> None:
@@ -80,13 +82,15 @@ class Library:
                 except Exception:
                     found = None
             if found is None:
+                found = prebuilt.load(self.root, entry, key)
+            if found is None:
                 todo.append(mid)
             else:
                 self._keep(found)
         if todo:
             print(
-                f"junkyard: solving {len(todo)} mechanism(s) with no cached result; "
-                "this can take minutes, and the result is cached for next time.",
+                f"junkyard: solving {len(todo)} mechanism(s) with no current prebuilt or cached "
+                "result; this can take minutes, and the result is cached for next time.",
                 file=sys.stderr,
                 flush=True,
             )

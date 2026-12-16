@@ -1,0 +1,357 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": -4.0,
+   "input": "misalignment_deg",
+   "mode": "there_and_back",
+   "to": 4.0,
+   "unit": "deg"
+  },
+  "elastic": {
+   "beams": [
+    {
+     "bending_stiffness_nmm2": 100800.0,
+     "hinges_count": 24,
+     "joint": "flex",
+     "length_mm": 16.0,
+     "peak_strain_percent": 0.262118,
+     "peak_stress_mpa": 183.483,
+     "strain_limit_percent": 0.4,
+     "strain_use_percent": 65.5296,
+     "thickness_mm": 1.2
+    }
+   ],
+   "input_effort_nmm": {
+    "at_max": 4.0,
+    "at_min": -4.0,
+    "max": 439.824,
+    "min": -439.824
+   },
+   "input_stiffness_nmm_per_rad": 6300.0,
+   "note": "least elastic energy on every frame (large deflections, Euler-Bernoulli beams, no friction, no inertia); effort is the torque the input needs to hold each pose; stiffness is at the reference pose",
+   "peak_energy_nmm": 15.3527,
+   "peak_input_effort_nmm": 439.824,
+   "strain_within_limit": true
+  },
+  "grubler_count": 23,
+  "mobility": 1,
+  "outputs": {
+   "hub_float_mm": {
+    "at_max": 4.0,
+    "at_min": -9.79717e-16,
+    "dwell_fraction": 0.0,
+    "max": 0.00649038,
+    "min": -2.04143e-37,
+    "net_per_cycle": 0.0,
+    "stroke": 0.00649038,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": 0.00324677,
+     "mean": null,
+     "min": -0.00324677,
+     "start": 4.45052e-14,
+     "unit": "mm/deg"
+    }
+   },
+   "shaft_tilt_deg": {
+    "at_max": 4.0,
+    "at_min": -4.0,
+    "dwell_fraction": 0.0,
+    "max": 4.0,
+    "mechanical_advantage": {
+     "max": 1.0,
+     "min": 1.0,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": -4.0,
+    "net_per_cycle": 0.0,
+    "stroke": 8.0,
+    "unit": "deg",
+    "velocity_ratio": {
+     "max": 1.0,
+     "mean": null,
+     "min": 1.0,
+     "start": 1.0,
+     "unit": "deg/deg"
+    }
+   }
+  },
+  "primary_output": "shaft_tilt_deg",
+  "redundant_constraints": -22,
+  "singular_inputs": {
+   "at": [],
+   "unit": "deg"
+  },
+  "traces": {
+   "output_shaft_end": {
+    "aspect_ratio": 0.0175,
+    "closed": true,
+    "height_mm": 4.185,
+    "length_mm": 8.378,
+    "straight_fraction": 0.3704,
+    "width_mm": 0.073
+   }
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame; -22 redundant constraint(s) (overconstrained but mobile)",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 14
+  },
+  {
+   "detail": "largest joint error 5.3e-15 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 14
+  },
+  {
+   "detail": "no jump between consecutive frames (0 step halvings)",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 14
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 14
+  },
+  {
+   "detail": "elastic.input_stiffness_nmm_per_rad within 1.4e-14%; elastic.beams.0.peak_strain_percent within 0.12%; outputs.shaft_tilt_deg.stroke within 0%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 14
+  },
+  {
+   "detail": "swept extent 65.9 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 14
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 14
+  },
+  {
+   "detail": "all sections present, 299 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "coupling_guide.beam_coupling",
+ "key": "c74945ea3ff9022fbfa881ed9df0205b257f03a67d13ed45d46aee55552af50f",
+ "motion_signature": {
+  "input": "rotary_continuous",
+  "output": "rotary_continuous",
+  "paths": {
+   "output_shaft_end": [
+    0.70189,
+    -0.0,
+    0.01225,
+    0.0,
+    -0.07798,
+    -0.0,
+    -0.00307,
+    -0.0,
+    0.02816,
+    -0.0,
+    0.00137,
+    0.0,
+    -0.01444,
+    -0.0,
+    -0.00077,
+    -0.0,
+    0.00879,
+    0.0,
+    0.0005,
+    0.0,
+    -0.00593,
+    0.0,
+    -0.00035,
+    0.0,
+    -0.70189,
+    -0.0,
+    0.01225,
+    -0.0,
+    0.07798,
+    0.0,
+    -0.00307,
+    0.0,
+    -0.02816,
+    0.0,
+    0.00137,
+    -0.0,
+    0.01444,
+    0.0,
+    -0.00077,
+    0.0,
+    -0.00879,
+    -0.0,
+    0.0005,
+    -0.0,
+    0.00593,
+    -0.0,
+    -0.00035,
+    -0.0
+   ]
+  },
+  "profiles": {
+   "hub_float_mm": [
+    0.0,
+    0.0,
+    -1.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.00012,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0
+   ],
+   "shaft_tilt_deg": [
+    -0.0,
+    -1.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "flex_length_mm": 16.0,
+    "max_strain_percent": 0.4,
+    "misalignment_deg": 4.0,
+    "modulus_mpa": 70000.0,
+    "thickness_mm": 1.2
+   }
+  },
+  {
+   "name": "flex_length_mm-0",
+   "params": {
+    "flex_length_mm": 14.0,
+    "max_strain_percent": 0.4,
+    "misalignment_deg": 4.0,
+    "modulus_mpa": 70000.0,
+    "thickness_mm": 1.2
+   }
+  },
+  {
+   "name": "flex_length_mm-1",
+   "params": {
+    "flex_length_mm": 16.5,
+    "max_strain_percent": 0.4,
+    "misalignment_deg": 4.0,
+    "modulus_mpa": 70000.0,
+    "thickness_mm": 1.2
+   }
+  },
+  {
+   "name": "flex_length_mm-2",
+   "params": {
+    "flex_length_mm": 19.0,
+    "max_strain_percent": 0.4,
+    "misalignment_deg": 4.0,
+    "modulus_mpa": 70000.0,
+    "thickness_mm": 1.2
+   }
+  },
+  {
+   "name": "flex_length_mm-3",
+   "params": {
+    "flex_length_mm": 21.5,
+    "max_strain_percent": 0.4,
+    "misalignment_deg": 4.0,
+    "modulus_mpa": 70000.0,
+    "thickness_mm": 1.2
+   }
+  },
+  {
+   "name": "flex_length_mm-4",
+   "params": {
+    "flex_length_mm": 24.0,
+    "max_strain_percent": 0.4,
+    "misalignment_deg": 4.0,
+    "modulus_mpa": 70000.0,
+    "thickness_mm": 1.2
+   }
+  },
+  {
+   "name": "misalignment_deg-0",
+   "params": {
+    "flex_length_mm": 16.0,
+    "max_strain_percent": 0.4,
+    "misalignment_deg": 2.0,
+    "modulus_mpa": 70000.0,
+    "thickness_mm": 1.2
+   }
+  },
+  {
+   "name": "misalignment_deg-1",
+   "params": {
+    "flex_length_mm": 16.0,
+    "max_strain_percent": 0.4,
+    "misalignment_deg": 2.75,
+    "modulus_mpa": 70000.0,
+    "thickness_mm": 1.2
+   }
+  },
+  {
+   "name": "misalignment_deg-2",
+   "params": {
+    "flex_length_mm": 16.0,
+    "max_strain_percent": 0.4,
+    "misalignment_deg": 3.5,
+    "modulus_mpa": 70000.0,
+    "thickness_mm": 1.2
+   }
+  },
+  {
+   "name": "misalignment_deg-3",
+   "params": {
+    "flex_length_mm": 16.0,
+    "max_strain_percent": 0.4,
+    "misalignment_deg": 4.25,
+    "modulus_mpa": 70000.0,
+    "thickness_mm": 1.2
+   }
+  },
+  {
+   "name": "misalignment_deg-4",
+   "params": {
+    "flex_length_mm": 16.0,
+    "max_strain_percent": 0.4,
+    "misalignment_deg": 5.0,
+    "modulus_mpa": 70000.0,
+    "thickness_mm": 1.2
+   }
+  }
+ ]
+}

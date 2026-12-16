@@ -1,0 +1,218 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": 0.0,
+   "input": "driver_turn_deg",
+   "mode": "rotate",
+   "to": 360.0,
+   "unit": "deg"
+  },
+  "grubler_count": 1,
+  "mobility": 1,
+  "outputs": {
+   "driven_turn_deg": {
+    "at_max": 0.0,
+    "at_min": 90.0,
+    "dwell_fraction": 0.75,
+    "max": 0.0,
+    "mechanical_advantage": {
+     "max": null,
+     "min": 1.0,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": -90.0,
+    "net_per_cycle": -90.0,
+    "stroke": 90.0,
+    "unit": "deg",
+    "velocity_ratio": {
+     "max": 0.0,
+     "mean": -0.25,
+     "min": -1.0,
+     "start": -1.0,
+     "unit": "deg/deg"
+    }
+   },
+   "driver_turn_deg": {
+    "at_max": 360.0,
+    "at_min": 0.0,
+    "dwell_fraction": 0.0,
+    "max": 360.0,
+    "mechanical_advantage": {
+     "max": 1.0,
+     "min": 1.0,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": 0.0,
+    "net_per_cycle": 360.0,
+    "stroke": 360.0,
+    "unit": "deg",
+    "velocity_ratio": {
+     "max": 1.0,
+     "mean": 1.0,
+     "min": 1.0,
+     "start": 1.0,
+     "unit": "deg/deg"
+    }
+   }
+  },
+  "primary_output": "driven_turn_deg",
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "deg"
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "largest joint error 7.1e-15 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "solved by continuation; direction test skipped for stepping or multi-input motion",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "full 360 deg rotation completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "outputs.driven_turn_deg.net_per_cycle within 0%; outputs.driven_turn_deg.stroke within 0%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "swept extent 100.0 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "all sections present, 296 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "cam_intermittent.intermittent_gearing",
+ "key": "8cdf23df5d6b3b43a2a4ee5a8ba3ab12820d6a30ea062dd62ef78143d2052c98",
+ "motion_signature": {
+  "input": "rotary_continuous",
+  "output": "rotary_intermittent",
+  "paths": {},
+  "profiles": {
+   "driven_turn_deg": [
+    0.66193,
+    0.66193,
+    0.33119,
+    0.0,
+    0.07368,
+    -0.07368,
+    0.0,
+    0.0,
+    0.02662,
+    0.02662,
+    0.03707,
+    0.0,
+    0.01366,
+    -0.01366,
+    -0.0,
+    -0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "mesh_teeth_count": 6.0,
+    "module_mm": 2.0
+   }
+  },
+  {
+   "name": "mesh_teeth_count-0",
+   "params": {
+    "mesh_teeth_count": 3.0,
+    "module_mm": 2.0
+   }
+  },
+  {
+   "name": "mesh_teeth_count-1",
+   "params": {
+    "mesh_teeth_count": 5.0,
+    "module_mm": 2.0
+   }
+  },
+  {
+   "name": "mesh_teeth_count-2",
+   "params": {
+    "mesh_teeth_count": 8.0,
+    "module_mm": 2.0
+   }
+  },
+  {
+   "name": "mesh_teeth_count-3",
+   "params": {
+    "mesh_teeth_count": 10.0,
+    "module_mm": 2.0
+   }
+  },
+  {
+   "name": "mesh_teeth_count-4",
+   "params": {
+    "mesh_teeth_count": 12.0,
+    "module_mm": 2.0
+   }
+  },
+  {
+   "name": "module_mm-0",
+   "params": {
+    "mesh_teeth_count": 6.0,
+    "module_mm": 1.0
+   }
+  },
+  {
+   "name": "module_mm-1",
+   "params": {
+    "mesh_teeth_count": 6.0,
+    "module_mm": 1.5
+   }
+  },
+  {
+   "name": "module_mm-3",
+   "params": {
+    "mesh_teeth_count": 6.0,
+    "module_mm": 2.5
+   }
+  },
+  {
+   "name": "module_mm-4",
+   "params": {
+    "mesh_teeth_count": 6.0,
+    "module_mm": 3.0
+   }
+  }
+ ]
+}

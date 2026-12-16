@@ -1,0 +1,276 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": 0.0,
+   "input": "draw_travel_mm",
+   "mode": "there_and_back",
+   "to": 2.0,
+   "unit": "mm"
+  },
+  "flexures": {
+   "hinges": [
+    {
+     "joint": "joint 1 (flexure)",
+     "max_angle_deg": 8.02141,
+     "model": "leaf",
+     "peak_angle_deg": 2.05087,
+     "peak_strain_percent": 0.178972,
+     "stiffness_nmm_per_rad": 13333.3
+    },
+    {
+     "joint": "joint 2 (flexure)",
+     "max_angle_deg": 8.02141,
+     "model": "leaf",
+     "peak_angle_deg": 2.05087,
+     "peak_strain_percent": 0.178972,
+     "stiffness_nmm_per_rad": 13333.3
+    }
+   ],
+   "note": "small-strain beam theory with the pseudo-rigid-body model; effort is the input force needed to hold the pose",
+   "peak_energy_nmm": 17.0833,
+   "peak_input_effort_n": 16.9762
+  },
+  "grubler_count": 1,
+  "mobility": 1,
+  "outputs": {
+   "draw_travel_mm": {
+    "at_max": 2.0,
+    "at_min": 0.0,
+    "dwell_fraction": 0.0,
+    "max": 2.0,
+    "mechanical_advantage": {
+     "max": 1.0,
+     "min": 1.0,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": 0.0,
+    "net_per_cycle": 0.0,
+    "stroke": 2.0,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": 1.0,
+     "mean": null,
+     "min": 1.0,
+     "start": 1.0,
+     "unit": "mm/mm"
+    }
+   },
+   "finger_bend_deg": {
+    "at_max": 2.0,
+    "at_min": 0.0,
+    "dwell_fraction": 0.0,
+    "max": 2.05087,
+    "min": 5.22648e-09,
+    "net_per_cycle": 0.0,
+    "stroke": 2.05087,
+    "unit": "deg",
+    "velocity_ratio": {
+     "max": 1.03075,
+     "mean": null,
+     "min": 1.02039,
+     "start": 1.02537,
+     "unit": "deg/mm"
+    }
+   },
+   "tip_gap_mm": {
+    "at_max": 0.0,
+    "at_min": 2.0,
+    "dwell_fraction": 0.0,
+    "max": 9.85943,
+    "mechanical_advantage": {
+     "max": 1.34249,
+     "min": 1.32348,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": 8.35902,
+    "net_per_cycle": 0.0,
+    "stroke": 1.50041,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": -0.744883,
+     "mean": null,
+     "min": -0.755583,
+     "start": -0.750192,
+     "unit": "mm/mm"
+    }
+   }
+  },
+  "primary_output": "finger_bend_deg",
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "mm"
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "largest joint error 9.3e-09 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "solved by continuation; direction test skipped for stepping or multi-input motion",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "outputs.finger_bend_deg.stroke within 0.00012%; outputs.tip_gap_mm.stroke within 0.00012%; outputs.draw_travel_mm.stroke within 0%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "swept extent 96.5 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "all sections present, 260 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "gripper.collet",
+ "key": "7807a5fb59d0c52390bcd709e0eb967066be1c45ef58a74d4af81557c5277599",
+ "motion_signature": {
+  "input": "linear_stroke",
+  "output": "rotary_oscillating",
+  "paths": {},
+  "profiles": {
+   "finger_bend_deg": [
+    0.0,
+    -1.0,
+    0.00126,
+    0.0,
+    -0.0,
+    2e-05,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0
+   ],
+   "tip_gap_mm": [
+    -0.0,
+    1.0,
+    -0.00178,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "draw_mm": 2.0,
+    "taper_deg": 10.0
+   }
+  },
+  {
+   "name": "taper_deg-0",
+   "params": {
+    "draw_mm": 2.0,
+    "taper_deg": 6.0
+   }
+  },
+  {
+   "name": "taper_deg-1",
+   "params": {
+    "draw_mm": 2.0,
+    "taper_deg": 8.25
+   }
+  },
+  {
+   "name": "taper_deg-2",
+   "params": {
+    "draw_mm": 2.0,
+    "taper_deg": 10.5
+   }
+  },
+  {
+   "name": "taper_deg-3",
+   "params": {
+    "draw_mm": 2.0,
+    "taper_deg": 12.75
+   }
+  },
+  {
+   "name": "taper_deg-4",
+   "params": {
+    "draw_mm": 2.0,
+    "taper_deg": 15.0
+   }
+  },
+  {
+   "name": "draw_mm-0",
+   "params": {
+    "draw_mm": 1.0,
+    "taper_deg": 10.0
+   }
+  },
+  {
+   "name": "draw_mm-1",
+   "params": {
+    "draw_mm": 1.5,
+    "taper_deg": 10.0
+   }
+  },
+  {
+   "name": "draw_mm-3",
+   "params": {
+    "draw_mm": 2.5,
+    "taper_deg": 10.0
+   }
+  },
+  {
+   "name": "draw_mm-4",
+   "params": {
+    "draw_mm": 3.0,
+    "taper_deg": 10.0
+   }
+  }
+ ]
+}

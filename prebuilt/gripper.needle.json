@@ -1,0 +1,389 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": 0.0,
+   "input": "piston_travel_mm",
+   "mode": "there_and_back",
+   "to": 8.0,
+   "unit": "mm"
+  },
+  "grubler_count": 1,
+  "mobility": 1,
+  "outputs": {
+   "needle_travel_mm": {
+    "at_max": 8.0,
+    "at_min": 0.0,
+    "dwell_fraction": 0.0,
+    "max": 11.3137,
+    "mechanical_advantage": {
+     "max": 0.707107,
+     "min": 0.707107,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": 0.0,
+    "net_per_cycle": 0.0,
+    "stroke": 11.3137,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": 1.41421,
+     "mean": 1.41421,
+     "min": 1.41421,
+     "start": 1.41421,
+     "unit": "mm/mm"
+    }
+   },
+   "tip_height_mm": {
+    "at_max": 0.0,
+    "at_min": 8.0,
+    "dwell_fraction": 0.0,
+    "max": 24.0,
+    "mechanical_advantage": {
+     "max": 1.0,
+     "min": 1.0,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": 16.0,
+    "net_per_cycle": 0.0,
+    "stroke": 8.0,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": -1.0,
+     "mean": -1.0,
+     "min": -1.0,
+     "start": -1.0,
+     "unit": "mm/mm"
+    }
+   },
+   "tip_shift_mm": {
+    "at_max": 8.0,
+    "at_min": 0.0,
+    "dwell_fraction": 0.0,
+    "max": 4.0,
+    "mechanical_advantage": {
+     "max": 1.0,
+     "min": 1.0,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": -4.0,
+    "net_per_cycle": 0.0,
+    "stroke": 8.0,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": 1.0,
+     "mean": 1.0,
+     "min": 1.0,
+     "start": 1.0,
+     "unit": "mm/mm"
+    }
+   }
+  },
+  "primary_output": "needle_travel_mm",
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "mm"
+  },
+  "traces": {
+   "left_tip": {
+    "aspect_ratio": 0.0,
+    "closed": true,
+    "height_mm": 8.0,
+    "length_mm": 22.627,
+    "straight_fraction": 0.9917,
+    "width_mm": 8.0
+   },
+   "right_tip": {
+    "aspect_ratio": 0.0,
+    "closed": true,
+    "height_mm": 8.0,
+    "length_mm": 22.627,
+    "straight_fraction": 0.9917,
+    "width_mm": 8.0
+   }
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 9
+  },
+  {
+   "detail": "largest joint error 4.9e-15 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 9
+  },
+  {
+   "detail": "no jump between consecutive frames (0 step halvings)",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 9
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 9
+  },
+  {
+   "detail": "outputs.needle_travel_mm.stroke within 7.5e-05%; outputs.tip_shift_mm.stroke within 2.2e-14%; outputs.tip_height_mm.stroke within 0%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 9
+  },
+  {
+   "detail": "swept extent 97.9 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 9
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 9
+  },
+  {
+   "detail": "all sections present, 287 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "gripper.needle",
+ "key": "bf542dedbf27b096888223b17821155ad9f77ce7e95fabd10fa1f624e7b6e563",
+ "motion_signature": {
+  "input": "linear_stroke",
+  "output": "linear_stroke",
+  "paths": {
+   "left_tip": [
+    -0.49638,
+    0.49638,
+    0.0,
+    0.0,
+    -0.05524,
+    0.05524,
+    -0.0,
+    0.0,
+    -0.01995,
+    0.01995,
+    -0.0,
+    0.0,
+    -0.01023,
+    0.01023,
+    0.0,
+    -0.0,
+    -0.00623,
+    0.00623,
+    0.0,
+    0.0,
+    -0.0042,
+    0.0042,
+    0.0,
+    0.0,
+    -0.49638,
+    0.49638,
+    -0.0,
+    -0.0,
+    -0.05524,
+    0.05524,
+    -0.0,
+    0.0,
+    -0.01995,
+    0.01995,
+    -0.0,
+    0.0,
+    -0.01023,
+    0.01023,
+    -0.0,
+    -0.0,
+    -0.00623,
+    0.00623,
+    0.0,
+    -0.0,
+    -0.0042,
+    0.0042,
+    -0.0,
+    0.0
+   ],
+   "right_tip": [
+    0.49638,
+    0.49638,
+    0.0,
+    -0.0,
+    0.05524,
+    0.05524,
+    0.0,
+    0.0,
+    0.01995,
+    0.01995,
+    -0.0,
+    -0.0,
+    0.01023,
+    0.01023,
+    0.0,
+    -0.0,
+    0.00623,
+    0.00623,
+    0.0,
+    0.0,
+    0.0042,
+    0.0042,
+    -0.0,
+    0.0,
+    0.49638,
+    0.49638,
+    -0.0,
+    0.0,
+    0.05524,
+    0.05524,
+    0.0,
+    0.0,
+    0.01995,
+    0.01995,
+    -0.0,
+    0.0,
+    0.01023,
+    0.01023,
+    0.0,
+    0.0,
+    0.00623,
+    0.00623,
+    -0.0,
+    -0.0,
+    0.0042,
+    0.0042,
+    0.0,
+    -0.0
+   ]
+  },
+  "profiles": {
+   "needle_travel_mm": [
+    -0.99286,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.11052,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.03993,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.02049,
+    -0.0,
+    -0.0,
+    0.0
+   ],
+   "tip_height_mm": [
+    0.99286,
+    -0.0,
+    0.0,
+    0.0,
+    0.11052,
+    0.0,
+    -0.0,
+    0.0,
+    0.03993,
+    -0.0,
+    0.0,
+    -0.0,
+    0.02049,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "tip_shift_mm": [
+    -0.99286,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.11052,
+    0.0,
+    0.0,
+    -0.0,
+    -0.03993,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.02049,
+    -0.0,
+    -0.0,
+    0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "needle_deg": 45.0,
+    "stroke_mm": 8.0
+   }
+  },
+  {
+   "name": "stroke_mm-0",
+   "params": {
+    "needle_deg": 45.0,
+    "stroke_mm": 4.0
+   }
+  },
+  {
+   "name": "stroke_mm-1",
+   "params": {
+    "needle_deg": 45.0,
+    "stroke_mm": 6.0
+   }
+  },
+  {
+   "name": "stroke_mm-3",
+   "params": {
+    "needle_deg": 45.0,
+    "stroke_mm": 10.0
+   }
+  },
+  {
+   "name": "stroke_mm-4",
+   "params": {
+    "needle_deg": 45.0,
+    "stroke_mm": 12.0
+   }
+  },
+  {
+   "name": "needle_deg-0",
+   "params": {
+    "needle_deg": 30.0,
+    "stroke_mm": 8.0
+   }
+  },
+  {
+   "name": "needle_deg-1",
+   "params": {
+    "needle_deg": 37.5,
+    "stroke_mm": 8.0
+   }
+  },
+  {
+   "name": "needle_deg-3",
+   "params": {
+    "needle_deg": 52.5,
+    "stroke_mm": 8.0
+   }
+  },
+  {
+   "name": "needle_deg-4",
+   "params": {
+    "needle_deg": 60.0,
+    "stroke_mm": 8.0
+   }
+  }
+ ]
+}

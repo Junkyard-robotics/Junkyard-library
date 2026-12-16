@@ -1,0 +1,269 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": 0.0,
+   "input": "shaft_angle_deg",
+   "mode": "rotate",
+   "to": 360.0,
+   "unit": "deg"
+  },
+  "dead_points": {
+   "at": [
+    120.0,
+    300.0
+   ],
+   "note": "input positions where the primary output reverses; it cannot drive the input from here",
+   "unit": "deg"
+  },
+  "grubler_count": 1,
+  "mobility": 1,
+  "outputs": {
+   "slider_travel_mm": {
+    "at_max": 300.0,
+    "at_min": 120.0,
+    "dwell_fraction": 0.0,
+    "max": 6.49201,
+    "min": -17.508,
+    "net_per_cycle": 0.0,
+    "stroke": 24.0,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": 0.210681,
+     "mean": 0.0,
+     "min": -0.210681,
+     "start": -0.191318,
+     "unit": "mm/deg"
+    }
+   }
+  },
+  "primary_output": "slider_travel_mm",
+  "quick_return_ratio": 1.0,
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "deg"
+  },
+  "traces": {
+   "sheave_centre": {
+    "aspect_ratio": 1.0,
+    "closed": true,
+    "height_mm": 24.0,
+    "length_mm": 75.39,
+    "straight_fraction": 0.05,
+    "width_mm": 24.0
+   }
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "largest joint error 1.4e-08 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "no jump between consecutive frames (0 step halvings)",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "full 360 deg rotation completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "outputs.slider_travel_mm.stroke within 0%; outputs.slider_travel_mm.max within 8.9e-06%; traces.sheave_centre.length_mm within 0.011%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "swept extent 204.9 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "all sections present, 293 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "linkage.eccentric_and_strap",
+ "key": "f722fd806eb584186134772d3613b9f974cca6f4ddb24741d235871e1f2c309b",
+ "motion_signature": {
+  "input": "rotary_continuous",
+  "output": "linear_reciprocating",
+  "paths": {
+   "sheave_centre": [
+    0.5,
+    0.86603,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    4e-05,
+    6e-05,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    3e-05,
+    6e-05,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "profiles": {
+   "slider_travel_mm": [
+    0.49981,
+    0.8657,
+    -0.01367,
+    0.02368,
+    -0.0,
+    -0.0,
+    1e-05,
+    2e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "eccentricity_mm": 12.0,
+    "rod_mm": 110.0,
+    "sheave_radius_mm": 32.0
+   }
+  },
+  {
+   "name": "eccentricity_mm-0",
+   "params": {
+    "eccentricity_mm": 5.0,
+    "rod_mm": 110.0,
+    "sheave_radius_mm": 32.0
+   }
+  },
+  {
+   "name": "eccentricity_mm-1",
+   "params": {
+    "eccentricity_mm": 8.75,
+    "rod_mm": 110.0,
+    "sheave_radius_mm": 32.0
+   }
+  },
+  {
+   "name": "eccentricity_mm-2",
+   "params": {
+    "eccentricity_mm": 12.5,
+    "rod_mm": 110.0,
+    "sheave_radius_mm": 32.0
+   }
+  },
+  {
+   "name": "eccentricity_mm-3",
+   "params": {
+    "eccentricity_mm": 16.25,
+    "rod_mm": 110.0,
+    "sheave_radius_mm": 32.0
+   }
+  },
+  {
+   "name": "eccentricity_mm-4",
+   "params": {
+    "eccentricity_mm": 20.0,
+    "rod_mm": 110.0,
+    "sheave_radius_mm": 32.0
+   }
+  },
+  {
+   "name": "rod_mm-0",
+   "params": {
+    "eccentricity_mm": 12.0,
+    "rod_mm": 80.0,
+    "sheave_radius_mm": 32.0
+   }
+  },
+  {
+   "name": "rod_mm-1",
+   "params": {
+    "eccentricity_mm": 12.0,
+    "rod_mm": 95.0,
+    "sheave_radius_mm": 32.0
+   }
+  },
+  {
+   "name": "rod_mm-3",
+   "params": {
+    "eccentricity_mm": 12.0,
+    "rod_mm": 125.0,
+    "sheave_radius_mm": 32.0
+   }
+  },
+  {
+   "name": "rod_mm-4",
+   "params": {
+    "eccentricity_mm": 12.0,
+    "rod_mm": 140.0,
+    "sheave_radius_mm": 32.0
+   }
+  }
+ ]
+}

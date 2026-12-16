@@ -1,0 +1,299 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": -27.0522,
+   "input": "input_angle_deg",
+   "mode": "there_and_back",
+   "to": 27.0522,
+   "unit": "deg"
+  },
+  "four_bar": {
+   "class": "double_rocker",
+   "coupler_mm": 40.0,
+   "grashof_margin_mm": 30.0,
+   "ground_mm": 100.0,
+   "input_mm": 80.0,
+   "is_grashof": true,
+   "output_mm": 90.0
+  },
+  "grubler_count": 1,
+  "mobility": 1,
+  "outputs": {
+   "output_angle_deg": {
+    "at_max": 27.0522,
+    "at_min": -13.507,
+    "dwell_fraction": 0.0,
+    "max": 130.676,
+    "mechanical_advantage": {
+     "max": null,
+     "min": 0.553418,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": 101.862,
+    "net_per_cycle": 0.0,
+    "stroke": 28.8143,
+    "unit": "deg",
+    "velocity_ratio": {
+     "max": 1.60673,
+     "mean": 0.373667,
+     "min": -1.80695,
+     "start": -1.80695,
+     "unit": "deg/deg"
+    }
+   }
+  },
+  "primary_output": "output_angle_deg",
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "deg"
+  },
+  "traces": {
+   "coupler_point": {
+    "aspect_ratio": 0.536,
+    "closed": true,
+    "height_mm": 35.629,
+    "length_mm": 113.447,
+    "straight_fraction": 0.1959,
+    "width_mm": 23.131
+   }
+  },
+  "transmission_angle_deg": {
+   "max": 89.9941,
+   "min": 23.2884,
+   "note": "acute angle between coupler and output bar; force passes best near 90 and poorly below about 40"
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "largest joint error 3.1e-10 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "no jump between consecutive frames (15 step halvings)",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "outputs.output_angle_deg.min within 2.2e-05%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "swept extent 114.9 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "all sections present, 280 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "linkage.four_bar_double_rocker",
+ "key": "e035b035563d4e7bb42f521e0203ec9d2b00e37fdb5dbc3787b9c6cf6942e4ac",
+ "motion_signature": {
+  "input": "rotary_oscillating",
+  "output": "rotary_oscillating",
+  "paths": {
+   "coupler_point": [
+    0.27528,
+    -0.56967,
+    -0.24036,
+    -0.1911,
+    0.0304,
+    0.02092,
+    -0.01921,
+    -0.05248,
+    0.00238,
+    -0.00407,
+    -0.01227,
+    -0.02057,
+    0.00301,
+    -0.00047,
+    -0.00621,
+    -0.01254,
+    0.00117,
+    -0.00051,
+    -0.00395,
+    -0.00779,
+    0.0009,
+    -0.00038,
+    -0.00278,
+    -0.0055,
+    0.27528,
+    -0.56967,
+    -0.24036,
+    -0.1911,
+    0.0304,
+    0.02092,
+    -0.01921,
+    -0.05248,
+    0.00238,
+    -0.00407,
+    -0.01227,
+    -0.02057,
+    0.00301,
+    -0.00047,
+    -0.00621,
+    -0.01254,
+    0.00117,
+    -0.00051,
+    -0.00395,
+    -0.00779,
+    0.0009,
+    -0.00038,
+    -0.00278,
+    -0.0055
+   ]
+  },
+  "profiles": {
+   "output_angle_deg": [
+    -0.86305,
+    -0.0,
+    0.4712,
+    -0.0,
+    -0.02674,
+    -0.0,
+    0.15592,
+    0.0,
+    -0.00225,
+    -0.0,
+    0.07719,
+    0.0,
+    0.00059,
+    -0.0,
+    0.04608,
+    0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "coupler_mm": 40.0,
+    "ground_mm": 100.0,
+    "input_mm": 80.0,
+    "output_mm": 90.0
+   }
+  },
+  {
+   "name": "coupler_mm-0",
+   "params": {
+    "coupler_mm": 30.0,
+    "ground_mm": 100.0,
+    "input_mm": 80.0,
+    "output_mm": 90.0
+   }
+  },
+  {
+   "name": "coupler_mm-1",
+   "params": {
+    "coupler_mm": 33.75,
+    "ground_mm": 100.0,
+    "input_mm": 80.0,
+    "output_mm": 90.0
+   }
+  },
+  {
+   "name": "coupler_mm-2",
+   "params": {
+    "coupler_mm": 37.5,
+    "ground_mm": 100.0,
+    "input_mm": 80.0,
+    "output_mm": 90.0
+   }
+  },
+  {
+   "name": "coupler_mm-3",
+   "params": {
+    "coupler_mm": 41.25,
+    "ground_mm": 100.0,
+    "input_mm": 80.0,
+    "output_mm": 90.0
+   }
+  },
+  {
+   "name": "coupler_mm-4",
+   "params": {
+    "coupler_mm": 45.0,
+    "ground_mm": 100.0,
+    "input_mm": 80.0,
+    "output_mm": 90.0
+   }
+  },
+  {
+   "name": "output_mm-0",
+   "params": {
+    "coupler_mm": 40.0,
+    "ground_mm": 100.0,
+    "input_mm": 80.0,
+    "output_mm": 85.0
+   }
+  },
+  {
+   "name": "output_mm-1",
+   "params": {
+    "coupler_mm": 40.0,
+    "ground_mm": 100.0,
+    "input_mm": 80.0,
+    "output_mm": 88.75
+   }
+  },
+  {
+   "name": "output_mm-2",
+   "params": {
+    "coupler_mm": 40.0,
+    "ground_mm": 100.0,
+    "input_mm": 80.0,
+    "output_mm": 92.5
+   }
+  },
+  {
+   "name": "output_mm-3",
+   "params": {
+    "coupler_mm": 40.0,
+    "ground_mm": 100.0,
+    "input_mm": 80.0,
+    "output_mm": 96.25
+   }
+  },
+  {
+   "name": "output_mm-4",
+   "params": {
+    "coupler_mm": 40.0,
+    "ground_mm": 100.0,
+    "input_mm": 80.0,
+    "output_mm": 100.0
+   }
+  }
+ ]
+}

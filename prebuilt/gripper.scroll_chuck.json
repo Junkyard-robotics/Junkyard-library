@@ -1,0 +1,308 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": 0.0,
+   "input": "scroll_turn_deg",
+   "mode": "there_and_back",
+   "to": 360.0,
+   "unit": "deg"
+  },
+  "grubler_count": 1,
+  "mobility": 1,
+  "outputs": {
+   "jaw_1_radius_mm": {
+    "at_max": 0.0,
+    "at_min": 360.0,
+    "dwell_fraction": 0.0,
+    "max": 24.0,
+    "min": 18.0,
+    "net_per_cycle": 0.0,
+    "stroke": 6.0,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": -0.0166667,
+     "mean": null,
+     "min": -0.0166667,
+     "start": -0.0166667,
+     "unit": "mm/deg"
+    }
+   },
+   "jaw_2_radius_mm": {
+    "at_max": 0.0,
+    "at_min": 360.0,
+    "dwell_fraction": 0.0,
+    "max": 24.0,
+    "min": 18.0,
+    "net_per_cycle": 0.0,
+    "stroke": 6.0,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": -0.0166667,
+     "mean": null,
+     "min": -0.0166667,
+     "start": -0.0166667,
+     "unit": "mm/deg"
+    }
+   },
+   "scroll_turn_deg": {
+    "at_max": 360.0,
+    "at_min": 0.0,
+    "dwell_fraction": 0.0,
+    "max": 360.0,
+    "mechanical_advantage": {
+     "max": 1.0,
+     "min": 1.0,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": 0.0,
+    "net_per_cycle": 0.0,
+    "stroke": 360.0,
+    "unit": "deg",
+    "velocity_ratio": {
+     "max": 1.0,
+     "mean": null,
+     "min": 1.0,
+     "start": 1.0,
+     "unit": "deg/deg"
+    }
+   }
+  },
+  "primary_output": "jaw_1_radius_mm",
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "deg"
+  },
+  "traces": {
+   "scroll_mark": {
+    "aspect_ratio": 1.0,
+    "closed": true,
+    "height_mm": 81.973,
+    "length_mm": 514.834,
+    "straight_fraction": 0.0327,
+    "width_mm": 81.879
+   }
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "largest joint error 3.6e-15 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "no jump between consecutive frames (91 step halvings)",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "outputs.jaw_1_radius_mm.stroke within 0%; outputs.jaw_2_radius_mm.stroke within 0%; outputs.scroll_turn_deg.stroke within 0%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "swept extent 112.0 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "all sections present, 266 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "gripper.scroll_chuck",
+ "key": "83f28a950deb4f44319702829c3b86e5a6565f51d7ed9f961a275a519edfe2c7",
+ "motion_signature": {
+  "input": "rotary_oscillating",
+  "output": "linear_stroke",
+  "paths": {
+   "scroll_mark": [
+    -0.21211,
+    0.36738,
+    -0.25008,
+    0.43315,
+    -0.12743,
+    0.22071,
+    7e-05,
+    -0.00012,
+    0.03045,
+    -0.05275,
+    -4e-05,
+    6e-05,
+    -0.01427,
+    0.02471,
+    1e-05,
+    -2e-05,
+    0.0084,
+    -0.01455,
+    -1e-05,
+    1e-05,
+    -0.0056,
+    0.0097,
+    -0.0,
+    0.0,
+    0.21211,
+    -0.36738,
+    -0.25008,
+    0.43315,
+    0.12743,
+    -0.22071,
+    7e-05,
+    -0.00012,
+    -0.03045,
+    0.05275,
+    -4e-05,
+    6e-05,
+    0.01427,
+    -0.02471,
+    1e-05,
+    -2e-05,
+    -0.0084,
+    0.01455,
+    -1e-05,
+    1e-05,
+    0.0056,
+    -0.0097,
+    -0.0,
+    0.0
+   ]
+  },
+  "profiles": {
+   "jaw_1_radius_mm": [
+    0.0,
+    1.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "jaw_2_radius_mm": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "key_turn_deg": 360.0,
+    "lead_mm": 6.0
+   }
+  },
+  {
+   "name": "lead_mm-0",
+   "params": {
+    "key_turn_deg": 360.0,
+    "lead_mm": 4.0
+   }
+  },
+  {
+   "name": "lead_mm-1",
+   "params": {
+    "key_turn_deg": 360.0,
+    "lead_mm": 5.5
+   }
+  },
+  {
+   "name": "lead_mm-2",
+   "params": {
+    "key_turn_deg": 360.0,
+    "lead_mm": 7.0
+   }
+  },
+  {
+   "name": "lead_mm-3",
+   "params": {
+    "key_turn_deg": 360.0,
+    "lead_mm": 8.5
+   }
+  },
+  {
+   "name": "lead_mm-4",
+   "params": {
+    "key_turn_deg": 360.0,
+    "lead_mm": 10.0
+   }
+  },
+  {
+   "name": "key_turn_deg-0",
+   "params": {
+    "key_turn_deg": 180.0,
+    "lead_mm": 6.0
+   }
+  },
+  {
+   "name": "key_turn_deg-1",
+   "params": {
+    "key_turn_deg": 270.0,
+    "lead_mm": 6.0
+   }
+  },
+  {
+   "name": "key_turn_deg-3",
+   "params": {
+    "key_turn_deg": 450.0,
+    "lead_mm": 6.0
+   }
+  },
+  {
+   "name": "key_turn_deg-4",
+   "params": {
+    "key_turn_deg": 540.0,
+    "lead_mm": 6.0
+   }
+  }
+ ]
+}

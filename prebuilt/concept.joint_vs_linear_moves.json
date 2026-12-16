@@ -1,0 +1,391 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": 0.0,
+   "input": "joint_move_shoulder_deg",
+   "mode": "there_and_back",
+   "other_inputs": [
+    {
+     "from": 0.0,
+     "input": "line_move_travel_mm",
+     "to": 179.176,
+     "unit": "mm"
+    }
+   ],
+   "to": 80.0,
+   "unit": "deg"
+  },
+  "grubler_count": 2,
+  "mobility": 2,
+  "outputs": {
+   "line_elbow_deg": {
+    "at_max": 40.0,
+    "at_min": 0.0,
+    "max": 32.4354,
+    "min": 0.0,
+    "net_per_cycle": 0.0,
+    "stroke": 32.4354,
+    "unit": "deg"
+   },
+   "line_reach_mm": {
+    "at_max": 0.0,
+    "at_min": 40.0,
+    "max": 139.374,
+    "min": 106.767,
+    "net_per_cycle": 0.0,
+    "stroke": 32.6073,
+    "unit": "mm"
+   },
+   "path_gap_mm": {
+    "at_max": 40.0,
+    "at_min": 0.0,
+    "max": 32.6073,
+    "min": 0.0,
+    "net_per_cycle": 0.0,
+    "stroke": 32.6073,
+    "unit": "mm"
+   }
+  },
+  "primary_output": "line_reach_mm",
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "deg"
+  },
+  "traces": {
+   "joint_move_tip": {
+    "aspect_ratio": 0.1848,
+    "closed": true,
+    "height_mm": 32.607,
+    "length_mm": 389.197,
+    "straight_fraction": 0.1083,
+    "width_mm": 179.176
+   },
+   "line_move_tip": {
+    "aspect_ratio": 0.0,
+    "closed": true,
+    "height_mm": 0.0,
+    "length_mm": 358.351,
+    "straight_fraction": 0.9917,
+    "width_mm": 179.176
+   }
+  }
+ },
+ "gates": [
+  {
+   "detail": "2 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "largest joint error 1.6e-12 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "solved by continuation; direction test skipped for stepping or multi-input motion",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "traces.joint_move_tip.length_mm within 0.0022%; traces.line_move_tip.length_mm within 8.9e-05%; outputs.line_reach_mm.min within 0.00036%; outputs.path_gap_mm.max within 1.1e-05%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "swept extent 218.0 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "all sections present, 289 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "concept.joint_vs_linear_moves",
+ "key": "bc27d118e7bc9216417de3b6c5df833c0781a1efbdb578035e2acc65a02abca7",
+ "motion_signature": {
+  "input": "rotary_oscillating",
+  "output": "planar_general",
+  "paths": {
+   "joint_move_tip": [
+    0.69218,
+    0.0,
+    0.0,
+    -0.12265,
+    0.0632,
+    0.0,
+    -0.0,
+    -0.02958,
+    0.0225,
+    -0.0,
+    0.0,
+    -0.01311,
+    0.0115,
+    0.0,
+    0.0,
+    -0.00737,
+    0.007,
+    0.0,
+    -0.0,
+    -0.00477,
+    0.00471,
+    -0.0,
+    0.0,
+    -0.00334,
+    0.69218,
+    -0.0,
+    -0.0,
+    -0.12265,
+    0.0632,
+    -0.0,
+    -0.0,
+    -0.02958,
+    0.0225,
+    0.0,
+    -0.0,
+    -0.01311,
+    0.0115,
+    0.0,
+    -0.0,
+    -0.00737,
+    0.007,
+    -0.0,
+    -0.0,
+    -0.00477,
+    0.00471,
+    0.0,
+    0.0,
+    -0.00334
+   ],
+   "line_move_tip": [
+    0.70198,
+    -0.0,
+    0.0,
+    -0.0,
+    0.07812,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.02821,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.01447,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.00881,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.00594,
+    0.0,
+    -0.0,
+    0.0,
+    0.70198,
+    -0.0,
+    0.0,
+    -0.0,
+    0.07812,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.02821,
+    -0.0,
+    0.0,
+    -0.0,
+    0.01447,
+    -0.0,
+    0.0,
+    -0.0,
+    0.00881,
+    -0.0,
+    0.0,
+    -0.0,
+    0.00594,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "profiles": {
+   "line_elbow_deg": [
+    -0.0,
+    -0.0,
+    -0.96195,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.24171,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.11059,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.06326,
+    -0.0
+   ],
+   "line_reach_mm": [
+    -0.0,
+    0.0,
+    0.97112,
+    0.0,
+    -0.0,
+    0.0,
+    0.21261,
+    0.0,
+    -0.0,
+    0.0,
+    0.09429,
+    0.0,
+    -0.0,
+    0.0,
+    0.05319,
+    0.0
+   ],
+   "path_gap_mm": [
+    0.0,
+    -0.0,
+    -0.96343,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.23853,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.10625,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0601,
+    -0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "elbow_deg": 70.0,
+    "forearm_mm": 80.0,
+    "sweep_deg": 80.0,
+    "upper_mm": 90.0
+   }
+  },
+  {
+   "name": "elbow_deg-0",
+   "params": {
+    "elbow_deg": 50.0,
+    "forearm_mm": 80.0,
+    "sweep_deg": 80.0,
+    "upper_mm": 90.0
+   }
+  },
+  {
+   "name": "elbow_deg-1",
+   "params": {
+    "elbow_deg": 62.5,
+    "forearm_mm": 80.0,
+    "sweep_deg": 80.0,
+    "upper_mm": 90.0
+   }
+  },
+  {
+   "name": "elbow_deg-2",
+   "params": {
+    "elbow_deg": 75.0,
+    "forearm_mm": 80.0,
+    "sweep_deg": 80.0,
+    "upper_mm": 90.0
+   }
+  },
+  {
+   "name": "elbow_deg-3",
+   "params": {
+    "elbow_deg": 87.5,
+    "forearm_mm": 80.0,
+    "sweep_deg": 80.0,
+    "upper_mm": 90.0
+   }
+  },
+  {
+   "name": "elbow_deg-4",
+   "params": {
+    "elbow_deg": 100.0,
+    "forearm_mm": 80.0,
+    "sweep_deg": 80.0,
+    "upper_mm": 90.0
+   }
+  },
+  {
+   "name": "sweep_deg-0",
+   "params": {
+    "elbow_deg": 70.0,
+    "forearm_mm": 80.0,
+    "sweep_deg": 40.0,
+    "upper_mm": 90.0
+   }
+  },
+  {
+   "name": "sweep_deg-1",
+   "params": {
+    "elbow_deg": 70.0,
+    "forearm_mm": 80.0,
+    "sweep_deg": 57.5,
+    "upper_mm": 90.0
+   }
+  },
+  {
+   "name": "sweep_deg-2",
+   "params": {
+    "elbow_deg": 70.0,
+    "forearm_mm": 80.0,
+    "sweep_deg": 75.0,
+    "upper_mm": 90.0
+   }
+  },
+  {
+   "name": "sweep_deg-3",
+   "params": {
+    "elbow_deg": 70.0,
+    "forearm_mm": 80.0,
+    "sweep_deg": 92.5,
+    "upper_mm": 90.0
+   }
+  },
+  {
+   "name": "sweep_deg-4",
+   "params": {
+    "elbow_deg": 70.0,
+    "forearm_mm": 80.0,
+    "sweep_deg": 110.0,
+    "upper_mm": 90.0
+   }
+  }
+ ]
+}

@@ -1,0 +1,256 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": 0.0,
+   "input": "input_turn_deg",
+   "mode": "rotate",
+   "to": 360.0,
+   "unit": "deg"
+  },
+  "grubler_count": 1,
+  "mobility": 1,
+  "outputs": {
+   "output_turn_deg": {
+    "at_max": 360.0,
+    "at_min": 0.0,
+    "dwell_fraction": 0.0,
+    "max": 360.0,
+    "mechanical_advantage": {
+     "max": 1.0,
+     "min": 1.0,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": 0.0,
+    "net_per_cycle": 360.0,
+    "stroke": 360.0,
+    "unit": "deg",
+    "velocity_ratio": {
+     "max": 1.0,
+     "mean": 1.0,
+     "min": 1.0,
+     "start": 1.0,
+     "unit": "deg/deg"
+    }
+   }
+  },
+  "primary_output": "output_turn_deg",
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "deg"
+  },
+  "traces": {
+   "bolt": {
+    "aspect_ratio": 1.0,
+    "closed": true,
+    "height_mm": 60.0,
+    "length_mm": 188.474,
+    "straight_fraction": 0.05,
+    "width_mm": 60.0
+   }
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "largest joint error 8.9e-16 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "no jump between consecutive frames (0 step halvings)",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "full 360 deg rotation completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "outputs.output_turn_deg.net_per_cycle within 0%; outputs.output_turn_deg.velocity_ratio.min within 0%; outputs.output_turn_deg.velocity_ratio.max within 0%; traces.bolt.length_mm within 0.011%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "swept extent 84.0 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "all sections present, 276 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "coupling_guide.rigid_coupling",
+ "key": "6b30512c612ebe13088988e8b78cf86ec6fdc8a1a8db48d25a09225fc674ba88",
+ "motion_signature": {
+  "input": "rotary_continuous",
+  "output": "rotary_continuous",
+  "paths": {
+   "bolt": [
+    0.70711,
+    0.70711,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    5e-05,
+    5e-05,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    5e-05,
+    5e-05,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "profiles": {
+   "output_turn_deg": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "bolt_circle_mm": 60.0,
+    "shaft_mm": 20.0
+   }
+  },
+  {
+   "name": "bolt_circle_mm-0",
+   "params": {
+    "bolt_circle_mm": 50.0,
+    "shaft_mm": 20.0
+   }
+  },
+  {
+   "name": "bolt_circle_mm-1",
+   "params": {
+    "bolt_circle_mm": 57.5,
+    "shaft_mm": 20.0
+   }
+  },
+  {
+   "name": "bolt_circle_mm-2",
+   "params": {
+    "bolt_circle_mm": 65.0,
+    "shaft_mm": 20.0
+   }
+  },
+  {
+   "name": "bolt_circle_mm-3",
+   "params": {
+    "bolt_circle_mm": 72.5,
+    "shaft_mm": 20.0
+   }
+  },
+  {
+   "name": "bolt_circle_mm-4",
+   "params": {
+    "bolt_circle_mm": 80.0,
+    "shaft_mm": 20.0
+   }
+  },
+  {
+   "name": "shaft_mm-0",
+   "params": {
+    "bolt_circle_mm": 60.0,
+    "shaft_mm": 12.0
+   }
+  },
+  {
+   "name": "shaft_mm-1",
+   "params": {
+    "bolt_circle_mm": 60.0,
+    "shaft_mm": 16.0
+   }
+  },
+  {
+   "name": "shaft_mm-3",
+   "params": {
+    "bolt_circle_mm": 60.0,
+    "shaft_mm": 24.0
+   }
+  },
+  {
+   "name": "shaft_mm-4",
+   "params": {
+    "bolt_circle_mm": 60.0,
+    "shaft_mm": 28.0
+   }
+  }
+ ]
+}

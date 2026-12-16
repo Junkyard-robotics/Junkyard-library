@@ -1,0 +1,183 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": -1.25664,
+   "input": "carrier_travel_mm",
+   "mode": "there_and_back",
+   "other_inputs": [
+    {
+     "from": 0.0,
+     "input": "pawl_flip_deg",
+     "to": 286.351,
+     "unit": "deg",
+     "wave": "keyframes"
+    }
+   ],
+   "to": 7.53982,
+   "unit": "mm",
+   "wave": "keyframes"
+  },
+  "grubler_count": 2,
+  "mobility": 2,
+  "outputs": {
+   "carrier_travel_mm": {
+    "at_max": 7.53982,
+    "at_max_cycle_percent": 59.1667,
+    "at_min": -1.25664,
+    "at_min_cycle_percent": 20.0,
+    "max": 7.53982,
+    "min": -1.25664,
+    "net_per_cycle": 0.0,
+    "stroke": 8.79646,
+    "unit": "mm"
+   },
+   "rack_travel_mm": {
+    "at_max": 6.28319,
+    "at_max_cycle_percent": 30.0,
+    "at_min": -1.25664,
+    "at_min_cycle_percent": 0.0,
+    "max": 12.5664,
+    "min": -3.10862e-15,
+    "net_per_cycle": 0.0,
+    "stroke": 12.5664,
+    "unit": "mm"
+   }
+  },
+  "primary_output": "rack_travel_mm",
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "mm"
+  }
+ },
+ "gates": [
+  {
+   "detail": "2 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 7
+  },
+  {
+   "detail": "largest joint error 1.3e-14 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 7
+  },
+  {
+   "detail": "solved by continuation; direction test skipped for stepping or multi-input motion",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 7
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 7
+  },
+  {
+   "detail": "outputs.rack_travel_mm.stroke within 0.00023%; outputs.rack_travel_mm.net_per_cycle within 0%; outputs.carrier_travel_mm.stroke within 6.5e-06%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 7
+  },
+  {
+   "detail": "swept extent 109.6 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 7
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 7
+  },
+  {
+   "detail": "all sections present, 300 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "cam_intermittent.ratchet_linear",
+ "key": "cdabbb9a7c90c4a520eace62d82f4d503d34db158037a5bcc2dc5b489aa416a7",
+ "motion_signature": {
+  "input": "linear_reciprocating",
+  "output": "linear_intermittent",
+  "paths": {},
+  "profiles": {
+   "rack_travel_mm": [
+    -0.91772,
+    -0.26416,
+    -0.09428,
+    -0.05921,
+    -0.04842,
+    -0.05422,
+    -0.09696,
+    -0.20223,
+    -0.0,
+    0.0,
+    -0.0165,
+    0.13638,
+    -0.0104,
+    0.02414,
+    -0.01381,
+    0.01654
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "module_mm": 2.0,
+    "step_count": 1.0
+   }
+  },
+  {
+   "name": "module_mm-0",
+   "params": {
+    "module_mm": 1.0,
+    "step_count": 1.0
+   }
+  },
+  {
+   "name": "module_mm-1",
+   "params": {
+    "module_mm": 1.5,
+    "step_count": 1.0
+   }
+  },
+  {
+   "name": "module_mm-3",
+   "params": {
+    "module_mm": 2.5,
+    "step_count": 1.0
+   }
+  },
+  {
+   "name": "module_mm-4",
+   "params": {
+    "module_mm": 3.0,
+    "step_count": 1.0
+   }
+  },
+  {
+   "name": "step_count-1",
+   "params": {
+    "module_mm": 2.0,
+    "step_count": 2.0
+   }
+  },
+  {
+   "name": "step_count-2",
+   "params": {
+    "module_mm": 2.0,
+    "step_count": 3.0
+   }
+  }
+ ]
+}

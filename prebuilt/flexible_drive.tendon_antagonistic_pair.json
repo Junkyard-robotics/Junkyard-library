@@ -1,0 +1,351 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": -6.0,
+   "input": "base_tendon_pull_mm",
+   "mode": "there_and_back",
+   "other_inputs": [
+    {
+     "from": -6.0,
+     "input": "tip_tendon_pull_mm",
+     "to": 6.0,
+     "unit": "mm"
+    }
+   ],
+   "to": 6.0,
+   "unit": "mm"
+  },
+  "grubler_count": 2,
+  "mobility": 2,
+  "outputs": {
+   "base_joint_deg": {
+    "at_max": 6.0,
+    "at_min": -6.0,
+    "max": 15.6261,
+    "min": -15.6261,
+    "net_per_cycle": 0.0,
+    "stroke": 31.2522,
+    "unit": "deg"
+   },
+   "base_lower_mm": {
+    "at_max": -6.0,
+    "at_min": 6.0,
+    "max": 6.0,
+    "min": -6.0,
+    "net_per_cycle": 0.0,
+    "stroke": 12.0,
+    "unit": "mm"
+   },
+   "tip_joint_deg": {
+    "at_max": -3.0,
+    "at_min": 3.0,
+    "max": 28.0183,
+    "min": -28.0183,
+    "net_per_cycle": 0.0,
+    "stroke": 56.0365,
+    "unit": "deg"
+   },
+   "tip_lower_mm": {
+    "at_max": 7.34788e-16,
+    "at_min": 0.0,
+    "max": 6.0,
+    "min": -6.0,
+    "net_per_cycle": 0.0,
+    "stroke": 12.0,
+    "unit": "mm"
+   }
+  },
+  "primary_output": "tip_joint_deg",
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "mm"
+  },
+  "traces": {
+   "tip": {
+    "aspect_ratio": 0.0414,
+    "closed": true,
+    "height_mm": 63.101,
+    "length_mm": 127.376,
+    "straight_fraction": 0.3587,
+    "width_mm": 2.59
+   }
+  }
+ },
+ "gates": [
+  {
+   "detail": "2 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 14
+  },
+  {
+   "detail": "largest joint error 3.1e-14 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 14
+  },
+  {
+   "detail": "solved by continuation; direction test skipped for stepping or multi-input motion",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 14
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 14
+  },
+  {
+   "detail": "outputs.base_joint_deg.stroke within 0.00014%; outputs.tip_joint_deg.stroke within 0.022%; outputs.tip_lower_mm.stroke within 0%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 14
+  },
+  {
+   "detail": "swept extent 242.6 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 14
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 14
+  },
+  {
+   "detail": "all sections present, 292 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "flexible_drive.tendon_antagonistic_pair",
+ "key": "f2aa6d5f9f8c877c7274bddb81451a80309550e31875166884cb751a91a37098",
+ "motion_signature": {
+  "input": "linear_stroke",
+  "output": "rotary_oscillating",
+  "paths": {
+   "tip": [
+    0.28584,
+    0.64026,
+    -0.03149,
+    -0.01134,
+    0.07414,
+    0.02354,
+    -0.00843,
+    0.00397,
+    0.02399,
+    -0.014,
+    -0.00149,
+    0.0043,
+    0.00289,
+    -0.01374,
+    0.00126,
+    0.00246,
+    -0.00494,
+    -0.00681,
+    0.0018,
+    0.00052,
+    -0.00554,
+    -0.00061,
+    0.00118,
+    -0.0007,
+    -0.28584,
+    0.64026,
+    -0.03149,
+    0.01134,
+    -0.07414,
+    0.02354,
+    -0.00843,
+    -0.00397,
+    -0.02399,
+    -0.014,
+    -0.00149,
+    -0.0043,
+    -0.00289,
+    -0.01374,
+    0.00126,
+    -0.00246,
+    0.00494,
+    -0.00681,
+    0.0018,
+    -0.00052,
+    0.00554,
+    -0.00061,
+    0.00118,
+    0.0007
+   ]
+  },
+  "profiles": {
+   "base_joint_deg": [
+    -0.0,
+    -1.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0
+   ],
+   "base_lower_mm": [
+    0.0,
+    1.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0
+   ],
+   "tip_joint_deg": [
+    0.87622,
+    0.48192,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "tip_lower_mm": [
+    -1.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "base_radius_mm": 22.0,
+    "link_mm": 70.0,
+    "pull_mm": 6.0,
+    "tip_radius_mm": 14.0
+   }
+  },
+  {
+   "name": "tip_radius_mm-0",
+   "params": {
+    "base_radius_mm": 22.0,
+    "link_mm": 70.0,
+    "pull_mm": 6.0,
+    "tip_radius_mm": 10.0
+   }
+  },
+  {
+   "name": "tip_radius_mm-1",
+   "params": {
+    "base_radius_mm": 22.0,
+    "link_mm": 70.0,
+    "pull_mm": 6.0,
+    "tip_radius_mm": 12.0
+   }
+  },
+  {
+   "name": "tip_radius_mm-3",
+   "params": {
+    "base_radius_mm": 22.0,
+    "link_mm": 70.0,
+    "pull_mm": 6.0,
+    "tip_radius_mm": 16.0
+   }
+  },
+  {
+   "name": "tip_radius_mm-4",
+   "params": {
+    "base_radius_mm": 22.0,
+    "link_mm": 70.0,
+    "pull_mm": 6.0,
+    "tip_radius_mm": 18.0
+   }
+  },
+  {
+   "name": "pull_mm-0",
+   "params": {
+    "base_radius_mm": 22.0,
+    "link_mm": 70.0,
+    "pull_mm": 3.0,
+    "tip_radius_mm": 14.0
+   }
+  },
+  {
+   "name": "pull_mm-1",
+   "params": {
+    "base_radius_mm": 22.0,
+    "link_mm": 70.0,
+    "pull_mm": 4.25,
+    "tip_radius_mm": 14.0
+   }
+  },
+  {
+   "name": "pull_mm-2",
+   "params": {
+    "base_radius_mm": 22.0,
+    "link_mm": 70.0,
+    "pull_mm": 5.5,
+    "tip_radius_mm": 14.0
+   }
+  },
+  {
+   "name": "pull_mm-3",
+   "params": {
+    "base_radius_mm": 22.0,
+    "link_mm": 70.0,
+    "pull_mm": 6.75,
+    "tip_radius_mm": 14.0
+   }
+  },
+  {
+   "name": "pull_mm-4",
+   "params": {
+    "base_radius_mm": 22.0,
+    "link_mm": 70.0,
+    "pull_mm": 8.0,
+    "tip_radius_mm": 14.0
+   }
+  }
+ ]
+}

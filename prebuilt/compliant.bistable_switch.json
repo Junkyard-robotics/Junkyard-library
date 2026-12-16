@@ -1,0 +1,314 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": 0.0,
+   "input": "lever_angle_deg",
+   "mode": "there_and_back",
+   "to": 87.3818,
+   "unit": "deg"
+  },
+  "flexures": {
+   "hinges": [
+    {
+     "joint": "arm_root",
+     "max_angle_deg": 34.3775,
+     "model": "leaf",
+     "peak_angle_deg": 9.20089,
+     "peak_strain_percent": 0.401465,
+     "stiffness_nmm_per_rad": 30.0
+    }
+   ],
+   "note": "small-strain beam theory with the pseudo-rigid-body model; effort is the input torque needed to hold the pose",
+   "peak_energy_nmm": 0.386817,
+   "peak_input_effort_nmm": 0.79879
+  },
+  "grubler_count": 1,
+  "mobility": 1,
+  "outputs": {
+   "arm_deflection_deg": {
+    "at_max": 0.0,
+    "at_min": 44.3048,
+    "dwell_fraction": 0.0,
+    "max": 0.0,
+    "mechanical_advantage": {
+     "max": null,
+     "min": 2.61265,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": -9.20288,
+    "net_per_cycle": 0.0,
+    "stroke": 9.20288,
+    "unit": "deg",
+    "velocity_ratio": {
+     "max": 0.382753,
+     "mean": -9.14135e-20,
+     "min": -0.382753,
+     "start": -0.382753,
+     "unit": "deg/deg"
+    }
+   },
+   "lever_angle_deg": {
+    "at_max": 0.0,
+    "at_min": 87.3818,
+    "dwell_fraction": 0.0,
+    "max": 0.0,
+    "mechanical_advantage": {
+     "max": 1.0,
+     "min": 1.0,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": -87.3818,
+    "net_per_cycle": 0.0,
+    "stroke": 87.3818,
+    "unit": "deg",
+    "velocity_ratio": {
+     "max": -1.0,
+     "mean": -1.0,
+     "min": -1.0,
+     "start": -1.0,
+     "unit": "deg/deg"
+    }
+   }
+  },
+  "primary_output": "lever_angle_deg",
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "deg"
+  },
+  "traces": {
+   "arm_tip": {
+    "aspect_ratio": 0.0252,
+    "closed": true,
+    "height_mm": 0.643,
+    "length_mm": 32.117,
+    "straight_fraction": 0.1655,
+    "width_mm": 7.995
+   }
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 14
+  },
+  {
+   "detail": "largest joint error 2.1e-14 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 14
+  },
+  {
+   "detail": "no jump between consecutive frames (0 step halvings)",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 14
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 14
+  },
+  {
+   "detail": "outputs.lever_angle_deg.stroke within 1.1e-05%; outputs.arm_deflection_deg.stroke within 9.9e-05%; outputs.arm_deflection_deg.at_min within 0.0016%; flexures.hinges.0.stiffness_nmm_per_rad within 1.2e-14%; flexures.peak_energy_nmm within 0.043%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 14
+  },
+  {
+   "detail": "swept extent 103.0 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 14
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 14
+  },
+  {
+   "detail": "all sections present, 293 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "compliant.bistable_switch",
+ "key": "e79c60df1f7299317f038ea0359b48e08b1175117457092fb7ed9eefbbeea29b",
+ "motion_signature": {
+  "input": "rotary_oscillating",
+  "output": "rotary_oscillating",
+  "paths": {
+   "arm_tip": [
+    0.0,
+    0.0,
+    -0.69976,
+    0.05627,
+    -0.0,
+    -0.0,
+    -0.00113,
+    -0.01408,
+    0.0,
+    0.0,
+    -0.07807,
+    0.00628,
+    -0.0,
+    -0.0,
+    -0.00029,
+    -0.00355,
+    -0.0,
+    -0.0,
+    -0.02846,
+    0.00229,
+    0.0,
+    0.0,
+    -0.00013,
+    -0.0016,
+    0.0,
+    0.0,
+    -0.69976,
+    0.05627,
+    -0.0,
+    -0.0,
+    -0.00113,
+    -0.01408,
+    0.0,
+    0.0,
+    -0.07807,
+    0.00628,
+    -0.0,
+    -0.0,
+    -0.00029,
+    -0.00355,
+    -0.0,
+    -0.0,
+    -0.02846,
+    0.00229,
+    0.0,
+    0.0,
+    -0.00013,
+    -0.0016
+   ]
+  },
+  "profiles": {
+   "arm_deflection_deg": [
+    0.01399,
+    0.0,
+    0.96839,
+    0.0,
+    -0.01224,
+    0.0,
+    0.22206,
+    0.0,
+    -0.00124,
+    0.0,
+    0.09763,
+    0.0,
+    -0.0003,
+    0.0,
+    0.055,
+    -0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "lever_mm": 20.0,
+    "link_mm": 40.0,
+    "span_mm": 52.0,
+    "thickness_mm": 0.6
+   }
+  },
+  {
+   "name": "lever_mm-0",
+   "params": {
+    "lever_mm": 16.0,
+    "link_mm": 40.0,
+    "span_mm": 52.0,
+    "thickness_mm": 0.6
+   }
+  },
+  {
+   "name": "lever_mm-1",
+   "params": {
+    "lever_mm": 18.0,
+    "link_mm": 40.0,
+    "span_mm": 52.0,
+    "thickness_mm": 0.6
+   }
+  },
+  {
+   "name": "lever_mm-3",
+   "params": {
+    "lever_mm": 22.0,
+    "link_mm": 40.0,
+    "span_mm": 52.0,
+    "thickness_mm": 0.6
+   }
+  },
+  {
+   "name": "lever_mm-4",
+   "params": {
+    "lever_mm": 24.0,
+    "link_mm": 40.0,
+    "span_mm": 52.0,
+    "thickness_mm": 0.6
+   }
+  },
+  {
+   "name": "span_mm-0",
+   "params": {
+    "lever_mm": 20.0,
+    "link_mm": 40.0,
+    "span_mm": 48.0,
+    "thickness_mm": 0.6
+   }
+  },
+  {
+   "name": "span_mm-1",
+   "params": {
+    "lever_mm": 20.0,
+    "link_mm": 40.0,
+    "span_mm": 49.5,
+    "thickness_mm": 0.6
+   }
+  },
+  {
+   "name": "span_mm-2",
+   "params": {
+    "lever_mm": 20.0,
+    "link_mm": 40.0,
+    "span_mm": 51.0,
+    "thickness_mm": 0.6
+   }
+  },
+  {
+   "name": "span_mm-3",
+   "params": {
+    "lever_mm": 20.0,
+    "link_mm": 40.0,
+    "span_mm": 52.5,
+    "thickness_mm": 0.6
+   }
+  },
+  {
+   "name": "span_mm-4",
+   "params": {
+    "lever_mm": 20.0,
+    "link_mm": 40.0,
+    "span_mm": 54.0,
+    "thickness_mm": 0.6
+   }
+  }
+ ]
+}

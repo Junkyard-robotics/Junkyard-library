@@ -1,0 +1,260 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": 0.0,
+   "input": "piston_travel_mm",
+   "mode": "there_and_back",
+   "to": 40.0,
+   "unit": "mm"
+  },
+  "grubler_count": 1,
+  "mobility": 1,
+  "outputs": {
+   "shaft_angle_deg": {
+    "at_max": 40.0,
+    "at_min": 0.0,
+    "dwell_fraction": 0.0,
+    "max": 120.623,
+    "min": 0.0,
+    "net_per_cycle": 0.0,
+    "stroke": 120.623,
+    "unit": "deg",
+    "velocity_ratio": {
+     "max": 3.01557,
+     "mean": 3.01557,
+     "min": 3.01557,
+     "start": 3.01557,
+     "unit": "deg/mm"
+    }
+   }
+  },
+  "primary_output": "shaft_angle_deg",
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "mm"
+  },
+  "traces": {
+   "flag_tip": {
+    "aspect_ratio": 0.2948,
+    "closed": true,
+    "height_mm": 22.712,
+    "length_mm": 189.464,
+    "straight_fraction": 0.075,
+    "width_mm": 78.186
+   }
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "largest joint error 1.1e-14 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "no jump between consecutive frames (0 step halvings)",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "outputs.shaft_angle_deg.stroke within 0.00025%; outputs.shaft_angle_deg.velocity_ratio.max within 8.8e-05%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "swept extent 245.2 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 12
+  },
+  {
+   "detail": "all sections present, 286 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "actuation.pneumatic_rotary_actuator",
+ "key": "3442e5ec72f0765292c74bf469dc5164b19516fb7350c043375331d8795c1159",
+ "motion_signature": {
+  "input": "fluid_pressure",
+  "output": "rotary_oscillating",
+  "paths": {
+   "flag_tip": [
+    0.67915,
+    -0.0,
+    -0.0,
+    -0.18493,
+    0.04383,
+    -0.0,
+    -0.0,
+    -0.04233,
+    0.01532,
+    -0.0,
+    -0.0,
+    -0.0186,
+    0.0078,
+    0.0,
+    -0.0,
+    -0.01041,
+    0.00474,
+    -0.0,
+    -0.0,
+    -0.00673,
+    0.00318,
+    -0.0,
+    -0.0,
+    -0.00471,
+    0.67915,
+    0.0,
+    0.0,
+    -0.18493,
+    0.04383,
+    0.0,
+    0.0,
+    -0.04233,
+    0.01532,
+    0.0,
+    0.0,
+    -0.0186,
+    0.0078,
+    0.0,
+    0.0,
+    -0.01041,
+    0.00474,
+    0.0,
+    0.0,
+    -0.00673,
+    0.00318,
+    0.0,
+    0.0,
+    -0.00471
+   ]
+  },
+  "profiles": {
+   "shaft_angle_deg": [
+    -0.99286,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.11052,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.03993,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.02049,
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "module_mm": 2.0,
+    "pinion_teeth": 19.0,
+    "stroke_mm": 40.0
+   }
+  },
+  {
+   "name": "stroke_mm-0",
+   "params": {
+    "module_mm": 2.0,
+    "pinion_teeth": 19.0,
+    "stroke_mm": 20.0
+   }
+  },
+  {
+   "name": "stroke_mm-1",
+   "params": {
+    "module_mm": 2.0,
+    "pinion_teeth": 19.0,
+    "stroke_mm": 28.75
+   }
+  },
+  {
+   "name": "stroke_mm-2",
+   "params": {
+    "module_mm": 2.0,
+    "pinion_teeth": 19.0,
+    "stroke_mm": 37.5
+   }
+  },
+  {
+   "name": "stroke_mm-3",
+   "params": {
+    "module_mm": 2.0,
+    "pinion_teeth": 19.0,
+    "stroke_mm": 46.25
+   }
+  },
+  {
+   "name": "stroke_mm-4",
+   "params": {
+    "module_mm": 2.0,
+    "pinion_teeth": 19.0,
+    "stroke_mm": 55.0
+   }
+  },
+  {
+   "name": "pinion_teeth-0",
+   "params": {
+    "module_mm": 2.0,
+    "pinion_teeth": 17.0,
+    "stroke_mm": 40.0
+   }
+  },
+  {
+   "name": "pinion_teeth-2",
+   "params": {
+    "module_mm": 2.0,
+    "pinion_teeth": 21.0,
+    "stroke_mm": 40.0
+   }
+  },
+  {
+   "name": "pinion_teeth-3",
+   "params": {
+    "module_mm": 2.0,
+    "pinion_teeth": 23.0,
+    "stroke_mm": 40.0
+   }
+  },
+  {
+   "name": "pinion_teeth-4",
+   "params": {
+    "module_mm": 2.0,
+    "pinion_teeth": 25.0,
+    "stroke_mm": 40.0
+   }
+  }
+ ]
+}

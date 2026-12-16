@@ -1,0 +1,379 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": -15.0,
+   "input": "crank_angle_deg",
+   "mode": "there_and_back",
+   "to": 15.0,
+   "unit": "deg"
+  },
+  "grubler_count": 1,
+  "mobility": 1,
+  "outputs": {
+   "finger_face_angle_deg": {
+    "at_max": -13.25,
+    "at_min": -5.5,
+    "dwell_fraction": 1.0,
+    "max": 90.0,
+    "mechanical_advantage": {
+     "max": null,
+     "min": null,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": 90.0,
+    "net_per_cycle": 0.0,
+    "stroke": 8.52651e-14,
+    "unit": "deg",
+    "velocity_ratio": {
+     "max": 0.0,
+     "mean": -4.73695e-16,
+     "min": 0.0,
+     "start": 0.0,
+     "unit": "deg/deg"
+    }
+   },
+   "jaw_gap_mm": {
+    "at_max": -15.0,
+    "at_min": 15.0,
+    "dwell_fraction": 0.0,
+    "max": 77.2937,
+    "min": 30.7063,
+    "net_per_cycle": 0.0,
+    "stroke": 46.5874,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": -1.51727,
+     "mean": -1.55291,
+     "min": -1.5708,
+     "start": -1.51727,
+     "unit": "mm/deg"
+    }
+   }
+  },
+  "primary_output": "jaw_gap_mm",
+  "ratios": {
+   "left_crank": {
+    "direction": "opposite",
+    "exact": "1",
+    "value": 1.0
+   },
+   "right_crank": {
+    "direction": "same",
+    "exact": "1",
+    "value": 1.0
+   }
+  },
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "deg"
+  },
+  "traces": {
+   "left_pad": {
+    "aspect_ratio": 0.0669,
+    "closed": true,
+    "height_mm": 1.533,
+    "length_mm": 47.124,
+    "straight_fraction": 0.1833,
+    "width_mm": 23.294
+   },
+   "right_pad": {
+    "aspect_ratio": 0.0669,
+    "closed": true,
+    "height_mm": 1.533,
+    "length_mm": 47.124,
+    "straight_fraction": 0.1833,
+    "width_mm": 23.294
+   }
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "largest joint error 2.1e-14 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "no jump between consecutive frames (4 step halvings)",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "outputs.jaw_gap_mm.stroke within 6e-05%; outputs.finger_face_angle_deg.max within 0%; outputs.finger_face_angle_deg.min within 0%; traces.right_pad.height_mm within 0.022%; 2 exact train ratio(s) within 1.6e-13%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "swept extent 119.8 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "all sections present, 283 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "gripper.parallelogram_link",
+ "key": "be2234eb2f2f0671a52ba75af85eae8cfceddb7a5f784a5f7c450b6b823e1741",
+ "motion_signature": {
+  "input": "rotary_oscillating",
+  "output": "planar_general",
+  "paths": {
+   "left_pad": [
+    -0.70063,
+    -0.0,
+    0.0,
+    -0.04598,
+    -0.07604,
+    -0.0,
+    -0.0,
+    -0.01146,
+    -0.02741,
+    -0.0,
+    0.0,
+    -0.00511,
+    -0.01405,
+    -0.0,
+    0.0,
+    -0.00288,
+    -0.00855,
+    -0.0,
+    -0.0,
+    -0.00186,
+    -0.00577,
+    -0.0,
+    0.0,
+    -0.0013,
+    -0.70063,
+    0.0,
+    -0.0,
+    -0.04598,
+    -0.07604,
+    0.0,
+    -0.0,
+    -0.01146,
+    -0.02741,
+    0.0,
+    0.0,
+    -0.00511,
+    -0.01405,
+    0.0,
+    -0.0,
+    -0.00288,
+    -0.00855,
+    0.0,
+    -0.0,
+    -0.00186,
+    -0.00577,
+    0.0,
+    0.0,
+    -0.0013
+   ],
+   "right_pad": [
+    0.70063,
+    0.0,
+    0.0,
+    -0.04598,
+    0.07604,
+    0.0,
+    -0.0,
+    -0.01146,
+    0.02741,
+    0.0,
+    0.0,
+    -0.00511,
+    0.01405,
+    0.0,
+    0.0,
+    -0.00288,
+    0.00855,
+    0.0,
+    -0.0,
+    -0.00186,
+    0.00577,
+    0.0,
+    0.0,
+    -0.0013,
+    0.70063,
+    -0.0,
+    -0.0,
+    -0.04598,
+    0.07604,
+    -0.0,
+    0.0,
+    -0.01146,
+    0.02741,
+    -0.0,
+    -0.0,
+    -0.00511,
+    0.01405,
+    -0.0,
+    0.0,
+    -0.00288,
+    0.00855,
+    -0.0,
+    0.0,
+    -0.00186,
+    0.00577,
+    -0.0,
+    -0.0,
+    -0.0013
+   ]
+  },
+  "profiles": {
+   "finger_face_angle_deg": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "jaw_gap_mm": [
+    0.99321,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.10782,
+    -0.0,
+    0.0,
+    0.0,
+    0.03888,
+    0.0,
+    -0.0,
+    0.0,
+    0.01994,
+    0.0,
+    -0.0,
+    0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "crank_mm": 45.0,
+    "spacing_mm": 22.0,
+    "swing_deg": 15.0
+   }
+  },
+  {
+   "name": "crank_mm-0",
+   "params": {
+    "crank_mm": 35.0,
+    "spacing_mm": 22.0,
+    "swing_deg": 15.0
+   }
+  },
+  {
+   "name": "crank_mm-1",
+   "params": {
+    "crank_mm": 41.25,
+    "spacing_mm": 22.0,
+    "swing_deg": 15.0
+   }
+  },
+  {
+   "name": "crank_mm-2",
+   "params": {
+    "crank_mm": 47.5,
+    "spacing_mm": 22.0,
+    "swing_deg": 15.0
+   }
+  },
+  {
+   "name": "crank_mm-3",
+   "params": {
+    "crank_mm": 53.75,
+    "spacing_mm": 22.0,
+    "swing_deg": 15.0
+   }
+  },
+  {
+   "name": "crank_mm-4",
+   "params": {
+    "crank_mm": 60.0,
+    "spacing_mm": 22.0,
+    "swing_deg": 15.0
+   }
+  },
+  {
+   "name": "swing_deg-0",
+   "params": {
+    "crank_mm": 45.0,
+    "spacing_mm": 22.0,
+    "swing_deg": 8.0
+   }
+  },
+  {
+   "name": "swing_deg-1",
+   "params": {
+    "crank_mm": 45.0,
+    "spacing_mm": 22.0,
+    "swing_deg": 11.0
+   }
+  },
+  {
+   "name": "swing_deg-2",
+   "params": {
+    "crank_mm": 45.0,
+    "spacing_mm": 22.0,
+    "swing_deg": 14.0
+   }
+  },
+  {
+   "name": "swing_deg-3",
+   "params": {
+    "crank_mm": 45.0,
+    "spacing_mm": 22.0,
+    "swing_deg": 17.0
+   }
+  },
+  {
+   "name": "swing_deg-4",
+   "params": {
+    "crank_mm": 45.0,
+    "spacing_mm": 22.0,
+    "swing_deg": 20.0
+   }
+  }
+ ]
+}

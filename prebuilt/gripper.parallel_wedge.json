@@ -1,0 +1,286 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": 0.0,
+   "input": "piston_travel_mm",
+   "mode": "there_and_back",
+   "to": 10.0,
+   "unit": "mm"
+  },
+  "grubler_count": 1,
+  "mobility": 1,
+  "outputs": {
+   "jaw_gap_mm": {
+    "at_max": 0.0,
+    "at_min": 10.0,
+    "dwell_fraction": 0.0,
+    "max": 21.2794,
+    "mechanical_advantage": {
+     "max": 1.37374,
+     "min": 1.37374,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": 14.0,
+    "net_per_cycle": 0.0,
+    "stroke": 7.2794,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": -0.72794,
+     "mean": null,
+     "min": -0.72794,
+     "start": -0.72794,
+     "unit": "mm/mm"
+    }
+   },
+   "piston_travel_mm": {
+    "at_max": 10.0,
+    "at_min": 0.0,
+    "dwell_fraction": 0.0,
+    "max": 10.0,
+    "mechanical_advantage": {
+     "max": 1.0,
+     "min": 1.0,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": 0.0,
+    "net_per_cycle": 0.0,
+    "stroke": 10.0,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": 1.0,
+     "mean": null,
+     "min": 1.0,
+     "start": 1.0,
+     "unit": "mm/mm"
+    }
+   }
+  },
+  "primary_output": "jaw_gap_mm",
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "mm"
+  },
+  "traces": {
+   "right_tip": {
+    "aspect_ratio": 0.0,
+    "closed": true,
+    "height_mm": 0.0,
+    "length_mm": 7.279,
+    "straight_fraction": 1.0,
+    "width_mm": 3.64
+   }
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "largest joint error 1.8e-09 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "solved by continuation; direction test skipped for stepping or multi-input motion",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "outputs.jaw_gap_mm.stroke within 6.4e-05%; outputs.piston_travel_mm.stroke within 0%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "swept extent 79.4 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "all sections present, 266 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "gripper.parallel_wedge",
+ "key": "1187c636b21309d995a4d00089e486f8af89af8fb0db5b7e0883562341d8d36a",
+ "motion_signature": {
+  "input": "linear_stroke",
+  "output": "linear_stroke",
+  "paths": {
+   "right_tip": [
+    0.0,
+    0.70198,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.07812,
+    -0.0,
+    0.0,
+    0.0,
+    0.02821,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.01447,
+    -0.0,
+    0.0,
+    0.0,
+    0.00881,
+    0.0,
+    0.0,
+    -0.0,
+    -0.00594,
+    -0.0,
+    0.0,
+    0.0,
+    -0.70198,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.07812,
+    -0.0,
+    0.0,
+    0.0,
+    -0.02821,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.01447,
+    -0.0,
+    0.0,
+    0.0,
+    -0.00881,
+    0.0,
+    -0.0,
+    -0.0,
+    0.00594,
+    -0.0,
+    0.0
+   ]
+  },
+  "profiles": {
+   "jaw_gap_mm": [
+    -0.0,
+    1.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "stroke_mm": 10.0,
+    "wedge_deg": 20.0
+   }
+  },
+  {
+   "name": "wedge_deg-0",
+   "params": {
+    "stroke_mm": 10.0,
+    "wedge_deg": 10.0
+   }
+  },
+  {
+   "name": "wedge_deg-1",
+   "params": {
+    "stroke_mm": 10.0,
+    "wedge_deg": 16.25
+   }
+  },
+  {
+   "name": "wedge_deg-2",
+   "params": {
+    "stroke_mm": 10.0,
+    "wedge_deg": 22.5
+   }
+  },
+  {
+   "name": "wedge_deg-3",
+   "params": {
+    "stroke_mm": 10.0,
+    "wedge_deg": 28.75
+   }
+  },
+  {
+   "name": "wedge_deg-4",
+   "params": {
+    "stroke_mm": 10.0,
+    "wedge_deg": 35.0
+   }
+  },
+  {
+   "name": "stroke_mm-0",
+   "params": {
+    "stroke_mm": 5.0,
+    "wedge_deg": 20.0
+   }
+  },
+  {
+   "name": "stroke_mm-1",
+   "params": {
+    "stroke_mm": 7.75,
+    "wedge_deg": 20.0
+   }
+  },
+  {
+   "name": "stroke_mm-2",
+   "params": {
+    "stroke_mm": 10.5,
+    "wedge_deg": 20.0
+   }
+  },
+  {
+   "name": "stroke_mm-3",
+   "params": {
+    "stroke_mm": 13.25,
+    "wedge_deg": 20.0
+   }
+  },
+  {
+   "name": "stroke_mm-4",
+   "params": {
+    "stroke_mm": 16.0,
+    "wedge_deg": 20.0
+   }
+  }
+ ]
+}

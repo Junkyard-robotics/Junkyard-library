@@ -1,0 +1,333 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": -30.0,
+   "input": "forward_mm",
+   "mode": "there_and_back",
+   "other_inputs": [
+    {
+     "from": -30.0,
+     "input": "sideways_mm",
+     "to": 30.0,
+     "unit": "mm"
+    }
+   ],
+   "to": 30.0,
+   "unit": "mm"
+  },
+  "grubler_count": 2,
+  "mobility": 2,
+  "outputs": {
+   "front_left_turn_deg": {
+    "at_max": -21.2132,
+    "at_min": 21.2132,
+    "max": 81.0285,
+    "min": -81.0285,
+    "net_per_cycle": 0.0,
+    "stroke": 162.057,
+    "unit": "deg"
+   },
+   "front_right_turn_deg": {
+    "at_max": -21.2132,
+    "at_min": 21.2132,
+    "max": 81.0285,
+    "min": -81.0285,
+    "net_per_cycle": 0.0,
+    "stroke": 162.057,
+    "unit": "deg"
+   },
+   "rear_left_turn_deg": {
+    "at_max": -21.2132,
+    "at_min": 21.2132,
+    "max": 81.0285,
+    "min": -81.0285,
+    "net_per_cycle": 0.0,
+    "stroke": 162.057,
+    "unit": "deg"
+   },
+   "rear_right_turn_deg": {
+    "at_max": -21.2132,
+    "at_min": 21.2132,
+    "max": 81.0285,
+    "min": -81.0285,
+    "net_per_cycle": 0.0,
+    "stroke": 162.057,
+    "unit": "deg"
+   }
+  },
+  "primary_output": "front_left_turn_deg",
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "mm"
+  },
+  "traces": {
+   "base_nose": {
+    "aspect_ratio": 1.0,
+    "closed": true,
+    "height_mm": 60.0,
+    "length_mm": 188.474,
+    "straight_fraction": 0.05,
+    "width_mm": 60.0
+   }
+  }
+ },
+ "gates": [
+  {
+   "detail": "2 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "largest joint error 2.8e-14 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "solved by continuation; direction test skipped for stepping or multi-input motion",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "outputs.front_left_turn_deg.stroke within 3.9e-05%; outputs.front_right_turn_deg.stroke within 3.9e-05%; outputs.rear_right_turn_deg.stroke within 3.9e-05%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "swept extent 338.5 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "all sections present, 290 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "mobility.mecanum_drive",
+ "key": "a639245e391317a38a3ff21381c59dacf6dab88b7cd934c5a741b1a98fd15137",
+ "motion_signature": {
+  "input": "rotary_continuous",
+  "output": "planar_general",
+  "paths": {
+   "base_nose": [
+    1.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    7e-05,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    7e-05,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0
+   ]
+  },
+  "profiles": {
+   "front_left_turn_deg": [
+    -0.70711,
+    -0.70711,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0
+   ],
+   "front_right_turn_deg": [
+    -0.70711,
+    0.70711,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rear_left_turn_deg": [
+    -0.70711,
+    0.70711,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0
+   ],
+   "rear_right_turn_deg": [
+    -0.70711,
+    -0.70711,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "circle_mm": 30.0,
+    "track_mm": 150.0,
+    "wheel_radius_mm": 30.0
+   }
+  },
+  {
+   "name": "wheel_radius_mm-0",
+   "params": {
+    "circle_mm": 30.0,
+    "track_mm": 150.0,
+    "wheel_radius_mm": 20.0
+   }
+  },
+  {
+   "name": "wheel_radius_mm-1",
+   "params": {
+    "circle_mm": 30.0,
+    "track_mm": 150.0,
+    "wheel_radius_mm": 25.0
+   }
+  },
+  {
+   "name": "wheel_radius_mm-3",
+   "params": {
+    "circle_mm": 30.0,
+    "track_mm": 150.0,
+    "wheel_radius_mm": 35.0
+   }
+  },
+  {
+   "name": "wheel_radius_mm-4",
+   "params": {
+    "circle_mm": 30.0,
+    "track_mm": 150.0,
+    "wheel_radius_mm": 40.0
+   }
+  },
+  {
+   "name": "circle_mm-0",
+   "params": {
+    "circle_mm": 15.0,
+    "track_mm": 150.0,
+    "wheel_radius_mm": 30.0
+   }
+  },
+  {
+   "name": "circle_mm-1",
+   "params": {
+    "circle_mm": 22.5,
+    "track_mm": 150.0,
+    "wheel_radius_mm": 30.0
+   }
+  },
+  {
+   "name": "circle_mm-3",
+   "params": {
+    "circle_mm": 37.5,
+    "track_mm": 150.0,
+    "wheel_radius_mm": 30.0
+   }
+  },
+  {
+   "name": "circle_mm-4",
+   "params": {
+    "circle_mm": 45.0,
+    "track_mm": 150.0,
+    "wheel_radius_mm": 30.0
+   }
+  }
+ ]
+}

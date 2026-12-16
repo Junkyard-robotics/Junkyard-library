@@ -1,0 +1,255 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": -10.0,
+   "input": "load_a_travel_mm",
+   "mode": "there_and_back",
+   "other_inputs": [
+    {
+     "from": -10.0,
+     "input": "load_b_travel_mm",
+     "to": 10.0,
+     "unit": "mm"
+    },
+    {
+     "from": -10.0,
+     "input": "load_c_travel_mm",
+     "to": 10.0,
+     "unit": "mm"
+    },
+    {
+     "from": -10.0,
+     "input": "load_d_travel_mm",
+     "to": 10.0,
+     "unit": "mm"
+    }
+   ],
+   "to": 10.0,
+   "unit": "mm"
+  },
+  "grubler_count": 4,
+  "mobility": 4,
+  "outputs": {
+   "drawbar_travel_mm": {
+    "at_max": 10.0,
+    "at_min": 2.07912,
+    "max": 10.0,
+    "min": -5.51741,
+    "net_per_cycle": 0.0,
+    "stroke": 15.5174,
+    "unit": "mm"
+   },
+   "left_hanger_travel_mm": {
+    "at_max": 10.0,
+    "at_min": -2.58819,
+    "max": 10.0,
+    "min": -5.62422,
+    "net_per_cycle": 0.0,
+    "stroke": 15.6242,
+    "unit": "mm"
+   },
+   "right_hanger_travel_mm": {
+    "at_max": 10.0,
+    "at_min": 3.58368,
+    "max": 10.0,
+    "min": -8.17076,
+    "net_per_cycle": 0.0,
+    "stroke": 18.1708,
+    "unit": "mm"
+   }
+  },
+  "primary_output": "drawbar_travel_mm",
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "mm"
+  }
+ },
+ "gates": [
+  {
+   "detail": "4 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "largest joint error 1.5e-08 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "solved by continuation; direction test skipped for stepping or multi-input motion",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "outputs.drawbar_travel_mm.max within 0%; outputs.left_hanger_travel_mm.stroke within 0.0051%; outputs.left_hanger_travel_mm.min within 0.014%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "swept extent 218.8 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "all sections present, 288 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "linkage.whiffletree",
+ "key": "0fe55969cc186593d0960ab1958edb52aec48832dd7a14ed9d759c73384705b9",
+ "motion_signature": {
+  "input": "linear_reciprocating",
+  "output": "linear_reciprocating",
+  "paths": {},
+  "profiles": {
+   "drawbar_travel_mm": [
+    -0.40825,
+    0.0,
+    0.8165,
+    -0.0,
+    -0.40825,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0
+   ],
+   "left_hanger_travel_mm": [
+    -0.70711,
+    0.0,
+    0.70711,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0
+   ],
+   "right_hanger_travel_mm": [
+    0.0,
+    0.0,
+    0.70711,
+    -0.0,
+    -0.70711,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "beam_mm": 60.0,
+    "stroke_mm": 10.0
+   }
+  },
+  {
+   "name": "beam_mm-0",
+   "params": {
+    "beam_mm": 40.0,
+    "stroke_mm": 10.0
+   }
+  },
+  {
+   "name": "beam_mm-1",
+   "params": {
+    "beam_mm": 50.0,
+    "stroke_mm": 10.0
+   }
+  },
+  {
+   "name": "beam_mm-3",
+   "params": {
+    "beam_mm": 70.0,
+    "stroke_mm": 10.0
+   }
+  },
+  {
+   "name": "beam_mm-4",
+   "params": {
+    "beam_mm": 80.0,
+    "stroke_mm": 10.0
+   }
+  },
+  {
+   "name": "stroke_mm-0",
+   "params": {
+    "beam_mm": 60.0,
+    "stroke_mm": 5.0
+   }
+  },
+  {
+   "name": "stroke_mm-1",
+   "params": {
+    "beam_mm": 60.0,
+    "stroke_mm": 7.25
+   }
+  },
+  {
+   "name": "stroke_mm-2",
+   "params": {
+    "beam_mm": 60.0,
+    "stroke_mm": 9.5
+   }
+  },
+  {
+   "name": "stroke_mm-3",
+   "params": {
+    "beam_mm": 60.0,
+    "stroke_mm": 11.75
+   }
+  },
+  {
+   "name": "stroke_mm-4",
+   "params": {
+    "beam_mm": 60.0,
+    "stroke_mm": 14.0
+   }
+  }
+ ]
+}

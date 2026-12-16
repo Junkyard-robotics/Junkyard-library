@@ -1,0 +1,256 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": 0.0,
+   "input": "arm_turn_deg",
+   "mode": "there_and_back",
+   "to": 90.0,
+   "unit": "deg"
+  },
+  "grubler_count": 1,
+  "mobility": 1,
+  "outputs": {
+   "arm_angle_deg": {
+    "at_max": 90.0,
+    "at_min": 0.0,
+    "dwell_fraction": 0.0,
+    "max": 90.0,
+    "mechanical_advantage": {
+     "max": 1.0,
+     "min": 1.0,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": 0.0,
+    "net_per_cycle": 0.0,
+    "stroke": 90.0,
+    "unit": "deg",
+    "velocity_ratio": {
+     "max": 1.0,
+     "mean": 1.0,
+     "min": 1.0,
+     "start": 1.0,
+     "unit": "deg/deg"
+    }
+   }
+  },
+  "primary_output": "arm_angle_deg",
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "deg"
+  },
+  "traces": {
+   "tip": {
+    "aspect_ratio": 0.2103,
+    "closed": true,
+    "height_mm": 23.431,
+    "length_mm": 251.32,
+    "straight_fraction": 0.1,
+    "width_mm": 113.137
+   }
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "largest joint error 3.6e-15 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "no jump between consecutive frames (0 step halvings)",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "outputs.arm_angle_deg.stroke within 0%; traces.tip.length_mm within 0.0029%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "swept extent 118.2 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 10
+  },
+  {
+   "detail": "all sections present, 252 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "linkage.pin_joint",
+ "key": "0859bff222f31687a49c6167b8610ba42915dd39dcb43703d7985ae9e37a673a",
+ "motion_signature": {
+  "input": "rotary_oscillating",
+  "output": "rotary_oscillating",
+  "paths": {
+   "tip": [
+    0.68952,
+    -0.0,
+    0.0,
+    -0.13799,
+    0.0592,
+    0.0,
+    0.0,
+    -0.03293,
+    0.021,
+    0.0,
+    0.0,
+    -0.01457,
+    0.01072,
+    0.0,
+    0.0,
+    -0.00818,
+    0.00652,
+    0.0,
+    0.0,
+    -0.00529,
+    0.00439,
+    0.0,
+    -0.0,
+    -0.0037,
+    0.68952,
+    0.0,
+    0.0,
+    -0.13799,
+    0.0592,
+    -0.0,
+    -0.0,
+    -0.03293,
+    0.021,
+    -0.0,
+    0.0,
+    -0.01457,
+    0.01072,
+    -0.0,
+    0.0,
+    -0.00818,
+    0.00652,
+    -0.0,
+    -0.0,
+    -0.00529,
+    0.00439,
+    -0.0,
+    -0.0,
+    -0.0037
+   ]
+  },
+  "profiles": {
+   "arm_angle_deg": [
+    -0.99286,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.11052,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.03993,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.02049,
+    -0.0,
+    -0.0,
+    0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "arm_mm": 80.0,
+    "swing_deg": 90.0
+   }
+  },
+  {
+   "name": "arm_mm-0",
+   "params": {
+    "arm_mm": 40.0,
+    "swing_deg": 90.0
+   }
+  },
+  {
+   "name": "arm_mm-1",
+   "params": {
+    "arm_mm": 60.0,
+    "swing_deg": 90.0
+   }
+  },
+  {
+   "name": "arm_mm-3",
+   "params": {
+    "arm_mm": 100.0,
+    "swing_deg": 90.0
+   }
+  },
+  {
+   "name": "arm_mm-4",
+   "params": {
+    "arm_mm": 120.0,
+    "swing_deg": 90.0
+   }
+  },
+  {
+   "name": "swing_deg-0",
+   "params": {
+    "arm_mm": 80.0,
+    "swing_deg": 20.0
+   }
+  },
+  {
+   "name": "swing_deg-1",
+   "params": {
+    "arm_mm": 80.0,
+    "swing_deg": 57.5
+   }
+  },
+  {
+   "name": "swing_deg-2",
+   "params": {
+    "arm_mm": 80.0,
+    "swing_deg": 95.0
+   }
+  },
+  {
+   "name": "swing_deg-3",
+   "params": {
+    "arm_mm": 80.0,
+    "swing_deg": 132.5
+   }
+  },
+  {
+   "name": "swing_deg-4",
+   "params": {
+    "arm_mm": 80.0,
+    "swing_deg": 170.0
+   }
+  }
+ ]
+}

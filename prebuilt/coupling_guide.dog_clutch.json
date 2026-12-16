@@ -1,0 +1,215 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": 0.0,
+   "input": "input_turn_deg",
+   "mode": "rotate",
+   "other_inputs": [
+    {
+     "from": 0.0,
+     "input": "dog_shift_mm",
+     "to": 12.0,
+     "unit": "mm",
+     "wave": "keyframes"
+    }
+   ],
+   "to": 720.0,
+   "unit": "deg"
+  },
+  "grubler_count": 2,
+  "mobility": 2,
+  "outputs": {
+   "dog_shift_mm": {
+    "at_max": 210.0,
+    "at_min": 216.0,
+    "max": 30.0,
+    "min": 18.0,
+    "net_per_cycle": 0.0,
+    "stroke": 12.0,
+    "unit": "mm"
+   },
+   "hub_turn_deg": {
+    "at_max": 540.0,
+    "at_min": 0.0,
+    "max": 720.0,
+    "min": 360.0,
+    "net_per_cycle": 360.0,
+    "stroke": 360.0,
+    "unit": "deg"
+   },
+   "input_turn_deg": {
+    "at_max": 720.0,
+    "at_min": 0.0,
+    "max": 1440.0,
+    "min": 720.0,
+    "net_per_cycle": 720.0,
+    "stroke": 720.0,
+    "unit": "deg"
+   }
+  },
+  "primary_output": "hub_turn_deg",
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "deg"
+  }
+ },
+ "gates": [
+  {
+   "detail": "2 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "largest joint error 1.1e-14 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "solved by continuation; direction test skipped for stepping or multi-input motion",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "full 720 deg rotation completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "outputs.hub_turn_deg.net_per_cycle within 0%; outputs.dog_shift_mm.stroke within 0%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "swept extent 91.2 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "all sections present, 278 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "coupling_guide.dog_clutch",
+ "key": "ee941ae4f82f6aa12919d8502e350550d5aaaa208069df91256aa3a217af9898",
+ "motion_signature": {
+  "input": "rotary_continuous",
+  "output": "rotary_intermittent",
+  "paths": {},
+  "profiles": {
+   "hub_turn_deg": [
+    -0.0,
+    0.99286,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.11052,
+    0.0,
+    0.0,
+    -0.0,
+    0.03993,
+    -0.0,
+    0.0,
+    0.0,
+    -0.02049,
+    0.0,
+    -0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "dog_width_mm": 6.0,
+    "ring_radius_mm": 40.0
+   }
+  },
+  {
+   "name": "ring_radius_mm-0",
+   "params": {
+    "dog_width_mm": 6.0,
+    "ring_radius_mm": 25.0
+   }
+  },
+  {
+   "name": "ring_radius_mm-1",
+   "params": {
+    "dog_width_mm": 6.0,
+    "ring_radius_mm": 33.75
+   }
+  },
+  {
+   "name": "ring_radius_mm-2",
+   "params": {
+    "dog_width_mm": 6.0,
+    "ring_radius_mm": 42.5
+   }
+  },
+  {
+   "name": "ring_radius_mm-3",
+   "params": {
+    "dog_width_mm": 6.0,
+    "ring_radius_mm": 51.25
+   }
+  },
+  {
+   "name": "ring_radius_mm-4",
+   "params": {
+    "dog_width_mm": 6.0,
+    "ring_radius_mm": 60.0
+   }
+  },
+  {
+   "name": "dog_width_mm-0",
+   "params": {
+    "dog_width_mm": 4.0,
+    "ring_radius_mm": 40.0
+   }
+  },
+  {
+   "name": "dog_width_mm-1",
+   "params": {
+    "dog_width_mm": 5.25,
+    "ring_radius_mm": 40.0
+   }
+  },
+  {
+   "name": "dog_width_mm-2",
+   "params": {
+    "dog_width_mm": 6.5,
+    "ring_radius_mm": 40.0
+   }
+  },
+  {
+   "name": "dog_width_mm-3",
+   "params": {
+    "dog_width_mm": 7.75,
+    "ring_radius_mm": 40.0
+   }
+  },
+  {
+   "name": "dog_width_mm-4",
+   "params": {
+    "dog_width_mm": 9.0,
+    "ring_radius_mm": 40.0
+   }
+  }
+ ]
+}

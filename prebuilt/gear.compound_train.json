@@ -1,0 +1,282 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": 0.0,
+   "input": "pinion_turn_deg",
+   "mode": "rotate",
+   "to": 12960.0,
+   "unit": "deg"
+  },
+  "grubler_count": 1,
+  "mobility": 1,
+  "outputs": {
+   "cluster_turn_deg": {
+    "at_max": 0.0,
+    "at_min": 12960.0,
+    "dwell_fraction": 0.0,
+    "max": 0.0,
+    "mechanical_advantage": {
+     "max": 3.0,
+     "min": 3.0,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": -4320.0,
+    "net_per_cycle": -4320.0,
+    "stroke": 4320.0,
+    "unit": "deg",
+    "velocity_ratio": {
+     "max": -0.333333,
+     "mean": -0.333333,
+     "min": -0.333333,
+     "start": -0.333333,
+     "unit": "deg/deg"
+    }
+   },
+   "output_turn_deg": {
+    "at_max": 12960.0,
+    "at_min": 0.0,
+    "dwell_fraction": 0.0,
+    "max": 1440.0,
+    "mechanical_advantage": {
+     "max": 9.0,
+     "min": 9.0,
+     "note": "ideal, without friction; max is null where the output stops while the input moves",
+     "unit": "ratio"
+    },
+    "min": 0.0,
+    "net_per_cycle": 1440.0,
+    "stroke": 1440.0,
+    "unit": "deg",
+    "velocity_ratio": {
+     "max": 0.111111,
+     "mean": 0.111111,
+     "min": 0.111111,
+     "start": 0.111111,
+     "unit": "deg/deg"
+    }
+   }
+  },
+  "primary_output": "output_turn_deg",
+  "ratios": {
+   "cluster": {
+    "direction": "opposite",
+    "exact": "1/3",
+    "value": 0.333333
+   },
+   "output_gear": {
+    "direction": "same",
+    "exact": "1/9",
+    "value": 0.111111
+   },
+   "pinion": {
+    "direction": "same",
+    "exact": "1",
+    "value": 1.0
+   }
+  },
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "deg"
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "largest joint error 1.3e-12 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "no jump between consecutive frames (2160 step halvings)",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "full 12960 deg rotation completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "ratios.output_gear.value within 0.0001%; ratios.cluster.value within 0.0001%; outputs.output_turn_deg.net_per_cycle within 0%; 3 exact train ratio(s) within 2.2e-13%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "swept extent 151.9 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 15
+  },
+  {
+   "detail": "all sections present, 279 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "gear.compound_train",
+ "key": "3f5ea8c72c734c20fc1387f17e027f6c5983dd32b98abe0784dbb694a131e31a",
+ "motion_signature": {
+  "input": "rotary_continuous",
+  "output": "rotary_continuous",
+  "paths": {},
+  "profiles": {
+   "cluster_turn_deg": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "output_turn_deg": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "first_gear_teeth": 36.0,
+    "first_pinion_teeth": 12.0,
+    "second_gear_teeth": 42.0,
+    "second_pinion_teeth": 14.0
+   }
+  },
+  {
+   "name": "first_gear_teeth-0",
+   "params": {
+    "first_gear_teeth": 30.0,
+    "first_pinion_teeth": 12.0,
+    "second_gear_teeth": 42.0,
+    "second_pinion_teeth": 14.0
+   }
+  },
+  {
+   "name": "first_gear_teeth-1",
+   "params": {
+    "first_gear_teeth": 34.0,
+    "first_pinion_teeth": 12.0,
+    "second_gear_teeth": 42.0,
+    "second_pinion_teeth": 14.0
+   }
+  },
+  {
+   "name": "first_gear_teeth-2",
+   "params": {
+    "first_gear_teeth": 39.0,
+    "first_pinion_teeth": 12.0,
+    "second_gear_teeth": 42.0,
+    "second_pinion_teeth": 14.0
+   }
+  },
+  {
+   "name": "first_gear_teeth-3",
+   "params": {
+    "first_gear_teeth": 44.0,
+    "first_pinion_teeth": 12.0,
+    "second_gear_teeth": 42.0,
+    "second_pinion_teeth": 14.0
+   }
+  },
+  {
+   "name": "first_gear_teeth-4",
+   "params": {
+    "first_gear_teeth": 48.0,
+    "first_pinion_teeth": 12.0,
+    "second_gear_teeth": 42.0,
+    "second_pinion_teeth": 14.0
+   }
+  },
+  {
+   "name": "second_gear_teeth-0",
+   "params": {
+    "first_gear_teeth": 36.0,
+    "first_pinion_teeth": 12.0,
+    "second_gear_teeth": 36.0,
+    "second_pinion_teeth": 14.0
+   }
+  },
+  {
+   "name": "second_gear_teeth-1",
+   "params": {
+    "first_gear_teeth": 36.0,
+    "first_pinion_teeth": 12.0,
+    "second_gear_teeth": 40.0,
+    "second_pinion_teeth": 14.0
+   }
+  },
+  {
+   "name": "second_gear_teeth-2",
+   "params": {
+    "first_gear_teeth": 36.0,
+    "first_pinion_teeth": 12.0,
+    "second_gear_teeth": 45.0,
+    "second_pinion_teeth": 14.0
+   }
+  },
+  {
+   "name": "second_gear_teeth-3",
+   "params": {
+    "first_gear_teeth": 36.0,
+    "first_pinion_teeth": 12.0,
+    "second_gear_teeth": 50.0,
+    "second_pinion_teeth": 14.0
+   }
+  },
+  {
+   "name": "second_gear_teeth-4",
+   "params": {
+    "first_gear_teeth": 36.0,
+    "first_pinion_teeth": 12.0,
+    "second_gear_teeth": 54.0,
+    "second_pinion_teeth": 14.0
+   }
+  }
+ ]
+}

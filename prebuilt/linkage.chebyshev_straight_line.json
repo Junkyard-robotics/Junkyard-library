@@ -1,0 +1,301 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": -15.7602,
+   "input": "rocker_angle_deg",
+   "mode": "there_and_back",
+   "to": 36.8699,
+   "unit": "deg"
+  },
+  "four_bar": {
+   "class": "double_rocker",
+   "coupler_mm": 40.0,
+   "grashof_margin_mm": 40.0,
+   "ground_mm": 80.0,
+   "input_mm": 100.0,
+   "is_grashof": true,
+   "output_mm": 100.0
+  },
+  "grubler_count": 1,
+  "mobility": 1,
+  "outputs": {
+   "pen_x_mm": {
+    "at_max": -15.7602,
+    "at_min": 36.8699,
+    "dwell_fraction": 0.0,
+    "max": 34.5353,
+    "min": -40.0,
+    "net_per_cycle": 0.0,
+    "stroke": 74.5353,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": -0.872665,
+     "mean": -1.41621,
+     "min": -6.04571,
+     "start": -6.04571,
+     "unit": "mm/deg"
+    }
+   },
+   "pen_y_mm": {
+    "at_max": 20.2169,
+    "at_min": 36.8699,
+    "dwell_fraction": 0.0491803,
+    "max": 80.1951,
+    "min": 80.0,
+    "net_per_cycle": 0.0,
+    "stroke": 0.195075,
+    "unit": "mm",
+    "velocity_ratio": {
+     "max": 0.116583,
+     "mean": -0.00145616,
+     "min": -0.0244629,
+     "start": 0.116583,
+     "unit": "mm/deg"
+    }
+   }
+  },
+  "primary_output": "pen_x_mm",
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "deg"
+  },
+  "traces": {
+   "pen": {
+    "aspect_ratio": 0.0026,
+    "closed": true,
+    "height_mm": 0.195,
+    "length_mm": 149.079,
+    "straight_fraction": 0.9939,
+    "width_mm": 74.535
+   }
+  },
+  "transmission_angle_deg": {
+   "max": 89.8364,
+   "min": 8.32321,
+   "note": "acute angle between coupler and output bar; force passes best near 90 and poorly below about 40"
+  }
+ },
+ "gates": [
+  {
+   "detail": "1 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "largest joint error 1.1e-08 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "no jump between consecutive frames (23 step halvings)",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "outputs.pen_x_mm.min within 0%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "swept extent 109.8 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 11
+  },
+  {
+   "detail": "all sections present, 296 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "linkage.chebyshev_straight_line",
+ "key": "b34f6dac14a854cc9028fade7ed5b8f0c57a0aef9176a562c648191b3ddfdfb9",
+ "motion_signature": {
+  "input": "rotary_oscillating",
+  "output": "path_straight",
+  "paths": {
+   "pen": [
+    0.70198,
+    0.00021,
+    0.0,
+    0.00116,
+    0.07812,
+    0.00092,
+    0.0,
+    -0.00153,
+    0.02821,
+    5e-05,
+    0.0,
+    -0.0005,
+    0.01446,
+    -2e-05,
+    0.0,
+    -0.00023,
+    0.00881,
+    -3e-05,
+    -0.0,
+    -0.00013,
+    0.00594,
+    -3e-05,
+    -0.0,
+    -8e-05,
+    0.70198,
+    0.00021,
+    0.0,
+    0.00116,
+    0.07812,
+    0.00092,
+    0.0,
+    -0.00153,
+    0.02821,
+    5e-05,
+    0.0,
+    -0.0005,
+    0.01446,
+    -2e-05,
+    0.0,
+    -0.00023,
+    0.00881,
+    -3e-05,
+    -0.0,
+    -0.00013,
+    0.00594,
+    -3e-05,
+    -0.0,
+    -8e-05
+   ]
+  },
+  "profiles": {
+   "pen_x_mm": [
+    0.97663,
+    -0.0,
+    0.12126,
+    -0.0,
+    0.15117,
+    -0.0,
+    0.04902,
+    -0.0,
+    0.06299,
+    -0.0,
+    0.02681,
+    -0.0,
+    0.03525,
+    -0.0,
+    0.01718,
+    -0.0
+   ],
+   "pen_y_mm": [
+    -0.14805,
+    0.0,
+    -0.03209,
+    0.0,
+    0.97711,
+    0.0,
+    0.01738,
+    0.0,
+    0.10187,
+    0.0,
+    -0.07144,
+    0.0,
+    -0.03129,
+    0.0,
+    -0.07451,
+    0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "coupler_ratio": 0.5,
+    "ground_mm": 80.0,
+    "rocker_ratio": 1.25
+   }
+  },
+  {
+   "name": "ground_mm-0",
+   "params": {
+    "coupler_ratio": 0.5,
+    "ground_mm": 50.0,
+    "rocker_ratio": 1.25
+   }
+  },
+  {
+   "name": "ground_mm-1",
+   "params": {
+    "coupler_ratio": 0.5,
+    "ground_mm": 65.0,
+    "rocker_ratio": 1.25
+   }
+  },
+  {
+   "name": "ground_mm-3",
+   "params": {
+    "coupler_ratio": 0.5,
+    "ground_mm": 95.0,
+    "rocker_ratio": 1.25
+   }
+  },
+  {
+   "name": "ground_mm-4",
+   "params": {
+    "coupler_ratio": 0.5,
+    "ground_mm": 110.0,
+    "rocker_ratio": 1.25
+   }
+  },
+  {
+   "name": "rocker_ratio-0",
+   "params": {
+    "coupler_ratio": 0.5,
+    "ground_mm": 80.0,
+    "rocker_ratio": 1.22
+   }
+  },
+  {
+   "name": "rocker_ratio-1",
+   "params": {
+    "coupler_ratio": 0.5,
+    "ground_mm": 80.0,
+    "rocker_ratio": 1.235
+   }
+  },
+  {
+   "name": "rocker_ratio-3",
+   "params": {
+    "coupler_ratio": 0.5,
+    "ground_mm": 80.0,
+    "rocker_ratio": 1.265
+   }
+  },
+  {
+   "name": "rocker_ratio-4",
+   "params": {
+    "coupler_ratio": 0.5,
+    "ground_mm": 80.0,
+    "rocker_ratio": 1.28
+   }
+  }
+ ]
+}

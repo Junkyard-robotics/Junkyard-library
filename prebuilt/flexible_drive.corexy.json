@@ -1,0 +1,301 @@
+{
+ "computed": {
+  "cycle": {
+   "frames": 120,
+   "from": 0.0,
+   "input": "motor_a_turn_deg",
+   "mode": "there_and_back",
+   "other_inputs": [
+    {
+     "from": -358.099,
+     "input": "motor_b_turn_deg",
+     "to": 358.099,
+     "unit": "deg",
+     "wave": "keyframes"
+    }
+   ],
+   "to": 716.197,
+   "unit": "deg",
+   "wave": "keyframes"
+  },
+  "grubler_count": 2,
+  "mobility": 2,
+  "outputs": {
+   "carriage_x_mm": {
+    "at_max": 358.099,
+    "at_max_cycle_percent": 75.0,
+    "at_min": 358.099,
+    "at_min_cycle_percent": 25.0,
+    "max": 135.0,
+    "min": 85.0,
+    "net_per_cycle": 0.0,
+    "stroke": 50.0,
+    "unit": "mm"
+   },
+   "carriage_y_mm": {
+    "at_max": 716.197,
+    "at_max_cycle_percent": 50.0,
+    "at_min": 0.0,
+    "at_min_cycle_percent": 0.0,
+    "max": 120.6,
+    "min": 70.6,
+    "net_per_cycle": 0.0,
+    "stroke": 50.0,
+    "unit": "mm"
+   }
+  },
+  "primary_output": "carriage_x_mm",
+  "ratios": {
+   "motor_a": {
+    "direction": "same",
+    "exact": "1",
+    "value": 1.0
+   }
+  },
+  "redundant_constraints": 0,
+  "singular_inputs": {
+   "at": [],
+   "unit": "deg"
+  },
+  "traces": {
+   "carriage": {
+    "aspect_ratio": 1.0,
+    "closed": true,
+    "height_mm": 50.0,
+    "length_mm": 200.0,
+    "straight_fraction": 0.2532,
+    "width_mm": 50.0
+   }
+  }
+ },
+ "gates": [
+  {
+   "detail": "2 degree(s) of freedom on every frame",
+   "gate": "mobility",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "largest joint error 5.7e-14 mm over 120 frames",
+   "gate": "closure",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "solved by continuation; direction test skipped for stepping or multi-input motion",
+   "gate": "continuity",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "there-and-back cycle completed; every body and traced path closes",
+   "gate": "cycle",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "outputs.carriage_x_mm.stroke within 0%; outputs.carriage_y_mm.stroke within 0%; 3 exact train ratio(s) within 1.3e-13%",
+   "gate": "closed_form",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "swept extent 254.4 mm fits the plate",
+   "gate": "frame",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "no cam in this mechanism",
+   "gate": "contact",
+   "passed": true,
+   "variants_checked": 13
+  },
+  {
+   "detail": "all sections present, 300 words, no banned words, no source information",
+   "gate": "text",
+   "passed": true,
+   "variants_checked": 1
+  }
+ ],
+ "id": "flexible_drive.corexy",
+ "key": "518fb13c96d38eae218629ebb45d1fe316acc9c9772109aa4876f903559da81b",
+ "motion_signature": {
+  "input": "rotary_oscillating",
+  "output": "planar_general",
+  "paths": {
+   "carriage": [
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.07812,
+    -0.07812,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.01447,
+    -0.01447,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.00594,
+    -0.00594,
+    0.0,
+    0.0,
+    0.70198,
+    -0.70198,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.02821,
+    -0.02821,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.00881,
+    -0.00881,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  "profiles": {
+   "carriage_x_mm": [
+    0.68641,
+    0.68641,
+    0.0,
+    0.0,
+    0.16343,
+    -0.16343,
+    0.0,
+    -0.0,
+    -0.04576,
+    -0.04576,
+    0.0,
+    0.0,
+    -0.00637,
+    0.00637,
+    -0.0,
+    -0.0
+   ],
+   "carriage_y_mm": [
+    -0.68641,
+    0.68641,
+    0.0,
+    -0.0,
+    -0.16343,
+    -0.16343,
+    0.0,
+    0.0,
+    0.04576,
+    -0.04576,
+    0.0,
+    -0.0,
+    0.00637,
+    0.00637,
+    -0.0,
+    0.0
+   ]
+  }
+ },
+ "ready": true,
+ "variants": [
+  {
+   "name": "default",
+   "params": {
+    "height_mm": 180.0,
+    "pulley_radius_mm": 8.0,
+    "side_mm": 50.0,
+    "width_mm": 220.0
+   }
+  },
+  {
+   "name": "side_mm-0",
+   "params": {
+    "height_mm": 180.0,
+    "pulley_radius_mm": 8.0,
+    "side_mm": 30.0,
+    "width_mm": 220.0
+   }
+  },
+  {
+   "name": "side_mm-1",
+   "params": {
+    "height_mm": 180.0,
+    "pulley_radius_mm": 8.0,
+    "side_mm": 40.0,
+    "width_mm": 220.0
+   }
+  },
+  {
+   "name": "side_mm-3",
+   "params": {
+    "height_mm": 180.0,
+    "pulley_radius_mm": 8.0,
+    "side_mm": 60.0,
+    "width_mm": 220.0
+   }
+  },
+  {
+   "name": "side_mm-4",
+   "params": {
+    "height_mm": 180.0,
+    "pulley_radius_mm": 8.0,
+    "side_mm": 70.0,
+    "width_mm": 220.0
+   }
+  },
+  {
+   "name": "pulley_radius_mm-0",
+   "params": {
+    "height_mm": 180.0,
+    "pulley_radius_mm": 6.0,
+    "side_mm": 50.0,
+    "width_mm": 220.0
+   }
+  },
+  {
+   "name": "pulley_radius_mm-1",
+   "params": {
+    "height_mm": 180.0,
+    "pulley_radius_mm": 7.0,
+    "side_mm": 50.0,
+    "width_mm": 220.0
+   }
+  },
+  {
+   "name": "pulley_radius_mm-3",
+   "params": {
+    "height_mm": 180.0,
+    "pulley_radius_mm": 9.0,
+    "side_mm": 50.0,
+    "width_mm": 220.0
+   }
+  },
+  {
+   "name": "pulley_radius_mm-4",
+   "params": {
+    "height_mm": 180.0,
+    "pulley_radius_mm": 10.0,
+    "side_mm": 50.0,
+    "width_mm": 220.0
+   }
+  }
+ ]
+}
