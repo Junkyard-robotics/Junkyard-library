@@ -337,12 +337,16 @@ def test_motion_document_lists_projected_items_and_orders(differential_doc):
     space = doc["space"]
     assert doc["bodies"] == [] and doc["connectors"] == []
     kinds = {item["kind"] for item in space["items"]}
-    assert kinds == {"line", "disc"}
+    assert kinds == {"line", "disc", "solid"}
     n = len(space["items"])
     assert len(space["order_at"]) == doc["frames"]
     for order in space["order"]:
         assert sorted(order) == list(range(n))
     for item in space["items"]:
+        if item["kind"] == "solid":
+            # Held once in each body's own frame and placed by the body's pose.
+            assert all(mesh["body"] in range(len(space["bodies"])) for mesh in item["meshes"])
+            continue
         assert len(item["frames"]) in (1, doc["frames"] + 1)
         if item["kind"] == "disc":
             assert all(len(frame) == 6 for frame in item["frames"])

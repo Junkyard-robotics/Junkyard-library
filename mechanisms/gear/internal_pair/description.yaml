@@ -10,7 +10,7 @@ joints:
   - {type: revolute, between: [ground, ring], at: O}
   - {type: gear_mesh, between: [pinion, ring], at: [A, O], teeth: [pinion_teeth, ring_teeth], internal: true}
 drivers:
-  - {joint: 0, range_deg: [0, 360 * ring_teeth], name: pinion_turn_deg}
+  - {joint: 0, range_deg: [0, "360 * ring_teeth / gcd(pinion_teeth, ring_teeth)"], name: pinion_turn_deg}
 outputs:
   - {name: ring_turn_deg, kind: rotation, body: ring, primary: true}
   - {name: centre_distance_mm, kind: distance, body: pinion, points: [A, O]}

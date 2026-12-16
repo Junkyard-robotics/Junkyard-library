@@ -4,7 +4,7 @@ Turns a corner: carries rotation from one shaft to another that meets it at a ri
 
 ## How it works
 
-Each gear is a slice of a cone with teeth on its sloping face. The two cones share one apex, where the shaft axes cross, and roll on each other without slip. Straight teeth run along the cone towards that apex. As in any gear pair, the speeds are in the inverse ratio of the tooth counts. For shafts at ninety degrees the half-angle of the pinion cone has the tooth ratio as its tangent. The plate looks along the shaft of the large gear, which is seen face on; the pinion is seen from the side, with its shaft in the plane. The marks on the pinion only show that it spins: the drawing slants them, and real straight teeth are not slanted. Tooth contact on the cones and the thrust forces are left out.
+Each gear is a slice of a cone with teeth on its sloping face. The two cones share one apex, where the shaft axes cross, and roll on each other without slip. Straight teeth run along the cone towards that apex. As in any gear pair, the speeds are in the inverse ratio of the tooth counts. For shafts at ninety degrees the half-angle of the pinion cone has the tooth ratio as its tangent. The plate shows both gears in space, from above the back of the large one, with the teeth of each entering the gaps of the other. The light disc on each back face only shows the turning. Tooth flanks are drawn as on an equivalent spur gear; contact pressure and thrust forces are left out.
 
 ## Typical uses
 

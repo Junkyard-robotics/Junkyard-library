@@ -21,7 +21,8 @@ joints:
   - {type: gear_mesh, between: [pinion, cluster], at: [A, B], teeth: [first_pinion_teeth, first_gear_teeth]}
   - {type: gear_mesh, between: [cluster, output_gear], at: [B, A], teeth: [second_pinion_teeth, output_teeth]}
 drivers:
-  - {joint: input_shaft, range_deg: [0, 360 * first_gear_teeth], name: pinion_turn_deg}
+  # Whole turns, as few as bring the train back to where it started.
+  - {joint: input_shaft, range_deg: [0, "360 * min(first_gear_teeth, lcm(first_gear_teeth / gcd(first_pinion_teeth, first_gear_teeth), first_gear_teeth * (first_pinion_teeth + first_gear_teeth - second_pinion_teeth) / gcd(first_pinion_teeth * second_pinion_teeth, first_gear_teeth * (first_pinion_teeth + first_gear_teeth - second_pinion_teeth))))"], name: pinion_turn_deg}
 outputs:
   - {name: output_turn_deg, kind: rotation, body: output_gear, primary: true}
   - {name: cluster_turn_deg, kind: rotation, body: cluster}

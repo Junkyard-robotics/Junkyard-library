@@ -5,6 +5,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed (gear drawings)
+
+- Bevel gears are drawn as solids with real teeth that enter each other's
+  gaps (new spatial shape `bevel`): the straight bevel pair, now shown in
+  space, and the bevel differential.
+- Gear plates start at a quarter of normal speed, and gear trains close their
+  loop in the fewest whole turns. Formulas gain `gcd` and `lcm`.
+- Toothed parts have a finer outline. The pneumatic rotary actuator has larger
+  teeth in a shorter tube.
+- The coverage page shows the count of mechanisms reviewed by a person once
+  half of them are.
+
+### Fixed
+
+- Rack teeth were placed with the wrong sign and could overlap the pinion's.
+
 ### Added (Phase 1: step 2C, part 6: spatial)
 
 - A spatial solver (`solver: spatial`): bodies move in three dimensions, joined

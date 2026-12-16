@@ -10,8 +10,9 @@ preference unless a theme is forced.
 from __future__ import annotations
 
 import math
+from itertools import pairwise
 
-from junkyard.render import tokens
+from junkyard.render import solid, tokens
 
 
 def _f(value: float) -> str:
@@ -27,9 +28,12 @@ def _polyline(points: list[list[float]], closed: bool = False) -> str:
     return "M" + "L".join(f"{_f(x)},{_f(y)}" for x, y in points) + ("Z" if closed else "")
 
 
-def _style(theme: str, size: float) -> str:
+def _style(theme: str, size: float, solids: bool = False) -> str:
     sw = size * 0.0055
-    light, dark = tokens.css_variables(tokens.LIGHT, ""), tokens.css_variables(tokens.DARK, "")
+    light, dark = (
+        tokens.css_variables(t | tokens.shades(t) if solids else t, "")
+        for t in (tokens.LIGHT, tokens.DARK)
+    )
     if theme == "light":
         variables = f"svg{{{light}}}"
     elif theme == "dark":
@@ -37,8 +41,16 @@ def _style(theme: str, size: float) -> str:
     else:
         variables = f"svg{{{light}}}@media(prefers-color-scheme:dark){{svg{{{dark}}}}}"
     variables = variables.replace("\n", "")
+    faces = ""
+    if solids:
+        faces = ".f{stroke:var(--jy-ink);stroke-linejoin:round}.k{fill:var(--jy-bg)}" + "".join(
+            f".{role[0]}{tone}{{fill:var(--jy-{role}{f'-{tone}' if tone else ''})}}"
+            for role in tokens.SOLID_ROLES
+            for tone in range(solid.TONES)
+        )
     return (
         variables
+        + faces
         + f".plate{{fill:var(--jy-bg);stroke:var(--jy-frame);stroke-width:{_f(sw)}}}"
         + f".s{{stroke:var(--jy-ink);stroke-width:{_f(sw)};stroke-linejoin:round;fill-rule:evenodd}}"
         + "".join(f".r-{role}{{fill:var(--jy-{role})}}" for role in tokens.ROLES)
@@ -107,12 +119,14 @@ def _thread_lines(shape: dict) -> tuple[str, list[float], float]:
 
 
 def plate_svg(doc: dict, *, animated: bool = False, theme: str = "auto", pixels: int | None = None,
-              seconds: float = tokens.CYCLE_SECONDS, keyframe_step: int = 2, frame: int = 0) -> str:  # fmt: skip
+              seconds: float | None = None, keyframe_step: int = 2, frame: int = 0) -> str:  # fmt: skip
     """SVG text for a motion document.
 
     ``theme``: ``auto`` (follows the reader), ``light`` or ``dark``.
     ``keyframe_step``: use every n-th frame as an animation keyframe.
     """
+    if seconds is None:
+        seconds = tokens.cycle_seconds(doc)
     x0, _y0, x1, y1 = doc["view"]
     size = x1 - x0
     n = doc["frames"]
@@ -125,9 +139,10 @@ def plate_svg(doc: dict, *, animated: bool = False, theme: str = "auto", pixels:
         + f' role="img" aria-label="{doc["id"]} ({"animated " if animated else ""}computed motion)">'
     )
     hatch = size * 0.016
+    solids = any(i["kind"] == "solid" for i in doc.get("space", {}).get("items", []))
     out = [
         head,
-        f"<style>{_style(theme, size)}</style>",
+        f"<style>{_style(theme, size, solids)}</style>",
         f'<defs><pattern id="jy-hatch" width="{_f(hatch)}" height="{_f(hatch)}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
         f'<rect width="{_f(hatch)}" height="{_f(hatch)}" fill="var(--jy-fixed)"/>'
         f'<path d="M0,0V{_f(hatch)}" stroke="var(--jy-muted)" stroke-width="{_f(sw * 0.9)}"/></pattern></defs>',
@@ -161,7 +176,12 @@ def plate_svg(doc: dict, *, animated: bool = False, theme: str = "auto", pixels:
                 continue
             d = "".join(_ring_path(r) for r in shape["rings"])
             if style == "solid":
-                parts.append(f'<path class="s r-{body["role"]}" d="{d}"/>')
+                fine = (
+                    f' style="stroke-width:{_f(shape["line"])}"'
+                    if shape.get("line", sw) < sw
+                    else ""
+                )
+                parts.append(f'<path class="s r-{body["role"]}"{fine} d="{d}"/>')
             elif style == "thread":
                 lines, (tx, ty, ang), pitch = _thread_lines(shape)
                 clip = f"{uid}c{i}_{clip_n}"
@@ -352,6 +372,18 @@ def _item_paint(item: dict, target, sw: float) -> str:
     )
 
 
+def _faces(space: dict, item: dict, k: int, sw: float) -> str:
+    """The solids of one frame as outlines, farthest first. There are many, so they
+    are written short: whole tenths of a millimetre, each point from the one before."""
+    out = [f'<g transform="scale(.1)" stroke-width="{_f(sw * 5)}">']
+    for role, tone, pts in solid.facets(space, item, k):
+        whole = [(round(10 * x), round(10 * y)) for x, y in pts.tolist()]
+        steps = " ".join(f"{x - p} {y - q}" for (p, q), (x, y) in pairwise(whole))
+        d = f"M{whole[0][0]} {whole[0][1]}l{steps}z".replace(" -", "-")
+        out.append(f'<path class="{"f k" if role == "mark" else f"f {role[0]}{tone}"}" d="{d}"/>')
+    return "".join([*out, "</g>"])
+
+
 def _space(
     doc: dict, animated: bool, seconds: float, sw: float, frame: int, step: int, uid: str
 ) -> str:
@@ -369,6 +401,9 @@ def _space(
         k = frame % n
         for i in orders[order_at[k]]:
             item = items[i]
+            if item["kind"] == "solid":
+                out.append(_faces(space, item, k, sw))
+                continue
             out.append(
                 _item_paint(item, lambda part, item=item: f'd="{_item_path(item, k, part)}"', sw)
             )
@@ -379,6 +414,23 @@ def _space(
     keys = list(range(0, n, step))
     out.append("<defs>")
     for i, item in enumerate(items):
+        if item["kind"] == "solid":
+            # Faces come and go as a gear turns, so each frame is a picture of its own.
+            out.append(f'<g id="{uid}i{i}">')
+            for k in range(n):
+                times = ";".join(
+                    _f4(t) for t in ([0, 1 / n] if k == 0 else [0, k / n, (k + 1) / n])
+                )
+                shown = "inline;none" if k == 0 else "none;inline;none"
+                if k == n - 1:
+                    times, shown = times.rsplit(";", 1)[0], "none;inline"
+                out.append(
+                    f'<g display="{"none" if k else "inline"}"><animate attributeName="display" '
+                    f'values="{shown}" keyTimes="{times}" dur="{_f(seconds)}s" '
+                    f'repeatCount="indefinite" calcMode="discrete"/>{_faces(space, item, k, sw)}</g>'
+                )
+            out.append("</g>")
+            continue
         for part in ("", "spokes") if item.get("spokes") else ("",):
             motion = ""
             if len(item["frames"]) > 1:
@@ -404,6 +456,9 @@ def _space(
             )
         out.append(head)
         for i in orders[e]:
+            if items[i]["kind"] == "solid":
+                out.append(f'<use href="#{uid}i{i}"/>')
+                continue
             out.append(_item_paint(items[i], lambda part, i=i: f'href="#{uid}i{i}{part[:1]}"', sw))
         out.append("</g>")
     for trace in doc.get("traces", []):

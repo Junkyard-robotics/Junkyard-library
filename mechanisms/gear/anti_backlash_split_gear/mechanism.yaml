@@ -42,7 +42,7 @@ checks:
     formula: "pinion_teeth / gear_teeth"
     note: "The loose half has the same tooth count and meshes with the same pinion, so it turns at the same speed and the spring length stays constant."
   - quantity: outputs.gear_turn_deg.stroke
-    formula: "360 * pinion_teeth"
-    note: "Over gear_teeth turns of the pinion the split gear makes pinion_teeth turns."
+    formula: "360 * pinion_teeth / gcd(pinion_teeth, gear_teeth)"
+    note: "Over one cycle, the fewest whole turns that bring both gears back, the turns are in the inverse ratio of the tooth counts."
 review_status: unreviewed
-updated_at: 2026-12-09
+updated_at: 2026-12-16

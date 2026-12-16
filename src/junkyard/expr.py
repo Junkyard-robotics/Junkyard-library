@@ -200,6 +200,13 @@ def _z(p: Point) -> float:
     return p[2]
 
 
+def _whole(value: float) -> int:
+    n = round(value)
+    if abs(value - n) > 1e-9:
+        raise ExprError(f"gcd and lcm need whole numbers, got {value!r}")
+    return n
+
+
 FUNCTIONS: dict[str, Callable[..., Any]] = {
     # numbers
     "sqrt": math.sqrt,
@@ -210,6 +217,8 @@ FUNCTIONS: dict[str, Callable[..., Any]] = {
     "floor": math.floor,
     "ceil": math.ceil,
     "round": round,
+    "gcd": lambda *v: math.gcd(*(_whole(x) for x in v)),
+    "lcm": lambda *v: math.lcm(*(_whole(x) for x in v)),
     # trigonometry in degrees
     "sind": lambda a: math.sin(math.radians(a)),
     "cosd": lambda a: math.cos(math.radians(a)),

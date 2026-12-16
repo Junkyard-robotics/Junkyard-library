@@ -618,9 +618,11 @@ def shape_points(shape) -> list[str]:
     value = getattr(shape, kind)
     if kind in ("bar", "plate"):
         return list(value)
-    if kind in ("disc", "pulley"):
+    if kind in ("disc", "pulley", "bevel"):
         return [value.center]
-    raise CompileError(f"a spatial body is drawn with bar, plate and disc shapes, not {kind!r}")
+    raise CompileError(
+        f"a spatial body is drawn with bar, plate, disc and bevel shapes, not {kind!r}"
+    )
 
 
 def _measure_of(sys_: SpatialSystem, ref, label: str) -> Measure:

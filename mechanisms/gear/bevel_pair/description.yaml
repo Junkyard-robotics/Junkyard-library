@@ -1,38 +1,46 @@
+# The apex O is where the two shafts cross. The large gear turns about the
+# vertical axis and sits above it with its teeth facing down; the pinion turns
+# about x. Both pitch cones have their point at O and touch along the line O-P.
 derived:
   rp_mm: module_mm * pinion_teeth / 2
   rg_mm: module_mm * gear_teeth / 2
-  # Face width along the pinion axis, about 0.3 of the cone distance.
-  face_mm: 0.3 * rg_mm
-  small_mm: rp_mm * (1 - 0.3)
+  # Length of the teeth along the cone, 0.3 of the cone distance.
+  face_mm: 0.3 * hypot(rp_mm, rg_mm)
+  # How far the flat back of each gear lies behind its pitch circle.
+  gear_back_mm: 1.25 * module_mm * rg_mm / hypot(rp_mm, rg_mm)
+  pinion_back_mm: 1.25 * module_mm * rp_mm / hypot(rp_mm, rg_mm)
 points:
-  # View along the shaft of the large gear. The pinion shaft lies in the plate
-  # and points at the gear centre C, where the two pitch cones have their apex.
-  C: [0, 0]
-  W0: [rg_mm, 0]
-  W1: [rg_mm + 0.9 * rg_mm, 0]
-  E: [rg_mm, rp_mm]
-  E2: [rg_mm, -rp_mm]
-  I1: [rg_mm - face_mm, small_mm]
-  I2: [rg_mm - face_mm, -small_mm]
-  M1: [rg_mm - face_mm / 2, -0.78 * rp_mm]
-  M2: [rg_mm - face_mm / 2, 0.78 * rp_mm]
+  O: [0, 0, 0]
+  # Middles of the pitch circles at the large end, and the pitch point there.
+  G: [0, 0, rp_mm]
+  W: [rg_mm, 0, 0]
+  P: [rg_mm, 0, rp_mm]
+  # Shafts.
+  G1: [0, 0, rp_mm + gear_back_mm]
+  G2: [0, 0, rp_mm + 0.95 * rg_mm]
+  W1: [rg_mm + pinion_back_mm, 0, 0]
+  W2: [rg_mm + 0.95 * rg_mm, 0, 0]
 bodies:
   - {id: ground, fixed: true}
-  - {id: gear, role: output, layer: 1, shape: {gear: {center: C, teeth: gear_teeth, module_mm: module_mm}}}
   - id: pinion
     role: input
-    layer: 2
     shapes:
-      - {bar: [W0, W1], width_mm: 0.5 * rp_mm}
-      - {polygon: [E, I1, I2, E2]}
-      - {screw: {line: [M2, M1], diameter_mm: 0.6 * face_mm, lead_mm: pi * module_mm}}
+      - {bevel: {center: W, apex: O, teeth: pinion_teeth, module_mm: module_mm, face_mm: face_mm, mark: true}}
+      - {bar: [W1, W2], width_mm: 0.5 * rp_mm}
+  - id: gear
+    role: output
+    shapes:
+      - {bevel: {center: G, apex: O, teeth: gear_teeth, module_mm: module_mm, face_mm: face_mm, mark: true}}
+      - {bar: [G1, G2], width_mm: 0.5 * rp_mm}
 joints:
-  - {id: pinion_bearing, type: spin, between: [ground, pinion], axis: [W0, W1]}
-  - {type: revolute, between: [ground, gear], at: C}
-  - {type: worm_mesh, between: [pinion, gear], at: C, starts: pinion_teeth, teeth: gear_teeth}
+  - {id: pinion_bearing, type: revolute, between: [ground, pinion], at: W, axis: [O, W]}
+  - {id: gear_bearing, type: revolute, between: [ground, gear], at: G, axis: [O, G]}
+  - {type: gear_mesh, between: [pinion, gear], at: [W, G], teeth: [pinion_teeth, gear_teeth], axes: [[O, W], [O, G]], pitch: P}
 drivers:
-  - {joint: pinion_bearing, range_deg: [0, 360 * gear_teeth], name: pinion_turn_deg}
+  # The fewest pinion turns that bring both gears back to where they started.
+  - {joint: pinion_bearing, range_deg: [0, "360 * gear_teeth / gcd(pinion_teeth, gear_teeth)"], name: pinion_turn_deg}
 outputs:
-  - {name: gear_turn_deg, kind: rotation, body: gear, primary: true}
-  - {name: pinion_pitch_angle_deg, kind: direction, body: pinion, points: [C, E]}
-  - {name: cone_distance_mm, kind: distance, body: pinion, points: [C, E]}
+  - {name: gear_turn_deg, kind: joint, joint: gear_bearing, primary: true}
+  - {name: pinion_pitch_angle_deg, kind: angle, body: pinion, points: [O, P], axis: [O, W]}
+  - {name: cone_distance_mm, kind: distance, body: pinion, points: [O, P]}
+view: {azimuth_deg: -52, elevation_deg: 24}

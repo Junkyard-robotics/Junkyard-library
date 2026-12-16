@@ -49,6 +49,6 @@ joints:
   - {type: fixed, between: [fixed_half, posts]}
   - {type: fixed, between: [loaded_half, springs]}
 drivers:
-  - {joint: 0, range_deg: [0, 360 * gear_teeth], name: pinion_turn_deg}
+  - {joint: 0, range_deg: [0, "360 * gear_teeth / gcd(pinion_teeth, gear_teeth)"], name: pinion_turn_deg}
 outputs:
   - {name: gear_turn_deg, kind: rotation, body: fixed_half, primary: true}

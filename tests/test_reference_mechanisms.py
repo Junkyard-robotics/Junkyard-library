@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from math import gcd
 
 import pytest
 
@@ -79,7 +80,10 @@ def test_spur_pair_ratio(catalog, pinion, gear):
     assert result.computed["ratios"]["gear"]["value"] == pytest.approx(pinion / gear, rel=1e-5)
     # The simulated turn of the gear, not only the exact ratio: opposite sense, pinion/gear of the input.
     turned = result.series["gear_turn_deg"][-1] - result.series["gear_turn_deg"][0]
-    assert close(turned, -360 * pinion)
+    inputs = result.solution.inputs[:, 0]
+    assert close(turned / (inputs[-1] - inputs[0]), -pinion / gear)
+    # The loop closes in the fewest whole turns of both gears.
+    assert close(turned, -360 * pinion / gcd(pinion, gear))
 
 
 @pytest.mark.parametrize(("sun", "planet"), [(18, 18), (12, 24), (24, 12)])

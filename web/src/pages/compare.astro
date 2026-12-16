@@ -44,7 +44,7 @@ const rows = Object.fromEntries(catalog.mechanisms.map((c) => {
   </div>
   <script type="application/json" id="compare-data" set:html={JSON.stringify(rows)} />
   <script>
-    import { Plate, Clock } from "../scripts/plate.js";
+    import { Plate, Clock, pace, startSpeed } from "../scripts/plate.js";
     const yn = (v) => (v == null ? "unknown" : v ? "yes" : "no");
 const rows = JSON.parse(document.getElementById("compare-data").textContent);
     const ids = Object.keys(rows);
@@ -62,7 +62,7 @@ const rows = JSON.parse(document.getElementById("compare-data").textContent);
       const doc = await (await fetch(r.motion)).json();
       if (plates[k]) clock.remove(plates[k]);
       plates[k] = new Plate(document.getElementById(`plate-${k}`), doc);
-      clock.add(plates[k]);
+      clock.add(plates[k], startSpeed(doc.id) * pace(doc));
       clock.visible.add(plates[k]);
       clock.kick();
     }

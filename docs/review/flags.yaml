@@ -59,7 +59,7 @@ mobility.mecanum_drive:
 mobility.omni_wheel_drive:
   - The base is driven and the wheel angles are computed (the reverse of the real machine); turning of the base and slip are left out.
 gear.bevel_pair:
-  - Seen along the gear shaft; the mesh is written with the worm relation at 90 degrees, and the drawn tooth marks on the pinion are slanted although straight bevel teeth are not.
+  - Tooth flanks are drawn as on the equivalent spur gear of the back cone; the motion itself is no slip at the pitch point.
 gear.strain_wave_gear:
   - The flexing of the cup is not modelled; the ratio comes from an internal mesh carried by the wave generator.
 coupling_guide.ball_bearing:

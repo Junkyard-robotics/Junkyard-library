@@ -490,6 +490,16 @@ def spatial_cycle(result: SimResult) -> GateResult:
             value = getattr(shape, kind)
             if kind in ("bar", "plate"):
                 groups.setdefault(kind, []).extend(system.point(n) for n in value)
+            elif kind == "bevel":
+                centre, apex = system.point(value.center), system.point(value.apex)
+                u = (centre - apex) / np.linalg.norm(centre - apex)
+                e1, e2 = spatial.perpendiculars(u)
+                radius = system.num(value.module_mm) * system.whole(value.teeth, "teeth") / 2
+                count = 1 if value.mark else system.whole(value.teeth, "teeth")
+                groups.setdefault(f"bevel:{radius:.6g}", []).extend(
+                    centre + radius * (math.cos(a) * e1 + math.sin(a) * e2)
+                    for a in 2 * math.pi * np.arange(count) / count
+                )
             elif value.axis is not None and value.spokes:
                 centre = system.point(value.center)
                 axis = system.point(value.axis[1]) - system.point(value.axis[0])

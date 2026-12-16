@@ -4,7 +4,7 @@ Splits one drive between two shafts in line and lets them turn at different spee
 
 ## How it works
 
-A cage, driven by its ring gear, turns about the axle line. It carries small bevel pinions on a cross pin. Each pinion meshes with two side gears, one on each output shaft. While both shafts turn at the cage's speed, the pinions ride round without turning on their pin. When one shaft slows, the pinions roll on its gear and push the other gear ahead by the same angle. The mean of the two shaft speeds therefore always equals the cage speed, and each shaft receives the same torque. Here the cage turns steadily while the pinions rock on their pin, so the wheels part and meet again.
+A cage, driven by its ring gear, turns about the axle line. It carries small bevel pinions on a cross pin. Each pinion meshes with two side gears, one on each output shaft. While both shafts turn at the cage's speed, the pinions ride round without turning on their pin. When one shaft slows, the pinions roll on its gear and push the other gear ahead by the same angle. The mean of the two shaft speeds therefore always equals the cage speed, and, friction aside, each shaft receives the same torque. Here the cage turns steadily while the pinions rock on their pin, so the wheels part and meet again.
 
 ## Typical uses
 

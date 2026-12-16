@@ -55,7 +55,8 @@ outputs:
 `along(p, q, distance)`, `offset(p, dx, dy)`, `perp(p, q, t, h)` (fraction t
 along p→q, then h to the left), `rot(p, centre, angle)`, `mirror(p, a, b)`,
 `dist`, `angle(p, q)`, `x(p)`, `y(p)`; numbers: `sqrt abs min max hypot floor
-ceil round sind cosd tand asind acosd atand atan2d`, constant `pi`.
+ceil round gcd lcm sind cosd tand asind acosd atand atan2d`, constant `pi`.
+Quote a formula with a comma inside a `[low, high]` range.
 
 The reference pose must satisfy every joint: build closed loops with
 `intersect` and `line_circle`, never with rounded numbers.
@@ -132,8 +133,11 @@ What differs:
 - **Shapes.** `bar: [P, Q]` (a round rod, `width_mm` optional),
   `plate: [P, Q, R, …]` (a flat convex polygon; its points must be in one
   plane and are joined in the order given, so list them round the outline), `disc` with `axis: [P, Q]` (a disc square to that line; `spokes: n`
-  adds marks that show it turning), `disc` without `axis` (a ball). Nothing
-  else. Shapes only draw.
+  adds marks that show it turning), `disc` without `axis` (a ball), and
+  `bevel: {center, apex, teeth, module_mm, face_mm, mark}` (a straight bevel
+  gear with its teeth: `center` is the middle of the pitch circle at the large
+  end, `apex` where the shafts cross; teeth of meshing gears are put in step
+  through their `gear_mesh`). Nothing else. Shapes only draw.
 - **Joints.**
 
 | type | meaning | fields |
