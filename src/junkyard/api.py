@@ -7,13 +7,20 @@ catalog gives the same bytes (invariant J5).
 
 from __future__ import annotations
 
+import pickle
+import sys
 from pathlib import Path
 
+import junkyard
 from junkyard import DISCLAIMER, SCHEMA_VERSION, __version__
 from junkyard.build import emit as emitter
-from junkyard.build.mechanism import MechanismBuild, build_variant
-from junkyard.build.pipeline import build
-from junkyard.issues import RegistryError
+from junkyard.build.mechanism import (
+    MechanismBuild,
+    build_variant,
+    content_hash,
+    engine_fingerprint,
+)
+from junkyard.build.pipeline import CACHE_DIR, build
 from junkyard.kin import signature as sig
 from junkyard.kin.system import CompileError
 from junkyard.project import REPO_ROOT
@@ -24,33 +31,104 @@ COMPARE_ROWS = (
 )  # fmt: skip
 
 
+def _report_to_stderr(result: MechanismBuild, hit: bool) -> None:
+    """Build progress goes to stderr: stdout carries the MCP messages and ``--json`` answers."""
+    state = "ready" if result.ready else "FAILED"
+    print(
+        f"junkyard:   {state} {result.id}{' (cached)' if hit else ''}", file=sys.stderr, flush=True
+    )
+
+
 class Library:
-    """A loaded and built catalog. Building uses the cache, so opening is fast after the first time."""
+    """A loaded catalog whose records are solved when first needed.
+
+    Opening only reads the text files. A mechanism's record comes from the
+    local build cache or from solving it now. ``catalog_hash`` and search need
+    every record, so they solve whatever the cache does not have.
+    """
 
     def __init__(self, root: Path | str = REPO_ROOT) -> None:
+        from junkyard.catalog import load_catalog
+
         self.root = Path(root)
-        catalog = None
-        try:
-            from junkyard.catalog import load_catalog
+        self.catalog = load_catalog(self.root)  # raises RegistryError listing every problem
+        self._solved: dict[str, dict | None] = {}  # id -> record document, None if not ready
+        self._engine: str | None = None
+        self._documents: dict[str, dict] | None = None
+        self._envelope: dict | None = None
+        self._text_index: TextIndex | None = None
 
-            catalog = load_catalog(self.root)
-        except RegistryError:
-            raise
-        ids = sorted(catalog.entries)
-        builds: list[MechanismBuild] = build(self.root, only=ids)[1] if ids else []
-        self.catalog = catalog
-        self.builds = {b.id: b for b in builds if b.ready}
-        self.documents = {
-            mid: emitter.record_document(b, catalog) for mid, b in sorted(self.builds.items())
-        }
-        self.envelope = {
-            "library_version": __version__,
-            "schema_version": SCHEMA_VERSION,
-            "catalog_hash": emitter.catalog_hash(list(self.documents.values())),
-            "disclaimer": DISCLAIMER,
-        }
+    # -- records, solved when first needed -----------------------------------
+    def _load(self, ids: list[str]) -> None:
+        """Make the record documents of ``ids`` available, solving only those no source has."""
+        missing = [mid for mid in ids if mid not in self._solved]
+        if not missing:
+            return
+        if self._engine is None:
+            self._engine = engine_fingerprint(Path(junkyard.__file__).parent)
+        cache = self.root / CACHE_DIR
+        todo = []
+        for mid in missing:
+            entry = self.catalog[mid]
+            key = content_hash(entry, self._engine)
+            found = None
+            cached = cache / f"{mid}.{key[:24]}.pickle"
+            if cached.exists():
+                try:
+                    found = pickle.loads(cached.read_bytes())
+                    found.entry = entry
+                except Exception:
+                    found = None
+            if found is None:
+                todo.append(mid)
+            else:
+                self._keep(found)
+        if todo:
+            print(
+                f"junkyard: solving {len(todo)} mechanism(s) with no cached result; "
+                "this can take minutes, and the result is cached for next time.",
+                file=sys.stderr,
+                flush=True,
+            )
+            for result in build(self.root, only=todo, progress=_report_to_stderr)[1]:
+                self._keep(result)
 
-        self._text = TextIndex(self.documents, catalog.vocab)
+    def _keep(self, result) -> None:
+        self._solved[result.id] = (
+            emitter.record_document(result, self.catalog) if result.ready else None
+        )
+
+    def _document(self, mid: str) -> dict | None:
+        self._load([mid])
+        return self._solved[mid]
+
+    @property
+    def documents(self) -> dict[str, dict]:
+        """Every ready record of the catalog, by id."""
+        if self._documents is None:
+            self._load(sorted(self.catalog.entries))
+            self._documents = {
+                mid: doc for mid, doc in sorted(self._solved.items()) if doc is not None
+            }
+        return self._documents
+
+    @property
+    def envelope(self) -> dict:
+        """The fields of every answer. ``catalog_hash`` is always that of the whole catalog."""
+        if self._envelope is None:
+            self._envelope = {
+                "library_version": __version__,
+                "schema_version": SCHEMA_VERSION,
+                "catalog_hash": emitter.catalog_hash(list(self.documents.values())),
+                "disclaimer": DISCLAIMER,
+            }
+        return self._envelope
+
+    @property
+    def _text(self) -> TextIndex:
+        if self._text_index is None:
+            self._text_index = TextIndex(self.documents, self.catalog.vocab)
+        return self._text_index
 
     # -- helpers ------------------------------------------------------------
     def _error(self, code: str, message: str) -> dict:
@@ -58,20 +136,20 @@ class Library:
 
     def _resolve(self, mechanism_id: str) -> str | None:
         mid = self.catalog.resolve_id(mechanism_id)
-        return mid if mid in self.documents else None
+        return mid if mid is not None and self._document(mid) is not None else None
 
     # -- tools --------------------------------------------------------------
     def get_mechanism(self, mechanism_id: str) -> dict:
         mid = self._resolve(mechanism_id)
         if mid is None:
             return self._error("unknown_mechanism", f"no mechanism with id {mechanism_id!r}")
-        return self.envelope | self.documents[mid]
+        return self.envelope | self._document(mid)
 
     def get_kinematics(self, mechanism_id: str) -> dict:
         mid = self._resolve(mechanism_id)
         if mid is None:
             return self._error("unknown_mechanism", f"no mechanism with id {mechanism_id!r}")
-        doc = self.documents[mid]
+        doc = self._document(mid)
         entry = self.catalog[mid]
         return self.envelope | {
             "id": mid,
@@ -83,7 +161,7 @@ class Library:
 
     def markdown(self, mechanism_id: str) -> str | None:
         mid = self._resolve(mechanism_id)
-        return None if mid is None else emitter.markdown_twin(self.documents[mid], self.envelope)
+        return None if mid is None else emitter.markdown_twin(self._document(mid), self.envelope)
 
     def simulate_mechanism(
         self, mechanism_id: str, params: dict[str, float] | None = None, trajectory: bool = False
@@ -348,7 +426,7 @@ class Library:
         missing = [i for i, r in zip(ids, resolved, strict=True) if r is None]
         if missing:
             return self._error("unknown_mechanism", f"no mechanism with id {', '.join(missing)}")
-        docs = [self.documents[r] for r in resolved]
+        docs = [self._document(r) for r in resolved]
         rows = [{"property": key, "values": [d[key] for d in docs]} for key in COMPARE_ROWS]
         rows.append({"property": "functions", "values": [", ".join(d["functions"]) for d in docs]})
         for trait in ("backlash", "backdrivable", "self_locking", "part_count"):
