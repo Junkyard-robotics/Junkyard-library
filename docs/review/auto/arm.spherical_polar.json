@@ -1,0 +1,28 @@
+{
+  "id": "arm.spherical_polar",
+  "checked_on": "2026-12-11",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Six frames looked at: a turret with a two-upright fork turns about the vertical, a cradle tilts between the uprights and a straight boom slides through the cradle. Elevation runs from 10 to 60 degrees, reach from 130 to 210 mm and the turret 55 degrees each way; the boom goes in and out twice per cycle. Mobility 3 on every frame, joint error 1e-08 mm. The slide line passes through the tilt axis, which is the point of a polar arm. Clearances from the description: boom and cradle half widths 3.5 and 8 mm inside uprights whose inner faces are 13 mm from the centre plane; lowest point of the tail 47.8 mm above the floor for the defaults and 6.8 mm at the worst corner; the tail always keeps 34 mm behind the tilt axis against 24 mm of cradle."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "dof 3 with three drivers and actuator_count 3; part_count 4 is base, turret, cradle and boom. input_motion rotary_oscillating names two of the three inputs; the third is the boom slide, and the summary and README say so. output_motion spatial_general, family arm / serial, functions arm_segment and position fit. The three unknown traits are left null, which is right when no drive is specified. The README says the model has no wrist and ignores boom bending."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Own closed form, not using the library: r = boom_mm + boom travel, elevation e = 35 - tilt input, x = r cos e cos w, y = r cos e sin w, z = base_mm + r sin e. Largest difference from the computed series over all frames: 9e-09 mm for the defaults, 7e-12 and 3e-08 mm for two other sets (100/140/110/30/80 and 133/191/57/17/43). Defaults: reach 130 to 210; z max = 120 + 210 sin 60 = 301.865; x max = 210 cos 10 = 206.810; z min 156.466 = 120 + 210 sin 10; y +-103.617. Both combined extremes are really reached: tilt goes as cos t and the boom as cos 2t, so boom out meets tilt up at half cycle and tilt down at the start, both with the turret at its reference angle. The four declared checks are the right forms. All 32 corners pass."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "277 words in the seven sections, in order, none of the banned words, plain English, reads as freshly written. Working space as a slice of a hollow ball, reach depending on the slide alone, the tilt drive carrying a gravity load that grows with extension, error growing with reach and the loss of the turret's effect near the vertical are all correct. Uses (press and die casting tending, spot welding, bins and shelves) are real. Alternatives are sensible."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "Sign of the tilt input: the tilt axis points along +y, so a positive tilt_angle_deg lowers the boom (the fit with elevation = 35 + tilt is off by 145 mm, with 35 - tilt it is exact). No sentence is wrong because the swing is symmetric, but a reader of the input series will expect positive to mean up; reversing the axis to [Sy, S] would make it so.",
+    "The first frame is not the reference pose (tilt at +25, boom fully out), a consequence of the 90 degree phases; harmless.",
+    "The 35 degree reference elevation is fixed inside the description; it is named in the parameter text for pitch_swing_deg but not in the README.",
+    "The working space is centred on the point where the tilt axis crosses the turret axis; the README says 'centred on the tilt axis', which is close enough."
+  ]
+}

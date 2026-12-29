@@ -1,0 +1,49 @@
+id: arm.gough_stewart_platform
+schema_version: 1.0.0
+canonical_name: "Gough-Stewart platform"
+aliases:
+  en: ["Stewart platform", "hexapod platform", "six-legged parallel platform", "6-UPS platform", "motion platform"]
+  fr: ["plateforme de Gough-Stewart", "plateforme de Stewart", "hexapode"]
+  de: ["Stewart-Plattform", "Gough-Stewart-Plattform", "Hexapod"]
+family: arm
+subfamily: parallel
+functions: [multi_dof_platform, position]
+input_motion: linear_stroke
+output_motion: spatial_general
+dof: 6
+compliant: none
+solver: spatial
+summary: "Six legs of adjustable length join a base to a platform through ball joints; the six lengths together set the platform's position and tilt in every direction."
+params:
+  - {name: base_radius_mm, unit: mm, default: 100, range: [88, 112], description: "Radius of the circle through the six leg joints of the base."}
+  - {name: platform_radius_mm, unit: mm, default: 60, range: [52, 70], description: "Radius of the circle through the six leg joints of the platform."}
+  - {name: leg_mm, unit: mm, default: 150, range: [138, 168], description: "Length of every leg in the reference pose, joint centre to joint centre."}
+  - {name: stroke_mm, unit: mm, default: 24, range: [14, 28], description: "Largest lengthening and shortening of a leg from its reference length."}
+hero_params: [leg_mm, stroke_mm]
+traits:
+  backlash: null
+  backdrivable: null
+  self_locking: null
+  actuator_count: 6
+  part_count: 14
+  monolithic: false
+alternatives:
+  - target: arm.six_axis_articulated
+    prefer_when: "A large working space and wide tool angles matter more than stiffness."
+    trade_off: "Each joint carries the next ones, so it is less stiff and carries less for its weight."
+  - target: arm.planar_3rrr
+    prefer_when: "The platform only has to move and turn inside one plane."
+    trade_off: "Three freedoms instead of six, and nothing holds the platform against loads out of the plane."
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.platform_height_mm.max
+    formula: "sqrt((leg_mm + stroke_mm)**2 - (base_radius_mm**2 + platform_radius_mm**2 - 2 * base_radius_mm * platform_radius_mm * cosd(40)))"
+    note: "All six legs at their longest: the platform stays level and centred, and each leg is the hypotenuse over its fixed horizontal offset between a base joint and its platform joint, 40 degrees apart round the axis."
+  - quantity: outputs.platform_height_mm.min
+    formula: "sqrt((leg_mm - stroke_mm)**2 - (base_radius_mm**2 + platform_radius_mm**2 - 2 * base_radius_mm * platform_radius_mm * cosd(40)))"
+    note: "The same right triangle with all six legs at their shortest."
+  - quantity: outputs.leg_1_mm.max
+    formula: "leg_mm + stroke_mm"
+    note: "Joint-to-joint distance of a leg at full extension."
+review_status: unreviewed
+updated_at: 2026-12-11

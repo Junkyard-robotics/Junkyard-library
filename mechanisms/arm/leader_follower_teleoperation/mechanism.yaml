@@ -1,0 +1,56 @@
+id: arm.leader_follower_teleoperation
+schema_version: 1.0.0
+canonical_name: "Leader-follower arm pair"
+aliases:
+  en: ["leader-follower teleoperation", "master-slave manipulator", "telemanipulator", "puppet arm teleoperation", "joint-mirroring arm pair"]
+  fr: ["télémanipulateur maître-esclave", "bras maître et bras esclave"]
+  de: ["Master-Slave-Manipulator", "Telemanipulator"]
+family: arm
+subfamily: serial
+functions: [position, arm_segment]
+input_motion: rotary_oscillating
+output_motion: spatial_general
+dof: 3
+compliant: none
+solver: spatial
+summary: "Two arms of the same layout: a person moves the small leader by hand and each joint of the follower copies the matching leader joint, so the follower's tool repeats the hand's path, enlarged."
+params:
+  - {name: upper_mm, unit: mm, default: 80, range: [65, 100], description: "Leader upper arm length, from shoulder axis to elbow axis."}
+  - {name: fore_mm, unit: mm, default: 72, range: [55, 90], description: "Leader forearm length, from elbow axis to the handle."}
+  - {name: scale_ratio, unit: ratio, default: 1.5, range: [1, 2], description: "Size of the follower divided by the size of the leader."}
+  - {name: shoulder_swing_deg, unit: deg, default: 18, range: [8, 25], description: "Amplitude of the shoulder swing about the reference pose."}
+  - {name: elbow_swing_deg, unit: deg, default: 25, range: [10, 35], description: "Amplitude of the elbow swing about the reference pose."}
+hero_params: [scale_ratio, elbow_swing_deg]
+traits:
+  backlash: null
+  backdrivable: null
+  self_locking: null
+  actuator_count: 3
+  part_count: 7
+  monolithic: false
+alternatives:
+  - target: linkage.pantograph
+    prefer_when: "The copy is flat, the two points are close together and a pure linkage is wanted."
+    trade_off: "Leader and copy share one frame and one plane, and nothing can be placed between them."
+  - target: arm.six_axis_articulated
+    prefer_when: "The task repeats and a program can replace the person."
+    trade_off: "Paths must be taught or computed beforehand instead of being shown by hand."
+scale_classes: [desktop, mid]
+checks:
+  - quantity: outputs.leader_reach_mm.max
+    formula: "sqrt(upper_mm**2 + fore_mm**2 + 2 * upper_mm * fore_mm * cosd(80 - elbow_swing_deg))"
+    note: "Law of cosines in the leader's triangle shoulder, elbow, handle with the elbow at its straightest."
+  - quantity: outputs.follower_reach_mm.max
+    formula: "scale_ratio * sqrt(upper_mm**2 + fore_mm**2 + 2 * upper_mm * fore_mm * cosd(80 - elbow_swing_deg))"
+    note: "Equal joint angles make the follower's triangle similar to the leader's, larger by the scale."
+  - quantity: outputs.follower_reach_mm.min
+    formula: "scale_ratio * sqrt(upper_mm**2 + fore_mm**2 + 2 * upper_mm * fore_mm * cosd(80 + elbow_swing_deg))"
+    note: "The same similarity with the elbow at its most folded."
+  - quantity: outputs.follower_elbow_deg.max
+    formula: "elbow_swing_deg"
+    note: "The follower's elbow turns exactly as far as the leader's."
+  - quantity: outputs.follower_shoulder_deg.stroke
+    formula: "2 * shoulder_swing_deg"
+    note: "The follower's shoulder covers the leader's full swing."
+review_status: unreviewed
+updated_at: 2026-12-11

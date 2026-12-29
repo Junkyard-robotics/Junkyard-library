@@ -1,0 +1,28 @@
+{
+  "id": "concept.dh_joint_frames",
+  "checked_on": "2026-12-11",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "A fixed base with frame 0 (z up along joint 1, x along x), link 1 drawn as offset along z0 then length along the common normal, with frame 1 at its end (z1 along joint 2, leaning by the twist, x1 continuing the normal), and link 2 built the same way with frame 2 at the tool end. Both joints swing (40 and 60 deg, the second twice per cycle); mobility 2, closure 4e-12 mm. Frames 0, 20, 40, 60, 80, 100 show each thin axis pair moving with its link and joint 2 turning about the leaning z1. This is the classic placement: x of a frame along the normal from the previous joint axis, joint 2 turning about z1."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Two swinging joint angles in, tool origin moving in space out: rotary_oscillating / spatial_general, dof 2, actuator_count 2, part_count 3 (base and two links). Family concept with function position. Traits left unknown, which suits a concept plate."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Derived the tool origin from the product of two link transforms Rz(theta) Tz(d) Tx(a) Rx(alpha): height = d (1 + cos alpha) + a sin alpha sin theta2, independent of theta1. Defaults (a 65, d 45, alpha 60, swing 60): 67.5 + 48.75 = 116.25 mm against 116.25, stroke 2 * 48.75 = 97.5 against 97.5, minimum 18.75 against 18.75. Origin spacing sqrt(65^2 + 45^2) = 79.057 against 79.0569 for both links; axis angle 60.0. Own numpy product of the two transforms with the driver values from the solution reproduces the height on all 121 frames within 2e-12 mm and the path extents 82.30 (x) and 177.57 (y) against 82.301 and 177.571. Own parameters a 55, d 58, alpha 90, swing 75: height max 111.126, stroke 106.252, equal to the computed values. All 16 corners pass. The reference pose points N2, O2 and the z2 direction in the description agree with the same transforms."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "289 words in the section bodies, seven sections in order, no banned words. The four steps are given in the right order for the variant drawn (turn about z, move along z, move along the new x, turn about x); joint angle as the variable of a turning joint and offset as that of a sliding joint; four numbers instead of six; the warning that variants differ in numbering and order; the non-unique normal of parallel axes: all correct. Parameter descriptions of length, offset and twist are the standard meanings. Both alternatives exist. Reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "Three of the five checks (the two origin spacings and the axis angle) are constants of rigid links and hold by construction; the height maximum and stroke are the checks that exercise the transforms.",
+    "The thin x and z bars of a frame look alike (same width and colour as their link); a different length or an arrow mark would tell them apart. Along z0 and z1 the thick link bars cover part of the thin axes.",
+    "The first joint's swing (40 deg) is fixed in the description and not a parameter; the README does not need it.",
+    "'Two people usually arrive at the same table' is fair but signs and origins on intersecting axes are still free choices; the Watch out for section covers the variants."
+  ]
+}

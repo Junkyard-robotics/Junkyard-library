@@ -1,0 +1,126 @@
+# Reference pose: the arm lies in the xz plane, upper arm 20 degrees above the
+# horizontal, forearm 30 degrees below it. Both motors sit on the base on one
+# axis line, one each side of the arm. Cable 1 (near side, y < 0) joins motor 1
+# to the shoulder pulley. Cable 2 (far side, y > 0) runs from motor 2 over an
+# idler on the shoulder axis and along the upper arm to the elbow pulley. Each
+# run of cable 2 takes a full turn round the idler, so neither run lifts off it
+# as the shoulder turns; the turn itself is not drawn.
+# The cable runs are drawn as thin bars along the common tangents of the
+# pulleys; they are fixed in the base or in the upper arm and compute nothing.
+derived:
+  rm: motor_radius_mm
+  r1: shoulder_radius_mm
+  ri: idler_radius_mm
+  r2: elbow_radius_mm
+  side: 30
+  upper: 120
+  fore: 100
+  mx: -60
+  mz: 40
+  sz: 105
+  # Motor to shoulder axis: direction 'ga', centre distance 'da'.
+  ga: atan2d(sz - mz, -mx)
+  da: hypot(sz - mz, mx)
+  # Tangent normals sit at ga +/- these angles (cable 1, cable 2 first run, cable 2 second run).
+  t1: acosd((rm - r1) / da)
+  t2: acosd((rm - ri) / da)
+  t3: acosd((ri - r2) / upper)
+points:
+  O: [0, 0, 0]
+  G1: [-100, -55, 0]
+  G2: [40, -55, 0]
+  G3: [40, 55, 0]
+  G4: [-100, 55, 0]
+  S: [0, 0, sz]
+  Sy: "[0, -30, sz]"
+  E: "[upper * cosd(20), 0, sz + upper * sind(20)]"
+  Ey: offset(E, 0, -30, 0)
+  T: "[x(E) + fore * cosd(30), 0, z(E) - fore * sind(30)]"
+  # Pulley centres.
+  M1: "[mx, -side, mz]"
+  M1y: "[mx, -side - 30, mz]"
+  Mb: "[mx, 0, 0]"
+  Mc: "[mx, 0, mz]"
+  M2: "[mx, side, mz]"
+  M2y: "[mx, side - 30, mz]"
+  P1: "[0, -side, sz]"
+  PI: "[0, side, sz]"
+  P2: offset(E, 0, side, 0)
+  # Cable 1: motor 1 to shoulder pulley, upper and lower run.
+  A1: "[mx + rm * cosd(ga + t1), -side, mz + rm * sind(ga + t1)]"
+  A2: "[r1 * cosd(ga + t1), -side, sz + r1 * sind(ga + t1)]"
+  A3: "[mx + rm * cosd(ga - t1), -side, mz + rm * sind(ga - t1)]"
+  A4: "[r1 * cosd(ga - t1), -side, sz + r1 * sind(ga - t1)]"
+  # Cable 2, first part: motor 2 to the idler.
+  B1: "[mx + rm * cosd(ga + t2), side, mz + rm * sind(ga + t2)]"
+  B2: "[ri * cosd(ga + t2), side, sz + ri * sind(ga + t2)]"
+  B3: "[mx + rm * cosd(ga - t2), side, mz + rm * sind(ga - t2)]"
+  B4: "[ri * cosd(ga - t2), side, sz + ri * sind(ga - t2)]"
+  # Cable 2, second part: idler to elbow pulley, along the upper arm.
+  C1: "[ri * cosd(20 + t3), side, sz + ri * sind(20 + t3)]"
+  C2: "[x(E) + r2 * cosd(20 + t3), side, z(E) + r2 * sind(20 + t3)]"
+  C3: "[ri * cosd(20 - t3), side, sz + ri * sind(20 - t3)]"
+  C4: "[x(E) + r2 * cosd(20 - t3), side, z(E) + r2 * sind(20 - t3)]"
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {plate: [G1, G2, G3, G4]}
+      - {bar: [O, S], width_mm: 12}
+      - {bar: [Mb, Mc], width_mm: 12}
+      - {bar: [M1, M2], width_mm: 5}
+      - {bar: [P1, PI], width_mm: 5}
+      - {bar: [A1, A2], width_mm: 1.6}
+      - {bar: [A3, A4], width_mm: 1.6}
+      - {bar: [B1, B2], width_mm: 1.6}
+      - {bar: [B3, B4], width_mm: 1.6}
+  - id: motor_1
+    role: input
+    shapes:
+      - {disc: {center: M1, radius_mm: rm, axis: [M1, M1y], spokes: 3}}
+  - id: motor_2
+    role: input
+    shapes:
+      - {disc: {center: M2, radius_mm: rm, axis: [M2, M2y], spokes: 3}}
+  - id: idler
+    role: moving
+    shapes:
+      - {disc: {center: PI, radius_mm: ri, axis: [S, Sy], spokes: 2}}
+  - id: upper_arm
+    role: moving
+    shapes:
+      - {bar: [S, E], width_mm: 9}
+      - {disc: {center: P1, radius_mm: r1, axis: [S, Sy], spokes: 4}}
+      - {bar: [C1, C2], width_mm: 1.6}
+      - {bar: [C3, C4], width_mm: 1.6}
+  - id: forearm
+    role: output
+    shapes:
+      - {bar: [E, T], width_mm: 7}
+      - {bar: [E, P2], width_mm: 5}
+      - {disc: {center: P2, radius_mm: r2, axis: [E, Ey], spokes: 4}}
+joints:
+  # Every axis points along -y: a positive angle is anticlockwise seen from the near side, and raises the arm.
+  - {id: motor_1_shaft, type: revolute, between: [ground, motor_1], at: M1, axis: [M1, M1y]}
+  - {id: motor_2_shaft, type: revolute, between: [ground, motor_2], at: M2, axis: [M2, M2y]}
+  - {id: shoulder, type: revolute, between: [ground, upper_arm], at: S, axis: [S, Sy]}
+  - {id: idler_shaft, type: revolute, between: [ground, idler], at: PI, axis: [S, Sy]}
+  - {id: elbow, type: revolute, between: [upper_arm, forearm], at: E, axis: [E, Ey]}
+  # Cable 1: what leaves the motor pulley winds onto the shoulder pulley.
+  - {id: cable_1, type: couple, terms: [[motor_1_shaft, rm], [shoulder, -r1]]}
+  # Cable 2: what leaves the motor pulley is taken up by the idler wrap (shoulder angle) and the elbow pulley.
+  - {id: cable_2, type: couple, terms: [[motor_2_shaft, rm], [shoulder, -ri], [elbow, -r2]]}
+  # The idler is turned by the cable from motor 2, which takes a full turn round it.
+  - {id: idler_turn, type: couple, terms: [[motor_2_shaft, rm], [idler_shaft, -ri]]}
+drivers:
+  # Motor 1 out, motor 2 out, motor 1 back, motor 2 back.
+  - {joint: motor_1_shaft, range_deg: [0, motor_1_turn_deg], wave: keyframes, keyframes: [[0, 0], [0.25, 1], [0.5, 1], [0.75, 0], [1, 0]], name: motor_1_angle_deg}
+  - {joint: motor_2_shaft, range_deg: [0, motor_2_turn_deg], wave: keyframes, keyframes: [[0, 0], [0.25, 0], [0.5, 1], [0.75, 1], [1, 0]], name: motor_2_angle_deg}
+trace:
+  - {point: T, body: forearm, name: tool_tip}
+outputs:
+  - {name: elbow_deg, kind: joint, joint: elbow, primary: true}
+  - {name: shoulder_deg, kind: joint, joint: shoulder}
+  - {name: tool_x_mm, kind: x, body: forearm, point: T}
+  - {name: tool_z_mm, kind: z, body: forearm, point: T}
+view: {azimuth_deg: 48, elevation_deg: 20}

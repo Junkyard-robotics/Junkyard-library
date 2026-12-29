@@ -1,0 +1,53 @@
+id: arm.dual_arm
+schema_version: 1.0.0
+canonical_name: "Dual-arm robot"
+aliases:
+  en: ["two-armed robot", "bimanual robot", "dual-arm manipulator", "twin-arm robot", "humanoid upper body"]
+  fr: ["robot à deux bras", "robot bi-bras"]
+  de: ["Zweiarmroboter", "zweiarmiger Roboter"]
+family: arm
+subfamily: serial
+functions: [arm_segment, position]
+input_motion: rotary_oscillating
+output_motion: spatial_general
+dof: 7
+compliant: none
+solver: spatial
+summary: "Two mirror-image arms on one turning torso work as a pair: here each arm has three joints and the hands move together and apart while the torso turns."
+params:
+  - {name: shoulder_half_mm, unit: mm, default: 85, range: [80, 100], description: "Half the shoulder width: distance from the torso axis to each shoulder centre."}
+  - {name: upper_mm, unit: mm, default: 100, range: [90, 105], description: "Upper arm length, from shoulder centre to elbow axis."}
+  - {name: fore_mm, unit: mm, default: 90, range: [80, 95], description: "Forearm length, from elbow axis to the hand point."}
+  - {name: swing_deg, unit: deg, default: 22, range: [10, 23], description: "Amplitude of each shoulder's swing about its vertical axis, inwards and outwards from straight ahead."}
+  - {name: elbow_swing_deg, unit: deg, default: 22, range: [15, 25], description: "Amplitude of each elbow about the reference pose."}
+hero_params: [swing_deg, shoulder_half_mm]
+traits:
+  backlash: null
+  backdrivable: null
+  self_locking: null
+  actuator_count: 7
+  part_count: 8
+  monolithic: false
+alternatives:
+  - target: arm.six_axis_articulated
+    prefer_when: "One hand with a fixture or a special gripper can do the job."
+    trade_off: "Nothing holds the part while the tool works on it."
+  - target: arm.seven_axis_redundant
+    prefer_when: "A single arm must reach round obstacles and one hand is enough."
+    trade_off: "No second hand to share a load or to hand a part over."
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.hand_gap_mm.min
+    formula: "2 * (shoulder_half_mm - (upper_mm * cosd(35) + fore_mm * cosd(25 - elbow_swing_deg)) * sind(swing_deg))"
+    note: "Each hand is one horizontal reach in front of its shoulder; swinging both arms inwards by the same angle brings each hand that reach times the sine of the angle towards the middle. The arms are at their longest horizontal reach at that moment."
+  - quantity: outputs.hand_gap_mm.max
+    formula: "2 * (shoulder_half_mm + (upper_mm * cosd(35) + fore_mm * cosd(25 - elbow_swing_deg)) * sind(swing_deg))"
+    note: "The same relation with both arms swung outwards."
+  - quantity: outputs.left_reach_mm.max
+    formula: "sqrt(upper_mm**2 + fore_mm**2 + 2 * upper_mm * fore_mm * cosd(60 - elbow_swing_deg))"
+    note: "Law of cosines in the triangle shoulder, elbow, hand with the elbow at its straightest; only the elbow angle enters."
+  - quantity: outputs.right_reach_mm.min
+    formula: "sqrt(upper_mm**2 + fore_mm**2 + 2 * upper_mm * fore_mm * cosd(60 + elbow_swing_deg))"
+    note: "The same relation for the mirrored arm with the elbow at its most folded."
+review_status: unreviewed
+updated_at: 2026-12-11

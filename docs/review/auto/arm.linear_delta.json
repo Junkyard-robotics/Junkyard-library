@@ -1,0 +1,28 @@
+{
+  "id": "arm.linear_delta",
+  "checked_on": "2026-12-11",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Three vertical rails 120 deg apart on a triangular floor frame, a carriage on each, a pair of parallel rods from each carriage inward to a three-armed platform with a tool stub pointing down. Frames show all carriages rising together (platform rises with them), carriage 1 alone raised (platform moves towards that rail, which the view places on the right), then a loop with the carriages raised in turn. Mobility 3 on every frame, closure 4.3e-08 mm. Nothing floats; the picture is readable."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Three carriage strokes in, platform translating in space out: linear_stroke / spatial_general, dof 3, actuator_count 3, arm / parallel, parallel_delta and position. part_count 11 = frame, 3 carriages, 6 rods, platform. backdrivable and self_locking null is right because the model does not say whether belts or screws move the carriages. The README states that rod collisions are not looked at."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Own numpy three-sphere solve (no library), defaults: all carriages +40 gives height 100.000 (stroke 40.0 against 40.0); carriage 1 alone +40 gives x = 43.7734, z = 80.117 against platform_x max 43.7734; carriage 2 or 3 alone at 0.7*40 = 28 gives x = -15.4505, y = +/-26.7610 against -15.4497 and 26.7573 / -26.7606 (frame sampling). I derived the second check by hand: subtracting the sphere of the raised carriage from that of a resting one gives -3*reach*x - 2*z*t + t^2 = 0, i.e. x = (t^2 - 2*z*t)/(3*reach), and substituting into the resting sphere gives a quadratic in z with coefficients 1 + 4t^2/(9 reach^2), -4t^3/(9 reach^2) - 2t/3, t^4/(9 reach^2) + t^2/3 + reach^2 - rod^2, exactly the derived values in the record; the lower root is the assembled branch. So the check is a true closed form. My solver at four corner geometries with travel 25 and 50 gives x from 18.50 to 80.25 mm, and all 16 corners pass in the tool. The stroke check is simple but correct: no pose of the cycle is above 100 or below 60 (solo raise reaches 80.1, two at 28 reach 81.7)."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "300 words by my count of the section bodies (at the upper limit), seven sections in order, no banned word. Parallelogram argument, equal lift for equal carriage moves, shift towards a carriage raised alone, the need for an inverse calculation at every step, uneven sideways resolution, tilt from unequal rods of a pair and the loss of control with a rod level are correct. Uses are real; alternatives exist and are sensible. Reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "'Lifts it a little' understates the default case: one carriage raised 40 mm lifts the platform 20.1 mm and shifts it 43.8 mm. 'Lifts it by about half as much' would be more exact.",
+    "The word count sits exactly on the 300 limit by my count; any edit should not lengthen the text.",
+    "'A rod in line with a rail loses control' is loose: a vertical rod is the edge of reach under that rail, where that chain no longer steers the platform sideways.",
+    "The rod-to-diameter rule of 0.7 to 0.8 is a rule of thumb; the default is 0.714."
+  ]
+}

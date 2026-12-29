@@ -36,6 +36,7 @@ pre { font-family: var(--mono); font-size: .84rem; background: var(--card); bord
 .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 20px; }
 .soft { color: var(--soft); }
 .small { font-size: .875rem; }
+td.small { overflow-wrap: anywhere; }
 
 /* header */
 .site-head { border-bottom: 1px solid var(--line); background: var(--page); position: sticky; top: 0; z-index: 20; }
@@ -65,6 +66,8 @@ footer.site-foot .wrap { display: flex; gap: 8px 24px; flex-wrap: wrap; justify-
 .jy-flex { fill: none; stroke: var(--jy-flexible); stroke-linecap: round; stroke-linejoin: round; }
 .jy-groove { fill: none; stroke: var(--jy-bg); stroke-linecap: round; stroke-linejoin: round; }
 .jy-flexedge { fill: none; stroke: var(--jy-ink); stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
+.jy-link { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.jy-spoke { fill: none; stroke: var(--jy-ink); stroke-linecap: round; opacity: .75; }
 .jy-thread { stroke: var(--jy-ink); stroke-width: calc(var(--sw) * .9); opacity: .75; }
 .jy-label { display: none; fill: var(--jy-text); font-family: var(--mono); paint-order: stroke; stroke: var(--jy-bg); stroke-width: calc(var(--sw) * 3); }
 .jy-labels .jy-label { display: block; }

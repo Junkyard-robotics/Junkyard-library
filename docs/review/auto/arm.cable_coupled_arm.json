@@ -1,0 +1,29 @@
+{
+  "id": "arm.cable_coupled_arm",
+  "checked_on": "2026-12-11",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Six frames looked at: two motor pulleys on the base, a large pulley on the upper arm at the shoulder, a free idler on the shoulder axis on the other side, a pulley on the forearm at the elbow, and thin lines along the common tangents for the cable runs. Motor 1 turns alone first: the shoulder rises 50 degrees and the elbow turns back 45 degrees with motor 2 at rest, which is the coupling the name is about. Then motor 2 turns and only the elbow moves. Mobility 2 on every frame, joint error 1e-13 mm, path flat (out of plane 0). Forearm relative to the upper arm stays between -95 and +4 degrees (-122 to +22 at the widest corner), so nothing folds through. The tangent points were checked by hand: the normal angle acos((ra - rb)/d) is the open-belt tangent, and an open run is consistent with the sign of the coupling."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Two turning motors in, a tool point moving in a plane out: rotary_oscillating / planar_general, dof 2, actuator_count 2. part_count 6 is base, two motor pulleys, idler, upper arm and forearm. functions transmit_cable_tendon and arm_segment fit. backdrivable true and self_locking false agree with a pure cable reduction and with the text. The README says the cables are two relations between angles and that stretch, tension and wrap limits are not computed; the drawn runs only mark where the cables go."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Derived by hand from equal cable lengths. Cable 1: shoulder = m1 * rm / r1 = 125 * 12 / 30 = 50. Cable 2 with a no-slip full turn on the idler: idler turn = m2 * rm / ri; relative to the upper arm the idler turns by that minus the shoulder angle, and the open run to the elbow pulley gives elbow = (m2 * rm - shoulder * ri) / r2. Motor 1 out alone: -50 * 18 / 20 = -45. Motor 2 out alone: 90 * 12 / 20 = 54. Both out: +9. Stroke 99. Own numpy for the tool point (upper arm 120 at 20 + shoulder, forearm 100 at -30 + shoulder + elbow) differs from the computed series by at most 1.4e-13 over all frames for the defaults and three other sets; x 128.504 to 212.758, z 96.042 to 266.244. With idler equal to elbow pulley (20/20) the forearm direction in space stays at -30.000 degrees while only the shoulder moves, as the README says; with 18/20 it drifts 5 degrees. The four checks are the right forms; the max and min of the elbow depend on the keyframe order, which does visit motor 1 out alone and motor 2 out alone. All 64 corners pass."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "292 words in the seven sections, in order, none of the banned words, plain English, reads as freshly written. The explanation of one run winding on and the other paying off, the elbow formula, reduction from small motor pulleys, the equal idler and elbow pulley case, low moving mass, stretch and creep, one more cable past every earlier axis and cable life on small pulleys are all correct. Uses (light arms near people, haptic devices, fingers and wrists, slender inspection arms) are real. Alternatives are sensible."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The shoulder pulley belongs to the upper arm but sits 30 mm to the side of the arm bar, and the only thing drawn between them is the fixed axle of the base. A short bar of the upper arm from the shoulder point to the pulley centre (as the forearm has from the elbow to its pulley) would show that they turn together.",
+    "The view is from the y > 0 side, while the comments in the description call y < 0 the near side; a comment only.",
+    "The three elbow checks are not independent (stroke = max - min); harmless.",
+    "Link lengths (120 and 100 mm) and the reference angles (20 up, 30 down) are fixed inside the description and not given in the README.",
+    "The trait backlash is left unknown while the text says there is none when the cables are preloaded; both can stand."
+  ]
+}

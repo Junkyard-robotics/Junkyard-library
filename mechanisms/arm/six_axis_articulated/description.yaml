@@ -1,0 +1,75 @@
+# Reference pose: the whole arm lies in the xz plane. The upper arm rises at
+# 70 degrees, the forearm points 10 degrees below the horizontal, so the two
+# directions are 80 degrees apart.
+points:
+  O: [0, 0, 0]
+  O1: [0, 0, 14]
+  S: [0, 0, base_mm]
+  Sy: [0, 30, base_mm]
+  E: "[upper_mm * cosd(70), 0, base_mm + upper_mm * sind(70)]"
+  Ey: "[upper_mm * cosd(70), 30, base_mm + upper_mm * sind(70)]"
+  W: "[x(E) + fore_mm * cosd(10), 0, z(E) - fore_mm * sind(10)]"
+  R: lerp(E, W, 0.4)
+  Wy: offset(W, 0, 30, 0)
+  F: along(W, R, -0.45 * tool_mm)
+  T: along(W, R, -tool_mm)
+  # A cross bar on the flange, so its roll shows.
+  G1: offset(F, 0, 9, 0)
+  G2: offset(F, 0, -9, 0)
+  B1: [34, 0, 0]
+  B2: [-17, 29.4, 0]
+  B3: [-17, -29.4, 0]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {disc: {center: O, radius_mm: 34, axis: [O, S]}}
+  - id: turret
+    role: moving
+    shapes:
+      - {bar: [O1, S], width_mm: 16}
+      - {disc: {center: O1, radius_mm: 20, axis: [O, S], spokes: 3}}
+  - id: upper_arm
+    role: input
+    shapes:
+      - {bar: [S, E], width_mm: 11}
+  - id: elbow
+    role: input
+    shapes:
+      - {bar: [E, R], width_mm: 10}
+  - id: forearm
+    role: moving
+    shapes:
+      - {bar: [R, W], width_mm: 8}
+  - id: wrist
+    role: moving
+    shapes:
+      - {bar: [W, F], width_mm: 7}
+  - id: flange
+    role: output
+    shapes:
+      - {bar: [F, T], width_mm: 4}
+      - {bar: [G1, G2], width_mm: 4}
+joints:
+  - {id: waist, type: revolute, between: [ground, turret], at: O, axis: [O, S]}
+  - {id: shoulder, type: revolute, between: [turret, upper_arm], at: S, axis: [S, Sy]}
+  - {id: elbow_joint, type: revolute, between: [upper_arm, elbow], at: E, axis: [E, Ey]}
+  - {id: forearm_roll, type: revolute, between: [elbow, forearm], at: R, axis: [E, W]}
+  - {id: wrist_bend, type: revolute, between: [forearm, wrist], at: W, axis: [W, Wy]}
+  - {id: flange_roll, type: revolute, between: [wrist, flange], at: F, axis: [W, T]}
+drivers:
+  - {joint: elbow_joint, range_deg: [-elbow_swing_deg, elbow_swing_deg], wave: sine, cycles: 2, name: elbow_angle_deg}
+  - {joint: waist, range_deg: [-50, 50], wave: sine, name: waist_angle_deg}
+  - {joint: shoulder, range_deg: [-shoulder_swing_deg, shoulder_swing_deg], wave: sine, phase_deg: 90, name: shoulder_angle_deg}
+  - {joint: forearm_roll, range_deg: [-60, 60], wave: sine, cycles: 2, phase_deg: 90, name: forearm_roll_deg}
+  - {joint: wrist_bend, range_deg: [-45, 45], wave: sine, cycles: 3, name: wrist_bend_deg}
+  - {joint: flange_roll, range_deg: [-90, 90], wave: sine, cycles: 2, name: flange_roll_deg}
+trace:
+  - {point: T, body: flange, name: tool_tip}
+outputs:
+  - {name: wrist_reach_mm, kind: distance, body: ground, points: [S, W], other: forearm, primary: true}
+  - {name: tool_offset_mm, kind: distance, body: forearm, points: [W, T], other: flange}
+  - {name: tool_x_mm, kind: x, body: flange, point: T}
+  - {name: tool_y_mm, kind: y, body: flange, point: T}
+  - {name: tool_z_mm, kind: z, body: flange, point: T}
+view: {azimuth_deg: -55, elevation_deg: 22}

@@ -323,7 +323,7 @@
       "type": "array"
     },
     "dof": {
-      "maximum": 6,
+      "maximum": 16,
       "minimum": 0,
       "title": "Dof",
       "type": "integer"

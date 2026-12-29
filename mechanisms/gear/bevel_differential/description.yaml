@@ -1,0 +1,83 @@
+# The axle lies along x. Side gears turn about x; the pinions turn on a pin of
+# the cage that lies along z in the reference pose. Each pitch point is where a
+# pinion's pitch circle touches a side gear's.
+derived:
+  side_r_mm: module_mm * side_teeth / 2
+  pin_r_mm: module_mm * pinion_teeth / 2
+  cage_mm: side_r_mm + 9
+  ring_x_mm: -pin_r_mm - 16
+points:
+  O: [0, 0, 0]
+  X1: [10, 0, 0]
+  Z1: [0, 0, 10]
+  CL: [-pin_r_mm, 0, 0]
+  CR: [pin_r_mm, 0, 0]
+  CP: [0, 0, side_r_mm]
+  CQ: [0, 0, -side_r_mm]
+  PL: [-pin_r_mm, 0, side_r_mm]
+  PR: [pin_r_mm, 0, side_r_mm]
+  QL: [-pin_r_mm, 0, -side_r_mm]
+  QR: [pin_r_mm, 0, -side_r_mm]
+  # Cage: the pin, two arms and the ring gear that drives it.
+  K1: [0, 0, cage_mm]
+  K2: [0, 0, -cage_mm]
+  K3: [ring_x_mm, 0, cage_mm]
+  K4: [ring_x_mm, 0, -cage_mm]
+  KR: [ring_x_mm, 0, 0]
+  # Half shafts and wheels.
+  WL: [-105, 0, 0]
+  WR: [105, 0, 0]
+  BL: [-78, 0, 0]
+  BR: [78, 0, 0]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {disc: {center: BL, radius_mm: 8}}
+      - {disc: {center: BR, radius_mm: 8}}
+  - id: cage
+    role: input
+    shapes:
+      - {disc: {center: KR, radius_mm: cage_mm + 8, axis: [O, X1], spokes: 6}}
+      - {bar: [K1, K2], width_mm: 4}
+      - {bar: [K1, K3], width_mm: 5}
+      - {bar: [K2, K4], width_mm: 5}
+  - id: left_shaft
+    role: output
+    shapes:
+      - {disc: {center: CL, radius_mm: side_r_mm, axis: [O, X1], spokes: 4}}
+      - {bar: [CL, WL], width_mm: 6}
+      - {disc: {center: WL, radius_mm: 36, axis: [O, X1], spokes: 5}}
+  - id: right_shaft
+    role: output
+    shapes:
+      - {disc: {center: CR, radius_mm: side_r_mm, axis: [O, X1], spokes: 4}}
+      - {bar: [CR, WR], width_mm: 6}
+      - {disc: {center: WR, radius_mm: 36, axis: [O, X1], spokes: 5}}
+  - id: pinion_top
+    role: moving
+    shapes:
+      - {disc: {center: CP, radius_mm: pin_r_mm, axis: [O, Z1], spokes: 3}}
+  - id: pinion_bottom
+    role: moving
+    shapes:
+      - {disc: {center: CQ, radius_mm: pin_r_mm, axis: [O, Z1], spokes: 3}}
+joints:
+  - {id: cage_bearing, type: revolute, between: [ground, cage], at: O, axis: [O, X1]}
+  - {id: left_bearing, type: revolute, between: [ground, left_shaft], at: CL, axis: [O, X1]}
+  - {id: right_bearing, type: revolute, between: [ground, right_shaft], at: CR, axis: [O, X1]}
+  - {id: top_pin, type: revolute, between: [cage, pinion_top], at: CP, axis: [O, Z1]}
+  - {id: bottom_pin, type: revolute, between: [cage, pinion_bottom], at: CQ, axis: [O, Z1]}
+  - {id: mesh_top_left, type: gear_mesh, between: [pinion_top, left_shaft], at: [CP, CL], teeth: [pinion_teeth, side_teeth], carrier: cage, axes: [[O, Z1], [O, X1]], pitch: PL}
+  - {id: mesh_top_right, type: gear_mesh, between: [pinion_top, right_shaft], at: [CP, CR], teeth: [pinion_teeth, side_teeth], carrier: cage, axes: [[O, Z1], [O, X1]], pitch: PR}
+  - {id: mesh_bottom_left, type: gear_mesh, between: [pinion_bottom, left_shaft], at: [CQ, CL], teeth: [pinion_teeth, side_teeth], carrier: cage, axes: [[O, Z1], [O, X1]], pitch: QL}
+  - {id: mesh_bottom_right, type: gear_mesh, between: [pinion_bottom, right_shaft], at: [CQ, CR], teeth: [pinion_teeth, side_teeth], carrier: cage, axes: [[O, Z1], [O, X1]], pitch: QR}
+drivers:
+  - {joint: cage_bearing, range_deg: [0, 360], name: cage_angle_deg}
+  - {joint: top_pin, range_deg: [-spin_deg, spin_deg], wave: sine, name: pinion_spin_deg}
+outputs:
+  - {name: right_wheel_deg, kind: joint, joint: right_bearing, primary: true}
+  - {name: left_wheel_deg, kind: joint, joint: left_bearing}
+  - {name: left_lead_deg, kind: joint, joint: left_bearing, minus: cage_bearing}
+  - {name: right_lead_deg, kind: joint, joint: right_bearing, minus: cage_bearing}
+view: {azimuth_deg: -62, elevation_deg: 24}

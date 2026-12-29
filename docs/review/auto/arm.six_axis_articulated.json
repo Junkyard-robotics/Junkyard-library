@@ -1,0 +1,28 @@
+{
+  "id": "arm.six_axis_articulated",
+  "checked_on": "2026-12-11",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Six frames looked at: turret on a vertical waist axis, upper arm and forearm on parallel horizontal axes, forearm roll, wrist bend and flange roll with the cross bar showing the last roll. Mobility 6 on every frame, largest joint error 2.8e-08 mm, 64 corners solve. The three wrist axes pass through W (roll axis along E-W, bend at W, flange axis along W-T). At the defaults the tool stays above z = 50.4 mm and the wrist at least 92 mm from the waist axis, so nothing meets the base. View is readable."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Six driven hinges in a chain, dof 6, actuator_count 6, ground + 6 bodies = part_count 7. rotary_oscillating in, spatial_general out, arm/serial, functions arm_segment and position fit. Null for backlash, backdrivable and self_locking is right when the gearing is not part of the record. The text says all six joints swing at once; nothing is left undriven."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Own forward chain in numpy (Rz, Ry, Ry, roll about the forearm line, Ry, roll), fed with the driver values only: wrist reach and tool x, y, z agree with the library on every frame to 1e-08 mm at the defaults and at two corners. By hand: reach^2 = 120^2 + 110^2 + 2*120*110*cos(80 -/+ 30), giving 208.494 and 132.177; computed 208.494 and 132.177. Elbow axis is +y, so a positive angle folds the forearm down and the maximum reach is at -30 deg, as the output reports. At (60, 95, 135, 46, 30, 40): 216.562 and 120.104, matching. Tool offset 34.0 on every frame. At that corner the tool reaches z = -41.9 mm, 89 mm out from the waist axis, below the mounting face but beside the base, which the base_mm description states. The checks are the right closed forms (law of cosines with the angle between the two link directions; the tip on a sphere about the wrist centre)."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "285 words, seven sections in order, no banned word. Statements checked: wrist axes meeting in one point separates position from direction; outer and inner limits of the wrist centre from the shoulder are sum and difference of the two lengths; loss of a direction of motion with the elbow straight or the two wrist rolls in line; several joint solutions for most poses. Uses are the usual ones; both alternatives exist and are sensible. Reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The reference pose has the wrist bend at zero, where the two roll axes are in line; this does not affect the forward solution, and the bend passes through zero six times a cycle.",
+    "The tool tip lies on the flange roll axis, so that roll shows only on the cross bar; tool_offset_mm therefore does not exercise the last joint.",
+    "The turret is driven by the waist but has role moving while upper arm and elbow have role input; colour only.",
+    "A seven-axis arm or a delta robot could be added as alternatives."
+  ]
+}

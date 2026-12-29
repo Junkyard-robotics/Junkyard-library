@@ -1,0 +1,27 @@
+{
+  "id": "arm.delta_robot",
+  "checked_on": "2026-12-11",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Fixed base plate on top, three upper arms on tangential shoulder axes 120 deg apart, each with an elbow cross bar carrying two parallel rods to a small platform below. Frames show all three arms lowering and raising together, then each arm raised alone with the platform shifting sideways. Mobility 3 on every frame, closure error 1.8e-08 mm. Heading and upright angles are constant to 1e-13 deg, so the platform only translates, which is the point of the mechanism. Nothing floats or crosses; the view keeps the three chains distinguishable."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Three oscillating shoulder angles in, a platform translating in three directions out: rotary_oscillating / spatial_general, dof 3, actuator_count 3. arm / parallel with parallel_delta and position fits. part_count 11 = base, 3 arms, 6 rods, platform. backdrivable true and self_locking false suit direct-driven shoulders. Rods are distance constraints (spin about their own line is not counted), as the solver page states; the tool-turning fourth axis is absent from the model and the README says it needs a separate shaft."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Own numpy sphere intersection (three spheres of radius rod about the elbows shifted inward by the platform radius, fsolve, no library). Defaults: reference height -132.276 mm; all arms at +22 deg -160.857 against computed min -160.857; all at -22 deg -105.119 against max -105.119. One arm raised alone: arm a gives y = +20.476, arms b and c give x = -/+17.733 and y = -10.238, against y max 20.4761, x -17.7328 / 17.7328, y min -10.2381. The two height checks are Pythagoras on the horizontal gap base + upper*cos - platform and the elbow drop upper*sin, which is the right closed form for equal arm angles (my solver agrees at two corner sets as well: -148.654, -59.193, -191.889). Heading 60 deg is the angle between two chords of an equilateral triangle and upright 90 deg the normal against a horizontal edge; both are legitimate constants for pure translation, not fitted values. All 32 corners pass."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "294 words, seven sections in order, no banned word. Parallelogram argument, three pairs leaving only translation, arms together for height and unequal for sideways shift, twelve ball joints, loss of the platform when the rod pairs become parallel or coplanar, end of reach with an arm in line with its rods, and the extra telescopic shaft for tool rotation are all correct. The cycle sentence matches the keyframes. Uses are real; both alternatives exist and are sensible. Reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The 25 deg droop of the reference pose is fixed inside the description and only named in the swing_deg text; exposing it as a parameter would help.",
+    "At the corner swing 28 the raised arms stand 3 deg above the base plane; still clear of the plate.",
+    "'Rods about twice as long as the upper arms' is a rule of thumb; the default is 2.33."
+  ]
+}

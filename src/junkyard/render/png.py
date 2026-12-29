@@ -127,6 +127,9 @@ def thumbnail(doc: dict, pixels: int = 320) -> bytes:
         canvas.stroke(np.array([rail["from"], rail["to"]]), sw * 1.6, t["muted"], closed=False)
     for trace in doc.get("traces", []):
         canvas.stroke(np.array(trace["points"]), sw * 1.1, t["trace"], closed=doc["cyclic"])
+    if "space" in doc:
+        _space(canvas, doc["space"], t, sw)
+        return canvas.png()
     for i, body in enumerate(doc["bodies"]):
         for shape in body["shapes"]:
             style = shape["style"]
@@ -166,3 +169,41 @@ def thumbnail(doc: dict, pixels: int = 320) -> bytes:
                 closed=False,
             )
     return canvas.png()
+
+
+def _dot(centre, radius: float) -> np.ndarray:
+    a = np.linspace(0.0, 2 * math.pi, 24, endpoint=False)
+    return np.asarray(centre, float) + radius * np.column_stack([np.cos(a), np.sin(a)])
+
+
+def _round_line(canvas: Canvas, pts: np.ndarray, width: float, colour: str) -> None:
+    """A line with round ends and joints, as the SVG draws it."""
+    if len(pts) > 1:
+        canvas.stroke(pts, width, colour, closed=False)
+    for p in pts if len(pts) < 3 else (pts[0], pts[-1]):
+        canvas.fill([_dot(p, width / 2)], colour)
+
+
+def _space(canvas: Canvas, space: dict, t: dict, sw: float) -> None:
+    """A spatial mechanism at its first frame: the projected items, farthest first."""
+    for i in space["order"][space["order_at"][0]]:
+        item = space["items"][i]
+        pts = np.array(item["frames"][0])
+        if item["kind"] == "disc":
+            centre, a, b = pts[0:2], pts[2:4], pts[4:6]
+
+            def rim(count: int, centre=centre, a=a, b=b) -> np.ndarray:
+                turn = 2 * math.pi * np.arange(count) / count
+                return centre + np.outer(np.cos(turn), a) + np.outer(np.sin(turn), b)
+
+            outline = rim(28)
+            canvas.fill([outline], t[item["role"]])
+            canvas.stroke(outline, sw, t["ink"])
+            for tip in rim(item["spokes"]) if item["spokes"] else []:
+                canvas.stroke(np.array([centre, tip]), sw * 0.9, t["ink"], closed=False)
+        elif item["kind"] == "ring":
+            canvas.fill([pts], t[item["role"]])
+            canvas.stroke(pts, sw, t["ink"])
+        else:
+            _round_line(canvas, pts, item["width"] + 2 * sw, t["ink"])
+            _round_line(canvas, pts, item["width"], t[item["role"]])

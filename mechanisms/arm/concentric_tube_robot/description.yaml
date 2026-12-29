@@ -1,0 +1,76 @@
+# The guide tube stands along z. In the reference pose both free arcs bend
+# towards +x in the xz plane. b1, b2: the angles the two arcs turn through.
+derived:
+  b1_deg: middle_out_mm / middle_radius_mm * 180 / pi
+  b2_deg: inner_out_mm / inner_radius_mm * 180 / pi
+points:
+  O: [0, 0, 0]
+  Z1: [0, 0, 10]
+  S: [0, 0, guide_mm]
+  Sx: [10, 0, guide_mm]
+  # Carriages below the guide.
+  K1: [0, 0, -24]
+  K1a: [0, 0, 22]
+  K2: [0, 0, -52]
+  K2a: [0, 0, -2]
+  # End of the middle tube, and a point along its direction there.
+  T1: "[middle_radius_mm * (1 - cosd(b1_deg)), 0, guide_mm + middle_radius_mm * sind(b1_deg)]"
+  T1t: "[x(T1) + 10 * sind(b1_deg), 0, z(T1) + 10 * cosd(b1_deg)]"
+  T1s: "[x(T1) + 10 * cosd(b1_deg), 0, z(T1) - 10 * sind(b1_deg)]"
+  # End of the inner tube: an arc that starts at T1 along the middle tube's direction.
+  T2: "[x(T1) + inner_radius_mm * (1 - cosd(b2_deg)) * cosd(b1_deg) + inner_radius_mm * sind(b2_deg) * sind(b1_deg), 0, z(T1) - inner_radius_mm * (1 - cosd(b2_deg)) * sind(b1_deg) + inner_radius_mm * sind(b2_deg) * cosd(b1_deg)]"
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {bar: [O, S], width_mm: 8}
+  - id: middle_feed
+    role: input
+    shapes:
+      - {disc: {center: K1, radius_mm: 11, axis: [O, Z1]}}
+  - id: middle_roll
+    role: input
+    shapes:
+      - {disc: {center: K1, radius_mm: 8, axis: [O, Z1], spokes: 1}}
+      - {bar: [K1, K1a], width_mm: 5}
+  - id: inner_feed
+    role: moving
+    shapes:
+      - {disc: {center: K2, radius_mm: 9, axis: [O, Z1]}}
+  - id: inner_roll
+    role: moving
+    shapes:
+      - {disc: {center: K2, radius_mm: 6, axis: [O, Z1], spokes: 1}}
+      - {bar: [K2, K2a], width_mm: 3}
+  - id: middle_tip
+    role: moving
+    shapes:
+      - {disc: {center: T1, radius_mm: 3.4}}
+  - id: inner_tip
+    role: output
+    shapes:
+      - {disc: {center: T2, radius_mm: 2.6}}
+joints:
+  - {id: middle_slide, type: prismatic, between: [ground, middle_feed], at: K1, axis: [O, Z1]}
+  - {id: middle_turn, type: revolute, between: [middle_feed, middle_roll], at: K1, axis: [O, Z1]}
+  - {id: inner_slide, type: prismatic, between: [middle_roll, inner_feed], at: K2, axis: [O, Z1]}
+  - {id: inner_turn, type: revolute, between: [inner_feed, inner_roll], at: K2, axis: [O, Z1]}
+  - {id: middle_tube, type: arc, between: [ground, middle_tip], start: S, end: T1, axis: [O, Z1], toward: Sx,
+     radius_mm: middle_radius_mm, length_mm: middle_out_mm, extend: middle_slide, turn: middle_turn, width_mm: 5}
+  - {id: inner_tube, type: arc, between: [middle_tip, inner_tip], start: T1, end: T2, axis: [T1, T1t], toward: T1s,
+     radius_mm: inner_radius_mm, length_mm: inner_out_mm, extend: inner_slide, turn: inner_turn, width_mm: 3}
+drivers:
+  - {joint: middle_turn, range_deg: [0, 360], name: middle_roll_deg}
+  - {joint: middle_slide, range_mm: [-feed_mm, feed_mm], wave: sine, cycles: 2, phase_deg: 90, name: middle_feed_mm}
+  - {joint: inner_slide, range_mm: [-feed_mm, feed_mm], wave: sine, cycles: 3, name: inner_feed_mm}
+  - {joint: inner_turn, range_deg: [-120, 120], wave: sine, cycles: 2, name: inner_roll_deg}
+trace:
+  - {point: T2, body: inner_tip, name: tip}
+  - {point: T1, body: middle_tip, name: middle_tip}
+outputs:
+  - {name: tip_z_mm, kind: z, body: inner_tip, point: T2, primary: true}
+  - {name: tip_x_mm, kind: x, body: inner_tip, point: T2}
+  - {name: tip_y_mm, kind: y, body: inner_tip, point: T2}
+  - {name: middle_tip_z_mm, kind: z, body: middle_tip, point: T1}
+  - {name: inner_chord_mm, kind: distance, body: middle_tip, points: [T1, T2], other: inner_tip}
+view: {azimuth_deg: -60, elevation_deg: 20}

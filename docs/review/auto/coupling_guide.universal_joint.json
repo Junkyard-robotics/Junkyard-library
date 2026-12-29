@@ -1,0 +1,26 @@
+{
+  "id": "coupling_guide.universal_joint",
+  "checked_on": "2026-12-11",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Six frames over one turn show two forks on shafts bent 30 deg, joined by a cross with two pin axes at right angles; input pins sit in the input fork, output pins in the output fork, both shafts turn in ground bearings. Mobility 1 on every frame with 3 redundant equations (expected for four revolutes meeting at a point). The traced cross pin runs a circle square to the output shaft. No part floats; fork crossbars sit at 1.3 fork widths from the centre, and the other fork reaches at most fork*sin(45) = 0.71 fork widths along that axis, so the forks clear each other over the whole bend range."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "One full turn in, one full turn out with uneven speed: rotary_continuous both sides, dof 1, one actuator. Family coupling_guide / coupling and functions transmit_angled_shafts, couple_shafts fit. part_count 3 (two forks, one cross), backdrivable true, self_locking false, backlash null are right for a pinned cross."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Own numpy, no library: with the input pins square to the shaft plane at the start, tan(out) = cos(bend) * tan(in). At 30 deg: speed ratio 0.866025 to 1.154701 against computed 0.866025 / 1.1547; largest lead 4.11719 deg against 4.11724, first extreme a lag near 47 deg of input against at_min 47.05. Formula atan((1-c)/(2*sqrt(c))) gives 4.11719 at 30, 0.1092 at 5, 9.8793 at 45, equal to my swept maximum in each case, so the three declared checks are the right closed forms (ratio cos at the reference pose, 1/cos a quarter turn on). Trace: circle of radius 22 mm, length 138.23 against 138.214 (120-frame polygon), x width 2*22*sin30 = 22.0 and y depth 2*22*cos30 = 38.105 against 22.0 / 38.105, out of plane 0. All 8 corners pass."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "274 words in the section bodies, seven sections in order, no banned word. Speed swing figures: (1/cos - cos) is 3.06 percent at 10 deg and 28.9 percent at 30 deg, so 'about 3' and 'about 30' hold. The double-joint rule (middle forks in one plane, equal bends), the twice-per-turn lead and lag, the loss of usable angle with speed and the inability of a single joint to take a sideways offset are correct. Uses are real. Alternatives exist in the catalog and are sensible. Reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "'About 30 percent' at 30 deg is 28.9 percent; acceptable rounding.",
+    "The picture shows each fork as a U of round bars; at 60 and 240 deg of input the input fork is seen edge-on and overlaps the shaft, which is a property of the view, not a fault."
+  ]
+}

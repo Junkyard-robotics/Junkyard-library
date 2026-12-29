@@ -1,0 +1,27 @@
+{
+  "id": "arm.concentric_tube_robot",
+  "checked_on": "2026-12-11",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Looked at frames 0, 20, 40, 60, 80, 100. A straight guide tube on z, a wider curved tube leaving it and a thinner curved tube leaving that one; two carriages under the guide slide and turn. The middle arc swings right round the guide axis once per cycle while both free lengths grow and shrink and the inner arc rocks about the middle tube's end direction; the tip draws a closed two-lobed path in space (96 x 73 x 45 mm, 40 mm out of its best plane). Mobility 4 on every frame, closure 8e-12 mm. Each arc starts tangent to the tube that guides it and nothing floats. Reads as telescoping pre-curved tubes steered from the base."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Four drivers (roll and feed of each of two moving tubes) agree with dof 4 and actuator_count 4; part_count 3 is the three tubes. The inner slide and turn are measured from the middle tube's carriage, so the inner free length and roll are relative to the middle tube, as in the real device. arm / continuum, compliant distributed, output spatial_general are right. input_motion rotary_oscillating covers only part of the inputs (two are linear feeds and the middle roll goes right round); the summary and README name both feeding and rolling, so nothing is hidden. Backdrivable, self_locking and backlash left null is fair for elastic tubes held by their drives. The README states what the model leaves out (rigid free arcs, perfect guiding, no shared curvature, no twist)."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "By hand: middle tip height 60 + 120 sin(65/120) = 121.868 and 60 + 120 sin(35/120) = 94.506 mm against 121.868 / 94.506. Inner chord 140 sin(55/140) = 53.596 and 140 sin(25/140) = 24.867 against 53.596 / 24.867. Middle tip offset 120 (1 - cos(65/120)) = 17.178, twice that 34.356 against trace width 34.356; this holds because the feed is at its peak at roll 0 and 180 deg, which the driver phases give. Own numpy model of two chained constant-curvature arcs (no library calls, 120 frames): tip z 116.674 to 161.538 (computed 116.674 / 161.538), tip x +-48.224 (48.253, refined between frames), tip y -38.957 to 33.988 (-38.957 / 34.059), middle depth 14.601 (14.601). Own values guide 45, radii 95 and 55, lengths 60 and 50, feed 20: tip z 106.609 to 155.999, middle z 83.829 to 115.874, width 63.480, all equal to the computed outputs. All 64 corners pass. The checks are the arc height R sin(s/R), chord 2R sin(s/2R) and offset R(1 - cos(s/R)): correct closed forms, each independent of roll. Smallest free lengths stay positive (20 and 12 mm at the corners); largest arc angles 48 and 73 deg."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Section bodies come to about 281 words; seven sections in order; none of the banned words; no source information. Statements hold: all actuation at the base, a tube inside a stiffer one follows it and recovers its curve outside, feed sets free length and roll swings the curve, strain rises with tighter curves, twist stored between curved tubes can release suddenly, tip loads bend the whole arm, open lumen. Uses (instruments through small openings, inspection of narrow passages) are real. Alternatives exist in the library and are sensible. Reads as freshly written plain English."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "input_motion is a single value; the linear feeds are not expressed in it. Acceptable while the text names them.",
+    "The note of the trace width check says 'one full roll at full feed'; the feed is at full only at roll 0 and 180 deg, which is what the width needs. A word about that would make the note exact.",
+    "Both moving tubes are drawn in the same colour and differ only in width; the joint dot at the end of the middle tube is what tells them apart."
+  ]
+}

@@ -14,6 +14,7 @@ from junkyard.catalog import Entry, check_readme
 from junkyard.kin import CompileError, SolveError, gates
 from junkyard.kin.gates import GATES, GateResult
 from junkyard.kin.simulate import SimResult, simulate
+from junkyard.shapes import spatial as spatial_display
 from junkyard.shapes.display import build_display, motion_document
 
 HERO_STEPS = 5
@@ -135,8 +136,11 @@ def build_variant(entry: Entry, name: str, overrides: dict[str, float], publishe
     variant.result = result
     variant.gates = gates.kinematic_gates(result)
     try:
-        display = build_display(result.system)
-        document, boxes = motion_document(result, display, name)
+        if getattr(result.system, "spatial", False):
+            document, boxes = spatial_display.build(result, name)
+        else:
+            display = build_display(result.system)
+            document, boxes = motion_document(result, display, name)
     except CompileError as exc:
         variant.gates.append(GateResult("frame", False, f"cannot be drawn: {exc}"))
         return variant

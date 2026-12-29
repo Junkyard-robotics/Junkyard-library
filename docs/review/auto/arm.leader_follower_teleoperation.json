@@ -1,0 +1,27 @@
+{
+  "id": "arm.leader_follower_teleoperation",
+  "checked_on": "2026-12-11",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Six frames: a small arm and a larger arm of the same layout side by side, moving in step through waist, shoulder and elbow; both traced paths have the same shape. Own kinematics: handle and tool stay above the floor (default lowest handle 62 mm, tool 93 mm; at an extreme set 23 and 44 mm), the handle never comes nearer than 66 mm to its own waist axis, and tool and handle stay at least 220 mm apart, so nothing crosses. Mobility 3; 32 corners, none failed. Two late frames show the forearms strongly foreshortened but still readable."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Three leader joint angles in (rotary_oscillating), tool path in space out (out-of-plane thickness 68 mm): spatial_general. dof 3. actuator_count 3 is the three follower drives, the leader being moved by hand. part_count 7 = base plus six links. backdrivable and backlash left null, which is right since they depend on how the copying is made. The README says the copying is three stated relations and that sensors, motors, controller or cables are not computed."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "Law of cosines with the angle between upper arm and forearm directions (80 deg at rest): leader max sqrt(80^2 + 72^2 + 2*80*72*cos55) = 134.876 (computed 134.876), min with cos105 = 92.749 (92.7491); follower 1.5 times these = 202.314 and 139.124 (202.314, 139.124). Sign confirmed: a positive elbow angle about +y folds the arm, and the minimum is reported at +25. Own numpy kinematics of both arms from the driver angles: leader path extents 50.257 x 115.084 x 101.848 mm, follower 75.386 x 172.626 x 152.772, ratio 1.5000 on each axis and on path length (354.848 and 532.272). Other sets: (66, 88, 1.9, 24, 34) gives follower reach 163.172 to 269.834; (98, 57, 1.0, 9, 12) gives identical paths for both arms; the library agrees. The reach checks are the right closed forms."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Section bodies 269 words, no banned word, fresh wording. Similar-figures argument, scaling of errors with the scale, loss of reach change near a straight elbow, lag, lack of force feedback and matching start poses are all correct. Uses (shielded cells, hazardous sites, demonstration recording, puppeteering) are real. Alternatives exist and fit."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The checks on follower_elbow_deg.max and follower_shoulder_deg.stroke restate the declared couple and cannot fail unless the solver does. A check of the follower path size against the leader's (width or length ratio equal to scale_ratio) would say more.",
+    "The waist swing is fixed at 35 deg in the description and is not a parameter; the README does not mention it.",
+    "The tool path is enlarged about the follower's own base, which stands 50 mm times the scale above the floor; the text's 'enlarged' is right in that sense."
+  ]
+}

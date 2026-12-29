@@ -1,0 +1,28 @@
+{
+  "id": "arm.spherical_wrist",
+  "checked_on": "2026-12-11",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Roll about the forearm line, bend about a line square to it, roll about the tool line; all three axes pass through W. Mobility 3 on every frame, closure 1.2e-08 mm. Tip distance from W stays 60.0 mm with stroke 2.5e-9: the tip moves on a sphere. Six frames looked at: fork, bend link and flange cross bar readable, spokes show the first roll, the tool (10 to 80 deg off the forearm line) never reaches back to the fork, nothing floats."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Three oscillating joint angles in, tool direction out: rotary_oscillating, dof 3, actuator_count 3, part_count 4 (stub plus three links), subfamily wrist, functions pan_tilt and rotary_joint_limited fit. spatial_general is acceptable for a body turning about a fixed point. Traits left null, right for a joint whose answer depends on the drives. The README says the forearm is a fixed stub and that shafts, gears and joint limits are left out."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "By hand: tilt = 45 -/+ bend, so 10 and 80 deg against 10.0 and 80.0; x max = 60*cos10 = 59.088 against 59.0885; x min = 60*cos80 = 10.419 against 10.4189; width 48.670 against 48.67. Own numpy (three axis rotations about W fed with the driver values): x agrees to 1e-9 mm and tilt to 3e-9 deg on every frame at the defaults; y extent 118.094 and z extent 70.702 equal the trace depth and height. Own parameters: tool 40, bend 40, roll 170 gives tilt 5.0 to 85.0 and x 3.486 to 39.848; tool 80, bend 15, roll 60 gives tilt 30 to 60 and x 40.000 to 69.282; both match. The five checks are the right closed forms: neither roll changes the angle to the forearm line, and the first roll leaves x unchanged. All 16 corners pass."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "299 words in the section bodies, seven sections in order, none of the banned words. Longitude and latitude picture, second roll spinning the tool about itself, loss of one aiming direction when the bend is straight, fast rolls near that pose, twisting hoses are correct. 'At least five degrees away' is right: 45 - 40 = 5 at the top of bend_swing_deg, 10 at the default. Uses are real; both alternatives exist and are sensible. Reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The word count is one short of the limit; any added sentence needs one removed.",
+    "'Aims a tool in any direction' is true of the principle; with a real bend range, and in this model (tilt 10 to 80 deg), a cone about the forearm line and the directions behind the wrist are out of reach.",
+    "The README does not say that the middle position of the bend is 45 degrees off the forearm line; only the parameter description does.",
+    "at_min and at_max of tool_x_mm both read 84.85 because they report the first input on a there-and-back cycle; not a fault of the record."
+  ]
+}

@@ -9,6 +9,7 @@ buffer of numbers.
 
 from __future__ import annotations
 
+import itertools
 import json
 import math
 import struct
@@ -139,6 +140,20 @@ def glb(doc: dict, seconds: float = tokens.CYCLE_SECONDS) -> bytes:
             )
             channels.append({"sampler": len(samplers) - 1, "target": {"node": node, "path": path}})
 
+    roots = None
+    if "space" in doc:
+        _space(doc, nodes, add_mesh, samplers, channels, times, w)
+        # The mechanism is drawn with z up; glTF has y up.
+        half = math.sqrt(0.5)
+        nodes.append(
+            {
+                "name": "z_up",
+                "children": list(range(len(nodes))),
+                "rotation": [-half, 0.0, 0.0, half],
+            }
+        )
+        roots = [len(nodes) - 1]
+
     for layer, body in enumerate(doc["bodies"]):
         z0 = layer * thick * 1.15
         parts: dict[str, list] = {}
@@ -224,7 +239,7 @@ def glb(doc: dict, seconds: float = tokens.CYCLE_SECONDS) -> bytes:
         elif connector["kind"] == "strip":
             # A flexible strip as a chain of short rigid links that follow the computed curve.
             _links(f"strip_{n}", np.array(connector["frames"]), connector["width"], unit, 0.0, top)
-    for n, trace in enumerate(doc.get("traces", [])):
+    for n, trace in enumerate(doc.get("traces", []) if roots is None else []):
         pts = np.array(trace["points"])
         band = _ribbon(pts, 0.35 * unit, closed=doc["cyclic"])
         rings = [band[0], band[1]] if doc["cyclic"] else [np.vstack([band[0], band[1][::-1]])]
@@ -236,7 +251,7 @@ def glb(doc: dict, seconds: float = tokens.CYCLE_SECONDS) -> bytes:
     gltf = {
         "asset": {"version": "2.0", "generator": "junkyard"},
         "scene": 0,
-        "scenes": [{"name": doc["id"], "nodes": list(range(len(nodes)))}],
+        "scenes": [{"name": doc["id"], "nodes": roots or list(range(len(nodes)))}],
         "nodes": nodes,
         "meshes": meshes,
         "materials": materials,
@@ -285,3 +300,212 @@ def _ribbon(points: np.ndarray, width: float, closed: bool) -> tuple[np.ndarray,
     area = 0.5 * float(np.sum(a[:, 0] * np.roll(a[:, 1], -1) - np.roll(a[:, 0], -1) * a[:, 1]))
     areb = 0.5 * float(np.sum(b[:, 0] * np.roll(b[:, 1], -1) - np.roll(b[:, 0], -1) * b[:, 1]))
     return (a, b) if abs(area) >= abs(areb) else (b, a)
+
+
+# --- spatial mechanisms: solids in space -------------------------------------------
+
+
+def _frame_of(axis: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    seed = np.array([1.0, 0.0, 0.0]) if abs(axis[0]) < 0.9 else np.array([0.0, 1.0, 0.0])
+    e1 = np.cross(axis, seed)
+    e1 /= np.linalg.norm(e1)
+    return e1, np.cross(axis, e1)
+
+
+def _prism(a: np.ndarray, b: np.ndarray, radius: float, sides: int = 8):
+    """A closed prism round the segment a -> b."""
+    axis = b - a
+    length = float(np.linalg.norm(axis))
+    axis = axis / length if length > 1e-12 else np.array([0.0, 0.0, 1.0])
+    e1, e2 = _frame_of(axis)
+    ang = 2 * math.pi * np.arange(sides) / sides
+    ring = radius * (np.outer(np.cos(ang), e1) + np.outer(np.sin(ang), e2))
+    verts = np.vstack([a + ring, b + ring, a[None, :], b[None, :]])
+    faces = []
+    for i in range(sides):
+        j = (i + 1) % sides
+        faces += [[i, j, sides + j], [i, sides + j, sides + i]]
+        faces += [[2 * sides, j, i], [2 * sides + 1, sides + i, sides + j]]
+    return verts, np.array(faces)
+
+
+def _slab(points: np.ndarray, thickness: float):
+    """A flat convex polygon in space, thickened either side of its plane."""
+    normal = np.cross(points[1] - points[0], points[2] - points[0])
+    normal /= np.linalg.norm(normal)
+    n = len(points)
+    verts = np.vstack([points - normal * thickness / 2, points + normal * thickness / 2])
+    faces = []
+    for i in range(1, n - 1):
+        faces += [[0, i + 1, i], [n, n + i, n + i + 1]]
+    for i in range(n):
+        j = (i + 1) % n
+        faces += [[i, j, n + j], [i, n + j, n + i]]
+    return verts, np.array(faces)
+
+
+def _ball(centre: np.ndarray, radius: float, rings: int = 6, sides: int = 10):
+    verts = [centre + np.array([0.0, 0.0, radius])]
+    for r in range(1, rings):
+        polar = math.pi * r / rings
+        for s in range(sides):
+            az = 2 * math.pi * s / sides
+            verts.append(
+                centre
+                + radius
+                * np.array(
+                    [
+                        math.sin(polar) * math.cos(az),
+                        math.sin(polar) * math.sin(az),
+                        math.cos(polar),
+                    ]
+                )
+            )
+    verts.append(centre - np.array([0.0, 0.0, radius]))
+    last = len(verts) - 1
+    faces = []
+    for s in range(sides):
+        t = (s + 1) % sides
+        faces.append([0, 1 + s, 1 + t])
+        faces.append([last, last - sides + t, last - sides + s])
+        for r in range(rings - 2):
+            a, b = 1 + r * sides + s, 1 + r * sides + t
+            faces += [[a, a + sides, b + sides], [a, b + sides, b]]
+    return np.array(verts), np.array(faces)
+
+
+def _between(u: np.ndarray, v: np.ndarray) -> np.ndarray:
+    """Quaternion (x, y, z, w) of the shortest rotation taking unit ``u`` to unit ``v``."""
+    cross, dot = np.cross(u, v), float(u @ v)
+    if dot < -1 + 1e-9:
+        e1, _ = _frame_of(u)
+        return np.array([*e1, 0.0])
+    q = np.array([*cross, 1.0 + dot])
+    return q / np.linalg.norm(q)
+
+
+def _times(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """Quaternion product a * b: b first, then a."""
+    ax, ay, az, aw = a
+    bx, by, bz, bw = b
+    return np.array(
+        [
+            aw * bx + ax * bw + ay * bz - az * by,
+            aw * by - ax * bz + ay * bw + az * bx,
+            aw * bz + ax * by - ay * bx + az * bw,
+            aw * bw - ax * bx - ay * by - az * bz,
+        ]
+    )
+
+
+def _space(doc: dict, nodes: list, add_mesh, samplers: list, channels: list, times: int, w) -> None:
+    """Nodes for a spatial mechanism: each body with its solids, moved by its pose
+    in space; rods and tubes as prisms that follow their end points."""
+    space = doc["space"]
+    frames = doc["frames"]
+    unit = doc["unit"]
+
+    def animate(node: int, **tracks: np.ndarray) -> None:
+        for path, data in tracks.items():
+            if len(data) != frames + 1:
+                continue
+            samplers.append(
+                {
+                    "input": times,
+                    "output": w.add(
+                        data.astype(np.float32), "VEC4" if path == "rotation" else "VEC3"
+                    ),
+                    "interpolation": "LINEAR",
+                }
+            )
+            channels.append({"sampler": len(samplers) - 1, "target": {"node": node, "path": path}})
+
+    for body in space["bodies"]:
+        parts: dict[str, list] = {}
+        role = body["role"]
+        for shape in body["shapes"]:
+            if "bar" in shape:
+                a, b = (np.array(p) for p in shape["bar"])
+                parts.setdefault(role, []).append(_prism(a, b, shape["w"] / 2))
+                parts.setdefault(role, []).append(_ball(a, shape["w"] / 2, 4, 8))
+                parts.setdefault(role, []).append(_ball(b, shape["w"] / 2, 4, 8))
+            elif "plate" in shape:
+                parts.setdefault(role, []).append(_slab(np.array(shape["plate"]), shape["t"]))
+            elif "disc" in shape:
+                c, n = np.array(shape["disc"]), np.array(shape["n"])
+                half = n * shape["t"] / 2
+                parts.setdefault(role, []).append(_prism(c - half, c + half, shape["r"], 28))
+                for tip in shape["spokes"]:
+                    parts.setdefault("pin", []).append(
+                        _prism(c + 1.2 * half, np.array(tip) + 1.2 * half, 0.25 * unit, 4)
+                    )
+                    parts["pin"].append(
+                        _prism(c - 1.2 * half, np.array(tip) - 1.2 * half, 0.25 * unit, 4)
+                    )
+            elif "ball" in shape:
+                parts.setdefault(role, []).append(_ball(np.array(shape["ball"]), shape["r"]))
+        node = {"name": body["id"]}
+        mesh = add_mesh(body["id"], parts)
+        if mesh is not None:
+            node["mesh"] = mesh
+        pos = (np.array(body["p"]) if len(body["p"]) > 1 else np.array([body["origin"]])) * MM
+        quat = np.array(body["q"])
+        quat = quat / np.linalg.norm(quat, axis=1, keepdims=True)
+        node["translation"] = [float(v) for v in pos[0]]
+        node["rotation"] = [float(v) for v in quat[0]]
+        # Shapes are stored about the body's origin: scale them, not the translation.
+        nodes.append(node)
+        animate(len(nodes) - 1, translation=pos, rotation=quat)
+
+    x_axis = np.array([1.0, 0.0, 0.0])
+    for n, link in enumerate(space["links"]):
+        curves = np.array(link["frames"])  # (frames + 1, points, 3)
+        for s in range(curves.shape[1] - 1):
+            a, b = curves[:, s], curves[:, s + 1]
+            vec = b - a
+            lengths = np.linalg.norm(vec, axis=1)
+            rest = float(max(lengths[0], 1e-9))
+            mesh = add_mesh(
+                f"link_{n}_{s}",
+                {
+                    link["role"]: [
+                        _prism(np.zeros(3), np.array([rest, 0.0, 0.0]), link["width"] / 2, 6)
+                    ]
+                },
+            )
+            quats = np.zeros((len(vec), 4))
+            previous, q = x_axis, np.array([0.0, 0.0, 0.0, 1.0])
+            for k in range(len(vec)):
+                d = vec[k] / max(lengths[k], 1e-12) if lengths[k] > 1e-12 else previous
+                q = _times(_between(previous, d), q)
+                q /= np.linalg.norm(q)
+                quats[k], previous = q, d
+            scale = np.column_stack([lengths / rest, np.ones(len(vec)), np.ones(len(vec))])
+            nodes.append(
+                {
+                    "name": f"link_{n}_{s}",
+                    "mesh": mesh,
+                    "translation": [float(v) for v in a[0] * MM],
+                    "rotation": [float(v) for v in quats[0]],
+                    "scale": [float(v) for v in scale[0]],
+                }
+            )
+            tracks = {"translation": a * MM, "rotation": quats}
+            if float(np.ptp(lengths)) > 1e-6:
+                tracks["scale"] = scale
+            animate(len(nodes) - 1, **tracks)
+
+    for trace in space["traces"]:
+        pts = np.array(trace["points"])
+        parts = [
+            _prism(p, q, 0.18 * unit, 4)
+            for p, q in itertools.pairwise(pts)
+            if float(np.linalg.norm(q - p)) > 1e-9
+        ]
+        if parts:
+            nodes.append(
+                {
+                    "name": f"trace_{trace['name']}",
+                    "mesh": add_mesh(f"trace_{trace['name']}", {"trace": parts}),
+                }
+            )

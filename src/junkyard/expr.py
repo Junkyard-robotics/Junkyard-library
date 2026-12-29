@@ -5,7 +5,10 @@ A description places its points with small formulas of the parameters, such as
 formulas without ``eval``: it walks the Python syntax tree and accepts only
 numbers, names, arithmetic and the functions listed in ``FUNCTIONS``.
 
-Conventions: lengths in millimetres, angles in degrees, points as ``(x, y)``.
+Conventions: lengths in millimetres, angles in degrees, points as ``(x, y)``,
+or ``(x, y, z)`` in a spatial description (z up). ``mid``, ``lerp``, ``along``,
+``offset`` and ``dist`` take either; ``polar`` and ``rot`` on a spatial point
+work in its horizontal plane, about a vertical axis.
 """
 
 from __future__ import annotations
@@ -15,7 +18,7 @@ import math
 from collections.abc import Callable, Mapping
 from typing import Any
 
-Point = tuple[float, float]
+Point = tuple[float, ...]
 
 
 class ExprError(ValueError):
@@ -23,9 +26,14 @@ class ExprError(ValueError):
 
 
 def _pt(value: Any, what: str = "argument") -> Point:
-    if isinstance(value, tuple) and len(value) == 2:
-        return (float(value[0]), float(value[1]))
+    if isinstance(value, tuple) and len(value) in (2, 3):
+        return tuple(float(v) for v in value)
     raise ExprError(f"{what} must be a point, got {value!r}")
+
+
+def _same(p: Point, q: Point) -> None:
+    if len(p) != len(q):
+        raise ExprError("the points do not have the same number of coordinates")
 
 
 # --- geometry helpers ----------------------------------------------------------
@@ -35,7 +43,7 @@ def polar(origin: Point, radius: float, angle_deg: float) -> Point:
     """Point at ``radius`` from ``origin`` in direction ``angle_deg``."""
     o = _pt(origin)
     a = math.radians(angle_deg)
-    return (o[0] + radius * math.cos(a), o[1] + radius * math.sin(a))
+    return (o[0] + radius * math.cos(a), o[1] + radius * math.sin(a), *o[2:])
 
 
 def intersect(p: Point, rp: float, q: Point, rq: float, side: float = 1) -> Point:
@@ -80,27 +88,33 @@ def line_circle(p: Point, angle_deg: float, c: Point, r: float, side: float = 1)
 
 def mid(p: Point, q: Point) -> Point:
     p, q = _pt(p), _pt(q)
-    return ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
+    _same(p, q)
+    return tuple((a + b) / 2 for a, b in zip(p, q, strict=True))
 
 
 def lerp(p: Point, q: Point, t: float) -> Point:
     """Point at fraction ``t`` of the way from p to q."""
     p, q = _pt(p), _pt(q)
-    return (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
+    _same(p, q)
+    return tuple(a + (b - a) * t for a, b in zip(p, q, strict=True))
 
 
 def along(p: Point, q: Point, distance: float) -> Point:
     """Point at ``distance`` from p in the direction of q."""
     p, q = _pt(p), _pt(q)
-    d = math.hypot(q[0] - p[0], q[1] - p[1])
+    d = dist(p, q)
     if d == 0:
         raise ExprError("along: the two points coincide")
     return lerp(p, q, distance / d)
 
 
-def offset(p: Point, dx: float, dy: float) -> Point:
+def offset(p: Point, dx: float, dy: float, dz: float = 0.0) -> Point:
     p = _pt(p)
-    return (p[0] + dx, p[1] + dy)
+    if len(p) == 2:
+        if dz:
+            raise ExprError("offset: a point of the plane has no z")
+        return (p[0] + dx, p[1] + dy)
+    return (p[0] + dx, p[1] + dy, p[2] + dz)
 
 
 def perp(p: Point, q: Point, t: float, h: float) -> Point:
@@ -118,7 +132,33 @@ def rot(p: Point, centre: Point, angle_deg: float) -> Point:
     p, c = _pt(p), _pt(centre)
     a = math.radians(angle_deg)
     x, y = p[0] - c[0], p[1] - c[1]
-    return (c[0] + x * math.cos(a) - y * math.sin(a), c[1] + x * math.sin(a) + y * math.cos(a))
+    return (
+        c[0] + x * math.cos(a) - y * math.sin(a),
+        c[1] + x * math.sin(a) + y * math.cos(a),
+        *p[2:],
+    )
+
+
+def _turn(p: Point, centre: Point, angle_deg: float, i: int, j: int) -> Point:
+    p, c = _pt(p), _pt(centre)
+    if len(p) != 3 or len(c) != 3:
+        raise ExprError("rotx and roty need spatial points")
+    a = math.radians(angle_deg)
+    out = list(p)
+    u, v = p[i] - c[i], p[j] - c[j]
+    out[i] = c[i] + u * math.cos(a) - v * math.sin(a)
+    out[j] = c[j] + u * math.sin(a) + v * math.cos(a)
+    return tuple(out)
+
+
+def rotx(p: Point, centre: Point, angle_deg: float) -> Point:
+    """Spatial ``p`` turned about the line through ``centre`` along x (y towards z)."""
+    return _turn(p, centre, angle_deg, 1, 2)
+
+
+def roty(p: Point, centre: Point, angle_deg: float) -> Point:
+    """Spatial ``p`` turned about the line through ``centre`` along y (z towards x)."""
+    return _turn(p, centre, angle_deg, 2, 0)
 
 
 def mirror(p: Point, a: Point, b: Point) -> Point:
@@ -135,7 +175,8 @@ def mirror(p: Point, a: Point, b: Point) -> Point:
 
 def dist(p: Point, q: Point) -> float:
     p, q = _pt(p), _pt(q)
-    return math.hypot(q[0] - p[0], q[1] - p[1])
+    _same(p, q)
+    return math.sqrt(sum((b - a) ** 2 for a, b in zip(p, q, strict=True)))
 
 
 def angle(p: Point, q: Point) -> float:
@@ -150,6 +191,13 @@ def _x(p: Point) -> float:
 
 def _y(p: Point) -> float:
     return _pt(p)[1]
+
+
+def _z(p: Point) -> float:
+    p = _pt(p)
+    if len(p) != 3:
+        raise ExprError("z: a point of the plane has no z")
+    return p[2]
 
 
 FUNCTIONS: dict[str, Callable[..., Any]] = {
@@ -180,11 +228,14 @@ FUNCTIONS: dict[str, Callable[..., Any]] = {
     "offset": offset,
     "perp": perp,
     "rot": rot,
+    "rotx": rotx,
+    "roty": roty,
     "mirror": mirror,
     "dist": dist,
     "angle": angle,
     "x": _x,
     "y": _y,
+    "z": _z,
 }
 
 CONSTANTS: dict[str, float] = {"pi": math.pi}
@@ -228,7 +279,7 @@ def _eval(node: ast.AST, names: Mapping[str, Any], text: str) -> Any:
             return _BINOPS[type(node.op)](left, right)
         except ZeroDivisionError as exc:
             raise ExprError(f"{text!r}: division by zero") from exc
-    if isinstance(node, (ast.List, ast.Tuple)) and len(node.elts) == 2:
+    if isinstance(node, (ast.List, ast.Tuple)) and len(node.elts) in (2, 3):
         return tuple(float(_num(_eval(e, names, text), text)) for e in node.elts)
     if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and not node.keywords:
         fn = FUNCTIONS.get(node.func.id)
@@ -251,8 +302,8 @@ def evaluate(expression: Any, names: Mapping[str, Any]) -> Any:
     if isinstance(expression, (int, float)):
         return expression
     if isinstance(expression, (list, tuple)):
-        if len(expression) != 2:
-            raise ExprError(f"a point needs exactly two coordinates, got {expression!r}")
+        if len(expression) not in (2, 3):
+            raise ExprError(f"a point needs two or three coordinates, got {expression!r}")
         return tuple(float(number(e, names)) for e in expression)
     if isinstance(expression, str):
         try:
@@ -274,10 +325,10 @@ def number(expression: Any, names: Mapping[str, Any]) -> float:
 
 
 def point(expression: Any, names: Mapping[str, Any]) -> Point:
-    """Evaluate to a finite ``(x, y)`` point."""
+    """Evaluate to a finite ``(x, y)`` or ``(x, y, z)`` point."""
     value = evaluate(expression, names)
     p = _pt(value, f"{expression!r}")
-    if not (math.isfinite(p[0]) and math.isfinite(p[1])):
+    if not all(math.isfinite(v) for v in p):
         raise ExprError(f"{expression!r} is not finite")
     return p
 

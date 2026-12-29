@@ -117,6 +117,61 @@ body must be back where it started (a gear may have turned by whole teeth).
 optional; also on `travel`, to measure along an axis fixed in a moving body), `direction` (absolute direction of `points`), `travel` (`point`
 along `axis`), `x`, `y`, `distance`, `spin`. Names end in `_deg` or `_mm`.
 
+## Spatial mechanisms (`solver: spatial`)
+
+A spatial description is the same drawing in space: points are `[x, y, z]`
+in millimetres with z up, and the model is in `docs/kinematics/spatial.md`.
+What differs:
+
+- **Points.** `mid`, `lerp`, `along`, `dist` and `offset(p, dx, dy, dz)` work
+  on spatial points; `polar(o, r, a)` and `rot(p, c, a)` work in the
+  horizontal plane (about a vertical axis through `c`); `rotx(p, c, a)` and
+  `roty(p, c, a)` turn about a line through `c` along x or y; `z(p)` reads a
+  height. Planar-only helpers (`intersect`, `line_circle`, `perp`, `mirror`,
+  `angle`) see only x and y.
+- **Shapes.** `bar: [P, Q]` (a round rod, `width_mm` optional),
+  `plate: [P, Q, R, …]` (a flat convex polygon; its points must be in one
+  plane and are joined in the order given, so list them round the outline), `disc` with `axis: [P, Q]` (a disc square to that line; `spokes: n`
+  adds marks that show it turning), `disc` without `axis` (a ball). Nothing
+  else. Shapes only draw.
+- **Joints.**
+
+| type | meaning | fields |
+|---|---|---|
+| `revolute` | a hinge about a line | `at`, `axis: [P, Q]` (required) |
+| `prismatic` | a slide along a line, no turning | `at`, `axis` |
+| `spherical` | a ball joint | `at` |
+| `fixed` | a weld | |
+| `rod` | a bar with a ball joint at each end; not a body; a driver that names it changes its length; `free: true` is a taut cable that constrains nothing | `at: [P on first, Q on second]`, `free`, `style: rod \| cable`, `width_mm` |
+| `gear_mesh` | bevel gears: no slip at the pitch point | `at: [A, B]` (centres), `teeth`, `carrier`, `axes: [[P, Q], [R, S]]`, `pitch` |
+| `couple` | sum of coefficient × joint coordinate stays zero (radians and millimetres); no `between` | `terms: [[joint_id, coefficient], …]` |
+| `arc` | a pre-curved tube leaving a guide (first body) and carrying the second | `start`, `end`, `axis`, `toward`, `radius_mm`, `length_mm`, `extend` (a prismatic joint id), `turn` (a revolute joint id) |
+
+  Give every joint an `id`: drivers, `couple`, `arc` and `joint` outputs name
+  joints by id. A body between two ball joints spins freely about their line
+  and fails the mobility gate: use a `rod`. A ball-and-socket wrist is three
+  revolute joints with small bodies between them.
+- **Drivers** name a `revolute` or `prismatic` joint or a `rod` (`range_mm`,
+  the change of its length). With several drivers use `wave: keyframes` (or
+  sines) so that every input returns to its start.
+- **Outputs**: `x`, `y`, `z`, `distance`, `travel` (along an `axis` fixed in
+  the ground or in `relative_to`), `joint` (`joint: id`, the joint's
+  coordinate since the reference pose in `_deg` or `_mm`; `minus: id`
+  subtracts another joint's), `angle` (between the vector `points` of `body`
+  and the vector `axis` of `relative_to` or the ground, 0 to 180: keep it
+  away from 0, where it has a corner).
+- **View.** `view: {azimuth_deg: -60, elevation_deg: 25}` places the viewer;
+  there is no `plate` and no `layer`. Choose a view in which no two axes
+  hide each other.
+- **`dof`** is the number of inputs, up to 16.
+- With several inputs no speed ratio is computed; check positions
+  (`outputs.<name>.min|max|stroke`). Traces report `width_mm` (x),
+  `depth_mm` (y), `height_mm` (z) and `out_of_plane_mm`.
+
+Start from `coupling_guide/universal_joint` (one loop), `arm/delta_robot`
+(rods), `arm/six_axis_articulated` (keyframed inputs), `gear/bevel_differential`
+(meshes) or `arm/concentric_tube_robot` (`arc`).
+
 ## What the build computes
 
 `junkyard simulate <id> --json` prints the computed block. Common paths for
@@ -212,8 +267,8 @@ mechanism was found, and none of the words "tested", "proven", "validated",
   `derived` and check against that; the build publishes the formula.
 - **Tooth counts.** A standard 20 degree pinion undercuts below 17 teeth; say
   so when a default is smaller.
-- A `plate` is drawn as the convex hull of its points: build an L or a fork
-  from several rectangles.
+- A planar `plate` is drawn as the convex hull of its points: build an L or a
+  fork from several rectangles.
 - The `belt` joint wraps exactly two pulleys on one carrier. For more
   pulleys, or pulleys on moving bodies, use `belt_loop`: list the pulleys
   counter-clockwise in the order the belt meets them, the first one an

@@ -1,0 +1,53 @@
+id: arm.spherical_polar
+schema_version: 1.0.0
+canonical_name: "Spherical (polar) arm"
+aliases:
+  en: ["polar robot", "spherical robot", "spherical coordinate robot", "RRP arm", "polar coordinate arm"]
+  fr: ["robot sphérique", "robot polaire", "bras à coordonnées sphériques"]
+  de: ["Kugelkoordinatenroboter", "Polarroboter"]
+family: arm
+subfamily: serial
+functions: [arm_segment, position]
+input_motion: rotary_oscillating
+output_motion: spatial_general
+dof: 3
+compliant: none
+solver: spatial
+summary: "A turret turns about a vertical axis, a cradle on it tilts up and down and a boom slides through the cradle, so the tool is placed by two angles and a distance."
+params:
+  - {name: base_mm, unit: mm, default: 120, range: [100, 150], description: "Height of the tilt axis above the floor."}
+  - {name: boom_mm, unit: mm, default: 170, range: [140, 210], description: "Distance from the tilt axis to the tool point with the boom at mid travel."}
+  - {name: extend_mm, unit: mm, default: 80, range: [40, 110], description: "Full travel of the boom through the cradle."}
+  - {name: pitch_swing_deg, unit: deg, default: 25, range: [10, 30], description: "Amplitude of the tilt about the reference pose, in which the boom rises at 35 degrees."}
+  - {name: waist_swing_deg, unit: deg, default: 55, range: [30, 80], description: "Amplitude of the turret's turn to each side of the reference pose."}
+hero_params: [extend_mm, pitch_swing_deg]
+traits:
+  backlash: null
+  backdrivable: null
+  self_locking: null
+  actuator_count: 3
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: arm.six_axis_articulated
+    prefer_when: "The tool must be aimed freely, or the arm must fold to reach close to its own base."
+    trade_off: "An elbow replaces the slide, so straight moves along the arm need two joints together."
+  - target: arm.telescoping_arm
+    prefer_when: "The boom must grow to several times its closed length."
+    trade_off: "Nested sections add play and weight, and the sections must be driven together."
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.reach_mm.max
+    formula: "boom_mm + extend_mm / 2"
+    note: "The tool point lies on the slide line through the tilt axis, so its distance from that axis is the boom travel alone."
+  - quantity: outputs.reach_mm.min
+    formula: "boom_mm - extend_mm / 2"
+    note: "The same with the boom drawn in."
+  - quantity: outputs.tool_z_mm.max
+    formula: "base_mm + (boom_mm + extend_mm / 2) * sind(35 + pitch_swing_deg)"
+    note: "Height is reach times the sine of the elevation; boom out and tilt up peak on the same frame."
+  - quantity: outputs.tool_x_mm.max
+    formula: "(boom_mm + extend_mm / 2) * cosd(35 - pitch_swing_deg)"
+    note: "Horizontal distance from the turret axis is reach times the cosine of the elevation; boom out and tilt down meet while the turret passes its reference angle."
+review_status: unreviewed
+updated_at: 2026-12-11

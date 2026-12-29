@@ -54,6 +54,11 @@ def _style(theme: str, size: float) -> str:
         + ".groove{fill:none;stroke:var(--jy-bg);stroke-linecap:round;stroke-linejoin:round}"
         + ".flexedge{fill:none;stroke:var(--jy-ink);stroke-linecap:round;stroke-linejoin:round;opacity:.9}"
         + f".thread{{stroke:var(--jy-ink);stroke-width:{_f(sw * 0.9)};opacity:.75}}"
+        + "".join(
+            f".l-{role}{{fill:none;stroke:var(--jy-{role});stroke-linecap:round;stroke-linejoin:round}}"
+            for role in tokens.ROLES
+        )
+        + ".spoke{fill:none;stroke:var(--jy-ink);stroke-linecap:round;opacity:.75}"
         + f".pivot{{fill:var(--jy-bg);stroke:var(--jy-ink);stroke-width:{_f(sw)};stroke-linejoin:round}}"
     )
 
@@ -134,6 +139,11 @@ def plate_svg(doc: dict, *, animated: bool = False, theme: str = "auto", pixels:
         out.append(f'<path class="rail" d="M{_f(ax)},{_f(ay)}L{_f(bx)},{_f(by)}"/>')
     for trace in doc.get("traces", []):
         out.append(f'<path class="trace" d="{_polyline(trace["points"], closed=doc["cyclic"])}"/>')
+
+    if "space" in doc:
+        out.append(_space(doc, animated, seconds, sw, frame, step, uid))
+        out.append("</g></svg>")
+        return "".join(out)
 
     belts = [c for c in doc.get("connectors", []) if c["kind"] == "belt"]
     strips = [c for c in doc.get("connectors", []) if c["kind"] == "strip"]
@@ -269,3 +279,143 @@ def _belt(belt: dict, animated: bool, seconds: float, sw: float, frame: int, ste
         f'<path fill="none" stroke="var(--jy-ink)" opacity=".55" stroke-width="{_f(band * 0.5)}" stroke-dasharray="{_f(mark * 0.45)} {_f(period - mark * 0.45)}" '
         f'stroke-dashoffset="{_f(offset)}" d="{d}">{motion}{shape}</path>'
     )
+
+
+#: Control distance of the four cubic curves that draw a circle.
+_KAPPA = 0.5523
+
+
+def _disc_points(frame: list[float], count: int | None = None) -> list[list[float]]:
+    """With ``count``: that many points round the outline, from the first radius.
+    Without: the thirteen points of four cubic curves that draw the outline."""
+    cx, cy, ax, ay, bx, by = frame
+    if count:
+        return [
+            [
+                cx
+                + math.cos(2 * math.pi * j / count) * ax
+                + math.sin(2 * math.pi * j / count) * bx,
+                cy
+                + math.cos(2 * math.pi * j / count) * ay
+                + math.sin(2 * math.pi * j / count) * by,
+            ]
+            for j in range(count)
+        ]
+    k = _KAPPA
+    units = [(1, 0), (1, k), (k, 1), (0, 1), (-k, 1), (-1, k), (-1, 0), (-1, -k), (-k, -1),
+             (0, -1), (k, -1), (1, -k), (1, 0)]  # fmt: skip
+    return [[cx + u * ax + v * bx, cy + u * ay + v * by] for u, v in units]
+
+
+def _item_path(item: dict, k: int, part: str = "") -> str:
+    """One frame of a projected item: a closed outline for a ring or a disc, an
+    open line otherwise. A single point is a line of no length, which round
+    ends turn into a dot. ``part='spokes'`` gives a disc's radial marks."""
+    frames = item["frames"]
+    pts = frames[min(k, len(frames) - 1)]
+    if item["kind"] == "disc":
+        if part == "spokes":
+            cx, cy = pts[0], pts[1]
+            return "".join(
+                f"M{_f(cx)},{_f(cy)}L{_f(x)},{_f(y)}" for x, y in _disc_points(pts, item["spokes"])
+            )
+        p = _disc_points(pts)
+        return (
+            f"M{_f(p[0][0])},{_f(p[0][1])}"
+            + "".join(
+                "C" + " ".join(f"{_f(x)},{_f(y)}" for x, y in p[i : i + 3]) for i in (1, 4, 7, 10)
+            )
+            + "Z"
+        )
+    if len(pts) == 1:
+        pts = [pts[0], pts[0]]
+    return _polyline(pts, closed=item["kind"] == "ring")
+
+
+def _item_paint(item: dict, target, sw: float) -> str:
+    """The painted element or elements of an item. ``target(part)`` gives the
+    attribute that names the geometry: ``d="..."`` for a path, or ``href="#id"``
+    for a reference to an animated path."""
+    main = target("")
+    tag = "use" if main.startswith("href") else "path"
+    if item["kind"] == "ring":
+        return f'<{tag} class="s r-{item["role"]}" {main}/>'
+    if item["kind"] == "disc":
+        out = f'<{tag} class="s r-{item["role"]}" {main}/>'
+        if item["spokes"]:
+            out += f'<{tag} class="spoke" stroke-width="{_f(sw * 0.9)}" {target("spokes")}/>'
+        return out
+    width = item["width"]
+    return (
+        f'<{tag} class="flexedge" stroke-width="{_f(width + 2 * sw)}" {main}/>'
+        f'<{tag} class="l-{item["role"]}" stroke-width="{_f(width)}" {main}/>'
+    )
+
+
+def _space(
+    doc: dict, animated: bool, seconds: float, sw: float, frame: int, step: int, uid: str
+) -> str:
+    """A spatial mechanism: projected items, drawn farthest first.
+
+    Animated, each item is one path in ``<defs>`` whose outline moves; the
+    picture is a stack of groups, one per drawing order, that refer to those
+    paths, and only the group of the order in force is visible.
+    """
+    space = doc["space"]
+    items, orders, order_at = space["items"], space["order"], space["order_at"]
+    n = doc["frames"]
+    out = []
+    if not animated:
+        k = frame % n
+        for i in orders[order_at[k]]:
+            item = items[i]
+            out.append(
+                _item_paint(item, lambda part, item=item: f'd="{_item_path(item, k, part)}"', sw)
+            )
+        for trace in doc.get("traces", []):
+            x, y = trace["points"][k]
+            out.append(f'<circle class="tracer" cx="{_f(x)}" cy="{_f(y)}" r="{_f(sw * 2.4)}"/>')
+        return "".join(out)
+    keys = list(range(0, n, step))
+    out.append("<defs>")
+    for i, item in enumerate(items):
+        for part in ("", "spokes") if item.get("spokes") else ("",):
+            motion = ""
+            if len(item["frames"]) > 1:
+                values = ";".join(_item_path(item, k, part) for k in [*keys, n])
+                motion = _anim("d", values, seconds, transform=False)
+            out.append(
+                f'<path id="{uid}i{i}{part[:1]}" d="{_item_path(item, 0, part)}">{motion}</path>'
+            )
+    out.append("</defs>")
+    used = [order_at[k] for k in keys]
+    for e in sorted(set(used)):
+        shown = [u == e for u in used]
+        head = "<g>"
+        if not all(shown):
+            # Visible while this order is in force: one value per change.
+            changes = [j for j in range(len(keys)) if j == 0 or shown[j] != shown[j - 1]]
+            values = ";".join("visible" if shown[j] else "hidden" for j in changes)
+            times = ";".join(_f4(j / len(keys)) for j in changes)
+            head = (
+                f'<g visibility="{"visible" if shown[0] else "hidden"}">'
+                f'<animate attributeName="visibility" values="{values}" keyTimes="{times}" '
+                f'dur="{_f(seconds)}s" repeatCount="indefinite" calcMode="discrete"/>'
+            )
+        out.append(head)
+        for i in orders[e]:
+            out.append(_item_paint(items[i], lambda part, i=i: f'href="#{uid}i{i}{part[:1]}"', sw))
+        out.append("</g>")
+    for trace in doc.get("traces", []):
+        pts = trace["points"]
+        xy = [f"{_f(x)},{_f(y)}" for x, y in pts]
+        out.append(
+            f'<g transform="translate({xy[0]})">{_anim("translate", _values(xy, step), seconds)}'
+            f'<circle class="tracer" r="{_f(sw * 2.4)}"/></g>'
+        )
+    return "".join(out)
+
+
+def _f4(value: float) -> str:
+    text = f"{value:.4f}".rstrip("0").rstrip(".")
+    return text or "0"

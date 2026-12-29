@@ -1,0 +1,64 @@
+# Reference pose: the platform in the middle of the frame at half height.
+# Three hidden slides (no shapes) carry the platform along x, y and z; the
+# cables constrain nothing and their lengths are read from the pose.
+points:
+  P: "[0, 0, frame_height_mm / 2]"
+  Px: "[1, 0, frame_height_mm / 2]"
+  Py: "[0, 1, frame_height_mm / 2]"
+  Pz: "[0, 0, frame_height_mm / 2 + 1]"
+  T: "[0, 0, frame_height_mm / 2 - 18]"
+  A1: "[1 * frame_width_mm / 2, 1 * frame_depth_mm / 2, frame_height_mm]"
+  F1: "[1 * frame_width_mm / 2, 1 * frame_depth_mm / 2, 0]"
+  Q1: "[20, 20, frame_height_mm / 2]"
+  A2: "[-1 * frame_width_mm / 2, 1 * frame_depth_mm / 2, frame_height_mm]"
+  F2: "[-1 * frame_width_mm / 2, 1 * frame_depth_mm / 2, 0]"
+  Q2: "[-20, 20, frame_height_mm / 2]"
+  A3: "[-1 * frame_width_mm / 2, -1 * frame_depth_mm / 2, frame_height_mm]"
+  F3: "[-1 * frame_width_mm / 2, -1 * frame_depth_mm / 2, 0]"
+  Q3: "[-20, -20, frame_height_mm / 2]"
+  A4: "[1 * frame_width_mm / 2, -1 * frame_depth_mm / 2, frame_height_mm]"
+  F4: "[1 * frame_width_mm / 2, -1 * frame_depth_mm / 2, 0]"
+  Q4: "[20, -20, frame_height_mm / 2]"
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {bar: [F1, A1], width_mm: 4}
+      - {bar: [A1, A2], width_mm: 4}
+      - {bar: [F1, F2], width_mm: 4}
+      - {bar: [F2, A2], width_mm: 4}
+      - {bar: [A2, A3], width_mm: 4}
+      - {bar: [F2, F3], width_mm: 4}
+      - {bar: [F3, A3], width_mm: 4}
+      - {bar: [A3, A4], width_mm: 4}
+      - {bar: [F3, F4], width_mm: 4}
+      - {bar: [F4, A4], width_mm: 4}
+      - {bar: [A4, A1], width_mm: 4}
+      - {bar: [F4, F1], width_mm: 4}
+  - {id: slide_x}
+  - {id: slide_y}
+  - id: platform
+    role: output
+    shapes:
+      - {plate: [Q1, Q2, Q3, Q4]}
+      - {bar: [P, T], width_mm: 8}
+joints:
+  - {id: along_x, type: prismatic, between: [ground, slide_x], at: P, axis: [P, Px]}
+  - {id: along_y, type: prismatic, between: [slide_x, slide_y], at: P, axis: [P, Py]}
+  - {id: along_z, type: prismatic, between: [slide_y, platform], at: P, axis: [P, Pz]}
+  - {id: cable_1, type: rod, between: [ground, platform], at: [A1, Q1], free: true, style: cable, width_mm: 2}
+  - {id: cable_2, type: rod, between: [ground, platform], at: [A2, Q2], free: true, style: cable, width_mm: 2}
+  - {id: cable_3, type: rod, between: [ground, platform], at: [A3, Q3], free: true, style: cable, width_mm: 2}
+  - {id: cable_4, type: rod, between: [ground, platform], at: [A4, Q4], free: true, style: cable, width_mm: 2}
+drivers:
+  - {joint: along_x, range_mm: [-reach_mm, reach_mm], wave: keyframes, keyframes: [[0, 0.5], [0.1, 1], [0.16, 1], [0.3, 0], [0.44, 0], [0.5, 0], [0.64, 1], [0.78, 1], [0.9, 0.5], [1, 0.5]], name: platform_x_mm}
+  - {joint: along_y, range_mm: [-reach_mm, reach_mm], wave: keyframes, keyframes: [[0, 0.5], [0.1, 1], [0.16, 1], [0.3, 1], [0.44, 0], [0.5, 0], [0.64, 0], [0.78, 0.5], [0.9, 0.2], [1, 0.5]], name: platform_y_mm}
+  - {joint: along_z, range_mm: [-lift_mm, lift_mm], wave: keyframes, keyframes: [[0, 0.5], [0.1, 1], [0.16, 1], [0.3, 0.5], [0.44, 0], [0.5, 0], [0.64, 0.3], [0.78, 0.8], [0.9, 0.7], [1, 0.5]], name: platform_z_mm}
+trace:
+  - {point: P, body: platform, name: platform_centre}
+outputs:
+  - {name: cable_1_mm, kind: distance, body: ground, points: [A1, Q1], other: platform, primary: true}
+  - {name: cable_2_mm, kind: distance, body: ground, points: [A2, Q2], other: platform}
+  - {name: cable_3_mm, kind: distance, body: ground, points: [A3, Q3], other: platform}
+  - {name: cable_4_mm, kind: distance, body: ground, points: [A4, Q4], other: platform}
+view: {azimuth_deg: -62, elevation_deg: 20}

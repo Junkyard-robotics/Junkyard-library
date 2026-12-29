@@ -32,6 +32,8 @@ def speed_ratios(system: System) -> dict[str, Fraction] | None:
     (for example the bars of a linkage) are left out. Returns ``None`` when
     the mechanism has no ratio joints or the input is not a rotation.
     """
+    if getattr(system, "spatial", False):
+        return None  # bevel meshes are checked through the computed speeds
     desc = system.description
     ratio_types = {"gear_mesh", "belt", "belt_loop", "rack_mesh", "worm_mesh", "screw"}
     if not any(j.type in ratio_types for j in desc.joints) or not system.programs:

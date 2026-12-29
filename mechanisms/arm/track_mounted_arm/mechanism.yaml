@@ -1,0 +1,54 @@
+id: arm.track_mounted_arm
+schema_version: 1.0.0
+canonical_name: "Track-mounted arm"
+aliases:
+  en: ["robot on a linear track", "rail-mounted robot", "seventh axis", "robot transfer unit", "robot on a floor track"]
+  fr: ["robot sur rail", "septième axe", "robot sur axe linéaire"]
+  de: ["Roboter auf Linearachse", "siebte Achse", "Roboter auf Verfahrachse"]
+family: arm
+subfamily: serial
+functions: [arm_segment, linear_actuation_horizontal]
+input_motion: rotary_oscillating
+output_motion: spatial_general
+dof: 7
+compliant: none
+solver: spatial
+summary: "A six-joint articulated arm stands on a carriage that slides along a floor track, so one arm serves a row of stations far longer than its own reach."
+params:
+  - {name: track_mm, unit: mm, default: 200, range: [120, 260], description: "Full travel of the carriage along the track."}
+  - {name: base_mm, unit: mm, default: 70, range: [65, 95], description: "Height of the shoulder axis above the floor."}
+  - {name: upper_mm, unit: mm, default: 110, range: [90, 135], description: "Upper arm length, from shoulder axis to elbow axis."}
+  - {name: fore_mm, unit: mm, default: 100, range: [80, 125], description: "Forearm length, from elbow axis to the wrist centre."}
+  - {name: tool_mm, unit: mm, default: 30, range: [22, 40], description: "Distance from the wrist centre to the tool tip."}
+  - {name: elbow_swing_deg, unit: deg, default: 26, range: [12, 32], description: "Amplitude of the elbow swing about the reference pose."}
+hero_params: [track_mm, elbow_swing_deg]
+traits:
+  backlash: null
+  backdrivable: null
+  self_locking: null
+  actuator_count: 7
+  part_count: 8
+  monolithic: false
+alternatives:
+  - target: arm.six_axis_articulated
+    prefer_when: "Everything the arm must reach lies within its own working space."
+    trade_off: "A fixed base reaches less, but there is no track to align, guard and keep clear."
+  - target: arm.scara
+    prefer_when: "Each station only needs fast flat placing from above, and one small arm per station is affordable."
+    trade_off: "Several arms to buy and program instead of one, and no free aiming of the tool."
+scale_classes: [mid, industrial]
+checks:
+  - quantity: outputs.shoulder_y_mm.stroke
+    formula: "track_mm"
+    note: "The shoulder centre lies on the waist axis, so only the carriage moves it, and only along the track."
+  - quantity: outputs.wrist_reach_mm.max
+    formula: "sqrt(upper_mm**2 + fore_mm**2 + 2 * upper_mm * fore_mm * cosd(70 - elbow_swing_deg))"
+    note: "Triangle shoulder, elbow, wrist centre with the elbow opened furthest; the two links are 70 degrees apart in the reference pose."
+  - quantity: outputs.wrist_reach_mm.min
+    formula: "sqrt(upper_mm**2 + fore_mm**2 + 2 * upper_mm * fore_mm * cosd(70 + elbow_swing_deg))"
+    note: "The same triangle with the elbow folded furthest."
+  - quantity: outputs.tool_offset_mm.max
+    formula: "tool_mm"
+    note: "The wrist axes meet at the wrist centre, so the tool tip keeps its distance from it."
+review_status: unreviewed
+updated_at: 2026-12-11

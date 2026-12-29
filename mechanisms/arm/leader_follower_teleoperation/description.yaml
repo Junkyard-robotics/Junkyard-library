@@ -1,0 +1,86 @@
+# Reference pose: each arm lies in a vertical plane parallel to xz. The upper
+# arm rises at 70 degrees and the forearm points 10 degrees below the
+# horizontal, so the two directions are 80 degrees apart. The follower is the
+# leader enlarged by scale_ratio and set to one side.
+derived:
+  base_mm: 50
+  gap_mm: 170 + 50 * scale_ratio
+  k: scale_ratio
+points:
+  # Leader.
+  O: [0, 0, 0]
+  O1: [0, 0, 10]
+  S: [0, 0, base_mm]
+  Sy: [0, 30, base_mm]
+  E: "[upper_mm * cosd(70), 0, base_mm + upper_mm * sind(70)]"
+  Ey: offset(E, 0, 30, 0)
+  H: "[x(E) + fore_mm * cosd(10), 0, z(E) - fore_mm * sind(10)]"
+  # Follower.
+  P: [0, gap_mm, 0]
+  P1: "[0, gap_mm, 10 * k]"
+  Sf: "[0, gap_mm, k * base_mm]"
+  Sfy: offset(Sf, 0, 30, 0)
+  Ef: "[k * x(E), gap_mm, k * z(E)]"
+  Efy: offset(Ef, 0, 30, 0)
+  T: "[k * x(H), gap_mm, k * z(H)]"
+  G1: offset(T, 0, 8 * k, 0)
+  G2: offset(T, 0, -8 * k, 0)
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {disc: {center: O, radius_mm: 26, axis: [O, S]}}
+      - {disc: {center: P, radius_mm: 26 * k, axis: [P, Sf]}}
+  - id: leader_turret
+    role: input
+    shapes:
+      - {bar: [O1, S], width_mm: 10}
+      - {disc: {center: O1, radius_mm: 15, axis: [O, S], spokes: 3}}
+  - id: leader_upper
+    role: input
+    shapes:
+      - {bar: [S, E], width_mm: 7}
+  - id: leader_fore
+    role: input
+    shapes:
+      - {bar: [E, H], width_mm: 6}
+      - {disc: {center: H, radius_mm: 8}}
+  - id: follower_turret
+    role: moving
+    shapes:
+      - {bar: [P1, Sf], width_mm: 10 * k}
+      - {disc: {center: P1, radius_mm: 15 * k, axis: [P, Sf], spokes: 3}}
+  - id: follower_upper
+    role: moving
+    shapes:
+      - {bar: [Sf, Ef], width_mm: 7 * k}
+  - id: follower_fore
+    role: output
+    shapes:
+      - {bar: [Ef, T], width_mm: 6 * k}
+      - {bar: [G1, G2], width_mm: 4 * k}
+joints:
+  - {id: leader_waist, type: revolute, between: [ground, leader_turret], at: O, axis: [O, S]}
+  - {id: leader_shoulder, type: revolute, between: [leader_turret, leader_upper], at: S, axis: [S, Sy]}
+  - {id: leader_elbow, type: revolute, between: [leader_upper, leader_fore], at: E, axis: [E, Ey]}
+  - {id: follower_waist, type: revolute, between: [ground, follower_turret], at: P, axis: [P, Sf]}
+  - {id: follower_shoulder, type: revolute, between: [follower_turret, follower_upper], at: Sf, axis: [Sf, Sfy]}
+  - {id: follower_elbow, type: revolute, between: [follower_upper, follower_fore], at: Ef, axis: [Ef, Efy]}
+  # Each follower joint copies its leader joint: follower angle minus leader angle stays zero.
+  - {id: copy_waist, type: couple, terms: [[follower_waist, 1], [leader_waist, -1]]}
+  - {id: copy_shoulder, type: couple, terms: [[follower_shoulder, 1], [leader_shoulder, -1]]}
+  - {id: copy_elbow, type: couple, terms: [[follower_elbow, 1], [leader_elbow, -1]]}
+drivers:
+  - {joint: leader_elbow, range_deg: [-elbow_swing_deg, elbow_swing_deg], wave: sine, cycles: 2, name: leader_elbow_deg}
+  - {joint: leader_waist, range_deg: [-35, 35], wave: sine, name: leader_waist_deg}
+  - {joint: leader_shoulder, range_deg: [-shoulder_swing_deg, shoulder_swing_deg], wave: sine, phase_deg: 90, name: leader_shoulder_deg}
+trace:
+  - {point: T, body: follower_fore, name: follower_tool}
+  - {point: H, body: leader_fore, name: leader_handle}
+outputs:
+  - {name: follower_reach_mm, kind: distance, body: ground, points: [Sf, T], other: follower_fore, primary: true}
+  - {name: leader_reach_mm, kind: distance, body: ground, points: [S, H], other: leader_fore}
+  - {name: follower_elbow_deg, kind: joint, joint: follower_elbow}
+  - {name: follower_shoulder_deg, kind: joint, joint: follower_shoulder}
+  - {name: follower_waist_deg, kind: joint, joint: follower_waist}
+view: {azimuth_deg: -38, elevation_deg: 22}

@@ -1,0 +1,29 @@
+{
+  "id": "arm.mobile_manipulator",
+  "checked_on": "2026-12-11",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Six frames looked at: a four-wheeled chassis drives 180 mm along the floor strip with the arm tucked over the deck, stops, the waist turns a quarter turn while shoulder and elbow lower the tool beside the vehicle, then all returns. Wheel spokes turn with the travel. Mobility 4 on every frame, closure 2.5e-08 mm. Own clearance scan over the default and all 32 corners: forearm centre line stays at least 32 mm above the deck, 32 mm from the column and 4.4 mm from the nearest wheel disc; tool never below 17 mm above the floor. Nothing floats or crosses; the view shows wheels, waist and both arm joints."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Four inputs (base travel, waist, shoulder, elbow), dof 4, actuator_count 4; tool moves in space: spatial_general. part_count 9 = floor, chassis, four wheels, turret, upper arm, forearm, the same counting as the six-axis arm record. Family arm / serial and functions arm_segment + locomote fit. The base is driven as a straight slide with the wheels following by the rolling relation, and the arm has no wrist; the README states both, and that steering, uneven floor and slip are left out. Traits left null are acceptable for an unspecified drive."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "By hand at defaults: wheel turn 180/35 rad = 294.66 deg (computed 294.664). Rolling sense derived separately: forward travel along +x needs a positive turn about +y, and a rim point starting at the bottom sits at 70 + d - r*sin(theta) = 250 - 35*sin(294.66 deg) = 281.81 (computed 281.807), so the sign in the check is the right one, not fitted. Reaching pose: upper arm at 100 - 55 = 45 deg, forearm 55 + 10 = 65 deg below level; side reach 110*cos45 + 130*cos65 = 132.72 (132.722); height 35 + 70 + 110*sin45 - 130*sin65 = 64.96 (64.9617). Own numpy chain of rotations (no library kinematics) fed with the driver values reproduces tool side and height on every frame within 8e-08 mm at the default and at all 32 corners. --corners: 32 of 32 pass. The four checks are the proper closed forms."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Section bodies count 298 words, seven sections in order, none of the banned words. Statements on rolling, the cycle, what the model omits, accumulated wheel slip needing a reference at each stop, and tipping with a long loaded reach are correct. Uses are real; the three alternatives exist in the library and the trade-offs are sensible. Reads as freshly written plain English."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "Word count is 2 under the limit; any edit should not add text.",
+    "At one corner of the ranges the forearm centre line passes 4.4 mm from a wheel disc (bar half width 3.5 mm): no overlap, but little margin.",
+    "The README advises arm lengths that let the tool reach the floor; in the computed cycle the tool stops 65 mm above it at defaults (17 mm at the lowest corner). Not a contradiction, only a remark.",
+    "Checks 3 and 4 hard-code the reference angles 100 and 60 deg and the offsets 70 from the description; they are constants there, so this is consistent.",
+    "input_motion is rotary_oscillating although the base input is modelled as a slide; acceptable since the real base is driven through its wheels."
+  ]
+}

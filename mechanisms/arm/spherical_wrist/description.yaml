@@ -1,0 +1,59 @@
+# Reference pose: the forearm stub lies along x and the wrist centre W is the
+# origin. The bend axis is along y and the tool points 45 degrees up from the
+# forearm line, in the xz plane.
+points:
+  A: [-stub_mm, 0, 0]
+  R: [-0.45 * stub_mm, 0, 0]
+  R1: [-0.3 * stub_mm, 0, 0]
+  W: [0, 0, 0]
+  X: [40, 0, 0]
+  # Fork of the roll link round the bend axis.
+  K: [-16, 0, 0]
+  K1: [-16, 13, 0]
+  K2: [-16, -13, 0]
+  Y1: [0, 13, 0]
+  Y2: [0, -13, 0]
+  F: "[0.5 * tool_mm * cosd(45), 0, 0.5 * tool_mm * sind(45)]"
+  T: "[tool_mm * cosd(45), 0, tool_mm * sind(45)]"
+  # Cross bar on the flange, so that its roll shows.
+  G1: offset(T, 0, 11, 0)
+  G2: offset(T, 0, -11, 0)
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {disc: {center: A, radius_mm: 24, axis: [A, W]}}
+      - {bar: [A, R], width_mm: 14}
+  - id: roll_link
+    role: input
+    shapes:
+      - {disc: {center: R1, radius_mm: 13, axis: [A, W], spokes: 4}}
+      - {bar: [R, K], width_mm: 9}
+      - {bar: [K1, K2], width_mm: 5}
+      - {bar: [K1, Y1], width_mm: 5}
+      - {bar: [K2, Y2], width_mm: 5}
+  - id: bend_link
+    role: input
+    shapes:
+      - {bar: [Y1, Y2], width_mm: 4}
+      - {bar: [W, F], width_mm: 8}
+  - id: flange
+    role: output
+    shapes:
+      - {bar: [F, T], width_mm: 4}
+      - {bar: [G1, G2], width_mm: 4}
+joints:
+  - {id: first_roll, type: revolute, between: [ground, roll_link], at: R, axis: [A, W]}
+  - {id: bend, type: revolute, between: [roll_link, bend_link], at: W, axis: [Y2, Y1]}
+  - {id: second_roll, type: revolute, between: [bend_link, flange], at: F, axis: [W, T]}
+drivers:
+  - {joint: first_roll, range_deg: [-roll_swing_deg, roll_swing_deg], wave: sine, name: first_roll_deg}
+  - {joint: bend, range_deg: [-bend_swing_deg, bend_swing_deg], wave: sine, cycles: 2, name: bend_angle_deg}
+  - {joint: second_roll, range_deg: [-90, 90], wave: sine, cycles: 3, name: second_roll_deg}
+trace:
+  - {point: T, body: flange, name: tool_tip}
+outputs:
+  - {name: tool_tilt_deg, kind: angle, body: flange, points: [W, T], axis: [W, X], primary: true}
+  - {name: tool_offset_mm, kind: distance, body: ground, points: [W, T], other: flange}
+  - {name: tool_x_mm, kind: x, body: flange, point: T}
+view: {azimuth_deg: -60, elevation_deg: 24}

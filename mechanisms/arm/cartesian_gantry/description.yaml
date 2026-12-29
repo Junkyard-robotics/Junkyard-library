@@ -1,0 +1,65 @@
+# Reference pose: every slide at mid travel. Rails run along x, the bridge
+# lies along y, the ram is vertical and passes just in front of the bridge.
+derived:
+  half_mm: span_mm / 2
+  rail_mm: x_travel_mm / 2 + 28
+points:
+  # Two rails on four legs.
+  A1: [-rail_mm, -half_mm, height_mm]
+  A2: [rail_mm, -half_mm, height_mm]
+  B1: [-rail_mm, half_mm, height_mm]
+  B2: [rail_mm, half_mm, height_mm]
+  A1f: [-rail_mm, -half_mm, 0]
+  A2f: [rail_mm, -half_mm, 0]
+  B1f: [-rail_mm, half_mm, 0]
+  B2f: [rail_mm, half_mm, 0]
+  # Bridge.
+  C1: [0, -half_mm, height_mm]
+  C2: [0, half_mm, height_mm]
+  Cx: [40, -half_mm, height_mm]
+  # Carriage: a block on the bridge that holds the ram guide.
+  K: [0, 0, height_mm]
+  K1: [-6, 0, height_mm]
+  K2: [20, 0, height_mm]
+  Ky: [0, 40, height_mm]
+  # Ram and tool point.
+  Q: [16, 0, height_mm]
+  Rt: [16, 0, height_mm + 22 + z_travel_mm / 2]
+  T: [16, 0, height_mm - 30 - z_travel_mm / 2]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {bar: [A1, A2], width_mm: 7}
+      - {bar: [B1, B2], width_mm: 7}
+      - {bar: [A1f, A1], width_mm: 5}
+      - {bar: [A2f, A2], width_mm: 5}
+      - {bar: [B1f, B1], width_mm: 5}
+      - {bar: [B2f, B2], width_mm: 5}
+  - id: bridge
+    role: input
+    shapes:
+      - {bar: [C1, C2], width_mm: 11}
+  - id: carriage
+    role: moving
+    shapes:
+      - {bar: [K1, K2], width_mm: 22}
+  - id: ram
+    role: output
+    shapes:
+      - {bar: [Rt, T], width_mm: 7}
+joints:
+  - {id: x_slide, type: prismatic, between: [ground, bridge], at: C1, axis: [C1, Cx]}
+  - {id: y_slide, type: prismatic, between: [bridge, carriage], at: K, axis: [K, Ky]}
+  - {id: z_slide, type: prismatic, between: [carriage, ram], at: Q, axis: [T, Rt]}
+drivers:
+  - {joint: x_slide, range_mm: [-x_travel_mm / 2, x_travel_mm / 2], wave: sine, name: bridge_travel_mm}
+  - {joint: y_slide, range_mm: [-y_travel_mm / 2, y_travel_mm / 2], wave: sine, cycles: 2, name: carriage_travel_mm}
+  - {joint: z_slide, range_mm: [-z_travel_mm / 2, z_travel_mm / 2], wave: sine, cycles: 3, phase_deg: 90, name: ram_travel_mm}
+trace:
+  - {point: T, body: ram, name: tool_tip}
+outputs:
+  - {name: tool_x_mm, kind: x, body: ram, point: T, primary: true}
+  - {name: tool_y_mm, kind: y, body: ram, point: T}
+  - {name: tool_z_mm, kind: z, body: ram, point: T}
+view: {azimuth_deg: -58, elevation_deg: 30}

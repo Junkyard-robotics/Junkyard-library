@@ -1,0 +1,46 @@
+id: arm.linear_delta
+schema_version: 1.0.0
+canonical_name: "Linear delta robot"
+aliases:
+  en: ["linear delta", "delta 3D printer", "three-rail delta", "linear-actuated delta robot", "3-PUU parallel robot"]
+  fr: ["robot delta linéaire", "imprimante 3D delta"]
+  de: ["Linear-Delta-Roboter", "Delta-Drucker"]
+family: arm
+subfamily: parallel
+functions: [parallel_delta, position]
+input_motion: linear_stroke
+output_motion: spatial_general
+dof: 3
+compliant: none
+solver: spatial
+summary: "Three carriages on vertical rails each hold a pair of parallel rods to a small platform; the three carriage heights place the platform in space while it stays level."
+params:
+  - {name: rail_radius_mm, unit: mm, default: 140, range: [125, 155], description: "Distance from the centre line of the machine to the rod joints of a carriage."}
+  - {name: platform_radius_mm, unit: mm, default: 36, range: [30, 44], description: "Distance from the platform centre to its rod joints."}
+  - {name: rod_mm, unit: mm, default: 200, range: [185, 220], description: "Length of every rod between its two ball joints."}
+  - {name: travel_mm, unit: mm, default: 40, range: [25, 50], description: "Carriage travel used in the cycle shown."}
+hero_params: [rod_mm, travel_mm]
+traits:
+  backlash: null
+  backdrivable: null
+  self_locking: null
+  actuator_count: 3
+  part_count: 11
+  monolithic: false
+alternatives:
+  - target: arm.delta_robot
+    prefer_when: "Height is short and the moves are quick hops over a wide, shallow space."
+    trade_off: "Swinging arms give little vertical travel."
+  - target: arm.scara
+    prefer_when: "Parts are placed from above over a wide flat area and the tool must also turn."
+    trade_off: "The motors or their drives ride on the arm, and it is less stiff sideways."
+scale_classes: [desktop, mid]
+checks:
+  - quantity: outputs.platform_height_mm.stroke
+    formula: "travel_mm"
+    note: "With all three carriages moving together the whole assembly rises as one piece, so the platform gains exactly the carriage travel; no other pose of the cycle is higher or lower."
+  - quantity: outputs.platform_x_mm.max
+    formula: "(travel_mm**2 - 2 * solo_z_mm * travel_mm) / (3 * reach_mm)"
+    note: "One carriage raised alone by the full travel: the platform joint lies on three spheres of radius rod_mm about the shifted carriage joints. Subtracting the sphere equations gives this shift towards the raised rail; solo_z_mm is the lower root of the remaining quadratic for the height below the two resting carriages."
+review_status: unreviewed
+updated_at: 2026-12-11

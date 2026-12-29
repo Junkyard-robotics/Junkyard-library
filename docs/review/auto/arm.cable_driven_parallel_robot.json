@@ -1,0 +1,28 @@
+{
+  "id": "arm.cable_driven_parallel_robot",
+  "checked_on": "2026-12-11",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "A box frame with four cables from the upper corners to the corners of a small square platform, which is carried through a path filling 120 x 120 x 80 mm. Frames 0 to 100 show every cable straight from outlet to eye, none crossing the platform or another cable, and the platform level (rotation 0.0 deg on every frame). The three slides that carry the platform have no shapes and are not seen. Mobility 3, closure 9e-14 mm. Point-mass statics of my own (non-negative tensions balancing a weight) has zero residual on every frame at the defaults and at two extreme parameter sets, so the whole path lies where four upper cables can all be taut."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "The real machine turns four winches (rotary_oscillating, actuator_count 4) to place a platform in space (spatial_general). The model instead drives the platform along x, y, z (dof 3) and reads the cable lengths; the README and the summary say so and list what is left out (rotation, winches, sag, stretch). part_count 10 = frame, platform, 4 cables, 4 winches. Functions position, transmit_cable_tendon, multi_dof_platform fit. backdrivable null is right (it depends on the winch gearing)."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "By hand for cable 1 (outlet at 150, 120, 220; eye at 20, 20, 110 plus the platform move): longest sqrt(190^2 + 160^2 + 150^2) = sqrt(84200) = 290.172 mm with the platform at -60, -60, -40; shortest sqrt(70^2 + 40^2 + 70^2) = sqrt(11400) = 106.771 mm at +60, +60, +40. Computed 290.172 / 106.771. The keyframes do visit both corners (inputs reach -60, -60, -40 and +60, +60, +40 together). Own numpy distances from the driver values on every frame agree with all four cable outputs to 6e-14 mm; minima 106.77, 136.38, 170.03, 145.05 and maxima 290.17, 278.52, 258.07, 271.66. Same agreement at two other parameter sets (281.558 / 57.228 and 284.165 / 174.499). All 32 corners pass. The checks are plain Pythagoras, the right form for what they claim."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "Cables pull only; weight keeps four upper cables taut; steeper cables mean lower tension and tension rises towards outlet height (shallowest cable in the cycle is 14 deg above level, 9 deg at the extreme set); eight cables for full constraint; slackness near the sides and top; sag, stretch and fouling. All correct, and the text is open about working backwards from the platform. Uses are real. 279 words, no banned words, reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The level pose is an assumption, not an equilibrium: with the weight at the platform centre and four cables, my six-equation balance leaves a moment residual of about half the weight times the 20 mm eye offset when the platform is off centre, so a real platform on four cables would tilt there. The README says rotation is left out; a few words that a real platform tilts off centre would be more exact.",
+    "\"With more cables than freedoms\" holds for the translation-only picture (4 cables, 3 freedoms); for a rigid platform with six freedoms four cables are fewer.",
+    "dof 3 beside actuator_count 4 and input_motion rotary_oscillating is consistent only through the README explanation; searches on input type will see a winch-driven record whose computed inputs are platform coordinates.",
+    "The checks compare a distance with the distance formula of the driven pose, so they guard the keyframes and the eye positions rather than any solved behaviour."
+  ]
+}

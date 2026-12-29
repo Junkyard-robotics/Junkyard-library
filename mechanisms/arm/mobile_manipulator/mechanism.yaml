@@ -1,0 +1,56 @@
+id: arm.mobile_manipulator
+schema_version: 1.0.0
+canonical_name: "Mobile manipulator"
+aliases:
+  en: ["arm on a mobile base", "mobile robot arm", "mobile manipulation platform", "arm on a wheeled base"]
+  fr: ["manipulateur mobile", "robot mobile à bras"]
+  de: ["mobiler Manipulator", "mobiler Roboter mit Arm"]
+family: arm
+subfamily: serial
+functions: [arm_segment, locomote]
+input_motion: rotary_oscillating
+output_motion: spatial_general
+dof: 4
+compliant: none
+solver: spatial
+summary: "An arm riding on a wheeled base: the base drives the arm to where the work is, then waist, shoulder and elbow place the tool, so the reach is no longer tied to one spot on the floor."
+params:
+  - {name: wheel_radius_mm, unit: mm, default: 35, range: [28, 38], description: "Radius of the four wheels."}
+  - {name: travel_mm, unit: mm, default: 180, range: [120, 240], description: "Distance the base drives along the floor before the arm works."}
+  - {name: upper_mm, unit: mm, default: 110, range: [95, 125], description: "Upper arm length, from shoulder axis to elbow axis."}
+  - {name: fore_mm, unit: mm, default: 130, range: [115, 140], description: "Forearm length, from elbow axis to the tool point."}
+  - {name: shoulder_reach_deg, unit: deg, default: 55, range: [50, 65], description: "Angle the shoulder lowers the upper arm from its tucked pose when reaching."}
+hero_params: [travel_mm, shoulder_reach_deg]
+traits:
+  backlash: null
+  backdrivable: null
+  self_locking: null
+  actuator_count: 4
+  part_count: 9
+  monolithic: false
+alternatives:
+  - target: arm.six_axis_articulated
+    prefer_when: "All the work lies within reach of one fixed mounting point."
+    trade_off: "The working space ends where the arm does, but the tool position does not depend on wheels and floor."
+  - target: arm.telescoping_arm
+    prefer_when: "The extra reach is needed along one line only."
+    trade_off: "It extends in a single direction and cannot go round obstacles or change room."
+  - target: mobility.differential_drive
+    prefer_when: "Loads only have to be carried, with no handling on arrival."
+    trade_off: "Without an arm something else must load and unload it."
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: outputs.wheel_turn_deg.max
+    formula: "travel_mm / wheel_radius_mm * 180 / pi"
+    note: "Rolling without slip: the wheel turns by the distance travelled divided by its radius."
+  - quantity: outputs.rim_mark_x_mm.max
+    formula: "70 + travel_mm - wheel_radius_mm * sind(travel_mm / wheel_radius_mm * 180 / pi)"
+    note: "A rim point that starts on the floor follows a cycloid: travel less radius times the sine of the wheel angle, from its start at x = 70. The minus sign holds only if the wheel rolls the right way."
+  - quantity: outputs.tool_side_mm.max
+    formula: "upper_mm * cosd(100 - shoulder_reach_deg) + fore_mm * cosd(shoulder_reach_deg + 10)"
+    note: "With the waist a quarter turn round, the tool's distance to the side of the column is the sum of the horizontal projections of upper arm and forearm."
+  - quantity: outputs.tool_height_mm.min
+    formula: "wheel_radius_mm + 70 + upper_mm * sind(100 - shoulder_reach_deg) - fore_mm * sind(shoulder_reach_deg + 10)"
+    note: "Shoulder height (wheel radius plus 70) plus the rise of the upper arm less the drop of the forearm in the reaching pose."
+review_status: unreviewed
+updated_at: 2026-12-11

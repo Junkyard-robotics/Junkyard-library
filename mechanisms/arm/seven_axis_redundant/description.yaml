@@ -1,0 +1,89 @@
+# Reference pose: shoulder centre S and wrist centre W are at the same height,
+# reach_mm apart along x; the elbow E is straight above the line between them,
+# so the whole arm lies in the xz plane. The hand hangs down from W and is
+# welded to a post of the ground: the hand is held.
+derived:
+  # Foot of the elbow on the line S-W, measured from S, and the elbow's
+  # distance from that line (triangle with sides upper, fore, reach).
+  foot_mm: (upper_mm**2 + reach_mm**2 - fore_mm**2) / (2 * reach_mm)
+  radius_mm: sqrt(upper_mm**2 - foot_mm**2)
+points:
+  O: [0, 0, 0]
+  S0: [0, 0, base_mm - 26]
+  S: [0, 0, base_mm]
+  Sy1: [0, 15, base_mm]
+  Sy2: [0, -15, base_mm]
+  M: [foot_mm, 0, base_mm]
+  E: [foot_mm, 0, base_mm + radius_mm]
+  Ey1: offset(E, 0, 12, 0)
+  Ey2: offset(E, 0, -12, 0)
+  P: lerp(S, E, 0.35)
+  W: [reach_mm, 0, base_mm]
+  Q: lerp(E, W, 0.6)
+  Wy1: offset(W, 0, 11, 0)
+  Wy2: offset(W, 0, -11, 0)
+  H: offset(W, 0, 0, -18)
+  T: offset(W, 0, 0, -44)
+  G1: offset(T, 0, 12, 0)
+  G2: offset(T, 0, -12, 0)
+  T0: [reach_mm, 0, 0]
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {disc: {center: O, radius_mm: 30, axis: [O, S]}}
+      - {bar: [O, S0], width_mm: 16}
+      - {disc: {center: T0, radius_mm: 16, axis: [T0, T]}}
+      - {bar: [T0, T], width_mm: 7}
+  - id: turret
+    role: moving
+    shapes:
+      - {disc: {center: S0, radius_mm: 14, axis: [O, S], spokes: 3}}
+      - {bar: [S0, S], width_mm: 11}
+      - {bar: [Sy1, Sy2], width_mm: 6}
+  - id: shoulder_link
+    role: moving
+    shapes:
+      - {bar: [S, P], width_mm: 12}
+  - id: upper_arm
+    role: input
+    shapes:
+      - {bar: [P, E], width_mm: 9}
+      - {bar: [Ey1, Ey2], width_mm: 6}
+  - id: forearm
+    role: moving
+    shapes:
+      - {bar: [E, Q], width_mm: 10}
+  - id: wrist_roll_link
+    role: moving
+    shapes:
+      - {bar: [Q, W], width_mm: 7}
+      - {bar: [Wy1, Wy2], width_mm: 5}
+  - id: wrist_bend_link
+    role: moving
+    shapes:
+      - {bar: [W, H], width_mm: 8}
+  - id: hand
+    role: output
+    shapes:
+      - {bar: [H, T], width_mm: 5}
+      - {bar: [G1, G2], width_mm: 5}
+joints:
+  - {id: shoulder_pan, type: revolute, between: [ground, turret], at: S0, axis: [O, S]}
+  - {id: shoulder_lift, type: revolute, between: [turret, shoulder_link], at: S, axis: [Sy2, Sy1]}
+  - {id: upper_roll, type: revolute, between: [shoulder_link, upper_arm], at: P, axis: [S, E]}
+  - {id: elbow_bend, type: revolute, between: [upper_arm, forearm], at: E, axis: [Ey2, Ey1]}
+  - {id: forearm_roll, type: revolute, between: [forearm, wrist_roll_link], at: Q, axis: [E, W]}
+  - {id: wrist_bend, type: revolute, between: [wrist_roll_link, wrist_bend_link], at: W, axis: [Wy2, Wy1]}
+  - {id: hand_roll, type: revolute, between: [wrist_bend_link, hand], at: H, axis: [W, T]}
+  - {id: hand_held, type: fixed, between: [ground, hand]}
+drivers:
+  - {joint: upper_roll, range_deg: [0, 360], name: upper_roll_deg}
+trace:
+  - {point: E, body: upper_arm, name: elbow}
+outputs:
+  - {name: elbow_height_mm, kind: z, body: upper_arm, point: E, primary: true}
+  - {name: elbow_radius_mm, kind: distance, body: ground, points: [M, E], other: upper_arm}
+  - {name: elbow_side_mm, kind: y, body: upper_arm, point: E}
+  - {name: shoulder_pan_deg, kind: joint, joint: shoulder_pan}
+view: {azimuth_deg: -62, elevation_deg: 20}

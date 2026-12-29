@@ -1,0 +1,100 @@
+# Reference pose: all three carriages at the same height, the platform
+# centred 60 mm above the floor. Rail 1 stands on the +x side.
+derived:
+  reach_mm: rail_radius_mm - platform_radius_mm
+  drop_mm: sqrt(rod_mm**2 - reach_mm**2)
+  start_mm: 60 + drop_mm
+  top_mm: start_mm + travel_mm + 25
+  # One carriage raised alone by travel_mm: height of the platform joints
+  # below the two resting carriages (lower root of a quadratic).
+  qa_ratio: 1 + 4 * travel_mm**2 / (9 * reach_mm**2)
+  qb_mm: -4 * travel_mm**3 / (9 * reach_mm**2) - 2 * travel_mm / 3
+  qc_mm: travel_mm**4 / (9 * reach_mm**2) + travel_mm**2 / 3 + reach_mm**2 - rod_mm**2
+  solo_z_mm: (-qb_mm - sqrt(qb_mm**2 - 4 * qa_ratio * qc_mm)) / (2 * qa_ratio)
+points:
+  O: [0, 0, 0]
+  P: [0, 0, 60]
+  T: [0, 0, 40]
+  R1a: "[(rail_radius_mm + 14) * cosd(0) - (0) * sind(0), (rail_radius_mm + 14) * sind(0) + (0) * cosd(0), 0]"
+  R1b: "[(rail_radius_mm + 14) * cosd(0) - (0) * sind(0), (rail_radius_mm + 14) * sind(0) + (0) * cosd(0), top_mm]"
+  C1: "[(rail_radius_mm + 14) * cosd(0) - (0) * sind(0), (rail_radius_mm + 14) * sind(0) + (0) * cosd(0), start_mm]"
+  K1: "[(rail_radius_mm) * cosd(0) - (0) * sind(0), (rail_radius_mm) * sind(0) + (0) * cosd(0), start_mm]"
+  J1a: "[(rail_radius_mm) * cosd(0) - (22) * sind(0), (rail_radius_mm) * sind(0) + (22) * cosd(0), start_mm]"
+  J1b: "[(rail_radius_mm) * cosd(0) - (-22) * sind(0), (rail_radius_mm) * sind(0) + (-22) * cosd(0), start_mm]"
+  Q1a: "[(platform_radius_mm) * cosd(0) - (22) * sind(0), (platform_radius_mm) * sind(0) + (22) * cosd(0), 60]"
+  Q1b: "[(platform_radius_mm) * cosd(0) - (-22) * sind(0), (platform_radius_mm) * sind(0) + (-22) * cosd(0), 60]"
+  R2a: "[(rail_radius_mm + 14) * cosd(120) - (0) * sind(120), (rail_radius_mm + 14) * sind(120) + (0) * cosd(120), 0]"
+  R2b: "[(rail_radius_mm + 14) * cosd(120) - (0) * sind(120), (rail_radius_mm + 14) * sind(120) + (0) * cosd(120), top_mm]"
+  C2: "[(rail_radius_mm + 14) * cosd(120) - (0) * sind(120), (rail_radius_mm + 14) * sind(120) + (0) * cosd(120), start_mm]"
+  K2: "[(rail_radius_mm) * cosd(120) - (0) * sind(120), (rail_radius_mm) * sind(120) + (0) * cosd(120), start_mm]"
+  J2a: "[(rail_radius_mm) * cosd(120) - (22) * sind(120), (rail_radius_mm) * sind(120) + (22) * cosd(120), start_mm]"
+  J2b: "[(rail_radius_mm) * cosd(120) - (-22) * sind(120), (rail_radius_mm) * sind(120) + (-22) * cosd(120), start_mm]"
+  Q2a: "[(platform_radius_mm) * cosd(120) - (22) * sind(120), (platform_radius_mm) * sind(120) + (22) * cosd(120), 60]"
+  Q2b: "[(platform_radius_mm) * cosd(120) - (-22) * sind(120), (platform_radius_mm) * sind(120) + (-22) * cosd(120), 60]"
+  R3a: "[(rail_radius_mm + 14) * cosd(240) - (0) * sind(240), (rail_radius_mm + 14) * sind(240) + (0) * cosd(240), 0]"
+  R3b: "[(rail_radius_mm + 14) * cosd(240) - (0) * sind(240), (rail_radius_mm + 14) * sind(240) + (0) * cosd(240), top_mm]"
+  C3: "[(rail_radius_mm + 14) * cosd(240) - (0) * sind(240), (rail_radius_mm + 14) * sind(240) + (0) * cosd(240), start_mm]"
+  K3: "[(rail_radius_mm) * cosd(240) - (0) * sind(240), (rail_radius_mm) * sind(240) + (0) * cosd(240), start_mm]"
+  J3a: "[(rail_radius_mm) * cosd(240) - (22) * sind(240), (rail_radius_mm) * sind(240) + (22) * cosd(240), start_mm]"
+  J3b: "[(rail_radius_mm) * cosd(240) - (-22) * sind(240), (rail_radius_mm) * sind(240) + (-22) * cosd(240), start_mm]"
+  Q3a: "[(platform_radius_mm) * cosd(240) - (22) * sind(240), (platform_radius_mm) * sind(240) + (22) * cosd(240), 60]"
+  Q3b: "[(platform_radius_mm) * cosd(240) - (-22) * sind(240), (platform_radius_mm) * sind(240) + (-22) * cosd(240), 60]"
+  M1: mid(Q1a, Q1b)
+  M2: mid(Q2a, Q2b)
+  M3: mid(Q3a, Q3b)
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {bar: [R1a, R2a], width_mm: 5}
+      - {bar: [R2a, R3a], width_mm: 5}
+      - {bar: [R3a, R1a], width_mm: 5}
+      - {bar: [R1a, R1b], width_mm: 7}
+      - {bar: [R2a, R2b], width_mm: 7}
+      - {bar: [R3a, R3b], width_mm: 7}
+  - id: carriage_1
+    role: input
+    shapes:
+      - {bar: [J1a, J1b], width_mm: 8}
+      - {bar: [C1, K1], width_mm: 12}
+  - id: carriage_2
+    role: input
+    shapes:
+      - {bar: [J2a, J2b], width_mm: 8}
+      - {bar: [C2, K2], width_mm: 12}
+  - id: carriage_3
+    role: input
+    shapes:
+      - {bar: [J3a, J3b], width_mm: 8}
+      - {bar: [C3, K3], width_mm: 12}
+  - id: platform
+    role: output
+    shapes:
+      - {bar: [Q1a, Q1b], width_mm: 6}
+      - {bar: [P, M1], width_mm: 6}
+      - {bar: [Q2a, Q2b], width_mm: 6}
+      - {bar: [P, M2], width_mm: 6}
+      - {bar: [Q3a, Q3b], width_mm: 6}
+      - {bar: [P, M3], width_mm: 6}
+      - {bar: [P, T], width_mm: 6}
+joints:
+  - {id: rail_1, type: prismatic, between: [ground, carriage_1], at: C1, axis: [R1a, R1b]}
+  - {id: rail_2, type: prismatic, between: [ground, carriage_2], at: C2, axis: [R2a, R2b]}
+  - {id: rail_3, type: prismatic, between: [ground, carriage_3], at: C3, axis: [R3a, R3b]}
+  - {id: rod_1a, type: rod, between: [carriage_1, platform], at: [J1a, Q1a], width_mm: 3}
+  - {id: rod_1b, type: rod, between: [carriage_1, platform], at: [J1b, Q1b], width_mm: 3}
+  - {id: rod_2a, type: rod, between: [carriage_2, platform], at: [J2a, Q2a], width_mm: 3}
+  - {id: rod_2b, type: rod, between: [carriage_2, platform], at: [J2b, Q2b], width_mm: 3}
+  - {id: rod_3a, type: rod, between: [carriage_3, platform], at: [J3a, Q3a], width_mm: 3}
+  - {id: rod_3b, type: rod, between: [carriage_3, platform], at: [J3b, Q3b], width_mm: 3}
+drivers:
+  - {joint: rail_1, range_mm: [0, travel_mm], wave: keyframes, keyframes: [[0, 0], [0.08, 1], [0.13, 1], [0.22, 0], [0.25, 0], [0.34, 1], [0.39, 1], [0.5, 0], [0.74, 0], [0.86, 0.7], [1, 0]], name: carriage_1_mm}
+  - {joint: rail_2, range_mm: [0, travel_mm], wave: keyframes, keyframes: [[0, 0], [0.08, 1], [0.13, 1], [0.22, 0], [0.5, 0], [0.62, 0.7], [0.74, 0], [1, 0]], name: carriage_2_mm}
+  - {joint: rail_3, range_mm: [0, travel_mm], wave: keyframes, keyframes: [[0, 0], [0.08, 1], [0.13, 1], [0.22, 0], [0.62, 0], [0.74, 0.7], [0.86, 0], [1, 0]], name: carriage_3_mm}
+trace:
+  - {point: T, body: platform, name: tool_tip}
+outputs:
+  - {name: platform_height_mm, kind: z, body: platform, point: P, primary: true}
+  - {name: platform_x_mm, kind: x, body: platform, point: P}
+  - {name: platform_y_mm, kind: y, body: platform, point: P}
+view: {azimuth_deg: -67, elevation_deg: 24}

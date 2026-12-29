@@ -1,0 +1,57 @@
+id: arm.concentric_tube_robot
+schema_version: 1.0.0
+canonical_name: "Concentric-tube robot"
+aliases:
+  en: ["active cannula", "concentric tube continuum robot", "telescoping curved-tube robot"]
+  fr: ["robot à tubes concentriques", "canule active"]
+  de: ["Roboter aus konzentrischen Röhrchen", "aktive Kanüle"]
+family: arm
+subfamily: continuum
+functions: [comply, position]
+input_motion: rotary_oscillating
+output_motion: spatial_general
+dof: 4
+compliant: distributed
+solver: spatial
+summary: "Thin pre-curved tubes slide and turn inside one another; feeding and rolling each tube from its base steers a needle-thin tip along curves in space."
+params:
+  - {name: guide_mm, unit: mm, default: 60, range: [45, 80], description: "Length of the straight outer tube that guides the others."}
+  - {name: middle_radius_mm, unit: mm, default: 120, range: [95, 150], description: "Bend radius of the middle tube where it is free."}
+  - {name: inner_radius_mm, unit: mm, default: 70, range: [55, 90], description: "Bend radius of the inner tube where it is free."}
+  - {name: middle_out_mm, unit: mm, default: 50, range: [40, 60], description: "Length of middle tube outside the guide in the reference pose."}
+  - {name: inner_out_mm, unit: mm, default: 40, range: [32, 50], description: "Length of inner tube outside the middle tube in the reference pose."}
+  - {name: feed_mm, unit: mm, default: 15, range: [8, 20], description: "Amplitude of the in-and-out feed of each tube."}
+hero_params: [inner_radius_mm, feed_mm]
+traits:
+  backlash: null
+  backdrivable: null
+  self_locking: null
+  actuator_count: 4
+  part_count: 3
+  monolithic: false
+alternatives:
+  - target: arm.tendon_driven_continuum
+    prefer_when: "A thicker arm is acceptable and the bend must be set directly by pulling cords."
+    trade_off: "It needs discs and cords along its length, so it cannot be as thin."
+  - target: arm.telescoping_arm
+    prefer_when: "Straight reach is enough."
+    trade_off: "No steering round obstacles."
+scale_classes: [micro, desktop]
+checks:
+  - quantity: outputs.middle_tip_z_mm.max
+    formula: "guide_mm + middle_radius_mm * sind((middle_out_mm + feed_mm) / middle_radius_mm * 180 / pi)"
+    note: "A circular arc of radius R and length s rises R sin(s / R) along the guide axis; rolling the tube does not change that."
+  - quantity: outputs.middle_tip_z_mm.min
+    formula: "guide_mm + middle_radius_mm * sind((middle_out_mm - feed_mm) / middle_radius_mm * 180 / pi)"
+    note: "The same relation with the middle tube drawn in."
+  - quantity: outputs.inner_chord_mm.max
+    formula: "2 * inner_radius_mm * sind((inner_out_mm + feed_mm) / inner_radius_mm * 90 / pi)"
+    note: "Chord of the inner tube's free arc at its longest: 2 R sin(s / 2R)."
+  - quantity: outputs.inner_chord_mm.min
+    formula: "2 * inner_radius_mm * sind((inner_out_mm - feed_mm) / inner_radius_mm * 90 / pi)"
+    note: "The same chord at its shortest."
+  - quantity: traces.middle_tip.width_mm
+    formula: "2 * middle_radius_mm * (1 - cosd((middle_out_mm + feed_mm) / middle_radius_mm * 180 / pi))"
+    note: "The middle tip stands R (1 - cos(s / R)) off the guide axis; one full roll at full feed carries it across twice that."
+review_status: unreviewed
+updated_at: 2026-12-11

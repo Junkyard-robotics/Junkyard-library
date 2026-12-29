@@ -1,0 +1,112 @@
+# Reference pose: the base stands at the start of its floor line (along x)
+# with the arm tucked over it in the xz plane: upper arm at 100 degrees from
+# the forward horizontal, forearm 60 degrees below it. The cycle: drive
+# forward, turn the waist a quarter turn while shoulder and elbow reach out
+# and down, hold, fold back, drive home.
+derived:
+  r: wheel_radius_mm
+  deck_mm: wheel_radius_mm + 10
+  sh_mm: wheel_radius_mm + 70
+points:
+  # Floor strip.
+  F1: "[-120, -105, 0]"
+  F2: "[travel_mm + 120, -105, 0]"
+  F3: "[travel_mm + 120, 105, 0]"
+  F4: "[-120, 105, 0]"
+  L0: [0, 0, 0]
+  L1: [100, 0, 0]
+  # Chassis deck.
+  D1: "[-100, -55, deck_mm]"
+  D2: "[100, -55, deck_mm]"
+  D3: "[100, 55, deck_mm]"
+  D4: "[-100, 55, deck_mm]"
+  # Wheel centres (front/rear, left/right) and a point along each axle.
+  WFL: "[70, -66, r]"
+  WFR: "[70, 66, r]"
+  WRL: "[-70, -66, r]"
+  WRR: "[-70, 66, r]"
+  AFL: offset(WFL, 0, 20, 0)
+  AFR: offset(WFR, 0, 20, 0)
+  ARL: offset(WRL, 0, 20, 0)
+  ARR: offset(WRR, 0, 20, 0)
+  # Rim point of the front left wheel that starts on the floor.
+  M: "[70, -66, 0]"
+  # Arm.
+  C0: "[40, 0, deck_mm]"
+  C1: "[40, 0, deck_mm + 12]"
+  S: "[40, 0, sh_mm]"
+  Sy: offset(S, 0, 30, 0)
+  E: "[40 + upper_mm * cosd(100), 0, sh_mm + upper_mm * sind(100)]"
+  Ey: offset(E, 0, 30, 0)
+  T: "[x(E) + fore_mm * cosd(60), 0, z(E) - fore_mm * sind(60)]"
+  G1: offset(T, 0, 9, 0)
+  G2: offset(T, 0, -9, 0)
+bodies:
+  - id: ground
+    fixed: true
+    shapes:
+      - {plate: [F1, F2, F3, F4]}
+  - id: chassis
+    role: input
+    shapes:
+      - {plate: [D1, D2, D3, D4]}
+      - {bar: [WFL, WFR], width_mm: 5}
+      - {bar: [WRL, WRR], width_mm: 5}
+  - id: wheel_fl
+    role: moving
+    shapes:
+      - {disc: {center: WFL, radius_mm: r, axis: [WFL, AFL], spokes: 4}}
+  - id: wheel_fr
+    role: moving
+    shapes:
+      - {disc: {center: WFR, radius_mm: r, axis: [WFR, AFR], spokes: 4}}
+  - id: wheel_rl
+    role: moving
+    shapes:
+      - {disc: {center: WRL, radius_mm: r, axis: [WRL, ARL], spokes: 4}}
+  - id: wheel_rr
+    role: moving
+    shapes:
+      - {disc: {center: WRR, radius_mm: r, axis: [WRR, ARR], spokes: 4}}
+  - id: turret
+    role: input
+    shapes:
+      - {bar: [C1, S], width_mm: 13}
+      - {disc: {center: C1, radius_mm: 20, axis: [C0, S], spokes: 3}}
+  - id: upper_arm
+    role: input
+    shapes:
+      - {bar: [S, E], width_mm: 9}
+  - id: forearm
+    role: output
+    shapes:
+      - {bar: [E, T], width_mm: 7}
+      - {bar: [G1, G2], width_mm: 4}
+joints:
+  - {id: drive, type: prismatic, between: [ground, chassis], at: L0, axis: [L0, L1]}
+  - {id: axle_fl, type: revolute, between: [chassis, wheel_fl], at: WFL, axis: [WFL, AFL]}
+  - {id: axle_fr, type: revolute, between: [chassis, wheel_fr], at: WFR, axis: [WFR, AFR]}
+  - {id: axle_rl, type: revolute, between: [chassis, wheel_rl], at: WRL, axis: [WRL, ARL]}
+  - {id: axle_rr, type: revolute, between: [chassis, wheel_rr], at: WRR, axis: [WRR, ARR]}
+  # Rolling without slip: wheel angle (radians) times radius equals the travel.
+  - {id: roll_fl, type: couple, terms: [[axle_fl, r], [drive, -1]]}
+  - {id: roll_fr, type: couple, terms: [[axle_fr, r], [drive, -1]]}
+  - {id: roll_rl, type: couple, terms: [[axle_rl, r], [drive, -1]]}
+  - {id: roll_rr, type: couple, terms: [[axle_rr, r], [drive, -1]]}
+  - {id: waist, type: revolute, between: [chassis, turret], at: C0, axis: [C0, S]}
+  - {id: shoulder, type: revolute, between: [turret, upper_arm], at: S, axis: [S, Sy]}
+  - {id: elbow, type: revolute, between: [upper_arm, forearm], at: E, axis: [E, Ey]}
+drivers:
+  - {joint: drive, range_mm: [0, travel_mm], wave: keyframes, keyframes: [[0, 0], [0.3, 1], [0.7, 1], [1, 0]], name: base_travel_mm}
+  - {joint: waist, range_deg: [0, 90], wave: keyframes, keyframes: [[0, 0], [0.3, 0], [0.46, 1], [0.54, 1], [0.7, 0], [1, 0]], name: waist_angle_deg}
+  - {joint: shoulder, range_deg: [0, shoulder_reach_deg], wave: keyframes, keyframes: [[0, 0], [0.3, 0], [0.46, 1], [0.54, 1], [0.7, 0], [1, 0]], name: shoulder_angle_deg}
+  - {joint: elbow, range_deg: [-50, 0], wave: keyframes, keyframes: [[0, 1], [0.3, 1], [0.46, 0], [0.54, 0], [0.7, 1], [1, 1]], name: elbow_angle_deg}
+trace:
+  - {point: T, body: forearm, name: tool_tip}
+outputs:
+  - {name: tool_side_mm, kind: y, body: forearm, point: T, primary: true}
+  - {name: tool_height_mm, kind: z, body: forearm, point: T}
+  - {name: base_travel_mm, kind: joint, joint: drive}
+  - {name: wheel_turn_deg, kind: joint, joint: axle_fl}
+  - {name: rim_mark_x_mm, kind: x, body: wheel_fl, point: M}
+view: {azimuth_deg: 58, elevation_deg: 24}

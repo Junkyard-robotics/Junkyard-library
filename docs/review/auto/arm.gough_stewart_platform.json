@@ -1,0 +1,28 @@
+{
+  "id": "arm.gough_stewart_platform",
+  "checked_on": "2026-12-11",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Hexagonal base and smaller platform joined by six driven rods with a ball joint at each end, base joints paired at 0/120/240 deg and platform joints paired at 60/180/300 deg. Mobility 6 on every frame, joint error 2.9e-08 mm. Frames 0, 20, 40, 60, 80, 100 show level lift, level lowering, a tilt (17.1 deg) and a twist about the vertical (21.9 deg), as the text says. No leg crosses another: smallest centre distance between two legs over the cycle is 20.84 mm (the platform joint spacing) at defaults and 18.06 mm at the tightest corner tried, against a 5 mm rod. View is readable."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Six leg lengths in (linear_stroke), platform free in space out (spatial_general), dof 6, actuator_count 6, family arm / parallel, functions multi_dof_platform and position: all agree with the model and text. part_count 14 = base, platform and two telescoping halves per leg. backdrivable, self_locking and backlash null is right, since they depend on the leg drives. The model drives all six legs, nothing is left out except leg collisions and joint limits, which the README states."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "By hand: horizontal offset of a leg = sqrt(100^2 + 60^2 - 2*100*60*cos40) = 66.389 mm; reference height sqrt(150^2 - 66.389^2) = 134.509; all legs at 174 gives 160.837 and at 126 gives 107.091, against computed 160.837 / 107.091. Equal lengths keep the platform level and untwisted by the mirror symmetry of the leg pairs, so the right-triangle form is the correct one. Own forward kinematics (Newton on six leg lengths in numpy, fed the library's leg inputs frame by frame) agrees with platform x, y, z to 3e-08 mm on all 121 frames: tilt hold x -1.455, y 6.051, z 134.934; twist hold z 132.363. Same agreement at leg 138, leg 168 and three corners; --corners 16 of 16 pass. The third check (leg_1 max = leg + stroke) only restates the input range, but it is correct."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "299 words in the section bodies, seven sections in order, no banned words. Checked the parameter advice with the Jacobian at the reference pose: for 1 mm on every leg, legs 138 / 150 / 168 give sideways 2.69 / 2.92 / 3.28 mm, twist 0.0358 / 0.0389 / 0.0436 rad, lift 1.141 / 1.115 / 1.089 mm, tilt 0.0236 / 0.0231 / 0.0225 rad, so 'more sideways travel and twist, slightly less lift and tilt' holds; over the cycle lift 55.1 to 52.4 mm, tilt 17.5 to 16.7 deg, twist 20.1 to 24.7 deg. Evenly spaced joints on both rings are indeed singular. Uses and alternatives are real and both targets exist. Reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "The README is one word under the 300 limit; any edit must stay within it.",
+    "'All motors sit near the base' is loose: each drive rides on its own leg, which swings about the base joint. 'Every motor works straight on the platform, none carries another' would be exact.",
+    "The alias 6-UPS names a universal joint at the base end; the model and text use a ball joint at both ends (the spin of a leg about its own line is not counted). Harmless, both forms are built.",
+    "The traced path of the platform centre is almost a vertical line (width 1.5 mm, depth 6.1 mm) and is mostly hidden by the platform and its post."
+  ]
+}

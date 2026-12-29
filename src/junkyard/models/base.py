@@ -101,4 +101,5 @@ def unit_suffix_ok(name: str, unit: str) -> bool:
 #: A number or a formula of parameters, e.g. ``12`` or ``"crank_mm / 2"``.
 Expr = float | int | str
 #: A named point, or a ``[x, y]`` pair of expressions, or a formula giving a point.
-PointExpr = str | tuple[Expr, Expr]
+#: Spatial descriptions write ``[x, y, z]``.
+PointExpr = str | tuple[Expr, Expr] | tuple[Expr, Expr, Expr]

@@ -1,0 +1,56 @@
+id: arm.cartesian_gantry
+schema_version: 1.0.0
+canonical_name: "Cartesian gantry robot"
+aliases:
+  en: ["gantry robot", "Cartesian robot", "linear robot", "XYZ gantry", "portal robot"]
+  fr: ["robot cartésien", "robot portique"]
+  de: ["Portalroboter", "Linearroboter", "kartesischer Roboter"]
+family: arm
+subfamily: serial
+functions: [position, linear_actuation]
+input_motion: linear_stroke
+output_motion: spatial_general
+dof: 3
+compliant: none
+solver: spatial
+summary: "Three slides at right angles: a bridge runs along two rails, a carriage runs along the bridge and a ram moves up and down, so each drive sets one coordinate of the tool."
+params:
+  - {name: x_travel_mm, unit: mm, default: 160, range: [100, 220], description: "Full travel of the bridge along the rails."}
+  - {name: y_travel_mm, unit: mm, default: 110, range: [60, 130], description: "Full travel of the carriage along the bridge."}
+  - {name: z_travel_mm, unit: mm, default: 60, range: [30, 80], description: "Full travel of the ram up and down."}
+  - {name: span_mm, unit: mm, default: 200, range: [170, 240], description: "Distance between the two rails, which is the length of the bridge."}
+  - {name: height_mm, unit: mm, default: 140, range: [130, 170], description: "Height of the rails above the floor."}
+hero_params: [x_travel_mm, z_travel_mm]
+traits:
+  backlash: null
+  backdrivable: null
+  self_locking: null
+  actuator_count: 3
+  part_count: 4
+  monolithic: false
+alternatives:
+  - target: arm.scara
+    prefer_when: "The working area is small and cycle time matters most."
+    trade_off: "The area is ring-shaped, and straight moves need both joints computed together."
+  - target: flexible_drive.corexy
+    prefer_when: "Only two axes are needed and both motors should stay on the frame."
+    trade_off: "One long belt path couples the two motors, so each straight move uses both."
+  - target: arm.six_axis_articulated
+    prefer_when: "The tool must be tilted, or the floor under the work must stay clear of a frame."
+    trade_off: "Less stiff for its reach, and positions come from six computed angles."
+scale_classes: [desktop, mid, industrial]
+checks:
+  - quantity: traces.tool_tip.width_mm
+    formula: "x_travel_mm"
+    note: "Only the bridge moves the tool along the rails."
+  - quantity: traces.tool_tip.depth_mm
+    formula: "y_travel_mm"
+    note: "Only the carriage moves the tool along the bridge."
+  - quantity: traces.tool_tip.height_mm
+    formula: "z_travel_mm"
+    note: "Only the ram changes the tool's height."
+  - quantity: outputs.tool_z_mm.min
+    formula: "height_mm - 30 - z_travel_mm"
+    note: "At mid travel the tool point hangs 30 mm plus half the ram travel below the rails."
+review_status: unreviewed
+updated_at: 2026-12-11

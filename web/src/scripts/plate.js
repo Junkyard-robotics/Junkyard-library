@@ -45,6 +45,30 @@ export class Plate {
     parts.push(`<g class="jy-traces">`);
     for (const trace of doc.traces || []) parts.push(`<path class="jy-trace" d="${line(trace.points, doc.cyclic)}"/>`);
     parts.push(`</g>`);
+    const space = doc.space;
+    if (space) {
+      // A spatial mechanism: projected items, drawn farthest first.
+      parts.push(`<g data-space="1">`);
+      space.items.forEach((item, i) => {
+        const fill = item.role === "fixed" ? `url(#${id}h)` : `var(--jy-${item.role})`;
+        if (item.kind === "ring") {
+          parts.push(`<path class="jy-s" data-item="${i}" fill="${fill}"/>`);
+        } else if (item.kind === "disc") {
+          parts.push(
+            `<g data-item="${i}"><path class="jy-s" fill="${fill}"/>` +
+              (item.spokes ? `<path class="jy-spoke" stroke-width="${f(sw * 0.9)}"/>` : "") +
+              `</g>`,
+          );
+        } else {
+          parts.push(
+            `<g data-item="${i}"><path class="jy-flexedge" stroke-width="${f(item.width + 2 * sw)}"/>` +
+              `<path class="jy-link" stroke="var(--jy-${item.role})" stroke-width="${f(item.width)}"/></g>`,
+          );
+        }
+      });
+      parts.push(`</g>`);
+      (doc.traces || []).forEach((trace, t) => parts.push(`<circle class="jy-tracer" data-tracer="${t}" r="${f(sw * 2.4)}"/>`));
+    }
     const belts = (doc.connectors || []).filter((c) => c.kind === "belt");
     const strips = (doc.connectors || []).filter((c) => c.kind === "strip");
     const grooves = (doc.connectors || []).filter((c) => c.kind === "groove");
@@ -108,6 +132,7 @@ export class Plate {
     this.svg = svg;
 
     // Per-frame updaters.
+    if (space) this.animateSpace(svg, space);
     doc.bodies.forEach((body, i) => {
       const g = svg.querySelector(`[data-body="${i}"]`);
       const r = svg.querySelector(`[data-rot="${i}"]`);
@@ -168,6 +193,51 @@ export class Plate {
     this.apply();
   }
 
+  /** A spatial mechanism: move each projected item and keep the far ones behind. */
+  animateSpace(svg, space) {
+    const group = svg.querySelector(`[data-space]`);
+    const els = space.items.map((_, i) => group.querySelector(`[data-item="${i}"]`));
+    const draw = (item, el, k, t) => {
+      const frames = item.frames;
+      let pts = frames[Math.min(k, frames.length - 1)];
+      const next = frames.length > 1 && t > 0 ? frames[Math.min(k + 1, frames.length - 1)] : null;
+      if (item.kind === "disc") {
+        const v = next ? pts.map((p, j) => p + (next[j] - p) * t) : pts;
+        el.children[0].setAttribute("d", discOutline(v));
+        if (item.spokes) el.children[1].setAttribute("d", discSpokes(v, item.spokes));
+        return;
+      }
+      if (next) pts = pts.map(([x, y], j) => [x + (next[j][0] - x) * t, y + (next[j][1] - y) * t]);
+      if (pts.length === 1) pts = [pts[0], pts[0]];
+      const d = line(pts, item.kind === "ring");
+      if (el.tagName === "g") for (const path of el.children) path.setAttribute("d", d);
+      else el.setAttribute("d", d);
+    };
+    let current = -1;
+    const stack = (k) => {
+      const order = space.order_at[k];
+      if (order === current) return;
+      current = order;
+      group.append(...space.order[order].map((i) => els[i]));
+    };
+    space.items.forEach((item, i) => {
+      draw(item, els[i], 0, 0);
+      if (item.frames.length > 1) this.updaters.push((k, t) => draw(item, els[i], k, t));
+    });
+    stack(0);
+    if (space.order.length > 1) this.updaters.push((k) => stack(k));
+    (this.doc.traces || []).forEach((trace, n) => {
+      const dot = svg.querySelector(`[data-tracer="${n}"]`);
+      const pts = trace.points;
+      this.updaters.push((k, t) => {
+        const a = pts[k];
+        const b = pts[(k + 1) % pts.length];
+        dot.setAttribute("cx", f(a[0] + (b[0] - a[0]) * t));
+        dot.setAttribute("cy", f(a[1] + (b[1] - a[1]) * t));
+      });
+    });
+  }
+
   /** Show or hide traced paths and labels. */
   apply() {
     this.svg.classList.toggle("jy-no-paths", !this.options.paths);
@@ -187,6 +257,23 @@ export class Plate {
   get frame() {
     return Math.round(this.phase * this.n) % this.n;
   }
+}
+
+// A disc in projection: centre and two radii at right angles, [cx, cy, ax, ay, bx, by].
+const KAPPA = 0.5523;
+const DISC_UNITS = [[1, 0], [1, KAPPA], [KAPPA, 1], [0, 1], [-KAPPA, 1], [-1, KAPPA], [-1, 0], [-1, -KAPPA], [-KAPPA, -1], [0, -1], [KAPPA, -1], [1, -KAPPA], [1, 0]];
+function discOutline([cx, cy, ax, ay, bx, by]) {
+  const p = DISC_UNITS.map(([u, v]) => `${f(cx + u * ax + v * bx)},${f(cy + u * ay + v * by)}`);
+  return `M${p[0]}C${p.slice(1, 4).join(" ")}C${p.slice(4, 7).join(" ")}C${p.slice(7, 10).join(" ")}C${p.slice(10, 13).join(" ")}Z`;
+}
+function discSpokes([cx, cy, ax, ay, bx, by], count) {
+  let d = "";
+  for (let j = 0; j < count; j++) {
+    const c = Math.cos((2 * Math.PI * j) / count);
+    const s = Math.sin((2 * Math.PI * j) / count);
+    d += `M${f(cx)},${f(cy)}L${f(cx + c * ax + s * bx)},${f(cy + c * ay + s * by)}`;
+  }
+  return d;
 }
 
 function lerp(values, k, t, net) {

@@ -1,0 +1,28 @@
+{
+  "id": "arm.snake_arm_hyper_redundant",
+  "checked_on": "2026-12-11",
+  "motion_matches_name": {
+    "pass": true,
+    "note": "Six short links on two-axis joints (a hinge about x and one about y through a small cross), two sections of three. Frames 0, 20, 40, 60, 80, 100: the lower section curls first, then the upper one adds to it, then the two bend in different directions so the arm takes an S shape out of one plane (tip path 101 mm thick across its best plane). Mobility 4 on every frame, closure 1e-8 mm. Guide discs and cables read clearly; nothing passes through anything else at the largest bends (25 deg per joint, discs up to 17 mm on 24 mm links leave about 16 mm between rims)."
+  },
+  "io_types_match": {
+    "pass": true,
+    "note": "Real inputs are cable pulls (linear_stroke), output is a tip placed in space; four inputs for two sections of two bend directions each, actuator_count 4. part_count 13 = base + 6 crosses + 6 links. The model drives the first joint angles of each section and ties the others to them with couple joints; the README says that the cables are not computed and only show the routing, and that a full machine has more sections. backdrivable, self_locking and backlash left unknown, which is right for a cable drive that depends on friction. Subfamily 'continuum' is the vocabulary's 'snake and continuum arms'."
+  },
+  "numbers_plausible": {
+    "pass": true,
+    "note": "By hand: three 30 mm links each turned 20 deg lie on a circle, chord = 30*sin(30)/sin(10) = 86.382 mm against 86.3816; upper section 30*sin(37.5)/sin(12.5) = 84.379 against 84.3785; tip height with both sections fully bent in one plane 30 + 30*(cos20+cos40+cos60+cos85+cos110+cos135) = 67.313 against 67.313. Own numpy chain (product of Rx(a)Ry(b) per joint, driver values taken from the solution, no library kinematics) reproduces tip x, y, z and both chords on all 121 frames within 2.5e-8 mm. Own parameters link 26, bends 45 and 88, disc 16: chords 76.228 and 71.333, tip height 79.162, all equal to the computed values. All 16 corners pass. The three checks are the right closed forms (regular-polygon chord; sum of link slopes); they rely on the schedule holding pure pitch at full range, which it does at 24 to 28 % of the cycle."
+  },
+  "text_accurate_original": {
+    "pass": true,
+    "note": "284 words in the section bodies, seven sections in order, no banned words. Cable routing, antagonist pairs at right angles, equal sharing as an assumption, section interaction through cable length change, stretch and friction lag, low stiffness at reach, and the uses (inspection inside engines, airframes, reactors, pipework) are all correct. Both alternatives exist in the library and are sensible. Reads as freshly written."
+  },
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "Only one cable of each antagonist pair is drawn, and only one pair per section (the lower section's on the +y side, the upper section's on the +x side). The README says the drawn cables only show the routing; drawing the opposite cables too would make 'pull one, release the other' visible.",
+    "The roll inputs reach only 70 % and 60 % of their declared ranges in the keyframe schedule (14 of 20 deg, 15 of 25 deg); nothing declared depends on it.",
+    "The 30 mm base post height is a fixed number in the description and in the tip height check, not a parameter.",
+    "'Keep its body on a chosen path while the tip advances' needs a feed of the whole base, which this plate does not have; true of real machines."
+  ]
+}
