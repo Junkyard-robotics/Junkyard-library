@@ -39,10 +39,10 @@ checks:
     formula: pinion_teeth / ring_teeth
     note: Speed ratio is the inverse ratio of tooth counts, with the same sense of rotation.
   - quantity: outputs.ring_turn_deg.net_per_cycle
-    formula: 360 * pinion_teeth
-    note: Signed turn of the ring over ring_teeth turns of the pinion; positive, so both turn the same way.
+    formula: "360 * pinion_teeth / gcd(pinion_teeth, ring_teeth)"
+    note: Signed turn of the ring over one cycle; positive, so both turn the same way.
   - quantity: outputs.centre_distance_mm.max
     formula: module_mm * (ring_teeth - pinion_teeth) / 2
     note: Centre distance of an internal pair is the difference of the pitch radii.
 review_status: unreviewed
-updated_at: 2026-12-09
+updated_at: 2026-12-16

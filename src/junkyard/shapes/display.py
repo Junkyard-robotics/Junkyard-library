@@ -109,7 +109,7 @@ def _gear_phases(system: System) -> dict[tuple[int, int, int], float]:
             sigma = 1.0 if (-d[1] * u[0] + d[0] * u[1]) >= 0 else -1.0
             module = 2 * float(np.linalg.norm(d)) / mesh.teeth_a
             pitch = math.pi * module
-            rack_offsets[mesh.b] = float(u @ (foot - p0)) + sigma * ua * pitch + pitch / 2
+            rack_offsets[mesh.b] = float(u @ (foot - p0)) - sigma * ua * pitch + pitch / 2
             continue
         kb = key(mesh.b, mesh.centre_b, mesh.teeth_b)
         tb = 2 * math.pi / mesh.teeth_b
@@ -322,7 +322,7 @@ def _shape(
         if g.internal:
             rim = system.num(g.rim_mm) if g.rim_mm is not None else None
             outer, hole = P.internal_gear(c, teeth, module, phase, rim)
-            return [DShape([outer, hole])]
+            return [DShape([outer, hole], extra=_fine(module))]
         r_root = module * teeth / 2 - 1.25 * module
         mark = c + 0.6 * r_root * np.array([math.cos(phase), math.sin(phase)])
         keep = None
@@ -334,7 +334,7 @@ def _shape(
                 math.radians(system.num(g.teeth_to_deg)),
             )
         return [
-            DShape([P.gear(c, teeth, module, phase, keep=keep)]),
+            DShape([P.gear(c, teeth, module, phase, keep=keep)], extra=_fine(module)),
             DShape([P.disc(mark, max(0.09 * r_root, 0.35 * unit), 12)], "mark"),
         ]
     if kind == "rack":
@@ -349,7 +349,8 @@ def _shape(
                         shape.rack.side,
                         rack_offsets.get(body, 0.0),
                     )
-                ]
+                ],
+                extra=_fine(system.num(shape.rack.module_mm)),
             )
         ]
     if kind == "slot":
@@ -421,6 +422,11 @@ def _shape(
         arm = P.capsule(info.driver_centre, info.pin, 2.2 * pin_r)
         return [DShape([P.ccw(disc_)]), DShape([arm])]
     raise CompileError(f"shape kind {kind!r} is not supported yet")
+
+
+def _fine(module: float) -> dict:
+    """Outline width of a toothed part: thin enough that the teeth keep their shape."""
+    return {"line": round(0.2 * module, 3)}
 
 
 def _rotated(points: np.ndarray, angle: float) -> np.ndarray:
@@ -570,6 +576,8 @@ def motion_document(
                 grow(np.array([at - pad, at + pad]), True)
                 continue
             entry = {"style": shape.style, "rings": [_pts(ring - origin) for ring in shape.rings]}
+            if "line" in shape.extra:
+                entry["line"] = shape.extra["line"]
             if shape.style == "thread":
                 e = shape.extra
                 entry |= {

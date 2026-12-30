@@ -12,10 +12,10 @@ input_motion: rotary_continuous
 output_motion: rotary_continuous
 dof: 1
 compliant: none
-solver: ratio
+solver: spatial
 summary: "Two cone-shaped gears with straight teeth carry rotation between shafts that meet at a right angle, at a ratio set by the tooth counts."
 params:
-  - {name: pinion_teeth, unit: count, default: 18, range: [17, 25], description: "Number of teeth on the driving gear."}
+  - {name: pinion_teeth, unit: count, default: 18, range: [17, 24], description: "Number of teeth on the driving gear."}
   - {name: gear_teeth, unit: count, default: 36, range: [24, 48], description: "Number of teeth on the driven gear."}
   - {name: module_mm, unit: mm, default: 2, range: [1.5, 3], description: "Tooth size at the large end of the cones; pitch diameter there is module times tooth count."}
 hero_params: [pinion_teeth, gear_teeth]
@@ -35,9 +35,9 @@ alternatives:
     trade_off: "Cheaper to cut and to mount, with no thrust on the bearings, but it cannot turn a corner."
 scale_classes: [micro, desktop, mid, industrial]
 checks:
-  - quantity: ratios.gear.value
-    formula: "pinion_teeth / gear_teeth"
-    note: "The pitch cones roll on each other without slip, so the speeds are in the inverse ratio of the tooth counts."
+  - quantity: outputs.gear_turn_deg.stroke
+    formula: "360 * pinion_teeth / gcd(pinion_teeth, gear_teeth)"
+    note: "The pitch cones roll on each other without slip, so the speeds are in the inverse ratio of the tooth counts. The cycle is the shortest that brings both gears back to their starting position."
   - quantity: outputs.pinion_pitch_angle_deg.max
     formula: "atand(pinion_teeth / gear_teeth)"
     note: "For shafts at a right angle the pitch cone angle of the pinion has the tooth ratio as its tangent."
@@ -45,4 +45,4 @@ checks:
     formula: "module_mm / 2 * sqrt(pinion_teeth**2 + gear_teeth**2)"
     note: "The cone distance, from the common apex to the large end of the teeth, is the hypotenuse of the two pitch radii."
 review_status: unreviewed
-updated_at: 2026-12-09
+updated_at: 2026-12-16

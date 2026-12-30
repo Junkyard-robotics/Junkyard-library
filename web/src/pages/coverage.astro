@@ -3,6 +3,8 @@ import Base from "../layouts/Base.astro";
 import { catalog, functions, url } from "../lib/data.js";
 const total = catalog.families.reduce((s, f) => s + (f.target_count || 0), 0);
 const perFunction = Object.values(functions).map((f) => ({ ...f, n: catalog.mechanisms.filter((m) => m.functions.includes(f.id)).length })).sort((a, b) => b.n - a.n || a.label.localeCompare(b.label));
+// Shown again once the owner has reviewed at least half of the mechanisms.
+const showReviewed = catalog.counts.reviewed * 2 >= catalog.counts.ready;
 const empty = perFunction.filter((f) => f.n === 0);
 ---
 <Base title="Coverage" current="coverage/" description="What the library covers today and what is still missing.">
@@ -14,7 +16,7 @@ const empty = perFunction.filter((f) => f.n === 0);
     <div class="kv">
       <div><b>{catalog.counts.ready}</b><span>mechanisms with every gate passed</span></div>
       <div><b>{catalog.counts.compliant}</b><span>compliant mechanisms</span></div>
-      <div><b>{catalog.counts.reviewed}</b><span>reviewed by a person</span></div>
+      {showReviewed && <div><b>{catalog.counts.reviewed}</b><span>reviewed by a person</span></div>}
       <div><b>{total}</b><span>planned in total</span></div>
     </div>
     <h2>By family</h2>

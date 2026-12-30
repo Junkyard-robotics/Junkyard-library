@@ -43,7 +43,7 @@ checks:
     formula: "normal_module_mm * (pinion_teeth + gear_teeth) / (2 * cosd(helix_deg))"
     note: "The pitch diameter of a helical gear is normal module times teeth divided by the cosine of the helix angle."
   - quantity: outputs.gear_turn_deg.stroke
-    formula: "360 * pinion_teeth"
-    note: "Over gear_teeth turns of the pinion the gear makes pinion_teeth turns."
+    formula: "360 * pinion_teeth / gcd(pinion_teeth, gear_teeth)"
+    note: "Over one cycle, the fewest whole turns that bring both gears back, the turns are in the inverse ratio of the tooth counts."
 review_status: unreviewed
-updated_at: 2026-12-09
+updated_at: 2026-12-16

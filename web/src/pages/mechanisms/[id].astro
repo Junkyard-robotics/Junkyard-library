@@ -18,7 +18,7 @@ const names = new Set(catalog.mechanisms.map((x) => x.id));
 const related = [...(m.alternatives || []), ...(m.composed_of || []), ...(m.variant_of ? [m.variant_of] : [])].filter((id) => names.has(id));
 const aliases = Object.entries(m.aliases).filter(([, v]) => v.length);
 const base = import.meta.env.BASE_URL.replace(/\/$/, "") + "/";
-const pageData = { base, defaults, variants: m.variants, model: m.assets.model_glb };
+const pageData = { id: m.id, base, defaults, variants: m.variants, model: m.assets.model_glb };
 const extras = Object.entries(m.computed).filter(([k, v]) => !["outputs", "traces", "cycle", "primary_output"].includes(k) && v !== null);
 const flat = (v) => (v !== null && typeof v === "object" ? Object.entries(v).filter(([k]) => k !== "note").map(([k, x]) => `${k} ${typeof x === "object" ? JSON.stringify(x) : fmt(x)}`).join(" · ") : fmt(v));
 ---

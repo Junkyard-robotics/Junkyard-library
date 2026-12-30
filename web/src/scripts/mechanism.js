@@ -1,6 +1,6 @@
 // Mechanism page: the plate, the hero sliders (which switch between the solved
 // variants), the motion graph tied to the animation, and the optional 3D view.
-import { Plate, Clock } from "./plate.js";
+import { Plate, Clock, pace, startSpeed } from "./plate.js";
 
 const data = JSON.parse(document.getElementById("mech-data").textContent);
 const host = document.getElementById("plate");
@@ -28,6 +28,7 @@ async function show(variant) {
   if (plate) clock.remove(plate);
   const options = plate ? plate.options : { paths: true, labels: false };
   plate = new Plate(host, doc, options);
+  clock.pace = pace(doc);
   clock.add(plate);
   clock.visible.add(plate);
   plate.set(clock.phase);
@@ -71,7 +72,8 @@ scrub.addEventListener("input", () => {
   setPlaying(false);
   clock.seek(+scrub.value / 1000);
 });
-document.getElementById("speed").addEventListener("change", (e) => (clock.speed = +e.target.value));
+const speed = document.getElementById("speed");
+speed.addEventListener("change", () => (clock.speed = +speed.value));
 for (const id of ["paths", "labels"]) {
   const b = document.getElementById(id);
   b.addEventListener("click", () => {
@@ -175,6 +177,8 @@ tab2d.addEventListener("click", () => {
   if (viewer) viewer.active = false;
 });
 
+clock.speed = startSpeed(data.id);
+speed.value = String(clock.speed);
 show(data.variants[0]).then(() => {
   if (!clock.playing) setPlaying(false);
 });

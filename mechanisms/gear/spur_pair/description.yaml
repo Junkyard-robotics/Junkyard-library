@@ -10,6 +10,6 @@ joints:
   - {type: revolute, between: [ground, gear], at: B}
   - {type: gear_mesh, between: [pinion, gear], at: [A, B], teeth: [pinion_teeth, gear_teeth]}
 drivers:
-  - {joint: 0, range_deg: [0, 360 * gear_teeth], name: pinion_turn_deg}
+  - {joint: 0, range_deg: [0, "360 * gear_teeth / gcd(pinion_teeth, gear_teeth)"], name: pinion_turn_deg}
 outputs:
   - {name: gear_turn_deg, kind: rotation, body: gear, primary: true}

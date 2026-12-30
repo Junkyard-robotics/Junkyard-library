@@ -4,8 +4,14 @@
 derived:
   side_r_mm: module_mm * side_teeth / 2
   pin_r_mm: module_mm * pinion_teeth / 2
-  cage_mm: side_r_mm + 9
-  ring_x_mm: -pin_r_mm - 16
+  # Teeth along the cone, 0.28 of the cone distance: all gears share it and the apex O.
+  face_mm: 0.28 * hypot(side_r_mm, pin_r_mm)
+  back_mm: 3 * module_mm
+  # How far the flat back of a pinion and of a side gear lies behind its pitch circle.
+  pinion_back_mm: 1.25 * module_mm * pin_r_mm / hypot(side_r_mm, pin_r_mm)
+  side_back_mm: 1.25 * module_mm * side_r_mm / hypot(side_r_mm, pin_r_mm)
+  cage_mm: side_r_mm + back_mm + 6
+  ring_x_mm: -pin_r_mm - back_mm - 12
 points:
   O: [0, 0, 0]
   X1: [10, 0, 0]
@@ -24,44 +30,50 @@ points:
   K3: [ring_x_mm, 0, cage_mm]
   K4: [ring_x_mm, 0, -cage_mm]
   KR: [ring_x_mm, 0, 0]
+  # Ends of the pin, behind the pinions, and of the half shafts, behind the side gears.
+  KP: [0, 0, side_r_mm + pinion_back_mm]
+  KQ: [0, 0, -side_r_mm - pinion_back_mm]
+  SL: [-pin_r_mm - side_back_mm, 0, 0]
+  SR: [pin_r_mm + side_back_mm, 0, 0]
   # Half shafts and wheels.
-  WL: [-105, 0, 0]
-  WR: [105, 0, 0]
-  BL: [-78, 0, 0]
-  BR: [78, 0, 0]
+  WL: [-80, 0, 0]
+  WR: [80, 0, 0]
+  BL: [-60, 0, 0]
+  BR: [60, 0, 0]
 bodies:
   - id: ground
     fixed: true
     shapes:
-      - {disc: {center: BL, radius_mm: 8}}
-      - {disc: {center: BR, radius_mm: 8}}
+      - {disc: {center: BL, radius_mm: 6}}
+      - {disc: {center: BR, radius_mm: 6}}
   - id: cage
     role: input
     shapes:
       - {disc: {center: KR, radius_mm: cage_mm + 8, axis: [O, X1], spokes: 6}}
-      - {bar: [K1, K2], width_mm: 4}
+      - {bar: [K1, KP], width_mm: 6}
+      - {bar: [K2, KQ], width_mm: 6}
       - {bar: [K1, K3], width_mm: 5}
       - {bar: [K2, K4], width_mm: 5}
   - id: left_shaft
     role: output
     shapes:
-      - {disc: {center: CL, radius_mm: side_r_mm, axis: [O, X1], spokes: 4}}
-      - {bar: [CL, WL], width_mm: 6}
-      - {disc: {center: WL, radius_mm: 36, axis: [O, X1], spokes: 5}}
+      - {bevel: {center: CL, apex: O, teeth: side_teeth, module_mm: module_mm, face_mm: face_mm, mark: true}}
+      - {bar: [SL, WL], width_mm: 6}
+      - {disc: {center: WL, radius_mm: 30, axis: [O, X1], spokes: 5}}
   - id: right_shaft
     role: output
     shapes:
-      - {disc: {center: CR, radius_mm: side_r_mm, axis: [O, X1], spokes: 4}}
-      - {bar: [CR, WR], width_mm: 6}
-      - {disc: {center: WR, radius_mm: 36, axis: [O, X1], spokes: 5}}
+      - {bevel: {center: CR, apex: O, teeth: side_teeth, module_mm: module_mm, face_mm: face_mm, mark: true}}
+      - {bar: [SR, WR], width_mm: 6}
+      - {disc: {center: WR, radius_mm: 30, axis: [O, X1], spokes: 5}}
   - id: pinion_top
     role: moving
     shapes:
-      - {disc: {center: CP, radius_mm: pin_r_mm, axis: [O, Z1], spokes: 3}}
+      - {bevel: {center: CP, apex: O, teeth: pinion_teeth, module_mm: module_mm, face_mm: face_mm, mark: true}}
   - id: pinion_bottom
     role: moving
     shapes:
-      - {disc: {center: CQ, radius_mm: pin_r_mm, axis: [O, Z1], spokes: 3}}
+      - {bevel: {center: CQ, apex: O, teeth: pinion_teeth, module_mm: module_mm, face_mm: face_mm, mark: true}}
 joints:
   - {id: cage_bearing, type: revolute, between: [ground, cage], at: O, axis: [O, X1]}
   - {id: left_bearing, type: revolute, between: [ground, left_shaft], at: CL, axis: [O, X1]}

@@ -652,6 +652,83 @@
       "title": "BeltPulley",
       "type": "object"
     },
+    "BevelShape": {
+      "additionalProperties": false,
+      "description": "Spatial only: a straight bevel gear drawn as a solid with its teeth.",
+      "properties": {
+        "apex": {
+          "description": "Where the axes of the meshing gears cross.",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "Apex",
+          "type": "string"
+        },
+        "center": {
+          "description": "Middle of the pitch circle at the large end.",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "Center",
+          "type": "string"
+        },
+        "face_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "Length of the teeth along the cone.",
+          "title": "Face Mm"
+        },
+        "mark": {
+          "default": false,
+          "description": "A small disc that shows the gear turning.",
+          "title": "Mark",
+          "type": "boolean"
+        },
+        "module_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "Tooth module at the large end.",
+          "title": "Module Mm"
+        },
+        "teeth": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Teeth"
+        }
+      },
+      "required": [
+        "center",
+        "apex",
+        "teeth",
+        "module_mm",
+        "face_mm"
+      ],
+      "title": "BevelShape",
+      "type": "object"
+    },
     "Body": {
       "additionalProperties": false,
       "properties": {
@@ -4135,6 +4212,17 @@
           ],
           "default": null,
           "title": "Bar"
+        },
+        "bevel": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BevelShape"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "block": {
           "anyOf": [

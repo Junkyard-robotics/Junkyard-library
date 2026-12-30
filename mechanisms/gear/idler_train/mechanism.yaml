@@ -43,10 +43,10 @@ checks:
     formula: driver_teeth / idler_teeth
     note: The idler itself turns at the ratio of its own mesh with the driver.
   - quantity: outputs.driven_turn_deg.net_per_cycle
-    formula: 360 * driver_teeth
-    note: Signed turn of the driven gear over driven_teeth turns of the driver; positive, so it turns the same way.
+    formula: "360 * min(driven_teeth, lcm(driven_teeth / gcd(driver_teeth, driven_teeth), idler_teeth / gcd(driver_teeth, idler_teeth))) * driver_teeth / driven_teeth"
+    note: Signed turn of the driven gear over one cycle; positive, so it turns the same way.
   - quantity: outputs.idler_turn_deg.net_per_cycle
-    formula: -360 * driver_teeth * driven_teeth / idler_teeth
+    formula: "-360 * min(driven_teeth, lcm(driven_teeth / gcd(driver_teeth, driven_teeth), idler_teeth / gcd(driver_teeth, idler_teeth))) * driver_teeth / idler_teeth"
     note: The idler turns against the driver.
 review_status: unreviewed
-updated_at: 2026-12-09
+updated_at: 2026-12-16

@@ -1,25 +1,27 @@
 {
   "id": "gear.bevel_pair",
-  "checked_on": "2026-12-09",
+  "checked_on": "2026-12-16",
   "motion_matches_name": {
     "pass": true,
-    "note": "Constant ratio 1/2 between two shafts, pitch cone angle and cone distance constant, mobility 1; matches a straight bevel pair at 90 degrees."
+    "note": "Two cones with a common apex turn about axes at 90 degrees. With x and z as the axes, no slip at the pitch point gives gear turn = -(pinion_teeth / gear_teeth) x pinion turn; computed -0.5 at the default. Mobility 1. The README describes the view and the drawn gears correctly."
   },
   "io_types_match": {
     "pass": true,
-    "note": "rotary_continuous in and out, as computed (0.5 deg/deg). dof 1 and one actuator agree."
+    "note": "Continuous rotation in and out, dof 1, one actuator. Backlash, backdrivable and not self-locking suit straight bevel gears; pinion, gear and housing make three parts."
   },
   "numbers_plausible": {
     "pass": true,
-    "note": "My ratio 18/36 = 0.5 against 0.5; pinion pitch angle atan(18/36) = 26.5651 deg against 26.5651; cone distance = sqrt(18^2+36^2) mm = 40.2492 mm (hypotenuse of pitch radii 18 and 36 mm) against 40.2492; 36 pinion turns give 6480 deg against 6480. Formulas are the standard ones for a 90 degree shaft angle."
+    "note": "Default, mine against computed: gear turn 360 x 18 / gcd(18, 36) = 360 deg against 360; pinion cone angle atan(18/36) = 26.5651 deg against 26.5651; cone distance hypot(18, 36) = 40.2492 mm against 40.2492. All eight corners, 17 and 24 by 24 and 48 teeth at modules 1.5 and 3, agree too, for example 17 by 24 at module 3: 6120 deg, 35.3112 deg, 44.1163 mm. Teeth projected from the apex onto a plane square to the pitch line do not overlap on any of 120 frames at the default and the corners; smallest gap 0.09 module. A control with one gear put out of step by 5 percent of a pitch did show overlap."
   },
   "text_accurate_original": {
     "pass": true,
-    "note": "Correct: common apex, rolling pitch cones, tan(pinion cone angle) = tooth ratio at 90 degrees, face width up to about a third of cone distance, axial mounting position and shimming, thrust away from the apex on both gears of a straight bevel pair. The text says the slanted marks on the pinion are a drawing device and that tooth contact and thrust are left out. Traits are right. Reads as original wording."
+    "note": "Cone angle rule, face width of at most about a third of the cone distance, apex setting and thrust away from the apex are correct. 282 words without headings, plain wording, no banned words."
   },
   "verdict": "pass",
   "issues": [],
   "notes": [
-    "The record covers the right-angle case only; canonical name does not say so but summary and text do."
+    "Drawing: teeth taper to the apex, look like straight bevel teeth and enter the gaps of the other gear in the frames viewed, at 18 by 36, 24 by 24 and 17 by 48 teeth. Both shafts now start on the back faces of their gears.",
+    "Pinions of 17, 19 and 23 teeth with 36 need 36 pinion turns per cycle; the plate now stretches their loop to 36 s, one pinion turn a second at the starting speed, and poses between stored frames are blended at constant turning, so the teeth stay in step.",
+    "The pinion range now ends at 24 teeth, so the pair never speeds up; 24 by 24 is one to one."
   ]
 }

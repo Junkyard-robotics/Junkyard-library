@@ -85,8 +85,8 @@ solids, with z turned up.
 
 ## What it leaves out
 
-Forces, friction, gravity and inertia; tooth shapes (a bevel mesh is its
-pitch point); collisions between bodies; joint limits other than the input
+Forces, friction, gravity and inertia; tooth contact (a bevel mesh is its
+pitch point; the teeth of a `bevel` shape are drawn in step with it); collisions between bodies; joint limits other than the input
 ranges; the stiffness of rods, cables and tubes. A `free` rod is a cable
 assumed taut. An `arc` is a tube taken as rigid in bending once it leaves its
 guide and as perfectly guided inside it; real concentric tubes share their

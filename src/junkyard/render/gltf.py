@@ -64,8 +64,10 @@ class _Writer:
 MATERIALS = ["input", "output", "moving", "fixed", "flexible", "pin", "trace"]
 
 
-def glb(doc: dict, seconds: float = tokens.CYCLE_SECONDS) -> bytes:
+def glb(doc: dict, seconds: float | None = None) -> bytes:
     """Binary glTF for a motion document."""
+    if seconds is None:
+        seconds = tokens.cycle_seconds(doc)
     w = _Writer()
     unit = doc["unit"]
     thick = 2.2 * unit
@@ -344,6 +346,21 @@ def _slab(points: np.ndarray, thickness: float):
     return verts, np.array(faces)
 
 
+def _fan(verts: np.ndarray, face: list[int], cap: bool):
+    """A face as triangles: round its middle for a large end face, else from its first corner."""
+    pts = verts[face]
+    n = len(pts)
+    if cap:
+        tris = [[n, i, (i + 1) % n] for i in range(n)]
+        return np.vstack([pts, pts.mean(axis=0)]), np.array(tris)
+    if n == 2 * (n // 2) and n > 4:
+        # Two matching edges, as on a flank or a tooth end: a strip between them.
+        half = n // 2
+        quads = [(i, i + 1, n - 2 - i, n - 1 - i) for i in range(half - 1)]
+        return pts, np.array([t for a, b, c, d in quads for t in ([a, b, c], [a, c, d])])
+    return pts, np.array([[0, i, i + 1] for i in range(1, n - 1)])
+
+
 def _ball(centre: np.ndarray, radius: float, rings: int = 6, sides: int = 10):
     verts = [centre + np.array([0.0, 0.0, radius])]
     for r in range(1, rings):
@@ -420,8 +437,20 @@ def _space(doc: dict, nodes: list, add_mesh, samplers: list, channels: list, tim
             )
             channels.append({"sampler": len(samplers) - 1, "target": {"node": node, "path": path}})
 
-    for body in space["bodies"]:
+    solids: dict[int, list] = {}
+    for item in space["items"]:
+        for mesh in item.get("meshes", []):
+            solids.setdefault(mesh["body"], []).append(mesh)
+
+    for number, body in enumerate(space["bodies"]):
         parts: dict[str, list] = {}
+        for mesh in solids.get(number, []):
+            verts, marks = np.array(mesh["v"]), {m for _, m in mesh["marks"]}
+            for name, chosen in ((mesh["role"], False), ("pin", True)):
+                faces = [_fan(verts, f, n in mesh["caps"]) for n, f in enumerate(mesh["f"])
+                         if (n in marks) == chosen]  # fmt: skip
+                parts.setdefault(name, []).extend(faces)
+            parts = {name: solid for name, solid in parts.items() if solid}
         role = body["role"]
         for shape in body["shapes"]:
             if "bar" in shape:

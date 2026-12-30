@@ -42,7 +42,7 @@ checks:
     formula: "first_pinion_teeth / first_gear_teeth"
     note: "The side shaft turns at the first stage ratio."
   - quantity: outputs.output_turn_deg.net_per_cycle
-    formula: "360 * first_pinion_teeth * second_pinion_teeth / (first_pinion_teeth + first_gear_teeth - second_pinion_teeth)"
-    note: "Signed turn of the output over first_gear_teeth turns of the input; positive because the two reversals cancel."
+    formula: "360 * min(first_gear_teeth, lcm(first_gear_teeth / gcd(first_pinion_teeth, first_gear_teeth), first_gear_teeth * (first_pinion_teeth + first_gear_teeth - second_pinion_teeth) / gcd(first_pinion_teeth * second_pinion_teeth, first_gear_teeth * (first_pinion_teeth + first_gear_teeth - second_pinion_teeth)))) * first_pinion_teeth * second_pinion_teeth / (first_gear_teeth * (first_pinion_teeth + first_gear_teeth - second_pinion_teeth))"
+    note: "Signed turn of the output over one cycle; positive because the two reversals cancel."
 review_status: unreviewed
-updated_at: 2026-12-09
+updated_at: 2026-12-16

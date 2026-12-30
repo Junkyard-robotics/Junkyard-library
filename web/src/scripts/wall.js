@@ -1,6 +1,6 @@
 // The wall: every card starts as a still picture; when it comes on screen its
 // motion file is fetched and the plate starts moving, in step with the others.
-import { Plate, Clock } from "./plate.js";
+import { Plate, Clock, pace, startSpeed } from "./plate.js";
 
 export function startWall(root = document, options = {}) {
   const clock = new Clock();
@@ -17,7 +17,7 @@ export function startWall(root = document, options = {}) {
           .then((doc) => {
             const plate = new Plate(box, doc, state);
             plates.set(box, plate);
-            clock.add(plate);
+            clock.add(plate, startSpeed(doc.id) * pace(doc));
           })
           .catch(() => {}); // the still picture stays
       }

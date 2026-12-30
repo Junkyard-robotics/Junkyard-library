@@ -113,6 +113,17 @@ class DiscShape(Record):
     )
 
 
+class BevelShape(Record):
+    """Spatial only: a straight bevel gear drawn as a solid with its teeth."""
+
+    center: PointName = Field(description="Middle of the pitch circle at the large end.")
+    apex: PointName = Field(description="Where the axes of the meshing gears cross.")
+    teeth: Expr
+    module_mm: Expr = Field(description="Tooth module at the large end.")
+    face_mm: Expr = Field(description="Length of the teeth along the cone.")
+    mark: bool = Field(default=False, description="A small disc that shows the gear turning.")
+
+
 class SlotShape(Record):
     line: tuple[PointName, PointName]
     width_mm: Expr
@@ -156,6 +167,7 @@ class Shape(Record):
     pulley: DiscShape | None = None
     gear: GearShape | None = None
     rack: RackShape | None = None
+    bevel: BevelShape | None = None
     slot: SlotShape | None = None
     screw: ScrewShape | None = None
     cam: CamShape | None = None
@@ -184,7 +196,7 @@ class Shape(Record):
 
 SHAPE_KINDS = (
     "bar", "plate", "polygon", "disc", "pulley", "gear", "rack", "slot", "screw", "cam", "geneva",
-    "ratchet", "block", "ring", "spiral", "groove",
+    "ratchet", "block", "ring", "spiral", "groove", "bevel",
 )  # fmt: skip
 
 

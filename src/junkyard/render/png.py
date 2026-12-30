@@ -13,7 +13,7 @@ import zlib
 
 import numpy as np
 
-from junkyard.render import tokens
+from junkyard.render import solid, tokens
 
 SUPERSAMPLE = 3
 
@@ -144,7 +144,9 @@ def thumbnail(doc: dict, pixels: int = 320) -> bytes:
             fill = t[body["role"]] if style in ("solid", "thread") else t["bg"]
             canvas.fill(rings, fill)
             for ring in rings:
-                canvas.stroke(ring, sw if style != "mark" else sw * 0.6, t["ink"])
+                canvas.stroke(
+                    ring, min(sw, shape.get("line", sw)) if style != "mark" else sw * 0.6, t["ink"]
+                )
         for connector in doc.get("connectors", []):
             if connector["kind"] == "belt" and connector["body"] == i and "frames" not in connector:
                 canvas.stroke(
@@ -188,6 +190,11 @@ def _space(canvas: Canvas, space: dict, t: dict, sw: float) -> None:
     """A spatial mechanism at its first frame: the projected items, farthest first."""
     for i in space["order"][space["order_at"][0]]:
         item = space["items"][i]
+        if item["kind"] == "solid":
+            for role, tone, face in solid.facets(space, item, 0):
+                canvas.fill([face], t["bg"] if role == "mark" else tokens.shade(t[role], tone))
+                canvas.stroke(face, sw * 0.5, t["ink"])
+            continue
         pts = np.array(item["frames"][0])
         if item["kind"] == "disc":
             centre, a, b = pts[0:2], pts[2:4], pts[4:6]

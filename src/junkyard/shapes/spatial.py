@@ -8,7 +8,9 @@ document carries the poses in space for the glTF model.
 ``space.items``   what the plate draws, in plate millimetres: lines (bars,
                   rods, tubes; one point is a ball), rings (plates) and discs
                   (per frame the centre and two radii at right angles, as six
-                  numbers; spokes are counted from the first radius).
+                  numbers; spokes are counted from the first radius). A solid item
+                  holds all bevel gears, each once as vertices and faces in its
+                  body's frame: the renderers project it with the body's pose.
 ``space.order``   the distinct drawing orders; ``space.order_at`` names the
                   one in force on each frame.
 ``space.bodies``  each body's shapes in its own frame, with its position and
@@ -25,9 +27,12 @@ import numpy as np
 from junkyard.kin.simulate import SimResult
 from junkyard.kin.spatial import GROUND_INDEX, SpatialSystem
 from junkyard.kin.system import CompileError
+from junkyard.shapes import bevel as bevels
 
 MOTION_SCHEMA = "junkyard.motion/1"
 DISC_POINTS = 28
+#: Roles a solid gear can have: the plate has shaded colours for these.
+SOLID_ROLES = ("input", "output", "moving")
 
 
 def _r(value: float, digits: int = 3) -> float:
@@ -120,6 +125,8 @@ def build(result: SimResult, variant: str = "default") -> tuple[dict, dict]:
 
     # Each item: kind, role, width, the body it belongs to and, per frame, its points in space.
     items: list[dict] = []
+    solids: list[dict] = []
+    tooth_phases = bevels.phases(system)
     bodies_out: list[dict] = []
 
     def carried(body: int, local: np.ndarray) -> list[np.ndarray]:
@@ -183,9 +190,33 @@ def build(result: SimResult, variant: str = "default") -> tuple[dict, dict]:
                 ]
                 shapes3d.append({"disc": _pts(np.array([centre - origin]))[0], "n": _pts(axis[None, :], 5)[0],
                                  "r": _r(radius), "t": _r(0.8 * unit), "spokes": spokes})  # fmt: skip
+            elif kind == "bevel":
+                b = shape.bevel
+                solid = bevels.bevel_gear(
+                    system.point(b.center),
+                    system.point(b.apex),
+                    system.whole(b.teeth, "teeth"),
+                    system.num(b.module_mm),
+                    system.num(b.face_mm),
+                    tooth_phases[(body.id, b.center)],
+                    b.mark,
+                )
+                if role not in SOLID_ROLES:
+                    raise CompileError(
+                        f"body {body.id!r}: a bevel gear cannot have the role {role!r}"
+                    )
+                mesh = {
+                    "body": len(bodies_out),
+                    "role": role,
+                    "v": _pts(solid.verts - origin),
+                    "f": solid.faces,
+                    "caps": solid.caps,
+                    "marks": [list(pair) for pair in solid.marks.items()],
+                }
+                solids.append({"mesh": mesh, "pts": carried(index, solid.verts)})
             else:
                 raise CompileError(
-                    f"body {body.id!r}: a spatial body is drawn with bar, plate and disc shapes, not {kind!r}"
+                    f"body {body.id!r}: a spatial body is drawn with bar, plate, disc and bevel shapes, not {kind!r}"
                 )
         if index == GROUND_INDEX:
             pos, quat = [[0.0, 0.0, 0.0]], [[0.0, 0.0, 0.0, 1.0]]
@@ -220,6 +251,18 @@ def build(result: SimResult, variant: str = "default") -> tuple[dict, dict]:
         items.append({"kind": "line", "role": "flexible", "width": width, "body": None, "pts": pts})
         links_out.append({"role": "flexible", "width": _r(width), "frames": [_pts(p) for p in pts]})
 
+    if solids:
+        # Meshing gears reach into each other, so they are one item; its faces are
+        # put in order when they are drawn.
+        pts = [
+            np.vstack([s["pts"][min(k, len(s["pts"]) - 1)] for s in solids])
+            for k in range(frames + 1)
+        ]
+        items.append(
+            {"kind": "solid", "role": "moving", "width": 0.0, "body": None, "pts": pts,
+             "meshes": [s["mesh"] for s in solids]}
+        )  # fmt: skip
+
     def flat(points: np.ndarray) -> np.ndarray:
         return np.column_stack([points @ right, points @ up])
 
@@ -237,6 +280,9 @@ def build(result: SimResult, variant: str = "default") -> tuple[dict, dict]:
             if k == 0:
                 ref_lo = np.minimum(ref_lo, p.min(axis=0) - half)
                 ref_hi = np.maximum(ref_hi, p.max(axis=0) + half)
+        if item["kind"] == "solid":
+            items_out.append({"kind": "solid", "meshes": item["meshes"]})
+            continue
         entry = {"kind": item["kind"], "role": item["role"], "frames": [_pts(p) for p in per_frame]}
         if item["kind"] == "disc":
             # Per frame: centre, then the two radii as vectors from it.

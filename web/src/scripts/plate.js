@@ -12,6 +12,16 @@ const line = (pts, closed) => "M" + pts.map(([x, y]) => `${f(x)},${f(y)}`).join(
 let uid = 0;
 
 export const CYCLE_SECONDS = 4;
+/** Families that start slower, because teeth are hard to follow: as in render/tokens.py. */
+const FAMILY_SPEED = { gear: 0.25 };
+export const startSpeed = (id) => FAMILY_SPEED[id.split(".")[0]] ?? 1;
+/** Below 1 for a gear plate whose input makes many turns per loop: at most four turns a second. */
+export function pace(doc) {
+  const v = doc.input.values;
+  if (startSpeed(doc.id) === 1 || !doc.cyclic || v.length < 2) return 1;
+  const turns = Math.abs(2 * v.at(-1) - v.at(-2) - v[0]) / 360;
+  return turns ? Math.min(1, (4 * CYCLE_SECONDS) / turns) : 1;
+}
 
 export class Plate {
   /** @param {HTMLElement} host @param {object} doc motion document */
@@ -51,7 +61,9 @@ export class Plate {
       parts.push(`<g data-space="1">`);
       space.items.forEach((item, i) => {
         const fill = item.role === "fixed" ? `url(#${id}h)` : `var(--jy-${item.role})`;
-        if (item.kind === "ring") {
+        if (item.kind === "solid") {
+          parts.push(`<g data-item="${i}" style="--sw:${f(sw * 0.5)}"></g>`);
+        } else if (item.kind === "ring") {
           parts.push(`<path class="jy-s" data-item="${i}" fill="${fill}"/>`);
         } else if (item.kind === "disc") {
           parts.push(
@@ -83,7 +95,8 @@ export class Plate {
         const d = shape.rings.map(ring).join("");
         if (shape.style === "solid") {
           const fill = body.role === "fixed" ? `url(#${id}h)` : `var(--jy-${body.role})`;
-          inner.push(`<path class="jy-s" fill="${fill}" d="${d}"/>`);
+          const fine = (shape.line ?? sw) < sw ? ` style="stroke-width:${f(shape.line)}"` : "";
+          inner.push(`<path class="jy-s" fill="${fill}"${fine} d="${d}"/>`);
         } else if (shape.style === "thread") {
           const t = thread(shape);
           const cid = `${id}c${i}_${clip++}`;
@@ -221,6 +234,12 @@ export class Plate {
       group.append(...space.order[order].map((i) => els[i]));
     };
     space.items.forEach((item, i) => {
+      if (item.kind === "solid") {
+        const update = (k, t) => (els[i].innerHTML = solidFaces(space, item, k, t));
+        update(0, 0);
+        this.updaters.push(update);
+        return;
+      }
       draw(item, els[i], 0, 0);
       if (item.frames.length > 1) this.updaters.push((k, t) => draw(item, els[i], k, t));
     });
@@ -274,6 +293,89 @@ function discSpokes([cx, cy, ax, ay, bx, by], count) {
     d += `M${f(cx)},${f(cy)}L${f(cx + c * ax + s * bx)},${f(cy + c * ay + s * by)}`;
   }
   return d;
+}
+
+// Solid gears: the faces that are seen, farthest first, as in render/solid.py.
+const LIGHT = [-0.15, 0.6, 0.786];
+const rad = Math.PI / 180;
+function camera({ azimuth_deg, elevation_deg }) {
+  const [ca, sa, ce, se] = [Math.cos(azimuth_deg * rad), Math.sin(azimuth_deg * rad), Math.cos(elevation_deg * rad), Math.sin(elevation_deg * rad)];
+  return [[-sa, ca, 0], [-se * ca, -se * sa, ce], [ce * ca, ce * sa, se]];
+}
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+function between(values, k, t) {
+  const a = values[Math.min(k, values.length - 1)];
+  const b = values[Math.min(k + 1, values.length - 1)];
+  return a.map((v, i) => v + (b[i] - v) * t);
+}
+// Constant turning between two poses, so that meshing teeth keep step (a gear may
+// turn far from one frame to the next).
+function turned(poses, k, t) {
+  const a = poses[Math.min(k, poses.length - 1)];
+  let b = poses[Math.min(k + 1, poses.length - 1)];
+  let cos = a.reduce((s, v, i) => s + v * b[i], 0);
+  if (cos < 0) [b, cos] = [b.map((v) => -v), -cos];
+  const angle = Math.acos(Math.min(1, cos));
+  const [p, q] = angle < 1e-4 ? [1 - t, t] : [Math.sin((1 - t) * angle) / Math.sin(angle), Math.sin(t * angle) / Math.sin(angle)];
+  const out = a.map((v, i) => p * v + q * b[i]);
+  const size = Math.hypot(...out);
+  return out.map((v) => v / size);
+}
+function solidFaces(space, item, k, t) {
+  const view = camera(space.camera);
+  const seen = [];
+  const caps = [];
+  item.meshes.forEach((mesh, m) => {
+    const body = space.bodies[mesh.body];
+    const at = between(body.p, k, t);
+    const [x, y, z, w] = turned(body.q, k, t);
+    const turn = [
+      [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+      [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+      [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)],
+    ];
+    // Body frame straight to the plate's axes.
+    const rows = view.map((v) => [0, 1, 2].map((c) => v[0] * turn[0][c] + v[1] * turn[1][c] + v[2] * turn[2][c]));
+    const shift = view.map((v) => dot(v, at));
+    const points = mesh.v.map((p) => rows.map((r, i) => dot(r, p) + shift[i]));
+    const marks = new Map(mesh.marks);
+    const markFaces = new Set(marks.values());
+    mesh.f.forEach((face, n) => {
+      if (markFaces.has(n)) return;
+      const p = face.map((i) => points[i]);
+      const normal = [0, 0, 0];
+      p.forEach((a, i) => {
+        const b = p[(i + 1) % p.length];
+        normal[0] += (a[1] * b[2] - a[2] * b[1]) / 2;
+        normal[1] += (a[2] * b[0] - a[0] * b[2]) / 2;
+        normal[2] += (a[0] * b[1] - a[1] * b[0]) / 2;
+      });
+      if (normal[2] < 1e-6) return; // turned away
+      const length = Math.hypot(...normal);
+      const unit = normal.map((v) => v / length);
+      const tone = Math.trunc(Math.min(5, Math.max(0, (0.95 - dot(unit, LIGHT)) / 0.17)));
+      const of = (fn) => [0, 1, 2].map((c) => fn(p.map((q) => q[c])));
+      const entry = { m, role: mesh.role, tone, p, mid: of((v) => v.reduce((a, b) => a + b, 0) / v.length), lo: of((v) => Math.min(...v)), hi: of((v) => Math.max(...v)) };
+      if (mesh.caps.includes(n)) {
+        entry.normal = unit;
+        if (marks.has(n)) entry.mark = mesh.f[marks.get(n)].map((i) => points[i]);
+        caps.push(entry);
+      } else seen.push(entry);
+    });
+  });
+  const near = (a, b) => a.mid[2] - b.mid[2];
+  seen.sort(near);
+  // An end face goes under the first face of another gear that stands in front of its plane.
+  for (const cap of caps.sort(near)) {
+    const over = (e) =>
+      e.m !== cap.m && e.lo[0] < cap.hi[0] && e.lo[1] < cap.hi[1] && cap.lo[0] < e.hi[0] && cap.lo[1] < e.hi[1] &&
+      dot(e.mid.map((v, i) => v - cap.mid[i]), cap.normal) > 1e-6;
+    const place = seen.findIndex(over);
+    seen.splice(place < 0 ? seen.length : place, 0, cap);
+  }
+  return seen
+    .map((e) => `<path class="jy-s" fill="var(--jy-${e.role}${e.tone ? `-${e.tone}` : ""})" d="${ring(e.p)}"/>` + (e.mark ? `<path class="jy-mark" d="${ring(e.mark)}"/>` : ""))
+    .join("");
 }
 
 function lerp(values, k, t, net) {
@@ -339,8 +441,9 @@ export class Clock {
     this.plates = new Set();
     this.visible = new Set();
     this.speed = 1;
+    this.pace = 1; // of the one plate on a mechanism page
     this.playing = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-    this.phase = 0;
+    this.turns = 0; // cycles since the start, at normal pace
     this.listeners = new Set();
     this.last = null;
     this.observer = new IntersectionObserver(
@@ -358,16 +461,22 @@ export class Clock {
     this.tick = this.tick.bind(this);
     document.addEventListener("visibilitychange", () => this.kick());
   }
-  add(plate) {
+  /** ``rate``: this plate's own pace beside the others, as a fraction of normal. */
+  add(plate, rate = 1) {
+    plate.rate = rate;
     this.plates.add(plate);
     plate.host.__plate = plate;
     this.observer.observe(plate.host);
-    plate.set(this.phase);
+    plate.set(this.turns * rate);
   }
   remove(plate) {
     this.plates.delete(plate);
     this.visible.delete(plate);
     this.observer.unobserve(plate.host);
+  }
+  /** Position in the cycle, 0 ≤ phase < 1. */
+  get phase() {
+    return this.turns % 1;
   }
   onTick(fn) {
     this.listeners.add(fn);
@@ -377,7 +486,7 @@ export class Clock {
     this.kick();
   }
   seek(phase) {
-    this.phase = ((phase % 1) + 1) % 1;
+    this.turns = ((phase % 1) + 1) % 1;
     this.draw();
   }
   kick() {
@@ -389,13 +498,13 @@ export class Clock {
   tick(now) {
     this.raf = null;
     if (!this.playing || document.hidden || !this.visible.size) return;
-    if (this.last != null) this.phase = (this.phase + (((now - this.last) / 1000) * this.speed) / CYCLE_SECONDS) % 1;
+    if (this.last != null) this.turns += (((now - this.last) / 1000) * this.speed * this.pace) / CYCLE_SECONDS;
     this.last = now;
     this.draw();
     this.raf = requestAnimationFrame(this.tick);
   }
   draw() {
-    for (const plate of this.visible) plate.set(this.phase);
+    for (const plate of this.visible) plate.set(this.turns * plate.rate);
     for (const fn of this.listeners) fn(this.phase);
   }
 }
